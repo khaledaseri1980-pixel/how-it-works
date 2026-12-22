@@ -21,7 +21,6 @@ const ROUTES = [
   [/^favorites$/, () => import('./pages/favorites.js')],
   [/^history$/, () => import('./pages/history.js')],
   [/^preferences$/, () => import('./pages/preferences.js')],
-  [/^quiz$/, () => import('./pages/quiz.js')],
   [/^(?:home)?$/, () => import('./pages/home.js')],
 ];
 

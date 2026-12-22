@@ -3,7 +3,6 @@ import { loadCircuits, loadTopic, topicMeta, topics } from '../content.js';
 import { store } from '../store.js';
 import { visual, visualPanel } from '../visuals/index.js';
 import { circuitPanel } from '../engine/view.js';
-import { quiz } from '../quiz.js';
 import { crumbs, favButton, topicCard } from './parts.js';
 
 export default async function (id) {
@@ -13,7 +12,7 @@ export default async function (id) {
   store.visit(id);
   const related = [...(t.related || []).map(topicMeta).filter(Boolean), ...topics.filter(x => x.section === t.section && x.id !== id && !t.related?.includes(x.id))].slice(0, 3);
   const toc = [['overview', 'نظرة عامة'], ['parts', 'الأجزاء ووظائفها'], ['principle', 'مبدأ العمل'], ['steps', 'خطوة بخطوة'], d.circuits?.length && ['circuit', 'المخطط الكهربائي'], ['equations', 'المعادلات'],
-    ['uses', 'التطبيقات'], ['faults', 'الأعطال'], ['summary', 'الخلاصة'], ['check', 'اختبر فهمك'], related.length && ['related', 'مواضيع مرتبطة']].filter(Boolean);
+    ['uses', 'التطبيقات'], ['faults', 'الأعطال'], ['summary', 'الخلاصة'], related.length && ['related', 'مواضيع مرتبطة']].filter(Boolean);
   const el = make(`<article class="topic">
     <header class="phead">${crumbs([['#explore', 'استكشف'], ['#section-' + t.section.id, t.section.title]], t.title)}<div class="wrap">
       <div class="thead"><h1>${esc(t.title)}</h1><span class="en" dir="ltr">${esc(t.en)}</span></div><p>${rich(d.intro)}</p><p class="meta">${esc(t.level)}، ${t.mins} دقيقة قراءة</p></div></header>
@@ -30,7 +29,6 @@ export default async function (id) {
     <section data-sec="faults"><h2>أعطال شائعة وأسبابها</h2><div class="faults">${d.faults.map(f => `<div><h3>${esc(f.sign)}</h3><p><b>السبب</b>${rich(f.cause)}</p><p><b>كيف يُكشف</b>${rich(f.check)}</p></div>`).join('')}</div>
       <aside class="safety">${icon('warn')}<div><h3>تنبيه سلامة</h3><p>${rich(d.safety)}</p></div></aside></section>
     <section data-sec="summary"><h2>الخلاصة</h2><ul class="sum">${d.summary.map(s => `<li>${rich(s)}</li>`).join('')}</ul></section>
-    <section data-sec="check"><h2>اختبر فهمك</h2><div class="qz"></div></section>
     ${related.length ? '<section data-sec="related"><h2>مواضيع مرتبطة</h2><div class="cards"></div></section>' : ''}</div></div></article>`);
   $('.thead', el).append(favButton(id, true));
   $('.stick', el).append(visualPanel(v, d.steps));
@@ -42,7 +40,6 @@ export default async function (id) {
   }));
   $('.steps', el).addEventListener('click', clear);
   $('.circs', el)?.append(...d.circuits.map(c => circuitPanel(lib[c])));
-  $('.qz', el).append(quiz(d.quiz, { onFinish: s => store.saveScore(id, s) }));
   $('[data-sec=related] .cards', el)?.append(...related.map(topicCard));
   return { el, title: t.title, after: () => spy(el) };
 }

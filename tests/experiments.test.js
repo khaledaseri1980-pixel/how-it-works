@@ -1,9 +1,9 @@
-// يؤدي كل تجربة كما يؤديها المتعلم، ليثبت أن شروطها قابلة للتحقق في المحاكاة.
+// يؤدي كل تجربة بخطواتها المكتوبة، ليثبت أن المحاكاة تعطي النتيجة المشروحة.
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { Circuit } from '../js/engine/solver.js';
-import { met } from '../js/lab/check.js';
+import { met } from './check.js';
 const read = p => JSON.parse(readFileSync(new URL('../content/' + p, import.meta.url)));
 const lib = read('circuits.json'), { items } = read('experiments.json');
 const set = (id, o) => c => Object.assign(c.part(id), o), press = (id, v) => c => { c.part(id).s.pressed = v; }, wait = s => c => c.run(s);
@@ -30,7 +30,7 @@ for (const x of items) test('تجربة ' + x.id, () => {
     const poll = s => { const n = Math.max(1, Math.round(s / c.dt / 5)); for (let i = 0; i < n && !done; i++) { for (let j = 0; j < 5; j++) c.step(); armed ||= met(c, t.before); done = armed && met(c, t.check); } };
     for (const act of DO[x.id][k]) { act(c); poll(0.06); }
     poll(x.circuit === 'rectifier' ? 0.1 : 6);
-    assert.ok(done, `المهمة ${k + 1}: ${t.t}`);
+    assert.ok(done, `الخطوة ${k + 1}: ${t.t}`);
   });
 });
 test('المكتبة والمقارنات مكتملة', () => {

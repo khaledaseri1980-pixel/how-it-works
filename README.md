@@ -22,7 +22,7 @@
 | `content/library/` | القوانين والمصطلحات والرموز والوحدات |
 | `content/experiments.json`، `compare.json`، `models3d.json` | التجارب والمقارنات ونصوص المجسمات |
 | `vendor/` | three.js r160 (رخصة MIT)، يُحمَّل في صفحة ثلاثي الأبعاد فقط |
-| `js/store.js` | المفضلة والتقدّم (محلي الآن؛ هنا يوصل Firebase) |
+| `js/store.js` | المفضلة والسجل والإعدادات (محلي الآن؛ هنا يوصل Firebase) |
 
 ## إضافة موضوع
 
