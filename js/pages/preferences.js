@@ -1,6 +1,7 @@
 import { $, choice, make } from '../ui.js';
 import { store } from '../store.js';
 import { MORE } from '../nav.js';
+import { canSave, checkUpdate, installed, saved } from '../pwa.js';
 import { themeChoice } from '../site.js';
 import { pageHead, split, subnav } from './parts.js';
 
@@ -23,5 +24,13 @@ export default async function () {
   row('حجم النص', 'يكبّر نصوص الشرح في كل الصفحات.', choice('حجم النص', [['', 'عادي'], ['lg', 'كبير'], ['xl', 'أكبر']], store.setting('text') || '', v => store.set('text', v)));
   row('الرسوم المتحركة', 'عند الإيقاف تبدأ الرسوم ثابتة، ويمكنك تشغيل كل رسم بزره.', choice('الحركة', [['', 'حسب الجهاز'], ['on', 'تعمل'], ['off', 'متوقفة']], store.setting('motion') || '', v => store.set('motion', v)));
   row('سجل المشاهدة', 'يمسح المواضيع التي فتحتها وعدد مرات فتحها.', danger('مسح السجل', 'مُسح السجل', () => store.clearHistory()));
+  if (canSave) {
+    const act = make('<div class="row"><button class="btn quiet" type="button" data-install>تثبيت التطبيق</button><button class="btn quiet up" type="button">ابحث عن تحديث</button></div>'), up = $('.up', act);
+    row('التطبيق', '', act);
+    const p = act.previousElementSibling.lastElementChild;
+    const state = async () => { const v = await saved(); p.textContent = `${installed() ? 'مثبّت على هذا الجهاز. ' : ''}${v ? `الموقع محفوظ كاملًا ويعمل دون اتصال، الإصدار ${v}.` : 'يجري حفظ الموقع للاستخدام دون اتصال.'}`; };
+    state(); navigator.serviceWorker.ready.then(() => state());
+    up.addEventListener('click', async () => { up.disabled = true; up.textContent = 'جارٍ البحث…'; const r = await checkUpdate(); up.textContent = { new: 'وُجد إصدار جديد', same: 'لديك أحدث إصدار', offline: 'يحتاج البحث اتصالًا' }[r]; up.disabled = false; });
+  }
   return { el, title: 'الإعدادات' };
 }

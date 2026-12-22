@@ -145,7 +145,7 @@ export class CircuitView {
 }
 
 /** لوحة كاملة: الدائرة + منزلقات + قراءة العنصر المحدد + راسم إشارة عند الحاجة. */
-export function circuitPanel(def, { onFrame } = {}) {
+export function circuitPanel(def) {
   const el = make(`<div class="cpanel"><div class="sheet"></div><div class="cside"><h3>${esc(def.title)}</h3><p>${rich(def.desc)}</p>
     <div class="ctrls"></div><div class="readout" aria-live="off"></div><p class="short" role="status" hidden>قصر في الدائرة: التيار لا يحدّه إلا المقاومة الداخلية للمصدر.</p>
     <button class="btn quiet reset" type="button">إعادة ضبط الدائرة</button></div></div>`);
@@ -164,7 +164,7 @@ export function circuitPanel(def, { onFrame } = {}) {
   const start = () => {
     view = new CircuitView(def, { onSelect: show });
     let k = 0;
-    view.onFrame = c => { if (k++ % 6) return; update(); const s = c.shorted(); if (short.hidden === s) short.hidden = !s; onFrame?.(c); };
+    view.onFrame = c => { if (k++ % 6) return; update(); const s = c.shorted(); if (short.hidden === s) short.hidden = !s; };
     if (def.scope) { const sc = scope(def.scope, view.c); view.onStep = sc.push; const old = view.onFrame; view.onFrame = c => { old(c); sc.draw(); }; sheet.replaceChildren(view.el, sc.el); }
     else
     sheet.replaceChildren(view.el);

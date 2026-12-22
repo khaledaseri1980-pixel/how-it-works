@@ -14,6 +14,8 @@ function save() { try { localStorage.setItem(KEY, JSON.stringify(state)); } catc
 function apply() {
   const d = document.documentElement.dataset;
   for (const k of ['theme', 'motion', 'text']) state[k] ? d[k] = state[k] : delete d[k];
+  // لون شريط الحالة يتبع مظهر الموقع لا الجهاز وحده
+  document.querySelectorAll('meta[name=theme-color]').forEach((m, i) => { m.content = (state.theme || (i ? 'dark' : 'light')) === 'dark' ? '#0b1524' : '#ffffff'; });
 }
 
 export const store = {

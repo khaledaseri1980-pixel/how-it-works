@@ -1,2 +1,10 @@
-{ "name": "how-it-works", "private": true, "type": "module",
-  "scripts": { "start": "python3 -m http.server 8080", "test": "node --test" } }
+{
+  "name": "how-it-works",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "start": "python3 -m http.server 8080",
+    "test": "node --test",
+    "build:sw": "node tools/build-sw.js"
+  }
+}

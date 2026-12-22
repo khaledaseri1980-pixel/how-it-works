@@ -2,6 +2,7 @@
 import { $, icon } from './ui.js';
 import { init, loadLibraryIndex } from './content.js';
 import { buildSite, fillLibraryMenu } from './site.js';
+import { startPwa } from './pwa.js';
 import { searchBox } from './pages/parts.js';
 
 const main = $('#main'), finder = $('#finder');
@@ -51,7 +52,7 @@ async function route() {
     if (me !== turn) return;
     console.error(e);
     const box = document.createElement('div'); box.className = 'wrap wait';
-    const p = document.createElement('p'); p.textContent = e.message;
+    const p = document.createElement('p'); p.textContent = navigator.onLine ? e.message : 'هذه الصفحة تحتاج اتصالًا بالإنترنت لأنها لم تُحفظ على جهازك بعد.';
     const a = document.createElement('a'); a.href = '#home'; a.className = 'btn'; a.textContent = 'العودة إلى الرئيسية';
     box.append(p, a); main.replaceChildren(box);
   }
@@ -69,6 +70,7 @@ $('#find').innerHTML = icon('search');
 $('#find').addEventListener('click', () => { $('.searchhost', finder).replaceChildren(searchBox()); finder.showModal(); $('input', finder).focus(); });
 finder.addEventListener('click', e => { if (e.target === finder || e.target.closest('a')) finder.close(); });
 
+startPwa();
 try {
   await init(); mark = buildSite(); addEventListener('hashchange', route); await route();
   (window.requestIdleCallback || setTimeout)(() => Promise.all([loadLibraryIndex(), fillLibraryMenu()]).catch(console.error));

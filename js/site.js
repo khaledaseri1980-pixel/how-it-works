@@ -18,7 +18,7 @@ const PANELS = {
   },
   library: () => `<div class="mgrid four">${LIBRARY.map(k => col(k.href, k.title, `<p>${esc(k.desc)}</p><ul class="msub" data-kind="${k.id}"></ul>`)).join('')}</div>`,
   lab: s => `${s.pages.filter(x => !x.extra).map(entry).join('')}<div class="mrule"></div>${s.pages.filter(x => x.extra).map(entry).join('')}`,
-  more: s => `${s.pages.map(entry).join('')}<div class="mrule"></div><div class="mtheme"></div>`,
+  more: s => `${s.pages.map(entry).join('')}<div class="mrule"></div><button class="mlink" type="button" data-install><b>تثبيت التطبيق</b><span>أضفه إلى شاشتك الرئيسية ليعمل كتطبيق ودون اتصال.</span></button><div class="mtheme"></div>`,
 };
 
 /** اختيار المظهر، يظهر في قائمة المزيد وصفحتها والإعدادات. */
@@ -66,7 +66,7 @@ export function buildSite() {
     const f = $$('.panel a, .panel button', li), i = f.indexOf(document.activeElement); f[Math.max(0, Math.min(f.length - 1, i + (e.key === 'ArrowDown' ? 1 : -1)))].focus();
   });
   // اختيار أي رابط يغلق القوائم، ورابط الصفحة الحالية يعيدك إلى أعلاها
-  top.addEventListener('click', e => { const l = e.target.closest('a'); if (!l) return; closeAll(); if (l.getAttribute('href') === location.hash) scrollTo({ top: 0, behavior: 'smooth' }); });
+  top.addEventListener('click', e => { const l = e.target.closest('a, [data-install]'); if (!l) return; closeAll(); if (l.getAttribute('href') === location.hash) scrollTo({ top: 0, behavior: 'smooth' }); });
   WIDE.addEventListener('change', closeAll);
 
   $('#sitemap').innerHTML = SITE.filter(s => s.id !== 'home').map(s => `<div><h2>${a('#' + s.id, s.title)}</h2><ul>${(s.pages || sections.map(x => ({ title: x.title, href: '#section-' + x.id }))).map(x => `<li>${a(x.href, x.title)}</li>`).join('')}</ul></div>`).join('');

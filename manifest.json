@@ -1,0 +1,26 @@
+{
+  "id": "./",
+  "name": "How It Works",
+  "short_name": "How It Works",
+  "description": "مرجع عربي تفاعلي يشرح كيف تعمل الأجهزة والدوائر الكهربائية من الداخل.",
+  "lang": "ar",
+  "dir": "rtl",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#10294f",
+  "theme_color": "#10294f",
+  "categories": ["education", "reference"],
+  "icons": [
+    { "src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "icons/maskable-192.png", "sizes": "192x192", "type": "image/png", "purpose": "maskable" },
+    { "src": "icons/maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ],
+  "shortcuts": [
+    { "name": "استكشف", "url": "./#explore", "icons": [{ "src": "icons/icon-192.png", "sizes": "192x192" }] },
+    { "name": "محاكاة الدوائر", "url": "./#lab-builder", "icons": [{ "src": "icons/icon-192.png", "sizes": "192x192" }] },
+    { "name": "المكتبة", "url": "./#library", "icons": [{ "src": "icons/icon-192.png", "sizes": "192x192" }] }
+  ]
+}
