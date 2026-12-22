@@ -8,6 +8,14 @@ const REG = {
   motor: () => import('./motor.js'),
   meter: () => import('./meter.js'),
   tank: () => import('./tank.js'),
+  resistor: () => import('./resistor.js'),
+  capacitor: () => import('./capacitor.js'),
+  inductor: () => import('./inductor.js'),
+  diode: () => import('./diode.js'),
+  transistor: () => import('./transistor.js'),
+  contactor: () => import('./contactor.js'),
+  breaker: () => import('./breaker.js'),
+  sensor: () => import('./sensor.js'),
   circuit: () => import('./circuit.js'),
 };
 

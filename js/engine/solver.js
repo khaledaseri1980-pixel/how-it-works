@@ -15,6 +15,7 @@ export const DEFAULTS = {
   inductor: { l: 0.1, r: 1 },
   diode: { is: 1e-9, n: 1.8 },
   led: { is: 1.6e-19, n: 2, imax: 0.05 },
+  nmos: { vt: 2, k: 0.5 },                        // g: موضع البوابة
   switch: { on: false },
   button: { nc: false },
   overload: { trip: false },
@@ -27,7 +28,7 @@ export const DEFAULTS = {
   voltmeter: { r: 1e7 },
 };
 
-const JUNCTION = new Set(['diode', 'led']);
+const JUNCTION = new Set(['diode', 'led']), NONLINEAR = new Set([...JUNCTION, 'nmos']);
 const key = (x, y) => x + ',' + y;
 
 /** يحوّل تعريف JSON إلى قائمة عناصر؛ الأسلاك تُكتب مختصرة كمسارات متعددة النقاط. */
@@ -57,6 +58,7 @@ export class Circuit {
   build() {
     const terminals = new Set();
     for (const { p } of this.parts) { terminals.add(key(p[0], p[1])); terminals.add(key(p[2], p[3])); }
+    for (const { g } of this.parts) if (g) terminals.add(key(...g));
     const pts = [...terminals].map(k => k.split(',').map(Number));
     this.nodes = new Map();
     const node = (x, y) => {
@@ -82,6 +84,7 @@ export class Circuit {
       }
       for (let i = 0; i + 1 < stops.length; i++) {
         const el = { part, a: node(...stops[i]), b: node(...stops[i + 1]), from: stops[i], to: stops[i + 1], i: 0, v: 0, vd: 0 };
+        if (part.g) { el.g = node(...part.g); el.vg = 0; }
         this.els.push(el); part.els.push(el);
       }
       part.u = 0; part.i = 0;
@@ -128,14 +131,21 @@ export class Circuit {
         const g = p.is * e / nvt + GMIN, i = p.is * (e - 1) + GMIN * el.vd;
         return [g, i - g * el.vd];
       }
+      case 'nmos': {
+        // البوابة لا يمر فيها تيار، والتيار من المصرف إلى المصدر. دايود الجسم الداخلي غير ممثَّل
+        const o = el.vg - p.vt, v = Math.max(0, el.vd);
+        const [i, gd, gm] = o <= 0 ? [0, 0, 0] : v >= o ? [p.k / 2 * o * o, 0, p.k * o] : [p.k * (o * v - v * v / 2), p.k * (o - v), p.k * v];
+        el.gm = gm;
+        return [gd + GMIN, i - gd * el.vd];
+      }
       default: return [1 / WIRE_R, 0];
     }
   }
 
   solve() {
     const n = this.nodes.size;
-    const hasJunction = this.els.some(e => JUNCTION.has(e.part.t));
-    for (let it = 0; it < (hasJunction ? 100 : 1); it++) {
+    const nonlinear = this.els.some(e => NONLINEAR.has(e.part.t));
+    for (let it = 0; it < (nonlinear ? 100 : 1); it++) {
       const A = Array.from({ length: n }, () => new Float64Array(n + 1));
       const root = Int32Array.from({ length: n }, (_, i) => i);
       const find = i => { while (root[i] !== i) i = root[i] = root[root[i]]; return i; };
@@ -146,14 +156,25 @@ export class Circuit {
         A[a][a] += s[0]; A[b][b] += s[0]; A[a][b] -= s[0]; A[b][a] -= s[0];
         A[a][n] -= s[1]; A[b][n] += s[1];
         root[find(a)] = find(b);
+        if (el.g != null) {
+          const { g, gm } = el, k = gm * el.vg;
+          A[a][g] += gm; A[a][b] -= gm; A[b][g] -= gm; A[b][b] += gm; A[a][n] += k; A[b][n] -= k;
+          A[g][g] += GMIN; A[b][b] += GMIN; A[g][b] -= GMIN; A[b][g] -= GMIN;   // تسريب ضئيل يحدد جهد بوابة غير موصولة
+          root[find(g)] = find(b);
+        }
       }
       // مرجع صفري واحد لكل جزء متصل
       for (let i = 0; i < n; i++) if (find(i) === i) { A[i].fill(0); A[i][i] = 1; }
       gauss(A, n, this.volt);
       let done = true;
       for (const el of this.els) {
-        if (!JUNCTION.has(el.part.t) || !el.st) continue;
+        if (!NONLINEAR.has(el.part.t) || !el.st) continue;
         const v = this.volt[el.a] - this.volt[el.b];
+        if (el.g != null) {
+          const vg = this.volt[el.g] - this.volt[el.b], near = (x, old) => old + Math.max(-2, Math.min(2, x - old));
+          if (Math.abs(vg - el.vg) > 1e-6 || Math.abs(v - el.vd) > 1e-6) done = false;
+          el.vg = near(vg, el.vg); el.vd = near(v, el.vd); continue;
+        }
         const lim = limitJunction(v, el.vd, el.part);
         if (Math.abs(lim - el.vd) > 1e-6) done = false;
         el.vd = lim;
@@ -232,7 +253,7 @@ export class Circuit {
 
   /** أكبر تيار يخرج من مصدر، للكشف عن القصر. */
   shorted() {
-    return this.parts.some(p => (p.t === 'battery' || p.t === 'ac') && Math.abs(p.i) > 0.2 * p.v / p.rint);
+    return this.parts.some(p => (p.t === 'battery' || p.t === 'ac') && Math.abs(p.i) > Math.max(1e-3, 0.2 * p.v / p.rint));
   }
 }
 

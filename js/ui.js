@@ -15,6 +15,7 @@ export function make(html) {
 export function fmt(x, unit = '') {
   if (!isFinite(x)) return '—';
   const a = Math.abs(x);
+  if (a >= 1e-12 && a < 0.9995e-9 && 'FCJ'.includes(unit || ' ')) return `${+(x * 1e12).toPrecision(3)} p${unit}`;   // السعة والشحنة وحدهما تحتاجان البيكو
   if (a < 1e-9) return `0 ${unit}`;
   const [k, p] = a >= 1e6 ? [1e6, 'M'] : a >= 1e3 ? [1e3, 'k'] : a >= 0.9995 ? [1, ''] : a >= 0.9995e-3 ? [1e-3, 'm'] : a >= 0.9995e-6 ? [1e-6, 'µ'] : [1e-9, 'n'];
   if (!unit && a < 1e3) return String(+x.toPrecision(3));
@@ -32,9 +33,12 @@ export function eq(src) {
 
 /** نص عربي قد يحوي حسابًا: يعزل العبارة الرياضية باتجاه LTR حتى لا تنعكس، ويرسم n_s بحرف سفلي. */
 const MATH = /([(√]?[\w√Ωρηφα][^\u0600-\u06FF]*[=÷×−+/≈→][^\u0600-\u06FF]*[\w%Ω)²³⁰¹⁴-⁹])/;
+/** قيمة ووحدتها: تبقى ‎250 mA‎ بترتيبها داخل النص العربي. */
+const UNIT = /[−-]?\d[\d.,]*(?:–\d[\d.]*)? ?[mµkMnp]?(?:Hz|bar|rpm|cm²|mm²|mm|cm|[AVWFHJΩ])(?![A-Za-z\d])/g;
 export const rich = s => String(s).split(MATH).map((x, i) => {
   const h = esc(x).replace(/([A-Za-z])_([A-Za-z])/g, '$1<sub>$2</sub>');
-  return i % 2 ? `<bdi dir="ltr">${h}</bdi>` : h;
+  if (!(i % 2)) return h.replace(UNIT, '<bdi dir="ltr">$&</bdi>');
+  return `<bdi dir="ltr">${h}</bdi>`;
 }).join('');
 
 let uid = 0;

@@ -16,6 +16,7 @@ export const SYMBOLS = {
   inductor: { h: 24, draw: () => line('M-24 0a6 6 0 0 1 12 0a6 6 0 0 1 12 0a6 6 0 0 1 12 0a6 6 0 0 1 12 0') },
   diode: { h: 9, draw: () => '<path class="fill" d="M-9 -11L9 0L-9 11z"/>' + line('M9 -11V11') },
   led: { h: 9, draw: () => '<circle class="glow" r="26"/><path class="fill" d="M-9 -11L9 0L-9 11z"/>' + line('M9 -11V11M0 -13l7 -9m-5 1l5 -1l0 5M9 -14l7 -9m-5 1l5 -1l0 5') },
+  nmos: { h: 14, draw: () => line('M-14 0V12H14V0M-14 20H14M0 20V40M0 12V-2') + '<path class="fill" d="M-5 5L0 12L5 5z" transform="translate(0 -5)"/>' },
   switch: { h: 16, draw: (p, on) => arm(on) },
   button: { h: 16, draw: (p, on) => arm(on, p.nc) + `<path stroke-dasharray="3 3" d="M0 ${p.nc ? -8 : on ? 0 : -8}V-26"/>` + line('M-8 -20V-26H8V-20') },
   contact: { h: 16, draw: (p, on) => arm(on, p.nc) },

@@ -82,3 +82,14 @@ test('السلك المار بطرف متصل، وتقاطع سلكين ليس �
     wires: [[0, 0, 4, 0], [0, 4, 4, 4], [3, -1, 3, 5]] }).run(0.01);
   near(c.part('R').i, 0.12); assert.equal(c.nodes.size, 8);
 });
+test('الترانزستور: قطع وتشبع وتوصيل كامل', () => {
+  const at = v => { const c = load('nmos'); c.part('V2').v = v; return c.run(0.1); };
+  assert.ok(at(1).part('H1').i < 1e-6);
+  near(at(3).part('H1').i, 0.25);                                  // K/2·(3−2)²
+  const c = at(10), q = c.part('Q1'); assert.ok(q.u < 0.2 && q.u > 0); near(q.i, 0.5 * (8 * q.u - q.u ** 2 / 2), 0.001);
+  assert.ok(Math.abs(c.part('V2').i) < 1e-4);
+});
+test('دايود الحماية يُبقي تيار الملف بعد فتح المفتاح', () => {
+  const c = load('flyback'); c.part('S1').on = true; c.run(4); near(c.part('L1').i, 1);
+  c.part('S1').on = false; c.run(0.05); assert.ok(c.part('L1').i > 0.8 && c.part('D1').i > 0.8); c.run(4); assert.ok(c.part('L1').i < 0.01);
+});
