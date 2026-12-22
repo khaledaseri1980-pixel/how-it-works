@@ -1,10 +1,10 @@
 // الموجّه: كل عنوان #اسم يقابله ملف صفحة يُحمَّل عند الحاجة.
-import { $, $$, icon } from './ui.js';
+import { $, icon } from './ui.js';
 import { init, loadLibraryIndex } from './content.js';
-import { TABS } from './nav.js';
+import { buildSite, fillLibraryMenu } from './site.js';
 import { searchBox } from './pages/parts.js';
 
-const main = $('#main'), finder = $('#finder'), tabs = $('#tabs');
+const main = $('#main'), finder = $('#finder');
 const ROUTES = [
   [/^topic-(.+)$/, () => import('./pages/topic.js')],
   [/^section-(.+)$/, () => import('./pages/section.js')],
@@ -25,23 +25,19 @@ const ROUTES = [
   [/^(?:home)?$/, () => import('./pages/home.js')],
 ];
 
-tabs.innerHTML = TABS.map(t => `<a href="#${t.id}">${icon(t.id)}<span>${t.title}</span></a>`).join('');
-// الضغط على تبويب الصفحة الحالية يعيدك إلى أعلاها
-tabs.addEventListener('click', e => { const a = e.target.closest('a'); if (a && a.getAttribute('href') === location.hash) scrollTo({ top: 0, behavior: 'smooth' }); });
-
 // نحفظ موضع التمرير مع كل مدخل في سجل المتصفح، فيعيدك زر الرجوع إلى المكان نفسه.
 try { history.scrollRestoration = 'manual'; } catch { /* غير مدعوم */ }
 let timer = 0, moving = false;
 addEventListener('scroll', () => { if (moving) return; clearTimeout(timer); timer = setTimeout(() => { try { history.replaceState({ y: scrollY }, ''); } catch { /* إطار مقيّد */ } }, 120); }, { passive: true });
 
-let turn = 0;
+let turn = 0, mark = () => {};
 async function route() {
   clearTimeout(timer);
   const hash = decodeURIComponent(location.hash.slice(1)), back = history.state?.y || 0;
   if (hash === 'main') return main.focus();
   const me = ++turn;
   if (finder.open) finder.close();
-  $$('a', tabs).forEach((a, i) => TABS[i].match.test(hash) ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current'));
+  mark(hash);
   let page, args = [];
   for (const [re, load] of ROUTES) { const m = hash.match(re); if (m) { page = load; args = m.slice(1); break; } }
   moving = true;
@@ -50,7 +46,6 @@ async function route() {
     const view = await (await page()).default(...args);
     if (me !== turn) return;
     main.replaceChildren(view.el);
-    $('.tabs [aria-current]', main)?.scrollIntoView({ inline: 'center', block: 'nearest' });
     view.after?.();
     document.title = view.title ? `${view.title} | How It Works` : 'How It Works';
   } catch (e) {
@@ -65,11 +60,17 @@ async function route() {
   requestAnimationFrame(() => { moving = false; });
 }
 
+// القوائم الفرعية داخل الصفحات (التصنيفات، محتويات الموضوع) تنطوي خلف زر على الشاشات الضيقة
+main.addEventListener('click', e => {
+  const b = e.target.closest('.fold'), on = b?.getAttribute('aria-expanded') === 'true';
+  main.querySelectorAll('.fold').forEach(x => x.setAttribute('aria-expanded', x === b && !on));
+});
+
 $('#find').innerHTML = icon('search');
 $('#find').addEventListener('click', () => { $('.searchhost', finder).replaceChildren(searchBox()); finder.showModal(); $('input', finder).focus(); });
 finder.addEventListener('click', e => { if (e.target === finder || e.target.closest('a')) finder.close(); });
 
 try {
-  await init(); addEventListener('hashchange', route); await route();
-  (window.requestIdleCallback || setTimeout)(() => loadLibraryIndex().catch(console.error));
+  await init(); mark = buildSite(); addEventListener('hashchange', route); await route();
+  (window.requestIdleCallback || setTimeout)(() => Promise.all([loadLibraryIndex(), fillLibraryMenu()]).catch(console.error));
 } catch (e) { $('.wait').textContent = 'تعذّر تحميل المحتوى. تحقق من الاتصال ثم أعد تحميل الصفحة.'; console.error(e); }

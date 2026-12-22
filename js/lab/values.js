@@ -20,7 +20,7 @@ export default async function (id = 'ohm') {
   const law = LAWS.find(l => l.id === id);
   if (!law) throw new Error('هذا القانون غير موجود.');
   const s = Object.fromEntries(Object.entries(law.vars).map(([k, v]) => [k, v[4]])), [xl, x0, x1, , , xu] = law.vars[law.x];
-  const el = make(`<div>${pageHead({ path: [['#lab', 'المختبر']], title: 'تأثير القيم', ic: 'values', desc: 'حرّك أي متغير. النقطة تتبع القيمة الحالية، والخط المتقطع يحفظ المنحنى الأول للمقارنة.', extra: subnav('القوانين', LAWS.map(l => ({ ...l, href: '#lab-values-' + l.id })), id) })}
+  const el = make(`<div>${pageHead({ path: [['#lab', 'المختبر']], title: 'تأثير القيم', desc: 'حرّك أي متغير. النقطة تتبع القيمة الحالية، والخط المتقطع يحفظ المنحنى الأول للمقارنة.', extra: subnav('القوانين', LAWS.map(l => ({ ...l, href: '#lab-values-' + l.id })), id) })}
     <section><div class="wrap vals"><div class="sheet"><svg class="plot" viewBox="0 0 ${W} ${H}" role="img" aria-label="منحنى ${esc(law.y)} مع ${esc(xl)}"><path class="ax" d="M${L} ${T}V${H - B}H${W - R}"/><path class="old"/><path class="crv"/><path class="gl"/><circle class="pt" r="7"/>
       <text class="sm yt" x="${L - 8}" y="${T + 12}" text-anchor="end"></text><text class="sm" x="${L}" y="${H - 14}">${esc(show(x0, xu))}</text><text class="sm" x="${W - R}" y="${H - 14}" text-anchor="end">${esc(show(x1, xu))}</text><text class="sm" x="${(W + L) / 2}" y="${H - 14}" text-anchor="middle">${esc(xl)}</text></svg></div>
     <div class="vside">${eq(law.eq)}<div class="outs"></div><div class="ctrls"></div><p>${rich(law.say)}</p></div></div></section></div>`);

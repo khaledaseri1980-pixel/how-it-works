@@ -28,17 +28,22 @@ export function topicCard(t) {
   return el;
 }
 
+/** مسار التصفح، أسفل شريط التنقل مباشرة. */
+export const crumbs = (path, title) => `<nav class="crumb" aria-label="مسار التصفح"><ol class="wrap"><li><a href="#home">الرئيسية</a></li>${path.map(([h, t]) => `<li><a href="${h}">${esc(t)}</a></li>`).join('')}<li aria-current="page">${esc(title)}</li></ol></nav>`;
+
 /** رأس صفحة موحّد مع مسار التصفح. path: [[رابط، عنوان]…] */
-export function pageHead({ path = [], title, desc = '', ic, extra = '' }) {
-  return `<section class="phead"><div class="wrap"><nav class="crumb" aria-label="مسار التصفح"><a href="#home">الرئيسية</a>${path.map(([h, t]) => `<a href="${h}">${esc(t)}</a>`).join('')}<span aria-current="page">${esc(title)}</span></nav>
-    <h1>${ic ? icon(ic) : ''}${esc(title)}</h1>${desc ? `<p>${esc(desc)}</p>` : ''}${extra}</div></section>`;
+export function pageHead({ path = [], title, desc = '', extra = '' }) {
+  return `<header class="phead">${crumbs(path, title)}<div class="wrap"><h1>${esc(title)}</h1>${desc ? `<p>${esc(desc)}</p>` : ''}${extra}</div></header>`;
 }
 
-/** صفوف روابط كبيرة بأيقونة ووصف: للأقسام وأدوات المختبر والمكتبة والمزيد. */
-export const tiles = list => `<div class="secs">${list.map(x => `<a href="${x.href}">${icon(x.id)}<div><h3>${esc(x.title)}</h3><p>${esc(x.desc)}</p>${x.note ? `<small>${esc(x.note)}</small>` : ''}</div></a>`).join('')}</div>`;
+/** فهرس بأعمدة: عنوان ووصف وروابط مباشرة إلى ما بداخله. links: [[رابط، عنوان]…] */
+export const directory = list => `<div class="dir">${list.map(x => `<div><h3>${icon(x.id)}<a href="${x.href}">${esc(x.title)}</a></h3><p>${esc(x.desc)}</p>${x.links?.length ? `<ul>${x.links.map(([h, t]) => `<li><a href="${h}">${esc(t)}</a></li>`).join('')}</ul>` : ''}${x.note ? `<small>${esc(x.note)}</small>` : ''}</div>`).join('')}</div>`;
 
-/** شريط تبديل بين صفحات متجاورة. */
-export const subnav = (label, list, current) => `<nav class="tabs" aria-label="${esc(label)}">${list.map(x => `<a href="${x.href}"${x.id === current ? ' aria-current="page"' : ''}>${esc(x.title)}</a>`).join('')}</nav>`;
+/** روابط بين صفحات متجاورة: سطر روابط على الشاشات الواسعة، وقائمة تنطوي خلف زر على الضيقة. */
+export const subnav = (label, list, current) => `<nav class="subnav" aria-label="${esc(label)}"><button class="fold" type="button" aria-expanded="false"><span>${esc(label)}</span><b>${esc(list.find(x => x.id === current)?.title || '')}</b></button><ul>${list.map(x => `<li><a href="${x.href}"${x.id === current ? ' aria-current="page"' : ''}>${esc(x.title)}</a></li>`).join('')}</ul></nav>`;
+
+/** صفحة بقائمة جانبية ثابتة ومحتوى. */
+export const split = (nav, body) => `<section><div class="wrap split">${nav}<div class="body">${body}</div></div></section>`;
 
 /** بحث وتصفية فوق بطاقات المواضيع. ready المنشور، وsoon ما هو قيد الإعداد. */
 export function topicBrowser(ready, soon, { groups } = {}) {

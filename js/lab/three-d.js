@@ -7,7 +7,7 @@ export default async function (id) {
   const m = id ? items.find(x => x.id === id) : items[0];
   if (!m) throw new Error('هذا المجسم غير موجود.');
   const topic = m.topic && topicMeta(m.topic);
-  const el = make(`<div>${pageHead({ path: [['#lab', 'المختبر']], title: 'استكشاف ثلاثي الأبعاد', ic: '3d', desc: m.desc, extra: subnav('المجسمات', items.map(x => ({ ...x, href: '#lab-3d-' + x.id })), m.id) })}
+  const el = make(`<div>${pageHead({ path: [['#lab', 'المختبر']], title: 'النماذج ثلاثية الأبعاد', desc: m.desc, extra: subnav('المجسمات', items.map(x => ({ ...x, href: '#lab-3d-' + x.id })), m.id) })}
     <section><div class="wrap cpanel d3"><div><div class="sheet stage3" tabindex="0" role="img" aria-label="مجسم ${esc(m.title)}. استخدم الأسهم للتدوير"></div><div class="ctrls"></div><p class="hint">اسحب للتدوير، وقرّب بإصبعين أو بالعجلة مع Ctrl. الأبعاد تقريبية للتوضيح.</p></div>
     <div class="side"><h2>الأجزاء</h2><ul class="partlist">${Object.entries(m.parts).map(([k, [n, f]]) => `<li><button type="button" data-k="${k}" aria-pressed="false"><b>${esc(n)}</b><span>${esc(f)}</span></button></li>`).join('')}</ul>${topic ? `<a class="btn" href="#topic-${topic.id}">اقرأ شرح ${esc(topic.title)}</a>` : ''}</div></div></section></div>`);
   const stage = $('.stage3', el), btns = $$('.partlist button', el);
@@ -30,7 +30,7 @@ export default async function (id) {
   const frame = () => { box.setFromObject(root).getBoundingSphere(ball); c.copy(ball.center); };
   const paintHl = () => root.children.forEach(g => g.traverse(o => { if (!o.isMesh) return; const M = o.material; if (o.userData.op == null) { o.userData.op = M.opacity; o.userData.tr = M.transparent; o.userData.dw = M.depthWrite; } const off = hl && g.userData.key !== hl; M.transparent = off || o.userData.tr; M.opacity = off ? 0.1 : o.userData.op; M.depthWrite = off ? false : o.userData.dw; M.needsUpdate = true; }));
   const pick = k => { hl = hl === k ? null : k; btns.forEach(b => b.setAttribute('aria-pressed', b.dataset.k === hl)); paintHl(); dirty = true; };
-  btns.forEach(b => b.addEventListener('click', () => { pick(b.dataset.k); if (hl && innerWidth < 900) stage.scrollIntoView({ block: 'center', behavior: 'smooth' }); }));
+  btns.forEach(b => b.addEventListener('click', () => { pick(b.dataset.k); if (hl && innerWidth < 1000) stage.scrollIntoView({ block: 'center', behavior: 'smooth' }); }));
   $('.ctrls', el).append(slider({ label: 'تفكيك الأجزاء', min: 0, max: 100, step: 1, value: 0, format: v => v + ' %' }, v => { target = v / 100; dirty = true; if (idle) { idle = false; yaw %= 2 * Math.PI; if (yaw > Math.PI) yaw -= 2 * Math.PI; turn = 0.4; } }));
 
   const ptr = new Map(); let moved = 0, gap = 0; const cv = gl.domElement;

@@ -2,7 +2,7 @@ import { $, $$, eq, esc, make, rich } from '../ui.js';
 import { loadLibrary, matcher } from '../content.js';
 import { LIBRARY } from '../nav.js';
 import { SYMBOLS } from '../engine/symbols.js';
-import { pageHead, subnav, tiles } from './parts.js';
+import { directory, pageHead, split, subnav } from './parts.js';
 
 // رموز للعرض فقط لا يملكها المحاكي
 const EXTRA = {
@@ -31,15 +31,16 @@ const CARD = {
 
 export default async function (kind, target) {
   if (!kind) {
-    return { title: 'المكتبة', el: make(`<div>${pageHead({ title: 'المكتبة', ic: 'library', desc: 'مرجع سريع. ابحث من الأيقونة أعلى الصفحة في كل المكتبة، أو افتح قسمًا.' })}<section><div class="wrap">${tiles(LIBRARY)}</div></section></div>`) };
+    const list = await Promise.all(LIBRARY.map(async k => ({ ...k, links: (({ items }) => k.picks.map(i => [`#library-${k.id}-${i}`, items[i].name]))(await loadLibrary(k.id)) })));
+    return { title: 'المكتبة', el: make(`<div>${pageHead({ title: 'المكتبة', desc: 'مرجع سريع. افتح قسمًا، أو ابحث في كل المكتبة من أيقونة البحث أعلى الصفحة.' })}<section><div class="wrap">${directory(list)}</div></section></div>`) };
   }
   const meta = LIBRARY.find(x => x.id === kind);
   if (!meta) throw new Error('هذا القسم غير موجود في المكتبة.');
   const { items } = await loadLibrary(kind), cats = [...new Set(items.map(x => x.cat))];
-  const el = make(`<div>${pageHead({ path: [['#library', 'المكتبة']], title: meta.title, ic: kind, desc: meta.desc, extra: subnav('أقسام المكتبة', LIBRARY, kind) })}
-    <section><div class="wrap"><form class="filters" role="search"><label class="grow">بحث في هذا القسم<input type="search" placeholder="بالعربية أو الإنجليزية" autocomplete="off"></label>
+  const el = make(`<div>${pageHead({ path: [['#library', 'المكتبة']], title: meta.title, desc: meta.desc })}
+    ${split(subnav('أقسام المكتبة', LIBRARY, kind), `<form class="filters" role="search"><label class="grow">بحث في هذا القسم<input type="search" placeholder="بالعربية أو الإنجليزية" autocomplete="off"></label>
     <label>التصنيف<select><option value="">الكل</option>${cats.map(c => `<option>${esc(c)}</option>`).join('')}</select></label></form><p class="count" role="status"></p>
-    ${kind === 'units' ? '<div class="conv"></div>' : ''}<div class="lib ${kind}">${items.map((x, i) => `<article data-i="${i}">${CARD[kind](x)}</article>`).join('')}</div></div></section></div>`);
+    ${kind === 'units' ? '<div class="conv"></div>' : ''}<div class="lib ${kind}">${items.map((x, i) => `<article data-i="${i}">${CARD[kind](x)}</article>`).join('')}</div>`)}</div>`);
   const arts = $$('.lib article', el), input = $('.filters input', el), sel = $('.filters select', el);
   const paint = () => {
     const hit = matcher(input.value); let n = 0;

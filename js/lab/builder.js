@@ -21,7 +21,7 @@ const thumb = t => `<svg viewBox="-34 -26 68 52" class="circuit" aria-hidden="tr
 
 export default async function () {
   const lib = await loadCircuits();
-  const el = make(`<div class="builder">${pageHead({ path: [['#lab', 'المختبر']], title: 'بناء الدوائر', ic: 'builder' })}
+  const el = make(`<div class="builder">${pageHead({ path: [['#lab', 'المختبر']], title: 'محاكاة الدوائر' })}
     <section><div class="wrap bgrid"><div class="palette" role="toolbar" aria-label="المكونات">
       <div class="modes"><button type="button" data-t="select">تحديد وتشغيل</button><button type="button" data-t="wire">سلك</button></div>
       ${PALETTE.map(([g, ts]) => `<div><h3>${g}</h3><div class="chips">${ts.map(t => `<button type="button" data-t="${t}" title="${NAMES[t]}">${thumb(t)}<span>${NAMES[t]}</span></button>`).join('')}</div></div>`).join('')}</div>
@@ -205,6 +205,6 @@ export default async function () {
   const saved = store.lab();
   parts = Array.isArray(saved) && saved.length && saved.every(p => DEFAULTS[p.t] && Array.isArray(p.p) && p.p.every(Number.isFinite)) ? saved : strip(lib.ohm);
   rebuild(false); setTool('select'); buttons();
-  return { el, title: 'بناء الدوائر' };
+  return { el, title: 'محاكاة الدوائر' };
 }
 function dist([x, y], [a, b, c, d]) { const l = (c - a) ** 2 + (d - b) ** 2, t = Math.max(0, Math.min(1, ((x - a) * (c - a) + (y - b) * (d - b)) / l)); return Math.hypot(x - a - t * (c - a), y - b - t * (d - b)); }

@@ -24,7 +24,7 @@ export default async function () {
     <section><div class="wrap duo"><div><h2>أحدث الشروحات</h2><ul class="rows">${latest.map(t => topicRow(t, date(t.added))).join('')}</ul></div>
       <div><h2>الأكثر مشاهدة لديك</h2><ul class="rows">${viewed.map(([t, n]) => topicRow(t, `فتحته ${n === 1 ? 'مرة' : n === 2 ? 'مرتين' : n <= 10 ? n + ' مرات' : n + ' مرة'}`)).join('') || '<li class="none">ستظهر هنا المواضيع التي تعود إليها أكثر على هذا الجهاز.</li>'}</ul></div></div></section>
     ${suggest.length ? '<section class="tint"><div class="wrap"><h2>اقتراحات لك</h2><div class="cards sug"></div></div></section>' : ''}
-    <section class="navy"><div class="wrap ask"><div><h2>اختبر معلوماتك</h2><p>سؤال واحد من أحد المواضيع المتاحة، مع تفسير الإجابة.</p><div class="row"><button class="btn quiet again" type="button">سؤال آخر</button><a class="btn hot" href="#quiz">اختبار كامل</a></div></div><div class="qbox"></div></div></section></div>`);
+    <section><div class="wrap ask"><div><h2>اختبر معلوماتك</h2><p>سؤال واحد من أحد المواضيع المتاحة، مع تفسير الإجابة.</p><div class="row"><button class="btn quiet again" type="button">سؤال آخر</button><a class="btn hot" href="#quiz">اختبار كامل</a></div></div><div class="qbox"></div></div></section></div>`);
   $('.s', el).append(searchBox());
   $('.cards', el).append(...topics.filter(t => t.featured).map(topicCard));
   $('.sug', el)?.append(...suggest.map(topicCard));
