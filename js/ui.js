@@ -2,7 +2,8 @@
 export const $ = (s, el = document) => el.querySelector(s);
 export const $$ = (s, el = document) => [...el.querySelectorAll(s)];
 export const esc = s => String(s).replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
-export const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
+/** هل الحركة مطفأة؟ إعداد الموقع يسبق إعداد الجهاز. */
+export const reduced = () => { const m = document.documentElement.dataset.motion; return m ? m === 'off' : matchMedia('(prefers-reduced-motion: reduce)').matches; };
 
 export function make(html) {
   const t = document.createElement('template');
@@ -79,6 +80,23 @@ export function loop(el, frame) {
 }
 
 const I = {
+  home: '<path d="M3 11.500L12 4l9 7.500M5.500 9.500V20h13V9.500M10 20v-6h4v6"/>',
+  explore: '<circle cx="12" cy="12" r="9"/><path d="M15.500 8.500l-2 5-5 2 2-5z"/>',
+  lab: '<path d="M2 17h4l2-9 4 9 2-5h2M16 8a2.500 2.500 0 1 0 5 0a2.500 2.500 0 1 0-5 0M18.500 10.500V17H22M2 21h20"/>',
+  library: '<path d="M4 4h5v16H4zM9 4h4v16H9zM14.500 5.200l3.800-1 4 15.300-3.800 1zM4 8h9"/>',
+  more: '<path d="M4 7h16M4 12h16M4 17h10"/>',
+  industry: '<path d="M3 20V10l6 4v-4l6 4V4h5v16zM7 17h1M12 17h1M17 17h1"/>',
+  builder: '<path d="M3 3h18v18H3zM3 12h4l2-3 3 6 3-6 2 3h4"/>',
+  experiments: '<path d="M9 3h6M10 3v6l-6 10a1.500 1.500 0 0 0 1.300 2h13.400a1.500 1.500 0 0 0 1.300-2L14 9V3M7 15h10"/>',
+  values: '<path d="M4 6h9M17 6h3M4 12h3M11 12h9M4 18h11M19 18h1"/><circle cx="15" cy="6" r="2"/><circle cx="9" cy="12" r="2"/><circle cx="17" cy="18" r="2"/>',
+  models: '<circle cx="12" cy="12" r="3"/><path d="M12 3v4M12 17v4M3 12h4M17 12h4M5.600 5.600l2.900 2.900M15.500 15.500l2.900 2.900M5.600 18.400l2.900-2.900M15.500 8.500l2.900-2.900"/>',
+  '3d': '<path d="M12 2.500l8.500 4.800v9.400L12 21.500l-8.500-4.800V7.300zM3.500 7.300L12 12l8.500-4.700M12 12v9.500"/>',
+  laws: '<path d="M18 4H6l6 8-6 8h12"/>', terms: '<path d="M4 4h16v16H4zM8 9h8M8 13h8M8 17h4"/>',
+  symbols: '<path d="M2 12h6M8 6v12l9-6zM17 6v12M17 12h5"/>', units: '<path d="M2 8h20v8H2zM6 8v4M10 8v3M14 8v4M18 8v3"/>',
+  compare: '<path d="M12 3v18M4 7h5M4 12h5M4 17h5M15 7h5M15 12h5M15 17h5"/>',
+  favorites: '<path d="M12 20S4 15 4 9.200A4.200 4.200 0 0 1 12 7a4.200 4.200 0 0 1 8 2.200C20 15 12 20 12 20z"/>',
+  history: '<path d="M4 12a8 8 0 1 0 2.500-5.800M4 4v4.500h4.500M12 8v4.500l3 2"/>',
+  preferences: '<circle cx="12" cy="12" r="3"/><path d="M12 2.500l1.200 3 3-.900.900 3 3 1.200-1.200 3 1.200 3-3 1.200-.900 3-3-.900-1.200 3-1.200-3-3 .900-.900-3-3-1.200 1.200-3-1.200-3 3-1.200.900-3 3 .900z"/>',
   search: '<circle cx="11" cy="11" r="6.5"/><path d="M16 16l5 5"/>',
   heart: '<path d="M12 20S4 15 4 9.2A4.2 4.2 0 0 1 12 7a4.2 4.2 0 0 1 8 2.2C20 15 12 20 12 20z"/>',
   moon: '<path d="M20 14.5A8.5 8.5 0 1 1 9.5 4a7 7 0 0 0 10.500 10.500z"/>',

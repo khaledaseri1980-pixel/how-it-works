@@ -1,4 +1,6 @@
 // تحميل المحتوى والبحث فيه. المحتوى كله ملفات JSON داخل content/.
+import { LAB, LIBRARY, MORE } from './nav.js';
+
 const cache = new Map();
 const json = path => {
   if (!cache.has(path)) cache.set(path, fetch(new URL('../content/' + path, import.meta.url)).then(r => {
@@ -16,22 +18,44 @@ export async function init() {
 }
 export const topicMeta = id => topics.find(t => t.id === id);
 export const section = id => sections.find(s => s.id === id);
+/** مواضيع القسم المنشورة، ومعها ما ينتمي إليه من أقسام أخرى عبر also. */
+export const topicsIn = s => topics.filter(t => t.section === s || t.also?.includes(s.id));
 export const loadTopic = id => json(`topics/${id}.json`);
 export const loadCircuits = () => json('circuits.json');
+export const loadExperiments = () => json('experiments.json');
+export const loadCompare = () => json('compare.json');
+export const loadModels3d = () => json('models3d.json');
+export const loadLibrary = kind => json(`library/${kind}.json`);
+
+const places = [...LAB.map(x => ({ ...x, where: 'المختبر' })), ...LIBRARY.map(x => ({ ...x, where: 'المكتبة' })), ...MORE.map(x => ({ ...x, where: 'المزيد' }))];
+let entries = [];
+/** يضيف محتوى المكتبة إلى البحث العام. */
+export async function loadLibraryIndex() {
+  const all = await Promise.all(LIBRARY.map(async k => (await loadLibrary(k.id)).items.map((x, i) => ({ title: x.name, en: x.en, href: `#library-${k.id}-${i}`, where: k.title }))));
+  entries = all.flat();
+}
 
 /** توحيد الكتابة: «المقاومه» و«مقاومات» تطابقان «المقاومة». */
 export const norm = s => s.toLowerCase().normalize('NFKD').replace(/[\u064B-\u065F\u0670\u0640\u0653-\u0655]/g, '')
   .replace(/[أإآ]/g, 'ا').replace(/ة/g, 'ه').replace(/ى/g, 'ي').replace(/[ؤ]/g, 'و').replace(/ئ/g, 'ي')
   .split(/[^\p{L}\p{N}]+/u).filter(Boolean).map(w => w.length > 4 ? w.replace(/^ال/, '').replace(/(?<=..)(ات|ه)$/, '') : w).join(' ');
 
-export function search(q) {
+/** يعيد دالة تختبر هل يحوي النص كل كلمات البحث. */
+export function matcher(q) {
   const words = norm(q).split(' ').filter(Boolean);
-  if (!words.length) return [];
+  return Object.assign(text => { const t = norm(text); return words.every(w => t.includes(w)); }, { empty: !words.length });
+}
+
+export function search(q) {
+  const hit = matcher(q);
+  if (hit.empty) return [];
   const out = [];
   for (const s of sections) for (const t of s.topics) {
-    const title = norm(`${t.title} ${t.en || ''}`), all = `${title} ${norm(`${t.kw || ''} ${t.desc || ''} ${s.title}`)}`;
-    if (!words.every(w => all.includes(w))) continue;
-    out.push({ ...t, section: s, rank: (words.every(w => title.includes(w)) ? 2 : 0) + (t.added ? 1 : 0) });
+    if (!hit(`${t.title} ${t.en || ''} ${t.kw || ''} ${t.desc || ''} ${s.title}`)) continue;
+    out.push({ title: t.title, href: t.added ? `#topic-${t.id}` : `#section-${s.id}`, where: t.added ? s.title : `${s.title}، قيد الإعداد`, soon: !t.added,
+      rank: (t.added ? 4 : 0) + (hit(`${t.title} ${t.en || ''}`) ? 2 : 0) });
   }
+  for (const x of places) if (hit(`${x.title} ${x.kw}`)) out.push({ ...x, rank: 5 });
+  for (const x of entries) if (hit(`${x.title} ${x.en || ''}`)) out.push({ ...x, rank: 3 });
   return out.sort((a, b) => b.rank - a.rank);
 }

@@ -1,6 +1,7 @@
 // يرسم الدائرة SVG، ويحرّك نقاط التيار بالقيم التي حسبها المحرّك، ويمرّر ضغطات المستخدم.
 import { Circuit } from './solver.js';
 import { SYMBOLS } from './symbols.js';
+import { scope } from './scope.js';
 import { $, $$, esc, fmt, loop, make, reduced, rich, slider } from '../ui.js';
 
 const U = 40, PAD = 46;
@@ -25,19 +26,21 @@ const VALUE = {
 };
 
 export class CircuitView {
-  constructor(def, { onSelect, isStatic } = {}) {
+  constructor(def, { onSelect, external, box } = {}) {
     this.def = def;
     this.c = new Circuit(def);
     this.onSelect = onSelect;
     const xs = this.c.parts.flatMap(p => [p.p[0], p.p[2]]), ys = this.c.parts.flatMap(p => [p.p[1], p.p[3]]);
-    const x = Math.min(...xs) * U - PAD, y = Math.min(...ys) * U - PAD;
-    const w = Math.max(...xs) * U + PAD + 34 - x, h = Math.max(...ys) * U + PAD - y;
+    // external: من أنشأ الدائرة يستدعي frame بنفسه. box: مساحة رسم ثابتة للمختبر.
+    const x = box ? box[0] : Math.min(...xs) * U - PAD, y = box ? box[1] : Math.min(...ys) * U - PAD;
+    const w = box ? box[2] : Math.max(...xs) * U + PAD + 34 - x, h = box ? box[3] : Math.max(...ys) * U + PAD - y;
     this.el = make(`<svg class="circuit" viewBox="${x} ${y} ${w} ${h}" role="group" aria-label="${esc(def.title)}" style="--ar:${w / h};--w:${w}px"></svg>`);
+    this.still = reduced();
     this.draw();
     this.bind();
     this.c.run(Math.min(0.05, this.c.dt * 40));
     this.paint(0);
-    if (!isStatic) loop(this.el, dt => this.frame(dt));
+    if (!external) loop(this.el, dt => this.frame(dt));
   }
 
   draw() {
@@ -124,7 +127,7 @@ export class CircuitView {
     for (const f of this.flows) {
       const r = Math.abs(f.e.i) / ref, on = r > 0.004;
       if (f.on !== on) { f.el.classList.toggle('on', on); f.on = on; }
-      if (on && !reduced) {
+      if (on && !this.still) {
         f.off = (f.off - Math.sign(f.e.i) * Math.min(150, 45 * r) * dt) % 20;
         f.el.style.strokeDashoffset = f.off.toFixed(1);
       }
@@ -142,7 +145,7 @@ export class CircuitView {
 }
 
 /** لوحة كاملة: الدائرة + منزلقات + قراءة العنصر المحدد + راسم إشارة عند الحاجة. */
-export function circuitPanel(def) {
+export function circuitPanel(def, { onFrame } = {}) {
   const el = make(`<div class="cpanel"><div class="sheet"></div><div class="cside"><h3>${esc(def.title)}</h3><p>${rich(def.desc)}</p>
     <div class="ctrls"></div><div class="readout" aria-live="off"></div><p class="short" role="status" hidden>قصر في الدائرة: التيار لا يحدّه إلا المقاومة الداخلية للمصدر.</p>
     <button class="btn quiet reset" type="button">إعادة ضبط الدائرة</button></div></div>`);
@@ -161,7 +164,9 @@ export function circuitPanel(def) {
   const start = () => {
     view = new CircuitView(def, { onSelect: show });
     let k = 0;
-    view.onFrame = c => { if (k++ % 6) return; update(); const s = c.shorted(); if (short.hidden === s) short.hidden = !s; };
+    view.onFrame = c => { if (k++ % 6) return; update(); const s = c.shorted(); if (short.hidden === s) short.hidden = !s; onFrame?.(c); };
+    if (def.scope) { const sc = scope(def.scope, view.c); view.onStep = sc.push; const old = view.onFrame; view.onFrame = c => { old(c); sc.draw(); }; sheet.replaceChildren(view.el, sc.el); }
+    else
     sheet.replaceChildren(view.el);
     if (def.speed) sheet.append(make(`<span class="tag">الزمن مبطّأ ${Math.round(1 / def.speed)} مرة</span>`));
     $('.ctrls', el).replaceChildren(...(def.controls || []).map(k => slider({ ...k, value: view.c.part(k.part)[k.key] }, v => { view.c.part(k.part)[k.key] = v; })));

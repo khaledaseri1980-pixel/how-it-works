@@ -6,17 +6,21 @@ const REG = {
   ohm: () => import('./ohm.js'),
   relay: () => import('./relay.js'),
   motor: () => import('./motor.js'),
+  meter: () => import('./meter.js'),
+  tank: () => import('./tank.js'),
+  circuit: () => import('./circuit.js'),
 };
 
-export async function visual(name, { isStatic } = {}) {
+export async function visual(ref, { isStatic } = {}) {
+  const [name, arg] = ref.split(':');
   if (!REG[name]) throw new Error('رسم غير معروف: ' + name);
-  const v = (await REG[name]()).default();
+  const v = await (await REG[name]()).default(arg);
   v.highlight = key => {
     v.el.classList.toggle('focus', !!key);
     $$('[data-part]', v.el).forEach(g => g.classList.toggle('hl', g.dataset.part.split(' ').includes(key)));
   };
   v.frame(0);
-  if (!isStatic) { v.ctl = loop(v.el, v.frame); v.ctl.paused = reduced; }
+  if (!isStatic) { v.ctl = loop(v.el, v.frame); v.ctl.paused = reduced(); }
   return v;
 }
 
@@ -28,7 +32,7 @@ export function visualPanel(v, steps) {
   $('.sheet', el).prepend(v.el);
   $('.ctrls', el).append(...v.controls);
   const play = $('.play', el);
-  const paint = () => { play.innerHTML = icon(v.ctl.paused ? 'play' : 'pause'); play.setAttribute('aria-label', v.ctl.paused ? 'تشغيل الحركة' : 'إيقاف الحركة'); };
+  const paint = () => { play.innerHTML = icon(v.ctl.paused ? 'play' : 'pause') + (v.ctl.paused ? 'تشغيل الحركة' : 'إيقاف الحركة'); };
   play.addEventListener('click', () => { v.ctl.paused = !v.ctl.paused; paint(); });
   // مع إيقاف الحركة تبقى المنزلقات تعمل
   $('.ctrls', el).addEventListener('input', () => { if (v.ctl.paused) v.frame(0); });
