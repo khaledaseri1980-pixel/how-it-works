@@ -3,6 +3,7 @@ import { loadCircuits, loadTopic, topicMeta, topics } from '../content.js';
 import { store } from '../store.js';
 import { visual, visualPanel } from '../visuals/index.js';
 import { circuitPanel } from '../engine/view.js';
+import { narrow, tabbed } from './topic-tabs.js';
 import { crumbs, favButton, topicCard } from './parts.js';
 
 export default async function (id) {
@@ -40,6 +41,10 @@ export default async function (id) {
   }));
   $('.steps', el).addEventListener('click', clear);
   $('.circs', el)?.append(...d.circuits.map(c => circuitPanel(lib[c])));
+  // تدوير الجهاز أو تغيير عرض النافذة ينقل الصفحة بين الترتيبين
+  const turn = () => { narrow.removeEventListener('change', turn); if (el.isConnected) dispatchEvent(new HashChangeEvent('hashchange')); };
+  narrow.addEventListener('change', turn);
+  if (narrow.matches) { tabbed(el, related); return { el, title: t.title }; }
   $('[data-sec=related] .cards', el)?.append(...related.map(topicCard));
   return { el, title: t.title, after: () => spy(el) };
 }

@@ -25,7 +25,7 @@ const FILES = {
  "content/topics/switches-sensors.json": "0037701a34",
  "content/topics/tank-level.json": "68e7218a95",
  "content/topics/transistor.json": "c28d40b492",
- "css/app.css": "b43ea4262b",
+ "css/app.css": "e3360d9ae8",
  "css/figures.css": "f6f070674c",
  "css/fonts.css": "a8f01111c5",
  "fonts/alexandria-arabic-500.woff2": "376f66859e",
@@ -69,11 +69,12 @@ const FILES = {
  "js/pages/parts.js": "a748ffbf89",
  "js/pages/preferences.js": "2aef93e405",
  "js/pages/section.js": "50b788a18d",
- "js/pages/topic.js": "46662a61fc",
+ "js/pages/topic-tabs.js": "dfd1f0b0cb",
+ "js/pages/topic.js": "dc8ae8e02b",
  "js/pwa.js": "b3ba254115",
  "js/site.js": "2289514dc8",
  "js/store.js": "ef54f5b4cc",
- "js/ui.js": "12593f5160",
+ "js/ui.js": "c8358e85e9",
  "js/visuals/breaker.js": "7b2236436f",
  "js/visuals/capacitor.js": "69ac079442",
  "js/visuals/circuit.js": "eb51a57d12",
@@ -92,7 +93,7 @@ const FILES = {
  "manifest.json": "d6c9b939cb",
  "vendor/three.module.min.js": "3e690ac7d1"
 };
-const VERSION = 'fe38551da2';
+const VERSION = 'cc48aafe3f';
 const PREFIX = 'hiw-', CACHE = PREFIX + VERSION, META = '__files';
 const at = path => new URL(path, self.registration.scope).href;
 

@@ -70,7 +70,7 @@ export function loop(el, frame) {
   const ctl = { paused: false, stop: () => { io.disconnect(); cancelAnimationFrame(raf); } };
   const tick = now => {
     if (el.isConnected) attached = true; else if (attached) return ctl.stop();
-    const dt = Math.min(0.05, (now - last) / 1000); last = now;
+    const dt = Math.max(0, Math.min(0.05, (now - last) / 1000)); last = now;
     if (!ctl.paused) frame(dt);
     raf = seen ? requestAnimationFrame(tick) : 0;
   };
