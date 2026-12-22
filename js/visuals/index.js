@@ -1,0 +1,52 @@
+// سجل الرسوم المتحركة. لإضافة رسم: أنشئ ملفًا يصدّر دالة ترجع {el, controls, set, frame} ثم سجّله هنا.
+// كل رسم مبني على معادلاته، وعناصره تحمل data-part ليُبرزها شرح الخطوات والأجزاء.
+import { $, $$, esc, icon, loop, make, reduced, rich } from '../ui.js';
+
+const REG = {
+  ohm: () => import('./ohm.js'),
+  relay: () => import('./relay.js'),
+  motor: () => import('./motor.js'),
+};
+
+export async function visual(name, { isStatic } = {}) {
+  if (!REG[name]) throw new Error('رسم غير معروف: ' + name);
+  const v = (await REG[name]()).default();
+  v.highlight = key => {
+    v.el.classList.toggle('focus', !!key);
+    $$('[data-part]', v.el).forEach(g => g.classList.toggle('hl', g.dataset.part.split(' ').includes(key)));
+  };
+  v.frame(0);
+  if (!isStatic) { v.ctl = loop(v.el, v.frame); v.ctl.paused = reduced; }
+  return v;
+}
+
+/** بطاقة الرسم الرئيسية: الشكل، التحكم، والخطوات. */
+export function visualPanel(v, steps) {
+  const el = make(`<div class="vpanel"><div class="sheet"><button class="btn icon play" type="button"></button></div><div class="ctrls"></div>
+    ${steps ? `<div class="steps"><ol>${steps.map((s, i) => `<li><button type="button" aria-label="الخطوة ${i + 1}: ${esc(s.t)}">${i + 1}</button></li>`).join('')}</ol>
+    <div class="step" aria-live="polite"><h3></h3><p></p></div><div class="nav"><button class="btn quiet prev" type="button">السابق</button><button class="btn next" type="button">الخطوة التالية</button></div></div>` : ''}</div>`);
+  $('.sheet', el).prepend(v.el);
+  $('.ctrls', el).append(...v.controls);
+  const play = $('.play', el);
+  const paint = () => { play.innerHTML = icon(v.ctl.paused ? 'play' : 'pause'); play.setAttribute('aria-label', v.ctl.paused ? 'تشغيل الحركة' : 'إيقاف الحركة'); };
+  play.addEventListener('click', () => { v.ctl.paused = !v.ctl.paused; paint(); });
+  // مع إيقاف الحركة تبقى المنزلقات تعمل
+  $('.ctrls', el).addEventListener('input', () => { if (v.ctl.paused) v.frame(0); });
+  $('.ctrls', el).addEventListener('click', () => { if (v.ctl.paused) v.frame(0); });
+  paint();
+  if (steps) {
+    let i = 0;
+    const lis = $$('.steps li', el), prev = $('.prev', el), next = $('.next', el);
+    const go = (n, apply = true) => {
+      i = n; const s = steps[i];
+      $('.step h3', el).textContent = s.t; $('.step p', el).innerHTML = rich(s.d);
+      lis.forEach((li, k) => { li.className = k < i ? 'past' : k === i ? 'now' : ''; });
+      prev.disabled = !i; next.disabled = i === steps.length - 1;
+      if (apply) { v.highlight(s.hl); if (s.set) v.set(s.set); if (v.ctl.paused) v.frame(0); }
+    };
+    lis.forEach((li, k) => $('button', li).addEventListener('click', () => go(k)));
+    prev.addEventListener('click', () => go(i - 1)); next.addEventListener('click', () => go(i + 1));
+    go(0, false);
+  }
+  return el;
+}

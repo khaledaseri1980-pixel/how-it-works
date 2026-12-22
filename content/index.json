@@ -1,0 +1,20 @@
+{"sections":[
+{"id":"basics","title":"أساسيات الكهرباء","desc":"القوانين التي تفسّر كل ما بعدها","topics":[
+ {"id":"ohms-law","title":"الجهد والتيار والمقاومة وقانون أوم","en":"Ohm's Law","desc":"لماذا يتضاعف التيار حين تضاعف الجهد؟","kw":"فولت أمبير أوم إلكترون موصل resistance voltage current","visual":"ohm","mins":8,"level":"مبتدئ","added":"2026-12-20","featured":true},
+ {"title":"القدرة والطاقة الكهربائية","en":"Power & Energy","kw":"واط كيلوواط ساعة"},
+ {"title":"التيار المتردد والمستمر","en":"AC / DC","kw":"موجة RMS"},
+ {"title":"التردد ومعامل القدرة","en":"Power Factor","kw":"هرتز cos phi"},
+ {"title":"قوانين كيرشوف","en":"Kirchhoff's Laws","kw":"KVL KCL"}]},
+{"id":"components","title":"المكونات الكهربائية والإلكترونية","desc":"كل قطعة: من داخلها، وما تفعله في الدائرة","topics":[
+ {"id":"relay","title":"الريليه","en":"Relay","desc":"تيار صغير يحرّك تماسًا يقود تيارًا كبيرًا، دون اتصال كهربائي بينهما.","kw":"مرحل ملف تماس NO NC COM كهرومغناطيس مفتاح","visual":"relay","mins":9,"level":"مبتدئ","added":"2026-12-21","featured":true},
+ {"title":"المقاومات","en":"Resistors"},{"title":"المكثفات","en":"Capacitors","kw":"سعة شحن"},{"title":"الملفات","en":"Inductors","kw":"حث"},{"title":"الدايود","en":"Diode","kw":"LED زينر"},{"title":"الترانزستور","en":"Transistor","kw":"BJT MOSFET"},{"title":"الكونتاكتور","en":"Contactor","kw":"ملامس"},{"title":"القواطع والفيوزات","en":"Breakers & Fuses","kw":"MCB RCD حماية"},{"title":"المفاتيح والحساسات","en":"Switches & Sensors"}]},
+{"id":"circuits","title":"الدوائر الكهربائية","desc":"كيف تتعاون المكونات حين تتصل","topics":[
+ {"title":"دوائر التوالي والتوازي","en":"Series & Parallel"},{"title":"دوائر التقويم والتحويل","en":"Rectifiers","kw":"جسر دايود"},{"title":"دوائر الحماية","en":"Protection"},{"title":"دوائر التوقيت","en":"Timing","kw":"تايمر"},{"title":"دوائر تشغيل المحركات","en":"Motor Starters","kw":"ستار دلتا"},{"title":"دوائر التحكم","en":"Control Circuits"}]},
+{"id":"devices","title":"الأجهزة الكهربائية","desc":"افتح الجهاز وانظر ماذا يدور فيه","topics":[
+ {"id":"induction-motor","title":"المحرك الحثّي ثلاثي الطور","en":"Induction Motor","desc":"ثلاثة تيارات ثابتة المكان تصنع مجالًا يدور ويجرّ العضو الدوار خلفه.","kw":"موتور محرك كهربائي انزلاق مجال دوار عضو ثابت ثلاثي الأوجه فاز motor slip stator rotor","visual":"motor","mins":12,"level":"متوسط","added":"2026-12-22","featured":true},
+ {"title":"المولدات","en":"Generators"},{"title":"المحولات","en":"Transformers"},{"title":"المكيفات والثلاجات","en":"AC & Refrigeration","kw":"تبريد ضاغط تكييف"},{"title":"الشواحن ومزودات الطاقة","en":"Chargers & SMPS"}]},
+{"id":"control","title":"أنظمة التحكم","desc":"من ضاغط يدوي إلى متحكم مبرمج","topics":[
+ {"title":"دائرة Start وStop والإمساك الذاتي","en":"Start / Stop"},{"title":"التحكم اليدوي والآلي","en":"Manual & Auto"},{"title":"المؤقتات الزمنية","en":"Timers"},{"title":"التحكم بالريليهات","en":"Relay Logic"},{"title":"الحساسات وأنظمة الاستشعار","en":"Sensing"},{"title":"أنظمة PLC","en":"PLC"}]},
+{"id":"measure","title":"أجهزة القياس والاختبار","desc":"ماذا يقيس الجهاز، ومتى تثق بقراءته","topics":[
+ {"title":"الملتيميتر","en":"Multimeter","kw":"افوميتر أفوميتر قياس"},{"title":"الكلامب ميتر","en":"Clamp Meter"},{"title":"راسم الإشارة","en":"Oscilloscope","kw":"اوسيلوسكوب"},{"title":"فاحص العازلية","en":"Insulation Tester","kw":"ميجر megger"},{"title":"قراءة القياسات وفهم نتائجها","en":"Reading Results"}]}
+]}
