@@ -139,4 +139,7 @@ export const REAL_AT = {
   '#topic-electric-making': ['m-weld', 'ورشة لحام بشاشة واقية'],
   '#topic-ships-aircraft': ['m-plane', 'طائرة تنزل منها مروحة الطوارئ'],
   '#topic-electric-field': ['m-field', 'بالون مشحون وشعر وقصاصات'],
+  '#topic-magnetic-materials': ['m-core', 'قلب محول مصمت وآخر من شرائح'],
+  '#topic-smart-grid': ['m-city', 'حي يوزع استهلاكه على اليوم'],
+  '#topic-signals': ['m-prism', 'مكبر صوت وأعمدة ترددات'],
 };

@@ -2056,7 +2056,8 @@
 "group": "الإضاءة والطاقة",
 "topics": [
 "power-energy",
-"contactor"
+"contactor",
+"smart-grid"
 ],
 "desc": "في الشاحن المنزلي مفتاح ذكي وحماية. أما التحويل إلى مستمر فداخل السيارة.",
 "parts": {
@@ -4677,7 +4678,8 @@
 "travel-voltage",
 "substation",
 "load-design",
-"transformer-testing"
+"transformer-testing",
+"magnetic-materials"
 ],
 "desc": "محوّل صغير أحادي الطور بقلب E وI.",
 "parts": {
@@ -5439,7 +5441,8 @@
 "group": "أجهزة القياس",
 "topics": [
 "oscilloscope",
-"adc-dac"
+"adc-dac",
+"signals"
 ],
 "desc": "راسم رقمي بقناتين مع مجس.",
 "parts": {
