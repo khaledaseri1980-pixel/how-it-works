@@ -31,18 +31,30 @@ function bulb(s = 1) {
 const cell = () => one(cyl(0.36, 2.0, 'ink', [-0.25, 0, 0], 'x'), cyl(0.365, 0.62, 'orange', [1.02, 0, 0], 'x'), cyl(0.36, 0.04, 'steel', [1.35, 0, 0], 'x'), cyl(0.13, 0.14, 'steel', [1.43, 0, 0], 'x'), cyl(0.3, 0.05, 'steel', [-1.27, 0, 0], 'x'));
 
 const ON = ['on', 'المفتاح', [['', 'أطفئ'], ['1', 'شغّل']]];
-/** دائرة حقيقية على طاولة. kind: sw بمفتاح، volts بمصدر يُضبط جهده ومقاومة تُختار. */
+/** مواد الفجوة: الاسم، وهل توصل، والجملة. */
+const GAP = { open: ['لا شيء', 0, 'الهواء عازل: الطريق مقطوع عند الفجوة.'], copper: ['نحاس', 1, 'النحاس موصل ممتاز، فاكتمل الطريق وأضاءت اللمبة.'], spoon: ['ملعقة معدن', 1, 'الملعقة معدن، والمعادن موصلة. لذلك لا تقرّب معدنًا من المقبس أبدًا.'], wood: ['خشب جاف', 0, 'الخشب الجاف عازل. إذا ابتل صار يمرر شيئًا من التيار.'], plastic: ['بلاستيك', 0, 'البلاستيك عازل، ولذلك تُغلّف به الأسلاك.'] };
+const SRC = { none: 'الطريق كامل، لكن لا شيء يدفع، فلا تيار.', batt: 'البطارية تدفع دفعًا صغيرًا: 1.5V. فالضوء ضعيف.', wall: 'المقبس يدفع بقوة كبيرة: 230V. لمبته غير لمبة البطارية. والسلكان في الواقع داخل كابل واحد مغلف، ولا تلمسهما.' };
+/** مشهدان في مجسم واحد: الدائرة، ومعها القطعة من قرب. s.in يختار بينهما. */
+function pair(A, B, label, opts) {
+  const g = new T.Group(), sub = s => ({ in: s.in === '2' ? '1' : '' }); g.add(A.g, B.g);
+  const o = { pair: true, g, view: A.view, c: A.c, R: A.R, ctl: [...A.ctl, ['in', label, opts]], init: { ...A.init, in: '' }, views: s => (s.in ? B : A).view,
+    set(s) { const X = s.in ? B : A; A.g.visible = !s.in; B.g.visible = !!s.in; o.c = X.c; o.R = X.R; A.set(s); B.set(sub(s)); }, tick: dt => (A.g.visible ? A : B).tick(dt), labels: s => s.in ? B.labels(sub(s)) : A.labels(s), say: s => s.in ? B.say(sub(s)) : A.say(s) };
+  return o;
+}
+/** دائرة حقيقية على طاولة. kind: sw بمفتاح، volts بمصدر يُضبط جهده ومقاومة تُختار، gap بفجوة توضع فيها مادة، src بمصدر يتغير. */
 function table(kind) {
   const g = new T.Group(), lamp = put(bulb(0.95), [2.3, 0.42, -0.9]), two = kind === 'volts', y = 0.2;
   g.add(box(8, 0.22, 5, mat(0xc89b66), [0, -0.12, 0]), ...many(4, i => box(8, 0.012, 0.02, 'brown', [0, 0, -1.8 + i * 1.2])));
   const c1 = put(cell(), [-1.6, 0.5, 1.2]), knob = one(cyl(0.2, 0.14, 'ink', [0, 0, 0], 'z'), box(0.05, 0.18, 0.04, 'orange', [0, 0.1, 0.08])); knob.position.set(-0.55, 0.72, 1.98);
   if (two) g.add(box(3, 1.3, 1.5, 'grey', [-1.5, 0.66, 1.2]), box(1.35, 0.6, 0.04, 'ink', [-1.95, 0.78, 1.97]), box(1.15, 0.42, 0.04, 'green', [-1.95, 0.78, 1.98]), knob); else g.add(c1);
-  if (!two) g.add(box(3, 0.2, 1, 'black', [-1.6, 0.1, 1.2]));
-  const xR = 0.02; g.add(box(0.08, 0.7, 0.6, 'steel', [xR, 0.45, 1.2]), box(0.08, 0.7, 0.6, 'steel', [-3.05, 0.45, 1.2]));
+  const gap = kind === 'gap', src = kind === 'src', H = [-1.42, 0.36, -1.5], MAT = gap ? { copper: cyl(0.09, 1.5, 'copper', H, 'x'), spoon: one(cyl(0.05, 1.2, 'steel', [-1.62, 0.38, -1.5], 'x'), ball(0.24, 'steel', [-0.9, 0.36, -1.5])), wood: box(1.5, 0.16, 0.24, 'brown', H), plastic: box(1.5, 0.14, 0.3, 'red', H) } : {}; if (gap) { MAT.spoon.children[1].scale.set(1.3, 0.35, 0.8); g.add(...Object.values(MAT)); }
+  const wallOut = src ? one(box(2.5, 2.5, 0.2, mat(0xe9dfcc), [-1.5, 1.25, 0.55]), box(1.5, 1.5, 0.1, 'white', [-1.5, 1.3, 0.7]), box(0.75, 0.75, 0.3, 'white', [-1.5, 1.3, 0.9]), run([[-1.5, 1, 1.02], [-1.5, 0.25, 1.5], [-3.05, 0.2, 1.2]], 0.075, 'ink'), run([[-1.4, 1, 1.02], [-1.4, 0.25, 1.5], [0.02, 0.2, 1.2]], 0.075, 'red')) : null; if (wallOut) g.add(wallOut);
+  const xR = 0.02, hold = one(box(0.08, 0.7, 0.6, 'steel', [xR, 0.45, 1.2]), box(0.08, 0.7, 0.6, 'steel', [-3.05, 0.45, 1.2])); if (!two) hold.add(box(3, 0.2, 1, 'black', [-1.6, 0.1, 1.2])); g.add(hold);
   g.add(cyl(0.55, 0.3, 'black', [2.3, 0.16, -0.9]), cyl(0.38, 0.2, 'gold', [2.3, 0.38, -0.9]), lamp);
   // المفتاح السكيني على اليسار الخلفي
   const base = box(2, 0.14, 0.8, 'cream', [-1.4, 0.08, -1.5]), arm = new T.Group(); arm.add(box(1.5, 0.07, 0.2, 'copper', [0.72, 0, 0]), box(0.45, 0.16, 0.26, 'red', [1.35, 0.08, 0])); arm.position.set(-2.1, 0.36, -1.5);
   g.add(base, box(0.2, 0.36, 0.36, 'copper', [-2.1, 0.26, -1.5]), box(0.2, 0.2, 0.36, 'copper', [-0.75, 0.22, -1.5]), arm);
+  if (gap) arm.visible = false;
   const pL = [[-3.05, y, 1.2], [-3.4, y, 0.6], [-3.4, y, -1.5], [-2.2, y, -1.5]], pM = [[-0.7, y, -1.5], [1.2, y, -1.5], [1.8, y, -1]], pR = [[2.8, y, -0.8], [3.4, y, -0.4], [3.4, y, 0.9], [xR, y, 1.2]];
   g.add(run(pL, 0.075, 'ink'), run(pM, 0.075, 'ink'));
   g.add(run(pR, 0.075, 'red'));
@@ -51,11 +63,11 @@ function table(kind) {
   let live = 0; const amp = s => s.v / s.r;
   return {
     g, view: [0.35, 0.72], c: [0, 0.3, 0], R: 4.5,
-    ctl: two ? [['v', 'جهد المصدر', ['0', '3', '6', '9', '12'].map(v => [v, v + 'V'])], ['r', 'مقاومة اللمبة', [['12', 'كبيرة 12Ω'], ['6', 'متوسطة 6Ω'], ['3', 'صغيرة 3Ω']]]] : [ON], init: two ? { v: '6', r: '6' } : { on: '' },
-    set(s) { live = two ? amp(s) : s.on ? 1.4 : 0; const closed = two || s.on; knob.rotation.z = 2.3 - s.v / 12 * 4.6; arm.rotation.z = closed ? 0 : 0.62; f.visible = live > 0; lamp.light(two ? live * 0.38 : live * 0.65); },
+    ctl: two ? [['v', 'جهد المصدر', ['0', '3', '6', '9', '12'].map(v => [v, v + 'V'])], ['r', 'مقاومة اللمبة', [['12', 'كبيرة 12Ω'], ['6', 'متوسطة 6Ω'], ['3', 'صغيرة 3Ω']]]] : gap ? [['x', 'ضع في الفجوة', Object.entries(GAP).map(([k, [n]]) => [k, n])]] : src ? [['x', 'المصدر', [['none', 'بلا مصدر'], ['batt', 'بطارية'], ['wall', 'مقبس']]]] : [ON], init: gap ? { x: 'copper' } : src ? { x: 'batt' } : two ? { v: '6', r: '6' } : { on: '' },
+    set(s) { live = two ? amp(s) : gap ? (GAP[s.x][1] ? 1.4 : 0) : src ? { none: 0, batt: 0.7, wall: 2 }[s.x] : s.on ? 1.4 : 0; const closed = two || gap || src || s.on; for (const k in MAT) MAT[k].visible = k === s.x; if (src) { c1.visible = s.x === 'batt'; hold.visible = s.x !== 'wall'; wallOut.visible = !hold.visible; } knob.rotation.z = 2.3 - s.v / 12 * 4.6; arm.rotation.z = closed ? 0 : 0.62; f.visible = live > 0; lamp.light(two ? live * 0.38 : live * 0.65); },
     tick: dt => { if (live) f.step(dt * 0.055 * live); return live > 0; },
-    labels: s => [two ? [`المصدر ${s.v} V`, [-1.5, 1.6, 1.2]] : ['بطارية', [-1.6, 0.95, 1.2]], ['مفتاح', [-1.4, 1.25, -1.5]], ['لمبة', [2.3, 2.6, -0.9]], [two ? `${+amp(s).toFixed(2)} A` : 'سلك', [3.4, 0.4, 0.4]]],
-    say: s => two ? (live ? `التيار = ${s.v} ÷ ${s.r} = ${+amp(s).toFixed(2)} أمبير. ${live < 0.6 ? 'تيار قليل، فالضوء خافت.' : live < 2 ? 'زد الجهد أو قلل المقاومة يقوَ الضوء.' : 'تيار كبير، فالضوء قوي.'}` : 'الجهد صفر: لا دفع، فلا تيار ولا ضوء.') : s.on ? 'اكتمل الطريق: من + إلى اللمبة، ثم المفتاح، ثم −.' : 'ذراع المفتاح مرفوعة: الطريق مقطوع عندها.',
+    labels: s => [two ? [`المصدر ${s.v} V`, [-1.5, 1.6, 1.2]] : src && s.x === 'wall' ? ['المقبس', [-1.5, 2.7, 0.7]] : src && s.x === 'none' ? ['مكان المصدر', [-1.6, 0.75, 1.2]] : ['بطارية', [-1.6, 0.95, 1.2]], gap ? [`الفجوة: ${GAP[s.x][0]}`, [-1.4, 1.1, -1.5]] : ['مفتاح', [-1.4, 1.25, -1.5]], ['لمبة', [2.3, 2.6, -0.9]], [two ? `${+amp(s).toFixed(2)} A` : 'سلك', [3.4, 0.4, 0.4]]],
+    say: s => gap ? GAP[s.x][2] : src ? SRC[s.x] : two ? (live ? `التيار = ${s.v} ÷ ${s.r} = ${+amp(s).toFixed(2)} أمبير. ${live < 0.6 ? 'تيار قليل، فالضوء خافت.' : live < 2 ? 'زد الجهد أو قلل المقاومة يقوَ الضوء.' : 'تيار كبير، فالضوء قوي.'}` : 'الجهد صفر: لا دفع، فلا تيار ولا ضوء.') : s.on ? 'اكتمل الطريق: من + إلى اللمبة، ثم المفتاح، ثم −.' : 'ذراع المفتاح مرفوعة: الطريق مقطوع عندها.',
   };
 }
 /** تكبير تخيلي: إلكترونات داخل سلك النحاس. */
@@ -130,26 +142,28 @@ function room(kind) {
   const g = new T.Group(), isL = kind === 'lamp', W = mat(0xeadfca), back = box(10, 6, 0.16, W, [0, 0, 0]), ceil = box(10, 0.16, 4.5, mat(0xf4efe4), [0, 3.08, 2.17]), z = -0.18, r = 0.055;
   g.add(box(10, 0.16, 4.5, mat(0xb98f62), [0, -3.08, 2.17]), back); if (isL) g.add(ceil);
   g.add(one(box(1.5, 1.9, 0.25, 'white', [-3.6, 0.9, 0.15]), ...many(4, i => box(0.24, 0.5, 0.12, i ? 'dark' : 'red', [-4.05 + i * 0.3, 1.1, 0.32]))));
-  let L, N, E, f, lamp, key, p, live = false;
+  let f, f2, bad, lamp, key, p, off, body, good, live = false;
   if (isL) {
     const sx = 2.9, sy = -0.5, top = 2.75, cz = 2.2, cy = 3.2; lamp = bulb(0.95); lamp.rotation.x = Math.PI; lamp.position.set(0.4, 2.1, cz); key = box(0.34, 0.6, 0.1, 'white', [sx, sy, 0.2]);
     const l1 = [[-3.6, 1.4, z], [-3.6, top, z], [sx - 0.12, top, z], [sx - 0.12, sy + 0.2, z]], l2 = [[sx + 0.12, sy + 0.2, z], [sx + 0.12, cy, z], [sx + 0.12, cy, cz], [0.52, cy, cz], [0.52, 2.2, cz]], n = [[-3.9, 1.4, z], [-3.9, cy, z], [-3.9, cy, cz], [0.28, cy, cz], [0.28, 2.2, cz]];
-    N = n; g.add(run(l1, r, 'brown'), run(l2, r, 'brown'), run(n, r, 'blue'), earth([[-3.3, 1.4, z], [-3.3, cy, z], [-3.3, cy, cz - 0.35], [0.4, cy, cz - 0.35], [0.4, 2.4, cz - 0.1]], r), box(0.9, 0.9, 0.1, 'white', [sx, sy, 0.12]), key, cyl(0.4, 0.12, 'white', [0.4, 2.95, cz]), cyl(0.06, 0.8, 'white', [0.4, 2.5, cz]), cyl(0.36, 0.4, 'steel', [0.4, 2.1, cz]), lamp);
+    good = one(run(l1, r, 'brown'), run(l2, r, 'brown'), run(n, r, 'blue')); bad = one(run(l1, r, 'blue'), run(l2, r, 'blue'), run(n, r, 'brown')); // الخطأ: السلكان نفساهما، لكن المفتاح في النيوترال
+    g.add(good, bad, earth([[-3.3, 1.4, z], [-3.3, cy, z], [-3.3, cy, cz - 0.35], [0.4, cy, cz - 0.35], [0.4, 2.4, cz - 0.1]], r), box(0.9, 0.9, 0.1, 'white', [sx, sy, 0.12]), key, cyl(0.4, 0.12, 'white', [0.4, 2.95, cz]), cyl(0.06, 0.8, 'white', [0.4, 2.5, cz]), cyl(0.36, 0.4, 'steel', [0.4, 2.1, cz]), lamp);
     f = flow([...l1, ...l2, [0.4, 1.2, cz], ...[...n].reverse()], 70, 0.085);
   } else {
-    const sx = 3.7, sy = -1.3, l = [[-3.4, 0.4, z], [-3.4, -2.2, z], [sx + 0.15, -2.2, z], [sx + 0.15, sy - 0.1, z]], n = [[-3.7, 0.4, z], [-3.7, -2.45, z], [sx - 0.15, -2.45, z], [sx - 0.15, sy - 0.1, z]]; L = l; N = n;
+    const sx = 3.7, sy = -1.3, l = [[-3.4, 0.4, z], [-3.4, -2.2, z], [sx + 0.15, -2.2, z], [sx + 0.15, sy - 0.1, z]], n = [[-3.7, 0.4, z], [-3.7, -2.45, z], [sx - 0.15, -2.45, z], [sx - 0.15, sy - 0.1, z]];
     const cord = [[sx, sy - 0.2, 0.55], [sx, -2.4, 0.9], [1.9, -2.6, 1.7], [1.25, -1.24, 1.95], [0.4, -1.18, 2]];
     g.add(run(l, r, 'brown'), run(n, r, 'blue'), earth([[-4, 0.4, z], [-4, -2.7, z], [sx, -2.7, z], [sx, sy + 0.15, z]], r), box(1, 1, 0.1, 'white', [sx, sy, 0.12]), box(0.1, 0.2, 0.02, 'ink', [sx, sy + 0.2, 0.18]), box(0.2, 0.1, 0.02, 'ink', [sx - 0.18, sy - 0.15, 0.18]), box(0.2, 0.1, 0.02, 'ink', [sx + 0.18, sy - 0.15, 0.18]));
-    p = one(box(0.66, 0.66, 0.3, 'white', [sx, sy, 0.36]), wire(cord, 0.06, 'white')); g.add(p);
+    p = one(box(0.66, 0.66, 0.3, 'white', [sx, sy, 0.36]), wire(cord, 0.06, 'white')); off = one(box(0.66, 0.3, 0.66, 'white', [2.5, -2.85, 1.7]), wire([[2.2, -2.85, 1.7], [1.7, -2.8, 1.8], [1.25, -1.24, 1.95], [0.4, -1.18, 2]], 0.06, 'white')); g.add(p, off);
     // طاولة وغلاية
-    const kx = -0.3, kz = 2; lamp = torus(0.42, 0.06, 'red', [kx, -0.95, kz]); g.add(box(3, 0.14, 1.8, mat(0xa97848), [kx, -1.3, kz]), ...[[-1.35, -0.8], [1.35, -0.8], [-1.35, 0.8], [1.35, 0.8]].map(([a, b]) => box(0.14, 1.7, 0.14, 'brown', [kx + a, -2.2, kz + b])), cyl(0.75, 0.16, 'black', [kx, -1.14, kz]), cyl(0.5, 1.5, glass(0xc9d8ea, 0.45), [kx, -0.32, kz], 'y', 0.66), cyl(0.5, 0.1, 'black', [kx, 0.46, kz]), wire([[kx + 0.5, 0.35, kz], [kx + 1, 0.3, kz], [kx + 1, -0.5, kz], [kx + 0.62, -0.85, kz]], 0.08, 'black'), box(0.4, 0.15, 0.24, 'steel', [kx - 0.6, 0.3, kz]), lamp);
+    const kx = -0.3, kz = 2; lamp = torus(0.42, 0.06, 'red', [kx, -0.95, kz]); g.add(box(3, 0.14, 1.8, mat(0xa97848), [kx, -1.3, kz]), ...[[-1.35, -0.8], [1.35, -0.8], [-1.35, 0.8], [1.35, 0.8]].map(([a, b]) => box(0.14, 1.7, 0.14, 'brown', [kx + a, -2.2, kz + b])), cyl(0.75, 0.16, 'black', [kx, -1.14, kz]), body = cyl(0.5, 1.5, glass(0xc9d8ea, 0.45), [kx, -0.32, kz], 'y', 0.66), cyl(0.5, 0.1, 'black', [kx, 0.46, kz]), wire([[kx + 0.5, 0.35, kz], [kx + 1, 0.3, kz], [kx + 1, -0.5, kz], [kx + 0.62, -0.85, kz]], 0.08, 'black'), box(0.4, 0.15, 0.24, 'steel', [kx - 0.6, 0.3, kz]), lamp);
     f = flow([...l, ...cord, [kx, -0.95, kz], ...[...cord].reverse(), ...[...n].reverse()], 60, 0.085);
+    f2 = flow([...l, ...cord, [kx, -0.95, kz], [kx + 0.5, 0.3, kz], ...[...cord].reverse(), [sx, -2.7, z], [-4, -2.7, z], [-4, 0.4, z]], 60, 0.1, 0xff3010); g.add(f2);
   }
   g.add(f);
-  return { g, view: [-0.35, 0.16], c: [0, 0, 1.2], R: 5.4, ctl: [isL ? ON : ['on', 'القابس', [['', 'مفصول'], ['1', 'موصول']]], ['in', 'الجدار', [['', 'كما تراه'], ['1', 'شفاف']]]], init: { on: '', in: '1' },
-    set(s) { live = !!s.on; fade(back, s.in ? 0.22 : 1); if (isL) { fade(ceil, s.in ? 0.2 : 1); lamp.light(live ? 1 : 0); key.rotation.x = live ? 0.15 : -0.15; } else { p.visible = live; glow(lamp.material, live ? 1.4 : 0, 0xff3010); } f.visible = live && !!s.in; }, tick: dt => { if (f.visible) f.step(dt * 0.035); return f.visible; },
-    labels: s => [['لوحة البيت', [-3.6, 2.1, 0.4]], ...(isL ? [['المفتاح', [2.9, -1.2, 0.3]], ['اللمبة', [0.4, 0.45, 2.2]], ...(s.in ? [['طور', [-1.4, 2.6, 0]], ['نيوترال', [-1.9, 3.3, 2.2]]] : [])] : [['المقبس', [3.7, -0.5, 0.3]], ['غلاية', [-0.3, 0.85, 2]], ...(s.in ? [['طور ونيوترال وأرضي', [-1.4, -2.05, 0]]] : [])])],
-    say: s => !s.in ? 'هكذا تبدو الغرفة: الأسلاك مخفية داخل الجدار.' : isL ? (live ? 'من اللوحة إلى المفتاح (بني)، ثم إلى اللمبة، ثم تعود من الأزرق.' : 'الطور يصل إلى المفتاح ويقف عنده. النيوترال يذهب إلى اللمبة مباشرة.') : live ? 'تخرج من البني، وتمر في الغلاية، وتعود من الأزرق. الأرضي ينتظر للطوارئ.' : 'ثلاثة أسلاك تأتي من اللوحة إلى المقبس مباشرة. فيه جهد، لكن لا تيار لأن الطريق لم يكتمل.' };
+  return { g, view: [-0.35, 0.16], c: [0, 0, 1.2], R: 5.4, ctl: [isL ? ['on', 'المفتاح', [['', 'أطفئ'], ['1', 'شغّل'], ['b', 'مكان خاطئ']]] : ['on', 'القابس', [['', 'مفصول'], ['1', 'موصول'], ['f', 'عطل في الجهاز']]], ['in', 'الجدار', [['', 'كما تراه'], ['1', 'شفاف']]]], init: { on: '', in: '1', trip: '' },
+    set(s) { live = s.on === '1'; const hit = s.on === 'f'; fade(back, s.in ? 0.22 : 1); if (isL) { fade(ceil, s.in ? 0.2 : 1); lamp.light(live ? 1 : 0); bad.visible = s.on === 'b'; good.visible = !bad.visible; key.rotation.x = live ? 0.15 : -0.15; } else { p.visible = !!s.on; off.visible = !s.on; glow(body.material, hit && !s.trip ? 0.9 : 0, 0xff3010); f2.visible = hit && !s.trip && !!s.in; glow(lamp.material, live ? 1.4 : 0, 0xff3010); } f.visible = live && !!s.in; }, tick: dt => { if (f.visible) f.step(dt * 0.035); if (f2?.visible) f2.step(dt * 0.12); return f.visible || !!f2?.visible; },
+    labels: s => [...(!s.in ? [['لوحة البيت', [-3.6, 2.1, 0.4]]] : isL ? [['القاطع', [-3.7, 1.1, 0.4]]] : [['القاطع', [-3.3, 1.95, 0.4]], ['قاطع التسرب', [-4, 0.3, 0.4]]]), ...(isL ? [['المفتاح', [2.9, -1.2, 0.3]], ['اللمبة', [0.4, 0.45, 2.2]], ...(s.in ? [[s.on === 'b' ? 'نيوترال' : 'طور', [-1.4, 2.6, 0]], [s.on === 'b' ? 'طور' : 'نيوترال', [-1.9, 3.3, 2.2]], ['إلى اللمبة', [3, 1.5, 0]], ['أرضي', [-3.3, 3.3, 0.6]]] : [])] : [['المقبس', [3.7, -0.5, 0.3]], ['غلاية', [-0.3, 0.85, 2]], ['القابس', s.on ? [3.7, -2, 0.5] : [2.5, -2.5, 1.7]], ...(s.in ? [['طور', [-2.9, -1.7, 0]], ['نيوترال', [-1.7, -2.3, 0]], ['أرضي', [-2.9, -2.9, 0]]] : [])])],
+    say: s => s.on === 'b' ? 'خطأ! المفتاح في سلك النيوترال: اللمبة مطفأة، لكن 230V ما زالت واصلة إليها.' : s.on === 'f' ? (s.trip ? 'فصلت الحماية في لحظة، فلم يبق على جسم الغلاية جهد. لا تُعد التشغيل قبل إصلاحها.' : 'عطل! لمس الطور جسم الغلاية، فاندفع التيار في الأرضي بدل أن يعود من النيوترال.') : !s.in ? 'هكذا تبدو الغرفة: الأسلاك مخفية داخل الجدار.' : isL ? (live ? 'من اللوحة إلى المفتاح (بني)، ثم إلى اللمبة، ثم تعود من الأزرق.' : 'الطور يصل إلى المفتاح ويقف عنده. النيوترال يذهب إلى اللمبة مباشرة.') : live ? 'تخرج من البني، وتمر في الغلاية، وتعود من الأزرق. الأرضي ينتظر للطوارئ.' : 'ثلاثة أسلاك تأتي من اللوحة إلى المقبس مباشرة. فيه جهد، لكن لا تيار لأن الطريق لم يكتمل.' };
 }
-export const SCENES = { power: electrons, circuit: () => table('sw'), source: batteries, wire: cable, switch: wallSwitch, load: loads, three: () => table('volts'), socket: wallSocket, short: panel, draw: () => table('sw'), lamp: () => room('lamp'), outlet: () => room('outlet') };
+export const SCENES = { power: electrons, circuit: () => table('sw'), source: () => pair(table('src'), batteries(), 'اعرض', [['', 'الدائرة'], ['1', 'البطارية من الخارج'], ['2', 'البطارية من الداخل']]), wire: () => pair(table('gap'), cable(), 'اعرض', [['', 'جرّب المواد'], ['1', 'سلك مقشور'], ['2', 'غلافه شفاف']]), switch: wallSwitch, load: loads, three: () => table('volts'), socket: wallSocket, short: panel, draw: () => table('sw'), lamp: () => room('lamp'), outlet: () => room('outlet') };
 export { along, bulb, cell, earth, fade, flow, glow, put, run, table, V };

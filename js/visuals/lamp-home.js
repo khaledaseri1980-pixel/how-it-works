@@ -40,11 +40,15 @@ export function reader({ parts, draw: paintSvg, states, label, start, after }) {
   let m = start, draw = '', sel = parts[0][0], timer;
   const el = make('<div class="zfig"><div class="sheet"></div><p class="zsay" role="status"></p></div>'), sheet = $('.sheet', el), say = $('.zsay', el);
   const list = make(`<div class="syms">${parts.map(([k, n], i) => `<button type="button" data-p="${k}"><b>${i + 1}</b><span>${esc(n)}</span></button>`).join('')}</div>`);
-  const paint = text => { sheet.innerHTML = paintSvg(m, !!draw, sel); $$('button', list).forEach(b => b.setAttribute('aria-pressed', b.dataset.p === sel)); say.innerHTML = text; };
+  const paint = text => { el.onState?.(); sheet.innerHTML = paintSvg(m, !!draw, sel); $$('button', list).forEach(b => b.setAttribute('aria-pressed', b.dataset.p === sel)); say.innerHTML = text; };
   const pick = k => { const i = parts.findIndex(x => x[0] === k); sel = k; paint(`<b>${i + 1}. ${esc(parts[i][1])}:</b> ${parts[i][3]?.[m] || parts[i][2]}`); };
   for (const box of [sheet, list]) box.addEventListener('click', e => { const t = e.target.closest('[data-p]'); if (t) pick(t.dataset.p); });
+  const go = v => { clearTimeout(timer); m = v; sel = ''; if (after?.[v]) timer = setTimeout(() => { if (!el.isConnected) return; m = after[v][0]; sel = ''; paint(after[v][1]); }, 2200); paint(states.find(x => x[0] === v)[2]); };
+  const pickState = choice(label, states.map(([k, n]) => [k, n]), m, go);
+  el.state = () => ({ m, sel });
+  el.apply = st => { if (st.m && st.m !== m && after?.[st.m]?.[0] !== m) { pickState.set(st.m); go(st.m); } if (st.sel && st.sel !== sel) pick(st.sel); };
   el.append(make('<p class="zlab">اضغط الأرقام بالترتيب لتقرأ الدائرة</p>'), list,
-    make(`<p class="zlab">${label}</p>`), choice(label, states.map(([k, n]) => [k, n]), m, v => { clearTimeout(timer); m = v; sel = ''; paint(states.find(x => x[0] === v)[2]); if (after?.[v]) timer = setTimeout(() => { if (!el.isConnected) return; m = after[v][0]; sel = ''; paint(after[v][1]); }, 2200); }),
+    make(`<p class="zlab">${label}</p>`), pickState,
     make('<p class="zlab">اعرض</p>'), choice('اعرض', [['', 'الصورة'], ['1', 'المخطط']], draw, v => { draw = v; sel ? pick(sel) : paint(say.innerHTML); }));
   pick(sel); return el;
 }

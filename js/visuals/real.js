@@ -31,13 +31,17 @@ function open(el, id, { SCENES, about, act, actOf, apart, partsOf, T }, items) {
   sun.position.set(5, 9, 9); scene.add(new T.HemisphereLight(0xffffff, 0x8899bb, 2.2), sun, m.g); m.g.updateMatrixWorld(true);
   let [yaw, pitch] = m.view, zoom = 1, turn = null, sway = !reduced(), t = 0, dirty = true, seen = true, names = [], R = m.R, on = '', side = true;
   const clamp = (x, a, b) => Math.max(a, Math.min(b, x));
-  const tell = () => { const f = tags.contains(document.activeElement) && document.activeElement.dataset.i; names = m.labels(s); tags.innerHTML = names.map(([n, , k], i) => `<button type="button" data-i="${i}" class="${k ? 'num' : m === home && actOf(id, n) ? 'act' : ''}${(k ? s.k === k : on === n && (names.findIndex(a => a[0] === n) === i) === side) ? ' sel' : ''}">${units(n)}</button>`).join(''); if (f) tags.children[f]?.focus({ preventScroll: true }); const h = m.live ? m.head() : on, d = m.live ? '' : on && about(id, on); say.innerHTML = (h ? `<b class="rh">${units(h)}</b>` : '') + (d ? `${units(d)}${actOf(id, on) ? `<br>${units(m.say(s))}` : ''}` : units(m.say(s))); dirty = true; };
-  const set = first => { m.set(s); tell(); if (m === home) el.onState?.(s); if (m.views && !first) turn = m.views(s); };
+  const tell = () => { const f = tags.contains(document.activeElement) && document.activeElement.dataset.i; names = m.labels(s); tags.innerHTML = names.map(([n, , k], i) => `<button type="button" data-i="${i}" class="${k ? 'num' : m === home && actOf(id, n) ? 'act' : ''}${(k ? s.k === k : on === n && (names.findIndex(a => a[0] === n) === i) === side) ? ' sel' : ''}">${units(n)}</button>`).join(''); if (f) tags.children[f]?.focus({ preventScroll: true }); const h = m.live ? m.head() : on, d = m.live ? '' : on && about(id, on); say.innerHTML = (h ? `<b class="rh">${units(h)}</b>` : '') + (d ? `${units(d)}${actOf(id, on) ? `<br>${units(m.say(s))}` : ''}` : units(m.say(s))); dirty = true; if (m === home) el.onState?.(s, on); };
+  const set = first => { m.set(s); tell(); if (m.views && !first) turn = m.views(s); };
   const free = g => g.traverse(o => { if (o.isMesh) { o.geometry.dispose(); o.material.dispose(); } });
   const ctl = $('.rctl', el), own = make('<div class="rown"></div>');
-  const controls = () => { own.replaceChildren(...m.ctl.flatMap(([k, label, opts]) => [make(`<p class="zlab">${label}</p>`), grid(label, opts, s[k], x => { s[k] = x; on = ''; if (k === 'k') s.tag = ''; if (k === 'in') sway = false; set(k !== 'in'); })])); };
+  const controls = () => { own.replaceChildren(...m.ctl.flatMap(([k, label, opts]) => [make(`<p class="zlab">${label}</p>`), grid(label, opts, s[k], x => { s[k] = x; on = ''; if (m.pair && k !== 'in' && s.in) { s.in = ''; controls(); } if (k === 'k') s.tag = ''; if (k === 'in') sway = false; set(k !== 'in'); })])); };
   // رسم الدرس فوق المجسم يحركه معه
-  el.sync = st => { if (Object.keys(st).every(k => homeS[k] === st[k])) return; Object.assign(homeS, st); if (m === home) { on = ''; controls(); set(true); } };
+  const find = n => { const get = () => m.labels(homeS).find(l => l[0].startsWith(n))?.[0]; let r = n && get(); if (n && !r && 'in' in homeS) { homeS.in = '1'; m.set(homeS); r = get(); } return r || ''; };
+  el.sync = (st, name) => {
+    const diff = Object.keys(st).some(k => homeS[k] !== st[k]); if (!diff && (name === undefined || (name ? on.startsWith(name) : !on))) return;
+    const eye = homeS.in; Object.assign(homeS, st); if (m !== home) return; m.set(homeS); on = find(name); controls(); set(homeS.in === eye);
+  };
   const show = k => {
     if (m !== home) free(m.g); scene.remove(m.g); if (k) { m = apart(items.find(x => x.id === k)); s = { ...m.init }; } else { m = home; s = homeS; } on = '';
     scene.add(m.g); [yaw, pitch] = m.view; zoom = 1; turn = null; sway = false; controls(); set(!k); c.set(...m.c); R = m.R; if (m.views) [yaw, pitch] = turn = m.views(s); m.g.updateMatrixWorld(true);
@@ -82,5 +86,6 @@ function open(el, id, { SCENES, about, act, actOf, apart, partsOf, T }, items) {
     for (let r = 0; r < 12; r++) at.forEach((a, i) => { if (a[4]) for (const b of at.slice(i + 1)) { const dx = b[0] - a[0] || 0.1, dy = b[1] - a[1], n = Math.hypot(dx, dy), f = (33 - n) / 2 / n; if (f > 0) { a[0] = clamp(a[0] - dx * f, a[3], w - a[3]); a[1] = clamp(a[1] - dy * f, 16, h - 16); b[0] = clamp(b[0] + dx * f, b[3], w - b[3]); b[1] = clamp(b[1] + dy * f, 16, h - 16); } } });
     for (const [x, y2, o] of at) o.style.transform = `translate(${x}px,${y2}px) translate(-50%,-50%)`;
   };
+  if (el.name) { on = find(el.name); controls(); }
   set(true); size(); requestAnimationFrame(frame);
 }

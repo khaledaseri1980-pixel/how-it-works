@@ -49,6 +49,14 @@ export const WIRING = [
     p: ['الأزرار على التوازي، فأي زر في أي طابق يعطي أمر البدء نفسه.', 'في المؤقت الإلكتروني الشائع لا يحمل الزر تيار اللمبات، بل يحمله تلامس المؤقت. ويصل النيوترال إلى المؤقت أيضًا ليعمل، وتراه في المجسم.', 'لإضافة زر يكفي سلكان إلى أقرب زر. لكنهما على جهد 230 فولت، فمقطعهما وعزلهما كبقية دائرة الإنارة. وللأزرار المضيئة عدد أقصى يحدده المصنّع.', 'هنا يصل الزر الطورَ بمدخل المؤقت، ويسمى توصيل 4 أسلاك. وفي توصيل 3 أسلاك يصل الزر النيوترالَ بدلًا منه. اتبع مخطط المصنّع.'] },
 ];
 const KEY = { L: 'طور', T: 'راجع من المفتاح', N: 'تعادل', E: 'أرضي', S: 'جهد منخفض' };
+/** بيانات كل سلك وقطعة عند لمسها في الرسم. */
+const INFO = {
+  L: ['الطور (L)', 'يأتي منه الجهد 230V من القاطع. هو الأخطر، ولذلك يوضع المفتاح عليه.'], T: ['راجع من المفتاح', 'يخرج من المفتاح أو المؤقت إلى الجهاز. لا يصير حيًا إلا حين يكتمل الطريق إليه.'], N: ['التعادل (N)', 'ويسمى النيوترال. يعود منه التيار إلى اللوحة، ولا يمر بالمفتاح العادي.'],
+  E: ['الأرضي', 'لا تيار فيه عادة. يحمل تيار العطل حتى يفصل القاطع.'], S: ['جهد منخفض', 'أسلاك 12V من المحول. معزولة عن الشبكة، فلمس الزر آمن.'],
+  '230→12': ['المحول', 'يخفض 230V إلى 12V، ويعزل جهة الجرس عن الشبكة.'], PIR: ['حساس الحركة', 'يرى تغير الحرارة حين يتحرك جسم أمامه، فيغلق تلامسه.'], 'خلية': ['الخلية الضوئية', 'تغلق تلامسها في الظلام وتفتحه في الضوء.'], 'مؤقت': ['المؤقت', 'يغلق تلامسه عند الضغط، ثم يفتحه وحده بعد الزمن المضبوط.'],
+  'غلاية': ['الغلاية', '2000 واط ÷ 230 فولت = 8.7 أمبير.'], 'مدفأة': ['المدفأة', '1500 واط ÷ 230 فولت = 6.5 أمبير.'], 'مايكرويف': ['المايكرويف', '1200 واط ÷ 230 فولت = 5.2 أمبير.'],
+};
+const LAMP = ['اللمبة', 'الحِمل: تحوّل الكهرباء إلى ضوء.'], LOAD = { bell: ['الجرس', 'ملفه يصير مغناطيسًا عند مرور التيار، فيحرك المطرقة.'], fan: ['المروحة', 'محرك يدير الريش. سرعته تتبع الطريق الذي يختاره المنظم.'], heater: ['السخان', 'سلك تسخين داخل الماء. تياره كبير، فله دائرة خاصة.'] };
 const NM = { a: 'المفتاح الأول', m: 'المفتاح الأوسط', b: 'المفتاح الثاني' };
 
 export default async function (at) {
@@ -60,16 +68,25 @@ export default async function (at) {
     <div class="w3"></div><div class="opts wn">${i > 1 ? `<a class="btn quiet" href="#wiring-${i - 1}">السابق</a>` : ''}${i < WIRING.length ? `<a class="btn quiet" href="#wiring-${i + 1}">التالي: ${esc(WIRING[i].n)}</a>` : ''}</div>
     <p class="hint">للفهم لا للتنفيذ. ألوان الأسلاك تختلف بين البلدان، فلا تعتمد على اللون: افصل القاطع وقس بنفسك، أو اطلب كهربائيًا.</p></div></div></section></div>`);
   const ks = Object.keys(s);
+  let state = '', sel = '', real;
+  const info = k => (x.r === 'sockets' && k === 'T' ? ['سلك الجهاز', 'يحمل تيار هذا الجهاز وحده بعد أن يدخل قابسه.'] : INFO[k] || LOAD[x.r] || LAMP);
+  // لمس السلك أو الجهاز في الرسم يعرض بياناته
+  const mark = () => { for (const g of $$('.wt', el)) g.classList.toggle('sel', g.dataset.w === sel); const w = sel && info(sel); $('.wsay', el).innerHTML = w ? `<b>${w[0]}</b>: ${w[1]}<br>${state}` : state; };
+  // الرسم والمجسم يتحركان معًا
+  const sync = () => { if (!real) return; real.state = Object.fromEntries(ks.map(k => [k, x.max ? String(s[k]) : s[k] ? (x.r === 'timer' && real.state?.[k]) || '1' : ''])); real.sync?.(real.state); };
+  const follow = st => { if (ks.every(k => (x.max ? +st[k] : +!!st[k]) === s[k])) return; for (const k of ks) s[k] = x.max ? +st[k] : +!!st[k]; if (x.push) { real.state = { a: st.a }; clearTimeout(tm); if (s.a) release('a'); } paint(); };
   const paint = () => {
     const on = x.on(s);
-    $('.sheet', el).innerHTML = `<svg class="wsvg${reduced() ? ' still' : ''}" viewBox="0 0 340 270" role="group" aria-label="${esc(x.n)}">${x.w(s).map(([d, k, live, run]) => `<path class="wi k${k}${live ? ' live' : ''}" d="${d}"/>${run ? `<path class="wf" d="${d}"/>` : ''}`).join('')}${x.g(s, on)}</svg>`;
+    $('.sheet', el).innerHTML = `<svg class="wsvg${reduced() ? ' still' : ''}" viewBox="0 0 340 270" role="group" aria-label="${esc(x.n)}">${x.w(s).map(([d, k, live, run]) => `<g class="wt" data-w="${k}"><path class="wi k${k}${live ? ' live' : ''}" d="${d}"/><path class="hitw" d="${d}"/></g>${run ? `<path class="wf" d="${d}"/>` : ''}`).join('')}${x.g(s, on)}</svg>`;
     $('.wsay', el).innerHTML = x.max ? (s.a ? `المروحة تدور على السرعة ${s.a}.` : 'المروحة متوقفة.') : x.say ? (t => typeof t === 'function' ? t(s) : t)(x.say[+on]) : on ? 'الدائرة مكتملة: التيار يذهب من الطور ويعود من التعادل.' : 'الطريق مقطوع. السلك المضيء حي، لكن لا تيار يمر إلى الحمل.';
+    state = $('.wsay', el).innerHTML; for (const g of $$('.wl, .wbx', el)) { g.classList.add('wt'); g.dataset.w = g.classList.contains('wl') ? 'load' : $('text', g).textContent; }
+    mark(); sync();
     $('.wb', el).innerHTML = ks.map(k => `<button type="button" data-s="${k}" aria-pressed="${!!s[k]}">${x.max ? `السرعة ${s.a || 'صفر'}، غيّرها` : x.push ? 'اضغط الزر' : x.names ? x.names[k][s[k]] : ks.length > 1 ? NM[k] : s.a ? 'افتح المفتاح' : 'أغلق المفتاح'}</button>`).join('');
   };
-  let tm = 0;
-  const hit = (k, key) => { clearTimeout(tm); s[k] = x.max ? (s[k] + 1) % (x.max + 1) : x.push ? 1 : 1 - s[k]; paint(); if (key) $(`${key} [data-s=${k}]`, el)?.focus({ preventScroll: true }); if (x.push) tm = setTimeout(() => { s[k] = 0; if (el.isConnected) paint(); }, x.push); };
-  el.addEventListener('click', e => { const g = e.target.closest('[data-s]'); if (g) hit(g.dataset.s, g.closest('.wb') ? '.wb' : '.wsvg'); });
+  let tm = 0; const release = k => { tm = setTimeout(() => { s[k] = 0; if (el.isConnected) paint(); }, x.push); };
+  const hit = (k, key) => { clearTimeout(tm); sel = ''; s[k] = x.max ? (s[k] + 1) % (x.max + 1) : x.push ? 1 : 1 - s[k]; paint(); if (key) $(`${key} [data-s=${k}]`, el)?.focus({ preventScroll: true }); if (x.push) release(k); };
+  el.addEventListener('click', e => { const g = e.target.closest('[data-s]'); if (g) return hit(g.dataset.s, g.closest('.wb') ? '.wb' : '.wsvg'); const w = e.target.closest('.wt'); if (w) { sel = sel === w.dataset.w ? '' : w.dataset.w; mark(); } });
   el.addEventListener('keydown', e => { const g = e.target.closest('g[data-s]'); if (g && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); hit(g.dataset.s, '.wsvg'); } });
-  paint(); $('.w3', el).replaceWith(realBox('w-' + x.r, 'الدائرة على جدار حقيقي'));
+  real = realBox('w-' + x.r, 'الدائرة على جدار حقيقي'); real.onState = follow; paint(); $('.w3', el).replaceWith(real);
   return { el, title: x.n };
 }
