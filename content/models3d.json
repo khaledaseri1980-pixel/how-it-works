@@ -1399,7 +1399,8 @@
 "group": "الإضاءة والطاقة",
 "topics": [
 "diode",
-"smps"
+"smps",
+"thyristor"
 ],
 "desc": "مشغل صغير يحول تيار الشبكة إلى تيار ثابت لحبات الضوء.",
 "parts": {
@@ -2316,7 +2317,8 @@
 "title": "البادئ الناعم",
 "group": "المحركات الخاصة",
 "topics": [
-"motor-starters"
+"motor-starters",
+"thyristor"
 ],
 "desc": "ثايرستورات ترفع الجهد تدريجيًا فيقلع المحرك دون صدمة.",
 "parts": {
@@ -2857,7 +2859,8 @@
 "group": "أجهزة أخرى",
 "topics": [
 "inductors",
-"electromagnetism"
+"electromagnetism",
+"opamp"
 ],
 "desc": "ملف في مجال مغناطيس يحرك مخروطًا فيهتز الهواء.",
 "parts": {
@@ -3415,7 +3418,8 @@
 "group": "الدائرة البسيطة",
 "topics": [
 "diode",
-"resistors"
+"resistors",
+"microcontroller"
 ],
 "desc": "LED قطره 5 مم، مكبّر كثيرًا.",
 "parts": {
@@ -4535,7 +4539,9 @@
 "topics": [
 "plc",
 "timers",
-"sensing"
+"sensing",
+"logic-gates",
+"microcontroller"
 ],
 "desc": "وحدة مدمجة على سكة DIN.",
 "parts": {
@@ -5446,7 +5452,8 @@
 "topics": [
 "smps",
 "rectifiers",
-"transistor"
+"transistor",
+"voltage-regulator"
 ],
 "desc": "شاحن Flyback بخرج USB.",
 "parts": {

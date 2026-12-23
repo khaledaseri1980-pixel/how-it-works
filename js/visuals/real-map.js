@@ -67,4 +67,9 @@ export const REAL_AT = {
   '#topic-dc-motor': ['m-dcmotor', 'سيارة لعبة من الداخل'],
   '#topic-single-phase-motor': ['m-mono', 'مروحة ومكثفها'],
   '#topic-static': ['m-static', 'صاعقة ومانعة صواعق'],
+  '#topic-thyristor': ['m-dimmer', 'خافت إضاءة على الجدار'],
+  '#topic-voltage-regulator': ['m-vreg', 'منظم جهد يسخن'],
+  '#topic-opamp': ['m-opamp', 'ميكروفون ومكبر وسماعة'],
+  '#topic-logic-gates': ['m-gates', 'مكبس لا يعمل إلا باليدين'],
+  '#topic-microcontroller': ['m-mcu', 'نبتة تسقي نفسها'],
 };
