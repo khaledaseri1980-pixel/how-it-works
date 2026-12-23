@@ -33,10 +33,16 @@ test('شرح مبسط لكل محطة، ولكل درس من الصفر رسمه
   for (const z of Z) { for (const k of ['t', 'sub', 'd', 'life', 'img', 'fix']) assert.ok(z[k], z.id + k); assert.ok(z.more.length && (['socket', 'lamp', 'outlet'].includes(z.id) || fig.includes(`  ${z.id}: { s:`)), z.id); }
   for (const g of goals) assert.equal(g.stages[0].t, 'من الصفر');
 });
-test('لكل درس من الصفر مشهد من الواقع وصورته', async () => {
-  const { SCENES } = await import('../js/visuals/real-scenes.js');
-  for (const z of JSON.parse(text('content/zero.json')).items) {
-    const m = SCENES[z.id](); assert.ok(existsSync(new URL(`../img/real/${z.id}.webp`, import.meta.url)), z.id);
-    for (const [k, , o] of m.ctl) for (const [v] of o) { const s = { ...m.init, [k]: v }; m.set(s); m.tick(0.03); assert.ok(m.say(s).length > 20 && m.labels(s).length, z.id); }
+test('لكل محطة ولكل دائرة منزلية مشهد من الواقع، وصورته، وقطع تُفكك', async () => {
+  const { SCENES, apart, partsOf } = await import('../js/visuals/real-all.js'), { REAL_AT } = await import('../js/visuals/real-map.js'), { WIRING } = await import('../js/tools/wiring.js');
+  const models = JSON.parse(text('content/models3d.json')).items, used = new Set(), st = [...new Set(goals.flatMap(stations))];
+  for (const h of st) if (!h.startsWith('#zero-')) assert.ok(REAL_AT[h]?.[1], h);
+  const ids = [...JSON.parse(text('content/zero.json')).items.map(z => z.id), ...st.flatMap(h => REAL_AT[h]?.[0] ?? []), ...WIRING.map(w => 'w-' + w.r)];
+  assert.deepEqual([...new Set(ids)].sort(), Object.keys(SCENES).sort());
+  for (const id of ids) {
+    const m = SCENES[id](); assert.ok(existsSync(new URL(`../img/real/${id}.webp`, import.meta.url)), id); assert.ok(m.view && m.c && m.R, id);
+    for (const k of partsOf(id, m.g)) { assert.ok(models.some(x => x.id === k), `${id}: ${k}`); used.add(k); }
+    for (const [k, , o] of m.ctl) for (const [v] of o) { const s = { ...m.init, [k]: v }; m.set(s); m.tick(0.03); m.tick(1); assert.ok(m.say(s).length > 20 && m.labels(s).length, `${id} ${k}=${v}`); }
   }
+  for (const k of used) { const m = apart(models.find(x => x.id === k)); for (const [n, , o] of m.ctl) for (const [v] of o) { const s = { ...m.init, [n]: v }; m.set(s); m.tick(1); assert.ok(m.say(s).length > 20 && m.R > 0 && m.labels(s).every(([, p]) => p().every(Number.isFinite)), `${k} ${n}=${v}`); } }
 });

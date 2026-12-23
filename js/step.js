@@ -2,6 +2,8 @@
 import { $, esc, make } from './ui.js';
 import { loadPath, loadSimple, topicMeta } from './content.js';
 import { store } from './store.js';
+import { REAL_AT } from './visuals/real-map.js';
+import { realCard } from './visuals/real.js';
 
 export const stations = g => g.stages.flatMap(s => s.s.map(x => x[0]));
 export const nameOf = x => x[1] || topicMeta(x[0].slice(7)).title;
@@ -23,5 +25,6 @@ export async function placeStep(el, hash) {
   $('.btn', box).addEventListener('click', () => store.setDone(at, true));
   const plain = (await loadSimple().catch(() => ({})))[at], head = $('.phead', el);
   if (plain && head) head.after(make(`<aside class="simple"><div class="wrap"><p><b>ببساطة:</b> ${esc(plain)} <a href="#zero">راجع الأساسيات</a></p></div></aside>`));
+  const real = REAL_AT[at], under = $('.simple', el) || head; if (real && under && '#' + hash === at) under.after(realCard(...real));
   const old = $('.after', el); old ? old.replaceWith(box) : el.append(box);
 }

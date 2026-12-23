@@ -18,7 +18,7 @@ function flow(pts, n, r, color = 0xffa22e) {
   for (let i = 0; i < n; i++) { const b = new T.Mesh(new T.SphereGeometry(r, 10, 8), M); b.renderOrder = 5; g.add(b); }
   g.step = d => { at += d; g.children.forEach((b, i) => b.position.copy(along(pts, at + i / n))); }; g.step(0); return g;
 }
-const fade = (g, op) => g.traverse(o => { if (!o.isMesh) return; const M = o.material; o.userData.o0 ??= [M.opacity, M.transparent, M.depthWrite]; const [a, t, d] = o.userData.o0; M.opacity = a * op; M.transparent = op < 1 || t; M.depthWrite = op < 1 ? false : d; M.needsUpdate = true; });
+const fade = (g, op) => g.traverse(o => { if (!o.isMesh) return; const M = o.material; M.userData.o0 ??= [M.opacity, M.transparent, M.depthWrite]; const [a, t, d] = M.userData.o0; M.opacity = a * op; M.transparent = op < 1 || t; M.depthWrite = op < 1 ? false : d; M.needsUpdate = true; });
 const glow = (M, k, c = 0xffc030) => { M.emissive.set(c); M.emissiveIntensity = k; };
 
 /** لمبة فتيل قاعدتها عند الأصل ورأسها إلى أعلى. */
@@ -153,3 +153,4 @@ function room(kind) {
     say: s => !s.in ? 'هكذا تبدو الغرفة: الأسلاك مخفية داخل الجدار.' : isL ? (live ? 'من اللوحة إلى المفتاح (بني)، ثم إلى اللمبة، ثم تعود من الأزرق.' : 'الطور يصل إلى المفتاح ويقف عنده. النيوترال يذهب إلى اللمبة مباشرة.') : live ? 'تخرج من البني، وتمر في الغلاية، وتعود من الأزرق. الأرضي ينتظر للطوارئ.' : 'ثلاثة أسلاك تأتي من اللوحة إلى المقبس مباشرة. فيه جهد، لكن لا تيار لأن الطريق لم يكتمل.' };
 }
 export const SCENES = { power: electrons, circuit: () => table('cut'), source: batteries, wire: cable, switch: wallSwitch, load: loads, three: () => table('volts'), socket: wallSocket, short: panel, draw: () => table('sw'), lamp: () => room('lamp'), outlet: () => room('outlet') };
+export { along, bulb, cell, earth, fade, flow, glow, put, run, table, V };

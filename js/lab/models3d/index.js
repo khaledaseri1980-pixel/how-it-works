@@ -8,4 +8,5 @@ import * as kitchen from './kitchen.js';
 import * as home from './home.js';
 import * as energy from './energy.js';
 import * as more from './more.js';
-export const BUILD = { ...basic, switch: basic.wallswitch, ...parts, ...protect, ...machines, ...systems, ...kitchen, ...home, ...energy, ...more };
+import * as wiring from './wiring.js';
+export const BUILD = { ...basic, switch: basic.wallswitch, ...parts, ...protect, ...machines, ...systems, ...kitchen, ...home, ...energy, ...more, ...wiring };
