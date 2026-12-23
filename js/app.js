@@ -19,6 +19,14 @@ const ROUTES = [
   [/^lab-3d(?:-(.+))?$/, () => import('./lab/three-d.js')],
   [/^start(?:-(\d+))?$/, () => import('./pages/start.js')],
   [/^library(?:-([a-z]+))?(?:-(\d+))?$/, () => import('./pages/library.js')],
+  [/^tools$/, () => import('./pages/tools.js')],
+  [/^fix(?:-(h|\d+))?(?:-(\d+))?$/, () => import('./tools/fix.js')],
+  [/^calc(?:-(\w+))?$/, () => import('./tools/calc.js')],
+  [/^relations(?:-(\w+))?(?:-(\w+))?$/, () => import('./tools/relations.js')],
+  [/^house$/, () => import('./tools/house.js')],
+  [/^read(?:-(\d+))?$/, () => import('./tools/read.js')],
+  [/^plate(?:-(\d+))?$/, () => import('./tools/plate.js')],
+  [/^safety(?:-(\w+))?$/, () => import('./tools/safety.js')],
   [/^more$/, () => import('./pages/more.js')],
   [/^compare(?:-(.+))?$/, () => import('./pages/compare.js')],
   [/^favorites$/, () => import('./pages/favorites.js')],
@@ -49,6 +57,7 @@ async function route() {
     const view = await (await page()).default(...args);
     if (me !== turn) return;
     main.replaceChildren(view.el);
+    const tab = $('.tabs3 [aria-current]', main); if (tab) { const a = tab.getBoundingClientRect(), b = tab.parentElement.getBoundingClientRect(); tab.parentElement.scrollLeft += a.left + a.width / 2 - b.left - b.width / 2; }
     view.after?.();
     document.title = view.title ? `${view.title} | How It Works` : 'How It Works';
   } catch (e) {
@@ -67,6 +76,14 @@ async function route() {
 main.addEventListener('click', e => {
   const b = e.target.closest('.fold'), on = b?.getAttribute('aria-expanded') === 'true';
   main.querySelectorAll('.fold').forEach(x => x.setAttribute('aria-expanded', x === b && !on));
+});
+
+// زر المشاركة في مسار التصفح أعلى كل صفحة
+main.addEventListener('click', async e => {
+  const b = e.target.closest('.share'); if (!b) return;
+  const url = location.href, say = t => { b.lastElementChild.textContent = t; setTimeout(() => { b.lastElementChild.textContent = 'مشاركة'; }, 2200); };
+  if (navigator.share) { try { await navigator.share({ title: document.title, url }); return; } catch (x) { if (x.name === 'AbortError') return; } }
+  try { await navigator.clipboard.writeText(url); say('نُسخ الرابط'); } catch { prompt('انسخ الرابط:', url); }
 });
 
 $('#find').innerHTML = icon('search');

@@ -1,4 +1,4 @@
-// خريطة الموقع: الأقسام الخمسة وصفحاتها. منها تُبنى القوائم المنسدلة والتذييل والبحث ومسار التصفح.
+// خريطة الموقع: الأقسام وصفحاتها. منها تُبنى القوائم المنسدلة والتذييل والبحث ومسار التصفح.
 const link = (base, list) => list.map(x => ({ ...x, href: x.href || base + x.id }));
 export const LAB = link('#lab-', [
   { id: 'start', href: '#start', title: 'دائرة اللمبة', desc: 'ابدأ بمصدر ولمبة، ثم أضف ما تشاء وشاهد ما يتغير.', kw: 'ابدأ مبتدئ أول دائرة بسيطة لمبة مسار من الصفر' },
@@ -18,6 +18,15 @@ export const LIBRARY = link('#library-', [
   { id: 'units', title: 'الوحدات والقياسات', desc: 'وحدة كل كمية، وبماذا تُقاس، ومضاعفاتها.', kw: 'unit بادئات تحويل', picks: [0, 1, 2, 7] },
   { id: 'sources', title: 'المراجع', desc: 'معايير وكتب وأدلة روجعت عليها الأرقام الأساسية، مع روابطها.', kw: 'مصادر مصدر references standards', picks: [0, 10, 23, 57] },
 ]);
+export const TOOLS = link('#', [
+  { id: 'fix', title: 'فيه مشكلة؟', desc: 'اختر الجهاز وما يحدث له، وافحص الأسباب بالترتيب.', kw: 'عطل أعطال إصلاح صيانة لا يعمل يفصل خراب مشكلة' },
+  { id: 'calc', title: 'الحاسبة', desc: 'احسب أي متغير في أي قانون، أو اضرب الوحدات واقسمها.', kw: 'حساب جهد أمبير واط تكلفة فاتورة وحدات تحويل calculator' },
+  { id: 'relations', title: 'العلاقات', desc: 'ما علاقة هذا بهذا؟ وأيهما يزيد الآخر أو ينقصه.', kw: 'علاقة طردية عكسية تأثير' },
+  { id: 'house', title: 'كهرباء بيتك', desc: 'شغّل أجهزة البيت وتتبع التيار من الشارع إليها.', kw: 'منزل لوحة قواطع تمديدات غرفة عداد' },
+  { id: 'read', title: 'اقرأ المخطط', desc: 'ثلاثة مخططات خطوة بخطوة من الأسهل إلى الأصعب.', kw: 'مخطط كهربائي قراءة رموز schematic' },
+  { id: 'plate', title: 'اقرأ لوحة البيانات', desc: 'معنى كل رقم ورمز في الملصق خلف الجهاز.', kw: 'ملصق لوحة بيانات nameplate IP محرك شاحن مكيف' },
+  { id: 'safety', title: 'السلامة', desc: 'ماذا تفعل عند الصعق، ولماذا يؤذي، وما التوصيلات الخطرة.', kw: 'صعق إسعاف تأريض خطر حريق أمان' },
+]);
 export const MORE = link('#', [
   { id: 'compare', title: 'المقارنات', desc: 'جهازان متشابهان جنبًا إلى جنب: الفرق ومتى تختار كلًا منهما.', kw: 'فرق مقارنة' },
   { id: 'favorites', title: 'المفضلة', desc: 'المواضيع التي حفظتها للرجوع إليها.', kw: 'محفوظات' },
@@ -29,6 +38,7 @@ export const SITE = [
   { id: 'start', title: 'ابدأ من هنا', link: true, match: /^start/ },
   { id: 'explore', title: 'استكشف', all: 'كل الشروحات', mega: true, match: /^(explore|sections|section-|topic-)/ },
   { id: 'lab', title: 'المختبر', all: 'عن المختبر', pages: LAB, match: /^lab/ },
+  { id: 'tools', title: 'الأدوات', all: 'كل الأدوات', pages: TOOLS, match: /^(tools|fix|calc|relations|house|read|plate|safety)/ },
   { id: 'library', title: 'المكتبة', all: 'صفحة المكتبة', mega: true, pages: LIBRARY, match: /^library/ },
   { id: 'more', title: 'المزيد', all: 'كل الصفحات', pages: MORE, match: /^(more|compare|favorites|history|preferences)/ },
 ];

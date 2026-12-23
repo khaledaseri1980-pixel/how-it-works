@@ -1,5 +1,5 @@
 // تحميل المحتوى والبحث فيه. المحتوى كله ملفات JSON داخل content/.
-import { LAB, LIBRARY, MORE } from './nav.js';
+import { LAB, LIBRARY, MORE, TOOLS } from './nav.js';
 
 const cache = new Map();
 const json = path => {
@@ -29,10 +29,12 @@ export const loadCircuits = () => json('circuits.json');
 export const loadExperiments = () => json('experiments.json');
 export const loadStart = () => json('start.json');
 export const loadCompare = () => json('compare.json');
+export const loadRelations = () => json('relations.json');
+export const loadFaults = () => json('faults.json');
 export const loadModels3d = () => json('models3d.json');
 export const loadLibrary = kind => json(`library/${kind}.json`);
 
-const places = [...LAB.map(x => ({ ...x, where: 'المختبر' })), ...LIBRARY.map(x => ({ ...x, where: 'المكتبة' })), ...MORE.map(x => ({ ...x, where: 'المزيد' }))];
+const places = [...LAB.map(x => ({ ...x, where: 'المختبر' })), ...TOOLS.map(x => ({ ...x, where: 'الأدوات' })), ...LIBRARY.map(x => ({ ...x, where: 'المكتبة' })), ...MORE.map(x => ({ ...x, where: 'المزيد' }))];
 let entries = [];
 /** يضيف محتوى المكتبة إلى البحث العام. */
 export async function loadLibraryIndex() {

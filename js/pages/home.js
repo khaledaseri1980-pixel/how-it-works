@@ -7,7 +7,7 @@ import { searchBox } from './parts.js';
 import { tour } from './tour.js';
 
 const DOORS = [
-  ['device', 'أفهم جهازًا', 'غسالة، مكيف، ثلاجة…', '<img src="img/3d/washer.webp" alt="">'],
+  ['device', 'أفهم جهازًا', 'أو أصلح مشكلة فيه', '<img src="img/3d/washer.webp" alt="">'],
   ['learn', 'أتعلم من الصفر', 'تبدأ بلمبة ومفتاح', '<img src="img/3d/bulb.webp" alt="">'],
   ['ref', 'أبحث عن معلومة', 'قانون، رمز، وحدة…', '<span class="law" dir="ltr">V = I × R</span>'],
   ['play', 'أجرّب وأفكك', 'مجسمات ودوائر حية', '<img src="img/apart.webp" alt="">'],
@@ -18,6 +18,7 @@ const PANEL = {
   async device() {
     const { items } = await loadLibrary('devices'), cats = [...new Set(items.map(x => x.cat))].map(c => [c, items.flatMap((x, i) => x.cat === c ? [[x, i]] : [])]);
     const el = make(`<div><div class="gtop"><h2>أي جهاز؟</h2><a href="#library-devices">عرض الكل (${items.length})</a></div></div>`);
+    el.append(make(`<ul class="ways">${[['fix', '#fix', 'جهازي فيه مشكلة', 'الأسباب بالترتيب، ومتى تطلب فنيًا'], ['house', '#house', 'كهرباء بيتك', 'تتبع التيار من الشارع إلى الجهاز']].map(row).join('')}</ul>`));
     el.append(chips('فئات الأجهزة', cats, 'ggrid', ([x, i]) => `<a href="#library-devices-${i}"><span class="gic">${glyph('devices', i)}</span><b>${esc(x.name)}</b></a>`, 'home'));
     return el;
   },
@@ -28,7 +29,7 @@ const PANEL = {
     ['laws', '#library-laws', 'قانون أو معادلة', `${await count('laws')} قانونًا، لكل واحد مثال محلول`], ['terms', '#library-terms', 'معنى مصطلح', `${await count('terms')} مصطلحًا بالعربية والإنجليزية`],
     ['symbols', '#library-symbols', 'رمز في مخطط', 'شكل الرمز وحرفه ووظيفته'], ['units', '#library-units', 'وحدة أو تحويل', `${await count('units')} وحدة ومحوّل يعرض طريقة الحساب`],
     ['parts', '#library-parts', 'قطعة إلكترونية', `${await count('parts')} قطعة: عملها وأرقامها وأعطالها`], ['components', '#topic-resistors', 'ألوان المقاومة', 'جدول الألوان وقارئ القيمة'],
-    ['compare', '#compare', 'الفرق بين جهازين', 'مقارنة جنبًا إلى جنب']].map(row).join('')}</ul></div>`),
+    ['compare', '#compare', 'الفرق بين جهازين', 'مقارنة جنبًا إلى جنب'], ['calc', '#calc', 'حساب', 'أي متغير في أي قانون، ووحدة مع وحدة'], ['relations', '#relations', 'علاقة شيء بشيء', 'أيهما يزيد الآخر أو ينقصه'], ['plate', '#plate', 'ملصق خلف الجهاز', 'معنى كل رقم ورمز'], ['read', '#read', 'قراءة مخطط', 'خطوة بخطوة'], ['safety', '#safety', 'السلامة والإسعاف', 'عند الصعق وقبل أي عمل']].map(row).join('')}</ul></div>`),
   play: async () => make(`<div><div class="gtop"><h2>ماذا تجرّب؟</h2></div><ul class="ways">${[
     ['3d', '#lab-3d', 'فكّك جهازًا', `${(await loadModels3d()).items.length} مجسمًا ثلاثي الأبعاد حتى البراغي`], ['circuits', '#lab-builder', 'ابنِ دائرة', 'ضع القطع وصِلها وشاهد التيار'],
     ['basics', '#lab-experiments', 'جرّب دائرة جاهزة', 'غيّر قيمها مع خطوات وتفسير'], ['values', '#lab-values', 'غيّر رقمًا في قانون', 'وشاهد المنحنى يتحرك معه'],

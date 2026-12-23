@@ -27,7 +27,7 @@ export function topicCard(t) {
 }
 
 /** مسار التصفح، أسفل شريط التنقل مباشرة. */
-export const crumbs = (path, title) => `<nav class="crumb" aria-label="مسار التصفح"><ol class="wrap"><li><a href="#home">الرئيسية</a></li>${path.map(([h, t]) => `<li><a href="${h}">${esc(t)}</a></li>`).join('')}<li aria-current="page">${esc(title)}</li></ol></nav>`;
+export const crumbs = (path, title) => `<div class="crumb"><div class="wrap"><nav aria-label="مسار التصفح"><ol><li><a href="#home">الرئيسية</a></li>${path.map(([h, t]) => `<li><a href="${h}">${esc(t)}</a></li>`).join('')}<li aria-current="page">${esc(title)}</li></ol></nav><button class="share" type="button">${icon('share')}<span>مشاركة</span></button></div></div>`;
 
 /** رأس صفحة موحّد مع مسار التصفح. path: [[رابط، عنوان]…] */
 export function pageHead({ path = [], title, desc = '', extra = '' }) {

@@ -18,6 +18,7 @@ const PANELS = {
   },
   library: () => `<div class="mgrid four">${LIBRARY.map(k => col(k.href, k.title, `<p>${esc(k.desc)}</p><ul class="msub" data-kind="${k.id}"></ul>`)).join('')}</div>`,
   lab: s => s.pages.map(entry).join(''),
+  tools: s => s.pages.map(entry).join(''),
   more: s => `${s.pages.map(entry).join('')}<div class="mrule"></div><button class="mlink" type="button" data-install><b>تثبيت التطبيق</b><span>أضفه إلى شاشتك الرئيسية ليعمل كتطبيق ودون اتصال.</span></button><div class="mtheme"></div>`,
 };
 
@@ -74,7 +75,7 @@ export function buildSite() {
   return hash => {
     closeAll();
     $$('.trig', nav).forEach((t, i) => SITE[i].match.test(hash) ? t.setAttribute('aria-current', SITE[i].link ? 'page' : 'true') : t.removeAttribute('aria-current'));
-    $$('.panel a, #sitemap a').forEach(l => { const h = l.getAttribute('href').slice(1); l.toggleAttribute('data-here', h === hash || (hash.startsWith('lab-') && h.length > 4 && hash.startsWith(h + '-')) || (/^library-\w+-\d+$/.test(hash) && hash.replace(/-\d+$/, '') === h)); });
+    $$('.panel a, #sitemap a').forEach(l => { const h = l.getAttribute('href').slice(1); l.toggleAttribute('data-here', h === hash || (hash.startsWith('lab-') && h.length > 4 && hash.startsWith(h + '-')) || (/^(fix|calc|relations|read|plate|safety)$/.test(h) && hash.startsWith(h + '-')) || (/^library-\w+-\d+$/.test(hash) && hash.replace(/-\d+$/, '') === h)); });
   };
 }
 

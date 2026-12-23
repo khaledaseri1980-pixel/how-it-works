@@ -34,9 +34,9 @@ export default async function (id) {
       <div data-sec="principle"><h2>مبدأ العمل</h2><p>${rich(d.principle)}</p></div></div></section>
     ${d.circuits?.length ? `<section data-sec="circuit"><h2>المخطط الكهربائي</h2><p class="lead">${rich(d.circuitNote || 'المفاتيح تعمل، والقيم محسوبة لحظيًا من قوانين الدائرة.')} <span class="virtual">محاكاة تعليمية، وليست مخططًا للتنفيذ.</span></p><div class="circs"></div></section>` : ''}
     <section data-sec="equations"><h2>المعادلات</h2><div class="eqs">${d.equations.map(e => `<div><h3>${esc(e.name)}</h3>${eq(e.eq)}<p>${rich(e.note)}</p></div>`).join('')}</div>${solved.map(([x, i]) => `<details class="more"><summary>مثال محلول: ${esc(x.name)}</summary><div class="exm-host" data-ex="${i}"></div></details>`).join('')}</section>
-    <section data-sec="uses"><h2>التطبيقات العملية والصناعية</h2><dl class="uses">${d.uses.map(u => `<div><dt>${esc(u.t)}</dt><dd>${rich(u.d)}</dd></div>`).join('')}</dl></section>
-    <section data-sec="faults"><h2>أعطال شائعة وأسبابها</h2><div class="faults">${d.faults.map(f => `<div><h3>${esc(f.sign)}</h3><p><b>السبب</b>${rich(f.cause)}</p><p><b>كيف يُكشف</b>${rich(f.check)}</p></div>`).join('')}</div>
-      <aside class="safety">${icon('warn')}<div><h3>تنبيه سلامة</h3><p>${rich(d.safety)}</p></div></aside></section>
+    <section data-sec="uses"><h2>التطبيقات العملية والصناعية</h2><dl class="uses tight">${d.uses.map(u => `<div><dt>${esc(u.t)}</dt><dd>${rich(u.d)}</dd></div>`).join('')}</dl></section>
+    <section data-sec="faults"><h2>أعطال شائعة وأسبابها</h2><p class="hint">اضغط العَرَض لتعرف كيف تتأكد منه.</p><div class="qa flt">${d.faults.map(f => `<details><summary><span><b>${esc(f.sign)}</b><small>${rich(f.cause)}</small></span></summary><p>${icon('check')}<span>${rich(f.check)}</span></p></details>`).join('')}</div>
+      <aside class="safety slim">${icon('warn')}<p>${rich(d.safety)}</p></aside></section>
     <section data-sec="summary"><h2>الخلاصة</h2><ul class="sum">${d.summary.map(s => `<li>${rich(s)}</li>`).join('')}</ul>
       ${refs.length ? `<details class="refs"><summary>المراجع (${refs.length})</summary><ul>${refs.map(r => `<li><a href="${esc(r.url)}" target="_blank" rel="noopener">${esc(r.name)}</a> <bdi>${esc(r.by)}</bdi></li>`).join('')}</ul></details>` : ''}</section>
     ${related.length ? '<section data-sec="related"><h2>مواضيع مرتبطة</h2><div class="cards"></div></section>' : ''}</div></div></article>`);
