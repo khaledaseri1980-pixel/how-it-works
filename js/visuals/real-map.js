@@ -133,4 +133,7 @@ export const REAL_AT = {
   '#topic-standards': ['m-std', 'اختبار مصباح خارجي بالماء'],
   '#topic-arc-flash': ['m-arc', 'لوحة مفتوحة وحد القوس على الأرض'],
   '#topic-encoders': ['m-enc', 'ذراع على محورها قرص ترميز وميزان'],
+  '#topic-hospital-power': ['m-hosp', 'غرفة عمليات تبقى مضيئة'],
+  '#topic-data-center': ['m-dc', 'قاعة خوادم بطريقين للكهرباء'],
+  '#topic-railway': ['m-rail', 'قطار كهربائي تحت السلك'],
 };

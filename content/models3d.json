@@ -1748,7 +1748,8 @@
 "topics": [
 "smps",
 "transformers",
-"ups"
+"ups",
+"data-center"
 ],
 "desc": "بطارية وعاكس يتوليان الحمل خلال أجزاء من الثانية.",
 "parts": {
@@ -4913,7 +4914,8 @@
 "standby-power",
 "power-sources",
 "sync-machines",
-"wind-power"
+"wind-power",
+"hospital-power"
 ],
 "desc": "مولد ثلاثي الطور بأقطاب دوارة.",
 "parts": {
