@@ -37,3 +37,9 @@ test('فاتورة السعودية: الشريحتان والضريبة، وا�
   const { billSA, tariff } = await import('../js/tools/loads.js'), old = tariff(new Date(2026, 11, 31)), now = tariff(new Date(2027, 0, 1));
   assert.ok(Math.abs(billSA(1000, old) - 207) < 1e-6); assert.ok(Math.abs(billSA(7000, old) - (1080 + 300) * 1.15) < 1e-6); assert.ok(Math.abs(billSA(7000, now) - (1260 + 330) * 1.15) < 1e-6);
 });
+
+test('مقاومة الجسم على جداول IEC 60479-1، ولا تيار «آمن» عند جهد المقبس', async () => {
+  const { bodyOhm } = await import('../js/tools/safety.js');
+  assert.equal(bodyOhm(25, 'dry'), 3250); assert.equal(bodyOhm(100, 'wet'), 1675); assert.equal(bodyOhm(230, 'dry'), 1225); assert.equal(bodyOhm(230, 'salt'), 1115);
+  for (const k of ['dry', 'wet', 'salt']) assert.ok(230 / bodyOhm(230, k) * 1000 > 50, k);
+});
