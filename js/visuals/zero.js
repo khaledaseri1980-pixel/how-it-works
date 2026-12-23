@@ -51,13 +51,15 @@ export function zeroFigure(id) {
   if (id === 'socket') return socket();
   if (id === 'lamp') return lampHomeFigure();
   if (id === 'outlet') return outletFigure();
-  const d = DEMO[id], s = { ...d.s }, el = make('<div class="zfig"><div class="sheet"></div></div>'), say = make('<p class="zsay" role="status"></p>'); let timer;
-  const paint = () => { const [x, t] = d.f(s); $('.sheet', el).innerHTML = scene(x); say.textContent = t; };
-  if (d.sl) el.append(slider({ ...d.sl[1], value: s.v }, v => { s.v = v; paint(); }));
-  for (const [k, label, opts] of d.c) el.append(make(`<p class="zlab">${label}</p>`), choice(label, opts, s[k], v => {
+  const d = DEMO[id], s = { ...d.s }, el = make('<div class="zfig"><div class="sheet"></div></div>'), say = make('<p class="zsay" role="status"></p>'); let timer, sl; const cs = {};
+  const paint = () => { el.onState?.(s); const [x, t] = d.f(s); $('.sheet', el).innerHTML = scene(x); say.textContent = t; };
+  if (d.sl) el.append(sl = slider({ ...d.sl[1], value: s.v }, v => { s.v = v; paint(); }));
+  for (const [k, label, opts] of d.c) el.append(make(`<p class="zlab">${label}</p>`), cs[k] = choice(label, opts, s[k], v => {
     s[k] = v; clearTimeout(timer);
     if (id === 'short') { s.trip = false; if (v) timer = setTimeout(() => { s.trip = true; paint(); }, 1600); }
     paint();
   }));
+  el.state = () => ({ ...s });
+  el.apply = st => { for (const k in st) { if (String(s[k]) === String(st[k])) continue; if (cs[k]) $(`[data-v="${st[k]}"]`, cs[k]).click(); else { s[k] = +st[k]; sl.set(s[k]); paint(); } } };
   el.append(say); paint(); return el;
 }

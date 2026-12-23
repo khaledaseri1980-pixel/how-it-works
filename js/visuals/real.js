@@ -23,7 +23,7 @@ const units = t => esc(t).replace(/[\d.,]+(?:[–\/][\d.]+)*\s?(?:kWh|MΩ|Ω|Hz|
 /** أزرار كثيرة تصطف في شبكة متساوية بدل صف ضيق. */
 const grid = (l, o, v, f) => { const c = choice(l, o, v, f); if (o.length > 3) c.classList.add('rgrid'); return c; };
 function open(el, id, { SCENES, about, act, actOf, apart, partsOf, T }, items) {
-  let m = SCENES[id](), s = { ...m.init }; const home = m, homeS = s, kit = partsOf(id, m.g).map(k => items.find(x => x.id === k)).filter(Boolean);
+  let m = SCENES[id](), s = { ...m.init, ...el.state }; const home = m, homeS = s, kit = partsOf(id, m.g).map(k => items.find(x => x.id === k)).filter(Boolean);
   el.classList.remove('rcard'); $('h2', el).hidden = false;
   const box = $('.rstage', el), gl = new T.WebGLRenderer({ antialias: true, alpha: true }), cv = gl.domElement, tags = make('<div class="rtags"></div>'), say = make('<p class="zsay" role="status"></p>');
   gl.setPixelRatio(Math.min(devicePixelRatio, 2)); box.replaceChildren(cv, tags); box.tabIndex = 0; box.setAttribute('role', 'group'); box.setAttribute('aria-label', 'مجسم. اسحب أو استخدم الأسهم للتدوير');
@@ -32,10 +32,12 @@ function open(el, id, { SCENES, about, act, actOf, apart, partsOf, T }, items) {
   let [yaw, pitch] = m.view, zoom = 1, turn = null, sway = !reduced(), t = 0, dirty = true, seen = true, names = [], R = m.R, on = '', side = true;
   const clamp = (x, a, b) => Math.max(a, Math.min(b, x));
   const tell = () => { const f = tags.contains(document.activeElement) && document.activeElement.dataset.i; names = m.labels(s); tags.innerHTML = names.map(([n, , k], i) => `<button type="button" data-i="${i}" class="${k ? 'num' : m === home && actOf(id, n) ? 'act' : ''}${(k ? s.k === k : on === n && (names.findIndex(a => a[0] === n) === i) === side) ? ' sel' : ''}">${units(n)}</button>`).join(''); if (f) tags.children[f]?.focus({ preventScroll: true }); const h = m.live ? m.head() : on, d = m.live ? '' : on && about(id, on); say.innerHTML = (h ? `<b class="rh">${units(h)}</b>` : '') + (d ? `${units(d)}${actOf(id, on) ? `<br>${units(m.say(s))}` : ''}` : units(m.say(s))); dirty = true; };
-  const set = first => { m.set(s); tell(); if (m.views && !first) turn = m.views(s); };
+  const set = first => { m.set(s); tell(); if (m === home) el.onState?.(s); if (m.views && !first) turn = m.views(s); };
   const free = g => g.traverse(o => { if (o.isMesh) { o.geometry.dispose(); o.material.dispose(); } });
   const ctl = $('.rctl', el), own = make('<div class="rown"></div>');
   const controls = () => { own.replaceChildren(...m.ctl.flatMap(([k, label, opts]) => [make(`<p class="zlab">${label}</p>`), grid(label, opts, s[k], x => { s[k] = x; on = ''; if (k === 'k') s.tag = ''; if (k === 'in') sway = false; set(k !== 'in'); })])); };
+  // رسم الدرس فوق المجسم يحركه معه
+  el.sync = st => { if (Object.keys(st).every(k => homeS[k] === st[k])) return; Object.assign(homeS, st); if (m === home) { on = ''; controls(); set(true); } };
   const show = k => {
     if (m !== home) free(m.g); scene.remove(m.g); if (k) { m = apart(items.find(x => x.id === k)); s = { ...m.init }; } else { m = home; s = homeS; } on = '';
     scene.add(m.g); [yaw, pitch] = m.view; zoom = 1; turn = null; sway = false; controls(); set(!k); c.set(...m.c); R = m.R; if (m.views) [yaw, pitch] = turn = m.views(s); m.g.updateMatrixWorld(true);

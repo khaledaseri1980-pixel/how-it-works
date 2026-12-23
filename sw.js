@@ -240,7 +240,7 @@ const FILES = {
  "img/real/socket.webp": "7607415acd",
  "img/real/source.webp": "92c6ad976b",
  "img/real/switch.webp": "cd9bf0337b",
- "img/real/three.webp": "b0460657c7",
+ "img/real/three.webp": "3c00f8414b",
  "img/real/w-bell.webp": "06142f5f37",
  "img/real/w-corridor.webp": "ff643ccea0",
  "img/real/w-double.webp": "bc89aa3ecb",
@@ -310,7 +310,7 @@ const FILES = {
  "js/pages/topic-tabs.js": "a8be18a8b2",
  "js/pages/topic.js": "7d06d55eb4",
  "js/pages/tour.js": "3b64722ea5",
- "js/pages/zero.js": "fdbddc0159",
+ "js/pages/zero.js": "1b4f197de5",
  "js/pull.js": "f08f8d701d",
  "js/pwa.js": "2f36e0d043",
  "js/site.js": "010c3c379f",
@@ -368,17 +368,17 @@ const FILES = {
  "js/visuals/pf.js": "c13cb2b17f",
  "js/visuals/plc.js": "94a6638a61",
  "js/visuals/power.js": "9336ed40b7",
- "js/visuals/real-all.js": "b221865de5",
+ "js/visuals/real-all.js": "dfd2ea4cfc",
  "js/visuals/real-apart.js": "fef886a735",
  "js/visuals/real-control.js": "789ff1b5f8",
  "js/visuals/real-home.js": "5ade2472a0",
  "js/visuals/real-house.js": "39fbbdd9dc",
- "js/visuals/real-info.js": "167bde74cd",
+ "js/visuals/real-info.js": "2e3cb35aaf",
  "js/visuals/real-kit.js": "f62c1d1f62",
  "js/visuals/real-map.js": "b89362e209",
  "js/visuals/real-parts.js": "bd70370a99",
- "js/visuals/real-scenes.js": "a56555779c",
- "js/visuals/real.js": "27b2a7258f",
+ "js/visuals/real-scenes.js": "7c254ea7c5",
+ "js/visuals/real.js": "946e23d89c",
  "js/visuals/relay.js": "0398110c26",
  "js/visuals/resistor.js": "78b64089e1",
  "js/visuals/sensor.js": "bc4aa366a7",
@@ -389,11 +389,11 @@ const FILES = {
  "js/visuals/transformer.js": "5ed18b6be0",
  "js/visuals/transistor.js": "934ce75967",
  "js/visuals/vfd.js": "53bd1efed6",
- "js/visuals/zero.js": "3e6bed8714",
+ "js/visuals/zero.js": "04477047ba",
  "manifest.json": "d6c9b939cb",
  "vendor/three.module.min.js": "3e690ac7d1"
 };
-const VERSION = 'd2961244ee';
+const VERSION = '0f1ff68444';
 const PREFIX = 'hiw-', CACHE = PREFIX + VERSION, META = '__files';
 const at = path => new URL(path, self.registration.scope).href;
 
