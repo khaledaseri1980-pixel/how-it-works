@@ -22,6 +22,10 @@ export function afterStep(g, done, at) {
   return i >= 0 && !done(quiz) && g.stages[i].s.every(x => x[0] === at || done(x[0])) ? quiz : nextOf(stations(g), done, at);
 }
 export async function placeStep(el, hash) {
+  // مشهد الواقع يظهر في كل موضوع، وفي بقية الصفحات داخل المسار فقط
+  const show = at => { const real = REAL_AT[at], under = $('.simple', el) || $('.phead', el); if (real && under && '#' + hash === at && !$('.real', el)) under.after(realCard(...real)); };
+  if (hash.startsWith('topic-')) show('#' + hash);
+  if (!store.goal()) return;
   const g = (await loadPath().catch(() => null))?.goals.find(x => x.id === store.goal()); if (!g) return;
   const list = stations(g), at = stationOf(list, hash); if (!at) return;
   const nx = afterStep(g, store.isDone, at), quiz = nx?.startsWith('#path-'), all = g.stages.flatMap(s => s.s), n = list.indexOf(at) + 1, tested = store.isDone(quizKey(at));
@@ -29,6 +33,6 @@ export async function placeStep(el, hash) {
   $('.fwd', box).addEventListener('click', () => store.setDone(at, true));
   const plain = (await loadSimple().catch(() => ({})))[at], head = $('.phead', el);
   if (plain && head && !at.startsWith('#topic-')) head.after(make(`<aside class="simple"><div class="wrap"><p><b>ببساطة:</b> ${esc(plain)} <a href="#zero">راجع الأساسيات</a></p></div></aside>`));
-  const real = REAL_AT[at], under = $('.simple', el) || head; if (real && under && '#' + hash === at) under.after(realCard(...real));
+  show(at);
   const old = $('.after', el); old ? old.replaceWith(box) : el.append(box);
 }

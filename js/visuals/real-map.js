@@ -21,6 +21,8 @@ export const REAL_AT = {
   '#topic-kirchhoff': ['p-kirchhoff', 'تفرع التيار كتفرع الماء'],
   '#topic-resistors': ['p-resistor', 'مقاومة تحمي لمبة'],
   '#topic-capacitors': ['p-capacitor', 'مكثف يخزن ثم يفرغ'],
+  '#topic-electromagnetism': ['p-emag', 'رافعة تمسك الحديد بالكهرباء'],
+  '#topic-em-induction': ['p-induce', 'مصباح يضيء بالهز، بلا بطارية'],
   '#topic-inductors': ['p-inductor', 'مسمار صار مغناطيسًا'],
   '#topic-diode': ['p-diode', 'باب باتجاه واحد'],
   '#topic-transistor': ['p-transistor', 'إشارة صغيرة تدير مروحة'],

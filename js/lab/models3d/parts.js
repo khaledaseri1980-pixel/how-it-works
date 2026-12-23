@@ -94,3 +94,32 @@ export function button() {
     part('holder', 'd', box(1.8, 0.25, 2.1, 'grey', [0, -1.05, 0])),
     part('no', 'd', block(0.55, 'green', false)), part('nc', 'd', block(-0.55, 'red', true)) ] };
 }
+/** مغناطيس الرفع: ملف محصور بين قلب أوسط وغلاف من الحديد، يخرج مجاله من الأسفل. */
+export function electromagnet() {
+  return { view: [5, 4, 8], open: [5, 2, 8], parts: [
+    part('core', null, cyl(0.6, 1.3, 'iron', [0, 0.05, 0])),
+    part('coil', 'd', to('d', helix(0.78, 0.8, 9, 0.05, 'copper', [0, 0, 0])), to('d', helix(0.95, 0.8, 9, 0.05, 'copper', [0, 0, 0])), to('d', helix(1.12, 0.8, 9, 0.05, 'copper', [0, 0, 0]))),
+    part('insulation', 'd', to('d', tube(1.28, 1.22, 0.9, 'cream', [0, 0, 0]))),
+    part('plate', 'd', to('d', tube(1.45, 0.66, 0.1, 'grey', [0, -0.6, 0]))),
+    part('yoke', 'u', to('u', cyl(1.8, 0.22, 'dark', [0, 0.85, 0])), to('u', tube(1.8, 1.5, 1.3, 'dark', [0, 0.08, 0]))),
+    part('lugs', 'u', to('u', one(...many(3, i => torus(0.17, 0.05, 'steel', [1.3 * Math.cos(i * 2.094), 1.1, 1.3 * Math.sin(i * 2.094)], 'z'))))),
+    part('chain', 'u', to('u', one(...many(3, i => wire([[1.3 * Math.cos(i * 2.094), 1.3, 1.3 * Math.sin(i * 2.094)], [0.65 * Math.cos(i * 2.094), 2, 0.65 * Math.sin(i * 2.094)], [0, 2.7, 0]], 0.045, 'steel')), torus(0.24, 0.06, 'steel', [0, 2.95, 0], 'z')))),
+    part('terminals', 'r', to('r', one(box(0.5, 0.36, 0.6, 'grey', [2.07, 0.45, 0]), ...[-0.15, 0.15].map(z => cyl(0.06, 0.2, 'gold', [2.07, 0.7, z]))))),
+    part('cable', 'r', to('r', wire([[2.2, 0.9, -0.15], [2.6, 1.6, -0.2], [2.5, 2.7, -0.2]], 0.05, 'red')), to('r', wire([[2.2, 0.9, 0.15], [2.7, 1.5, 0.2], [2.7, 2.7, 0.2]], 0.05, 'blue'))) ] };
+}
+/** مصباح الهز: مغناطيس ينزلق داخل ملف، ومقوّم ومكثف، ثم لمبة LED. */
+export function shakelight() {
+  return { view: [3, 3, 9], open: [3, 4, 9], parts: [
+    part('magnet', null, one(cyl(0.3, 0.4, 'blue', [-0.6, 0, 0], 'x'), cyl(0.3, 0.4, 'red', [-0.2, 0, 0], 'x'))),
+    part('tube', 'd', to('d', tube(0.4, 0.34, 3, glass(0xbcd8f5, 0.4), [-0.4, 0, 0], 'x'))),
+    part('coil', 'u', to('u', helix(0.47, 0.9, 15, 0.045, 'copper', [-0.4, 0, 0], 'x'))),
+    part('bumpers', 'l', to('l', cyl(0.33, 0.14, 'rubber', [-1.95, 0, 0], 'x')), to('r', cyl(0.33, 0.14, 'rubber', [1.18, 0, 0], 'x'))),
+    part('board', 'r', to('r', box(0.08, 0.9, 0.9, 'pcb', [1.45, 0, 0]))),
+    part('rectifier', 'f', to('f', one(...many(4, i => cyl(0.05, 0.16, 'black', [1.58, -0.22 + (i % 2) * 0.2, 0.18 + (i > 1 ? 0.18 : 0)], 'x'))))),
+    part('capacitor', 'u', to('u', cyl(0.17, 0.36, 'navy', [1.7, 0.24, -0.15], 'x'))),
+    part('switch', 'u', to('u', one(box(0.5, 0.12, 0.3, 'black', [0.9, 0.78, 0]), box(0.2, 0.14, 0.2, 'orange', [0.95, 0.88, 0])))),
+    part('led', 'r', to('r', one(cyl(0.13, 0.2, mat(0xfff1a8), [2.02, 0, 0], 'x'), ball(0.13, mat(0xfff1a8), [2.12, 0, 0])))),
+    part('reflector', 'r', to('r', cyl(0.62, 0.5, 'steel', [2.4, 0, 0], 'x', 0.2))),
+    part('lens', 'r', to('r', cyl(0.64, 0.07, glass(0xdcebff, 0.5), [2.72, 0, 0], 'x'))),
+    part('case', 'd', to('d', tube(0.72, 0.64, 4.8, glass(0x3b6fd0, 0.35), [0.2, 0, 0], 'x', 0, Math.PI)), to('b', tube(0.72, 0.64, 4.8, glass(0x3b6fd0, 0.35), [0.2, 0, 0], 'x', Math.PI, Math.PI)), to('l', cyl(0.72, 0.1, 'navy', [-2.26, 0, 0], 'x'))) ] };
+}

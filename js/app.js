@@ -78,7 +78,7 @@ async function route() {
     if (!page) throw new Error('هذه الصفحة غير موجودة.');
     const view = await (await page()).default(...args);
     await placeAd(view.el, hash);
-    if (store.goal()) await placeStep(view.el, hash);
+    await placeStep(view.el, hash);
     await gloss(view.el, hash).catch(() => {});   // الشرح إضافة، فلا يعطل الصفحة إن غاب
     if (me !== turn) return;
     main.replaceChildren(view.el);
