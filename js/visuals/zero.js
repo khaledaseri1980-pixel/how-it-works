@@ -2,6 +2,7 @@
 import { $, $$, choice, make, slider } from '../ui.js';
 import { SYMBOLS } from '../engine/symbols.js';
 import { lampHomeFigure } from './lamp-home.js';
+import { outletFigure } from './outlet-home.js';
 
 const LOOP = 'M50 72V40H300V84M300 156V200H50V168', SHORT = 'M50 72V40H220V200H50V168';
 const sym = (t, x, y, r, on) => `<g class="zsym" transform="translate(${x} ${y}) rotate(${r})">${SYMBOLS[t].draw({}, on, 0).replace(/<circle class="glow"[^>]*>/, '')}</g>`;
@@ -10,16 +11,16 @@ const WALL = '<rect class="zbox" x="22" y="80" width="56" height="88" rx="8"/><p
 const BULB = '<circle class="zglow" cx="300" cy="112" r="46"/><circle class="zbulb" cx="300" cy="112" r="27"/><path class="zfil" d="M290 136V114l5 -9l5 9l5 -9l5 9V136"/><path class="zcap" d="M288 137h24v19h-24z"/>';
 const FAN = '<circle class="zbulb" cx="300" cy="120" r="35"/><g class="zfan"><path d="M300 120C286 104 292 90 300 90S314 104 300 120ZM300 120C321 116 330 128 326 135S307 138 300 120ZM300 120C293 140 278 141 274 135S279 116 300 120Z"/></g>';
 const HEAT = '<path class="zbox" d="M276 86h48v68h-48z"/><path class="zcoil" d="M300 86v7h-14v11h28v11h-28v11h28v11h-14v17"/><path class="zwave" d="M262 80q-7 -9 0 -18t0 -18M338 80q-7 -9 0 -18t0 -18"/>';
-const lever = (on, name) => `<path class="gap" d="M152 40H204"/><path class="zlev" d="M152 40L${on ? '204 40' : '196 12'}"/><circle class="zdot" cx="152" cy="40" r="5"/><circle class="zdot" cx="204" cy="40" r="5"/><text class="lab" x="178" y="66">${name}</text>`;
+const lever = (on, name) => `<path class="zgap" d="M152 40H204"/><path class="zlev" d="M152 40L${on ? '204 40' : '196 12'}"/><circle class="zdot" cx="152" cy="40" r="5"/><circle class="zdot" cx="204" cy="40" r="5"/><text class="lab" x="178" y="66">${name}</text>`;
 
 /** حالة الدائرة → رسمها. i: سرعة التيار النسبية (0 تعني لا تيار). */
 export function scene({ on = true, src = 'batt', load = 'bulb', i = 1, gap = '', sw = '', short = false, draw = false }) {
   const cut = gap === 'open', live = i > 0 && src !== 'none' && (short ? on : on && !cut && gap !== 'block');
-  const body = draw ? sym('battery', 50, 120, 90).replace('<g', '<g data-n="b"') + sym('lamp', 300, 120, 90) : (src === 'wall' ? WALL : src === 'batt' ? BATT : '<rect class="gap" x="22" y="66" width="56" height="108"/><text class="lab" x="50" y="124">؟</text>') + ({ bulb: BULB, fan: FAN, heat: HEAT })[load];
+  const body = draw ? sym('battery', 50, 120, 90).replace('<g', '<g data-n="b"') + sym('lamp', 300, 120, 90) : (src === 'wall' ? WALL : src === 'batt' ? BATT : '<rect class="zgap" x="22" y="66" width="56" height="108"/><text class="lab" x="50" y="124">؟</text>') + ({ bulb: BULB, fan: FAN, heat: HEAT })[load];
   const wire = draw ? 'M50 116V40H162M194 40H300V105M300 135V200H50V124' : LOOP;
   return `<svg class="zero${live ? ' on' : ''}${short ? ' shorted' : ''}" viewBox="0 0 360 220" role="img" aria-label="${live ? 'الدائرة كاملة والكهرباء تمر' : 'الكهرباء متوقفة'}" style="--t:${(0.9 / Math.max(0.2, i)).toFixed(2)}s;--k:${short || !live ? 0 : Math.min(1, i).toFixed(2)}">
     <path class="zw" d="${wire}"/>${short ? '<path class="zw bad" d="M220 40V200"/>' : ''}
-    ${gap ? `<path class="gap" d="M150 200H210"/>${gap === 'open' ? '' : `<rect class="${gap === 'block' ? 'zblk' : 'zmet'}" x="146" y="190" width="68" height="20" rx="4"/>`}` : ''}
+    ${gap ? `<path class="zgap" d="M150 200H210"/>${gap === 'open' ? '' : `<rect class="${gap === 'block' ? 'zblk' : 'zmet'}" x="146" y="190" width="68" height="20" rx="4"/>`}` : ''}
     ${live ? `<path class="zflow" d="${short ? SHORT : draw ? wire : LOOP}"/>` : ''}${draw ? sym('switch', 178, 40, 0, on) : sw ? lever(on, sw) : ''}${body}</svg>`;
 }
 const HOLES = { e: ['الأرضي (E)', 'لا تمر فيه الكهرباء عادة. يحميك إذا حدث عطل في الجهاز.', 'M166 48h28v44h-28z'], n: ['النيوترال (N)', 'ويسمى التعادل. تعود منه الكهرباء. لا تلمسه، فقد يكون فيه جهد عند العطل.', 'M100 138h48v22h-48z'], l: ['الطور (L)', 'تأتي منه الكهرباء، وفيه 230V. هذا أخطرها.', 'M212 138h48v22h-48z'] };
@@ -50,6 +51,7 @@ function socket() {
 export function zeroFigure(id) {
   if (id === 'socket') return socket();
   if (id === 'lamp') return lampHomeFigure();
+  if (id === 'outlet') return outletFigure();
   const d = DEMO[id], s = { ...d.s }, el = make('<div class="zfig"><div class="sheet"></div></div>'), say = make('<p class="zsay" role="status"></p>'); let timer;
   const paint = () => { const [x, t] = d.f(s); $('.sheet', el).innerHTML = scene(x); say.textContent = t; };
   if (d.sl) el.append(slider({ ...d.sl[1], value: s.v }, v => { s.v = v; paint(); }));

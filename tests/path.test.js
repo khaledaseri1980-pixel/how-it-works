@@ -1,7 +1,7 @@
 // مسار التعلّم: كل محطة صفحة موجودة، و«من الألف إلى الياء» يضم كل المواضيع، والتالي لا يعلق.
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
+import { existsSync, readFileSync } from 'node:fs';
 import { afterStep, nextOf, stationOf, stations } from '../js/step.js';
 const text = p => readFileSync(new URL('../' + p, import.meta.url), 'utf8'), { goals } = JSON.parse(text('content/path.json'));
 const topics = JSON.parse(text('content/index.json')).path.flatMap(p => p.topics), routes = [...text('js/app.js').matchAll(/^ {2}\[(\/\^.*\$\/), /gm)].map(m => new RegExp(m[1].slice(1, -1)));
@@ -30,6 +30,13 @@ test('السير في كل مسار يمر بكل محطة وكل اختبار �
 test('شرح مبسط لكل محطة، ولكل درس من الصفر رسمه وكل أقسامه', async () => {
   const I = JSON.parse(text('content/simple.json')), Z = JSON.parse(text('content/zero.json')).items, fig = text('js/visuals/zero.js');
   for (const h of new Set(goals.flatMap(stations))) assert.ok(h.startsWith('#zero-') ? Z.some(z => '#zero-' + z.id === h) : I[h], h);
-  for (const z of Z) { for (const k of ['t', 'sub', 'd', 'life', 'img', 'fix']) assert.ok(z[k], z.id + k); assert.ok(z.more.length && (['socket', 'lamp'].includes(z.id) || fig.includes(`  ${z.id}: { s:`)), z.id); }
+  for (const z of Z) { for (const k of ['t', 'sub', 'd', 'life', 'img', 'fix']) assert.ok(z[k], z.id + k); assert.ok(z.more.length && (['socket', 'lamp', 'outlet'].includes(z.id) || fig.includes(`  ${z.id}: { s:`)), z.id); }
   for (const g of goals) assert.equal(g.stages[0].t, 'من الصفر');
+});
+test('لكل درس من الصفر مشهد من الواقع وصورته', async () => {
+  const { SCENES } = await import('../js/visuals/real-scenes.js');
+  for (const z of JSON.parse(text('content/zero.json')).items) {
+    const m = SCENES[z.id](); assert.ok(existsSync(new URL(`../img/real/${z.id}.webp`, import.meta.url)), z.id);
+    for (const [k, , o] of m.ctl) for (const [v] of o) { const s = { ...m.init, [k]: v }; m.set(s); m.tick(0.03); assert.ok(m.say(s).length > 20 && m.labels(s).length, z.id); }
+  }
 });

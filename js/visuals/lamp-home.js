@@ -2,17 +2,18 @@
 import { $, $$, choice, esc, make } from '../ui.js';
 import { SYMBOLS } from '../engine/symbols.js';
 
+const STATE = { on: 'الدائرة كاملة: من الطور إلى القاطع فالمفتاح فاللمبة، ثم تعود من التعادل.', off: 'انقطع الطريق عند المفتاح. السلك بعده بلا كهرباء، فاللمبة آمنة أكثر.', bad: 'خطأ! المفتاح في سلك التعادل: اللمبة مطفأة، لكن 230V ما زالت واصلة إليها. لذلك يوضع المفتاح في الطور دائمًا.' };
 const PARTS = [
   ['l', 'الطور (L)', 'من هنا تبدأ القراءة. سلك بني يحمل 230V، وتأتي منه الكهرباء.'],
   ['q', 'القاطع', 'أول ما يمر به الطور في لوحة البيت. يفصل وحده عند القصر أو الحمل الزائد.'],
-  ['s', 'المفتاح', 'يقطع سلك الطور أو يصله. لا يمر به سلك التعادل.'],
+  ['s', 'المفتاح', 'يقطع سلك الطور أو يصله. لا يمر به سلك التعادل.', { bad: STATE.bad }],
   ['w', 'السلك من المفتاح إلى اللمبة', 'فيه كهرباء فقط حين يكون المفتاح شغّالًا.'],
   ['h', 'اللمبة', 'الحِمل. تأخذ الطاقة وتحولها إلى ضوء.'],
   ['n', 'التعادل، ويسمى النيوترال (N)', 'سلك أزرق تعود منه الكهرباء، فتكتمل الدائرة. من دونه لا تضيء اللمبة.'],
   ['e', 'الأرضي (E)', 'سلك أخضر وأصفر. لا تمر فيه كهرباء عادة. يوصل بجسم اللمبة المعدني ليحميك عند العطل.'],
 ];
 const AT = { l: [28, 36], q: [70, 25], s: [186, 88], w: [262, 36], h: [346, 92], n: [130, 202], e: [130, 246] };
-const sym = (t, x, y, r, on) => `<g class="zsym" transform="translate(${x} ${y}) rotate(${r})">${SYMBOLS[t].draw({}, on, 0).replace(/<circle class="glow"[^>]*>/, '')}</g>`;
+export const sym = (t, x, y, r, on) => `<g class="zsym" transform="translate(${x} ${y}) rotate(${r})">${SYMBOLS[t].draw({}, on, 0).replace(/<circle class="glow"[^>]*>/, '')}</g>`;
 const lever = (x, y, on) => `<path class="zlev" d="M${x - 26} ${y}L${on ? `${x + 26} ${y}` : `${x + 18} ${y - 28}`}"/><circle class="zdot" cx="${x - 26}" cy="${y}" r="5"/><circle class="zdot" cx="${x + 26}" cy="${y}" r="5"/>`;
 
 /** m: on شغّال، off مطفأ، bad مطفأ والمفتاح موضوع خطأً في سلك التعادل. */
@@ -33,17 +34,18 @@ export function lampHome(m, draw, sel) {
     <text class="lab" x="10" y="80" style="text-anchor:start">L</text><text class="lab" x="10" y="172" style="text-anchor:start">N</text><text class="lab" x="${draw ? 44 : 40}" y="229">E</text>
     ${PARTS.map(([k], i) => { const [x, y] = k === 's' && bad ? [262, 158] : AT[k]; return `<g class="hnum${sel === k ? ' sel' : ''}" data-p="${k}"><circle cx="${x}" cy="${y}" r="11"/><text x="${x}" y="${y + 5}">${i + 1}</text></g>`; }).join('')}</svg>`;
 }
-const STATE = { on: 'الدائرة كاملة: من الطور إلى القاطع فالمفتاح فاللمبة، ثم تعود من التعادل.', off: 'انقطع الطريق عند المفتاح. السلك بعده بلا كهرباء، فاللمبة آمنة أكثر.', bad: 'خطأ! المفتاح في سلك التعادل: اللمبة مطفأة، لكن 230V ما زالت واصلة إليها. لذلك يوضع المفتاح في الطور دائمًا.' };
 
-export function lampHomeFigure() {
-  let m = 'on', draw = '', sel = 'l';
+/** لوحة قراءة: رسم مرقّم، وقائمة أجزاء، وحالات، وتبديل بين الصورة والمخطط. */
+export function reader({ parts, draw: paintSvg, states, label, start, after }) {
+  let m = start, draw = '', sel = parts[0][0], timer;
   const el = make('<div class="zfig"><div class="sheet"></div><p class="zsay" role="status"></p></div>'), sheet = $('.sheet', el), say = $('.zsay', el);
-  const list = make(`<div class="syms">${PARTS.map(([k, n], i) => `<button type="button" data-p="${k}"><b>${i + 1}</b><span>${esc(n)}</span></button>`).join('')}</div>`);
-  const paint = text => { sheet.innerHTML = lampHome(m, !!draw, sel); $$('button', list).forEach(b => b.setAttribute('aria-pressed', b.dataset.p === sel)); say.innerHTML = text; };
-  const pick = k => { const i = PARTS.findIndex(x => x[0] === k); sel = k; paint(`<b>${i + 1}. ${esc(PARTS[i][1])}:</b> ${k === 's' && m === 'bad' ? STATE.bad : PARTS[i][2]}`); };
+  const list = make(`<div class="syms">${parts.map(([k, n], i) => `<button type="button" data-p="${k}"><b>${i + 1}</b><span>${esc(n)}</span></button>`).join('')}</div>`);
+  const paint = text => { sheet.innerHTML = paintSvg(m, !!draw, sel); $$('button', list).forEach(b => b.setAttribute('aria-pressed', b.dataset.p === sel)); say.innerHTML = text; };
+  const pick = k => { const i = parts.findIndex(x => x[0] === k); sel = k; paint(`<b>${i + 1}. ${esc(parts[i][1])}:</b> ${parts[i][3]?.[m] || parts[i][2]}`); };
   for (const box of [sheet, list]) box.addEventListener('click', e => { const t = e.target.closest('[data-p]'); if (t) pick(t.dataset.p); });
   el.append(make('<p class="zlab">اضغط الأرقام بالترتيب لتقرأ الدائرة</p>'), list,
-    make('<p class="zlab">المفتاح</p>'), choice('المفتاح', [['on', 'شغّل'], ['off', 'أطفئ'], ['bad', 'مكان خاطئ']], m, v => { m = v; sel = ''; paint(STATE[v]); }),
-    make('<p class="zlab">اعرض</p>'), choice('اعرض', [['', 'الصورة'], ['1', 'المخطط']], draw, v => { draw = v; sel ? pick(sel) : paint(STATE[m]); }));
-  pick('l'); return el;
+    make(`<p class="zlab">${label}</p>`), choice(label, states.map(([k, n]) => [k, n]), m, v => { clearTimeout(timer); m = v; sel = ''; paint(states.find(x => x[0] === v)[2]); if (after?.[v]) timer = setTimeout(() => { if (!el.isConnected) return; m = after[v][0]; sel = ''; paint(after[v][1]); }, 2200); }),
+    make('<p class="zlab">اعرض</p>'), choice('اعرض', [['', 'الصورة'], ['1', 'المخطط']], draw, v => { draw = v; sel ? pick(sel) : paint(say.innerHTML); }));
+  pick(sel); return el;
 }
+export const lampHomeFigure = () => reader({ parts: PARTS, draw: lampHome, label: 'المفتاح', start: 'on', states: [['on', 'شغّل', STATE.on], ['off', 'أطفئ', STATE.off], ['bad', 'مكان خاطئ', STATE.bad]] });
