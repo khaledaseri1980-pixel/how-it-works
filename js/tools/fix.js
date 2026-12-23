@@ -4,6 +4,8 @@ import { forgiving, loadFaults, loadLibrary } from '../content.js';
 import { chips, glyph } from '../pages/glyph.js';
 import { pageHead } from '../pages/parts.js';
 
+// أعراض يعرفها كل أحد، ويُطابق كل منها عناوين الأعراض في كل الأجهزة
+export const SIGNS = [['لا يعمل أو يتوقف', /^لا (?:تبدأ|تعمل|يدور|يرن|تدير|يفتح|صوت|صورة|يسجل|يتعرف)|توقف|لا يقلع|ولا (?:تدور|يدور|يبدأ)/], ['صوت غريب', /طقطق|تطن|يطن|طنين|صفير|يصفر|خشخشة/], ['حرارة أو تبريد', /ساخن|تسخ|يسخن|بارد|تبرد|يبرد|فاتر|التبريد|الحرارة/], ['ماء', /ماء باقٍ|تنقط|تسريب ماء|ماء داخل|تصرف|ماء قليل|ينزل ماء|بلا ماء/], ['رائحة أو شرر', /رائحة|دخان|شرر|أسود|وخز/], ['انقطاع أو فصل', /القاطع يفصل|التسرب يفصل|بلا كهرباء|^يفصل بعد/]];
 const STOP = ['shock', 'burn'];
 /** أعراض جهاز: الخاصة به ثم العامة. */
 export const symptoms = (F, d) => d === 'h' ? F.home : [...F.devices[d].s, ...F.devices[d].g.map(k => ({ ...F.general[k], k, stop: STOP.includes(k) }))];
@@ -16,10 +18,17 @@ export default async function (d, at) {
   if (d == null) {
     const cats = [...new Set(items.map(i => i.cat))].map(c => [c, items.flatMap((i, k) => i.cat === c ? [[i, k]] : [])]);
     const el = make(`<div>${pageHead({ path, title, desc: 'اختر الجهاز ثم ما يحدث له، وافحص الأسباب بالترتيب.' })}<section><div class="wrap fix"><ul class="rows"><li><a href="#fix-h"><b>المشكلة في كهرباء البيت نفسها</b><small>انقطاع، قاطع يفصل، مقبس ساخن</small></a></li></ul>
-      <label class="fq">أو اكتب ما يحدث<input type="search" placeholder="مثل: لا تصرف، ماء داخل الغرفة" autocomplete="off"></label><ul class="rows found" hidden></ul><div class="pickd"><h2>اختر الجهاز</h2></div></div></section></div>`);
+      <label class="fq">أو اكتب ما يحدث<input type="search" placeholder="مثل: لا تصرف، ماء داخل الغرفة" autocomplete="off"></label><div class="signs" role="group" aria-label="العَرَض">${SIGNS.map(([t], i) => `<button type="button" data-i="${i}" aria-pressed="false">${t}</button>`).join('')}</div><ul class="rows found" hidden></ul><div class="pickd"><h2>اختر الجهاز</h2></div></div></section></div>`);
     $('.pickd', el).append(chips('فئات الأجهزة', cats, 'ggrid', ([i, k]) => `<a href="#fix-${k}"><span class="gic">${glyph('devices', k)}</span><b>${esc(i.name)}</b></a>`, 'fix'));
     const all = ['h', ...items.keys()].flatMap(k => symptoms(F, k).map((s, i) => ({ s, href: `#fix-${k}-${i}`, n: k === 'h' ? 'كهرباء البيت' : items[k].name })));
+    const signs = $$('.signs button', el);
+    signs.forEach(b => b.addEventListener('click', () => {
+      const on = b.getAttribute('aria-pressed') !== 'true', re = SIGNS[b.dataset.i][1], out = $('.found', el);
+      signs.forEach(x => x.setAttribute('aria-pressed', x === b && on)); $('input', el).value = ''; out.hidden = !on; $('.pickd', el).hidden = on;
+      if (on) out.innerHTML = all.filter(a => !a.s.k && re.test(a.s.t)).map(a => `<li><a href="${a.href}"><b>${esc(a.n)}</b><small>${esc(a.s.t)}</small></a></li>`).join('') + '<li class="none">جهازك ليس هنا؟ أغلق العَرَض بالضغط عليه مرة أخرى، واختر الجهاز.</li>';
+    }));
     $('input', el).addEventListener('input', e => {
+      signs.forEach(x => x.setAttribute('aria-pressed', false));
       const text = a => `${a.n} ${a.s.t} ${a.s.c.map(c => c[0]).join(' ')}`, hit = forgiving(e.target.value, all.map(text)), out = $('.found', el), r = hit.empty ? [] : all.filter(a => hit(text(a))).slice(0, 12);
       out.hidden = hit.empty; $('.pickd', el).hidden = !hit.empty;
       out.innerHTML = r.map(a => `<li><a href="${a.href}"><b>${esc(a.s.t)}</b><small>${esc(a.n)}</small></a></li>`).join('') || '<li class="none">لا نتيجة. اكتب كلمة واحدة، أو امسحها واختر الجهاز.</li>';

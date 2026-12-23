@@ -48,6 +48,7 @@ const ROUTES = [
   [/^more$/, () => import('./pages/more.js')],
   [/^compare(?:-(.+))?$/, () => import('./pages/compare.js')],
   [/^favorites$/, () => import('./pages/favorites.js')],
+  [/^progress$/, () => import('./pages/progress.js')],
   [/^history$/, () => import('./pages/history.js')],
   [/^preferences$/, () => import('./pages/preferences.js')],
   [/^privacy$/, () => import('./pages/privacy.js')],

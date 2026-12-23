@@ -5,6 +5,7 @@ import { store } from '../store.js';
 import { chips, glyph } from './glyph.js';
 import { searchBox } from './parts.js';
 import { goalCards } from './path.js';
+import { suggest } from './progress.js';
 import { tour } from './tour.js';
 
 const DOORS = [
@@ -35,10 +36,12 @@ const PANEL = {
     ['models', '#lab-models', 'شاهد جهازًا يعمل', 'مقاطع متحركة تتحكم فيها']].map(row).join('')}</ul></div>`),
 };
 const count = async id => (await loadLibrary(id)).items.length;
+// ما يكثر السؤال عنه في هذا الشهر (نصف الأرض الشمالي)
+const SEASON = m => m >= 4 && m <= 9 ? ['fix', '#fix-14', 'موسم الحر', 'المكيف: اجعله يبرد أكثر ويستهلك أقل'] : m >= 11 || m <= 2 ? ['fix', '#fix-13', 'موسم البرد', 'سخان الماء: أعطاله وكيف تستعمله بأمان'] : ['bill', '#bill', 'بين الموسمين', 'احسب فاتورة بيتك قبل أن ترتفع'];
 let open = null;   // يبقى الباب مفتوحًا عند الرجوع إلى الرئيسية
 
 export default async function () {
-  const last = topicMeta(store.last());
+  const last = topicMeta(store.last()), nx = last && suggest((await loadPath()).goals), sug = [nx && ['start', nx.href, nx.why, nx.t], SEASON(new Date().getMonth() + 1)].filter(Boolean);
   const el = make(`<div class="home2"><section class="ask"><div class="wrap">
     <div class="asktop"><h1>${last ? 'أهلًا بعودتك. ماذا تريد اليوم؟' : 'ماذا تريد أن تعرف؟'}</h1><div class="s"></div>
       <p class="try">جرّب: ${['الثلاجة', 'الفيوز', 'قانون أوم'].map(x => `<button type="button">${x}</button>`).join('')}</p></div>
@@ -46,6 +49,7 @@ export default async function () {
       : store.toured() ? '' : `<div class="cont first"><button type="button" class="go">${icon('start')}<span><b>أول مرة هنا؟</b><small>جولة من ثلاث بطاقات</small></span>${icon('go')}</button><button type="button" class="no" aria-label="إخفاء الجولة">${icon('x')}</button></div>`}
     <div class="doors">${DOORS.map(([k, t, d, pic]) => `<button type="button" id="door-${k}" data-k="${k}" aria-expanded="false" aria-controls="doorbody"><span class="art">${pic}</span><b>${t}</b><small>${d}</small></button>`).join('')}</div>
     <div id="doorbody" hidden></div>
+    <div class="sug"><h2>مقترح لك</h2><div class="two2">${sug.map(([ic, h, s, b]) => `<a class="cont" href="${h}">${icon(ic)}<span><small>${esc(s)}</small><b>${esc(b)}</b></span>${icon('go')}</a>`).join('')}</div></div>
     <p class="allof"><a href="#path">لا تدري من أين تبدأ؟</a> أو <a href="#explore">تصفح كل المواضيع (${topics.length})</a></p>
   </div></section></div>`);
   const box = searchBox(), body = $('#doorbody', el), doors = $$('.doors button', el);

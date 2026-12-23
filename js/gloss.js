@@ -23,9 +23,9 @@ function mark(root, P, seen, skip) {
   }
 }
 let tip;
-function show(b, [name, , text]) {
+function show(b, [name, , text, en]) {
   const same = tip?.owner === b; hide(); if (same) return;
-  tip = make(`<div class="gltip" role="status"><b>${esc(name)}</b><p>${esc(text)}</p></div>`); tip.owner = b; b.setAttribute('aria-expanded', 'true');
+  tip = make(`<div class="gltip" role="status"><b>${esc(name)}${en ? ` <small dir="ltr">${esc(en)}</small>` : ''}</b><p>${esc(text)}</p></div>`); tip.owner = b; b.setAttribute('aria-expanded', 'true');
   document.body.append(tip);
   const r = b.getBoundingClientRect(), w = tip.offsetWidth, h = tip.offsetHeight, up = r.bottom + h + 12 > innerHeight && r.top > h + 12;
   tip.style.left = Math.max(12, Math.min(innerWidth - w - 12, r.left + r.width / 2 - w / 2)) + 'px';

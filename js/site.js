@@ -1,7 +1,7 @@
 // هيكل الموقع الثابت: شريط التنقل بقوائمه المنسدلة، والتذييل. يُبنى من nav.js ومن فهرس المحتوى.
 import { $, $$, choice, esc, icon } from './ui.js';
 import { loadLibrary, sections, topicsIn } from './content.js';
-import { LIBRARY, SITE } from './nav.js';
+import { DOCK, LIBRARY, SITE } from './nav.js';
 import { store } from './store.js';
 
 const WIDE = matchMedia('(min-width:760px)');
@@ -72,8 +72,14 @@ export function buildSite() {
 
   $('#sitemap').innerHTML = SITE.filter(s => !s.link).map(s => `<div><h2>${a('#' + s.id, s.title)}</h2><ul>${(s.pages || sections.map(x => ({ title: x.title, href: '#section-' + x.id }))).map(x => `<li>${a(x.href, x.title)}</li>`).join('')}</ul></div>`).join('');
 
+  const dock = document.createElement('nav'); dock.className = 'dock'; dock.setAttribute('aria-label', 'تنقل سريع');
+  dock.innerHTML = DOCK.map(x => `<a href="#${x.id}">${icon(x.id)}<span>${x.title}</span></a>`).join(''); document.body.append(dock);
+  // الضغط على تبويب الصفحة المفتوحة يعيدك إلى أعلاها
+  dock.addEventListener('click', e => { if (e.target.closest('a')?.getAttribute('href') === (location.hash || '#home')) scrollTo({ top: 0, behavior: 'smooth' }); });
+
   return hash => {
     closeAll();
+    $$('a', dock).forEach((l, i) => DOCK[i].match.test(hash) ? l.setAttribute('aria-current', 'page') : l.removeAttribute('aria-current'));
     $$('.trig', nav).forEach((t, i) => SITE[i].match.test(hash) ? t.setAttribute('aria-current', SITE[i].link ? 'page' : 'true') : t.removeAttribute('aria-current'));
     $$('.panel a, #sitemap a').forEach(l => { const h = l.getAttribute('href').slice(1); l.toggleAttribute('data-here', h === hash || (hash.startsWith('lab-') && h.length > 4 && hash.startsWith(h + '-')) || (/^(fix|calc|relations|read|plate|safety|meter|wiring)$/.test(h) && hash.startsWith(h + '-')) || (/^library-\w+-\d+$/.test(hash) && hash.replace(/-\d+$/, '') === h)); });
   };

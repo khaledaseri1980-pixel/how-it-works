@@ -16,4 +16,6 @@ export function countPage(hash, title) {
   if (hash === last) return;               // إعادة رسم الصفحة نفسها ليست زيارة
   last = hash; send({ p: '/' + (hash === 'home' ? '' : hash), t: title, r: from }); from = '';
 }
+/** رأي الزائر في شرح: نعم أو لا مع اسم الموضوع فقط. */
+export const countRate = (v, t) => send({ p: `rate-${v}-${t.id}`, t: t.title, e: true });
 export const countAd = (store, title) => send({ p: 'ad-' + store, t: title, e: true });

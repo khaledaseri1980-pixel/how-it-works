@@ -7,6 +7,7 @@ import { circuitPanel } from '../engine/view.js';
 import { narrow, tabbed } from './topic-tabs.js';
 import { colorTable } from './colors.js';
 import { applyBox, showButton } from './apply.js';
+import { rateBox } from './rate.js';
 import { mountLive } from './pic.js';
 import { crumbs, favButton, topicCard } from './parts.js';
 
@@ -56,7 +57,7 @@ export default async function (id) {
   if (id === 'resistors') $('[data-sec=equations]', el).before(colorTable());
   mountLive(el);
   $('.circs', el)?.append(...d.circuits.map(c => circuitPanel(lib[c])));
-  el.append(after);
+  $('.wrap', after).append(rateBox(t)); el.append(after);
   // تدوير الجهاز أو تغيير عرض النافذة ينقل الصفحة بين الترتيبين
   const turn = () => { narrow.removeEventListener('change', turn); if (el.isConnected) dispatchEvent(new HashChangeEvent('hashchange')); };
   narrow.addEventListener('change', turn);

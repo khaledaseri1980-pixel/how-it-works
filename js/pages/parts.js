@@ -45,19 +45,20 @@ export const split = (nav, body) => `<section><div class="wrap split">${nav}<div
 
 /** بحث وتصفية فوق بطاقات المواضيع. ready المنشور، وsoon ما هو قيد الإعداد. */
 export function topicBrowser(ready, soon, { groups } = {}) {
-  const f = { q: '', level: '', group: '' };
+  const f = { q: '', level: '', group: '', sort: '' };
   const pick = (k, label, opts) => `<label>${label}<select data-k="${k}"><option value="">الكل</option>${opts.map(([v, t]) => `<option value="${v}">${esc(t)}</option>`).join('')}</select></label>`;
   const el = make(`<div class="browser"><form class="filters" role="search"><label class="grow">تصفية بالاسم<input type="search" placeholder="اكتب جزءًا من اسم الموضوع" autocomplete="off"></label>
-    ${groups ? pick('group', 'التصنيف', groups.map(g => [g.id, g.title])) : ''}${pick('level', 'المستوى', [...new Set(ready.map(t => t.level))].map(l => [l, l]))}</form>
+    ${groups ? pick('group', 'التصنيف', groups.map(g => [g.id, g.title])) : ''}${pick('level', 'المستوى', [...new Set(ready.map(t => t.level))].map(l => [l, l]))}<label>الترتيب<select data-k="sort"><option value="">من الأبسط</option><option value="short">الأقصر قراءة</option><option value="new">الأحدث</option><option value="unseen">لم أفتحها</option></select></label></form>
     <p class="count" role="status"></p><div class="cards"></div><div class="soonbox"><h2 class="sub">قيد الإعداد</h2><ul class="soonlist"></ul></div></div>`);
   const cards = new Map(ready.map(t => [t, topicCard(t)]));
   const paint = () => {
     const text = t => `${t.title} ${t.en || ''} ${t.kw || ''} ${t.desc || ''}`, hit = forgiving(f.q, [...ready, ...soon].map(text));
     const inGroup = t => !f.group || t.section.id === f.group || t.also?.includes(f.group);
-    const a = ready.filter(t => hit(text(t)) && inGroup(t) && (!f.level || t.level === f.level));
+    const a = ready.filter(t => hit(text(t)) && inGroup(t) && (!f.level || t.level === f.level) && (f.sort !== 'unseen' || !store.seen(t.id)));
+    if (f.sort === 'short') a.sort((x, y) => x.mins - y.mins); if (f.sort === 'new') a.sort((x, y) => y.added.localeCompare(x.added));
     const b = f.level ? [] : soon.filter(t => hit(text(t)) && inGroup(t));
     $('.cards', el).replaceChildren(...a.map(t => cards.get(t)));
-    $('.count', el).textContent = a.length ? `${a.length === 1 ? 'موضوع واحد' : a.length === 2 ? 'موضوعان' : a.length <= 10 ? a.length + ' مواضيع' : a.length + ' موضوعًا'}` : 'لا موضوع منشور يطابق التصفية. وسّع الاختيار أو امسح الاسم.';
+    $('.count', el).textContent = a.length ? `${a.length === 1 ? 'موضوع واحد' : a.length === 2 ? 'موضوعان' : a.length <= 10 ? a.length + ' مواضيع' : a.length + ' موضوعًا'}` : f.sort === 'unseen' && !f.q && !f.level && !f.group ? 'فتحت كل المواضيع.' : 'لا موضوع منشور يطابق التصفية. وسّع الاختيار أو امسح الاسم.';
     $('.soonbox', el).hidden = !b.length;
     $('.soonlist', el).innerHTML = b.map(t => `<li>${esc(t.title)} <small dir="ltr">${esc(t.en)}</small></li>`).join('');
   };
