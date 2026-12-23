@@ -103,7 +103,32 @@ const PART = ['resistor', 'pot', 'ntc', own('<path d="M-50 0H-22M22 0H50M-28 20h
   own('<rect x="-44" y="-24" width="26" height="48" rx="3"/><path d="M-8 -10Q2 0 -8 10M6 -18Q22 0 6 18M22 -26Q44 0 22 26"/>'), own('<path d="M0 -34L34 0L0 34L-34 0z"/><path d="M-24 -18l14 14M10 4l14 14M10 -4l14 -14M-24 18l14 -14" stroke-width="6"/>'),
   own('<circle r="32"/><circle r="7"/><path d="M0 -26V-16M0 16V26M-26 0H-16M16 0H26M-18 -18l7 7M11 11l7 7M-18 18l7 -7M11 -11l7 -7"/>'), own('<path d="M-50 10H-16M16 10H50M-16 10L16 -8M0 1V-14"/><circle cy="-22" r="8"/>'),
   own('<path d="M-52 0H-6M6 0H52M-6 0L12 -7"/><rect x="-36" y="-14" width="72" height="28" rx="14" style="fill:none"/>'), own('<path d="M-24 -26A26 26 0 0 1 -24 26zM-46 -10H-24M-46 10H-24M14 -14Q24 0 14 14M26 -22Q42 0 26 22"/>'),
-  own('<rect x="-24" y="-36" width="48" height="72" rx="3"/><path d="M-10 -24H10M12 -20V-4M12 4V20M-10 24H10M-12 4V20M-12 -20V-4M-10 0H10" stroke-width="5"/>')];
+  own('<rect x="-24" y="-36" width="48" height="72" rx="3"/><path d="M-10 -24H10M12 -20V-4M12 4V20M-10 24H10M-12 4V20M-12 -20V-4M-10 0H10" stroke-width="5"/>'),
+  own('<path d="M-50 0H-28M28 0H50"/><rect x="-28" y="-20" width="56" height="40"/><path d="M-16 8q4 -14 8 0t8 0t8 0t8 0"/>'),
+  own('<path d="M-50 0H-28M28 0H50"/><rect x="-28" y="-20" width="56" height="40"/><path d="M-4 -12V12M4 -12V12M-16 0H-4M4 0H16"/>'),
+  own('<circle cx="-34" r="12"/><circle cx="34" r="12"/><path d="M-20 0H20M12 -6l8 6l-8 6"/>'),
+  own('<circle cx="-34" r="12"/><path d="M-20 -6H26M26 6H-20M-12 1l-8 5l8 5M32 -20V20M32 -20l8 6l-8 7l8 6l-8 7l8 7l-8 7"/>'),
+  own('<circle cx="-30" r="12"/><path d="M-16 -6H22M22 6L-16 6M-8 1l-8 5l8 5"/><rect x="26" y="-22" width="16" height="44"/>'),
+  own('<path d="M-30 -18H30M-20 -18A20 20 0 0 0 20 -18M0 6V34M-14 4L-28 30M14 4L28 30"/>'),
+  own('<path d="M-50 0H-22M22 0H50M-28 24h9L18 -24"/><rect x="-22" y="-9" width="44" height="18"/><text class="in" x="34" y="-16">Pt</text>'),
+  own('<path d="M-50 10H-18M18 10H50M-18 10L16 -8M0 1V20"/><circle cy="28" r="8"/>'),
+  own('<path d="M-50 10H-18M18 10H50M-18 10L16 -8M0 1V16M-14 30A14 14 0 0 1 14 30z"/>'),
+  own('<path d="M-50 10H-18M18 10H50M-18 10L16 -8M0 1V18"/><path d="M-20 30H16M8 24l8 6l-8 6"/>'),
+  own('<path d="M-50 10H-18M18 10H50M-18 10L16 -8M0 1V-10h-6v-8h12v-8h-6v-8"/>'),
+  own('<path d="M-38 -34V34M38 -34V34M-36 -24H36M-36 -8H36M-36 8H36M-36 24H36" />'),
+  own('<rect x="-24" y="-24" width="48" height="48"/><circle r="13"/><path d="M0 0V-9M0 0l6 4M-50 0H-24M24 0H50"/>'),
+  own('<circle r="26"/><path d="M0 0V-17M0 0l12 8M-50 0H-26M26 0H50"/>'),
+  own('<rect x="-34" y="-18" width="68" height="36" rx="3"/><text class="in" y="7">123</text><path d="M-50 0H-34M34 0H50"/>'),
+  own('<rect x="-24" y="-26" width="48" height="52"/><text class="in" y="6">3~</text><path d="M-14 -40V-26M0 -40V-26M14 -40V-26M0 26V40"/>'),
+  own('<rect x="-30" y="-26" width="60" height="52" rx="3"/><text class="in" y="-3">PV</text><text class="in" y="18">SV</text><path d="M-50 0H-30M30 0H50"/>'),
+  own('<rect x="-28" y="-26" width="56" height="52"/><path d="M-50 -12H-28M-50 12H-28M28 0H50M-12 -2l8 9l16 -18" />'),
+  own('<path d="M-34 -20V28H34V-20M-34 4H34M-16 -34V22M0 -34V8M16 -34V-8"/>'),
+  own('<rect x="-24" y="-24" width="48" height="48"/><path d="M-12 10h10V-10h12M-50 0H-24M24 0H50"/>'),
+  own('<path d="M-50 12H-16M16 12H50M-16 12L18 12M0 12V-6M-18 -6A18 16 0 0 1 18 -6z"/>'),
+  own('<circle r="24"/><path d="M-10 14L12 -16M-34 -28l6 6M34 -28l-6 6M0 -38v8"/>'),
+  own('<circle r="22"/><path d="M-15.500 -15.500L15.500 15.500M-15.500 15.500L15.500 -15.500M-50 0H-22M22 0H50"/>'),
+  own('<path d="M-34 6V30L0 18zM34 6V30L0 18zM0 18V-6M-16 -30H16V-6H-16zM-16 -6L16 -30"/>'),
+  own('<path d="M-50 10H-18M18 10H50M-18 10L18 10M0 10V-8M-20 -8H20V-28H-20z"/>')];
 
 /** رمز عنصر في الدليل حسب موضعه في ملفه. */
 export function glyph(kind, i) {

@@ -86,4 +86,7 @@ export const REAL_AT = {
   '#topic-sound': ['m-sound', 'سماعة تهز الهواء'],
   '#topic-wireless': ['m-wifi', 'الراوتر والجدار'],
   '#topic-displays': ['m-pixel', 'بكسل بحجم يدك'],
+  '#topic-sensor-types': ['m-belt', 'محطة فحص على سير'],
+  '#topic-limit-devices': ['m-guard', 'رافعة وخزان وزر أحمر'],
+  '#topic-special-relays': ['m-prelay', 'مصعد يحرسه مرحل'],
 };

@@ -3,6 +3,7 @@ import { $, choice, fmt, make, reduced, rich, loop, slider } from '../ui.js';
 import { curve, sin, cos, RAD, TAU } from './kit.js';
 import { O, B, D, S, K, X, ST, CU, SH, N, PI, sqrt, exp, hypot, min, max, abs, round, atan2, log10, clamp, P, F, R, C, T, arrow, dots, poly, axes, lampG, man, plot, V, opt, num } from './minikit.js';
 import { DEVICES } from './minis-devices.js';
+import { CONTROL } from './minis-control.js';
 
 const ATOMS = [0, 1, 2].flatMap(r => [0, 1, 2, 3, 4, 5].map(c => [45 + c * 54, 52 + r * 46]));
 const matter = kind => ({
@@ -70,7 +71,7 @@ const xl = f => TAU * f * 0.05, xc = f => 1 / (TAU * f * 50e-6);
 const flowSpeed = s => s.o === 'on' ? s.h * 3 : 0;
 
 export const MINIS = {
-  ...DEVICES,
+  ...DEVICES, ...CONTROL,
   metal: matter('metal'), insulator: matter('ins'), semi: matter('semi'),
   water: { vars: { h: V('ارتفاع الخزان (الجهد)', 1, 24, 1, 12, 'V'), o: opt('الصمام', 'on', ['on', 'مفتوح'], ['off', 'مغلق']) },
     draw: (s, t) => { const y = 128 - s.h * 4; return R(50, y - 30, 96, 46) + F(`M52 ${y - 18}H144V${y + 14}H52z`, B, 'opacity=".75"') + P(`M98 ${y + 16}V160H300`, ST, 14) + P(`M98 ${y + 16}V160H300`, B, 7, 'opacity=".5"') + (s.o === 'on' ? dots([[98, y + 16], [98, 160], [300, 160], [318, 178]], t * flowSpeed(s), 'light-dark(#fff,#dff)', 18, 3) : '') + P(s.o === 'on' ? 'M215 140V122M203 122h24' : 'M205 146L225 174M225 146L205 174', s.o === 'on' ? D : X, 4) + arrow(30, 160, 30, y, O) + arrow(30, y, 30, 160, O) + T(262, 60, `${s.h} V`, O, 'middle', 28); },
