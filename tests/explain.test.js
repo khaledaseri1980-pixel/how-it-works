@@ -22,3 +22,9 @@ test('المصطلح يُلتقط كلمة كاملة، والأطول قبل ا
   const all = E.words.flatMap(w => w[1]); assert.equal(new Set(all).size, all.length);
   for (const [n, , t] of E.words) assert.ok(t.length > 40, n);
 });
+
+test('لكل موضوع مهمة آمنة تُجرَّب في البيت', () => {
+  const T = J('tasks.json');
+  assert.deepEqual(Object.keys(T).sort(), J('index.json').sections.flatMap(s => s.topics.map(t => t.id)).sort());
+  for (const [k, x] of Object.entries(T)) { assert.ok(x.do.length > 30 && x.do.length < 170, k); assert.ok(x.see.length > 10, k); assert.ok(x.why.length > 25, k); }
+});

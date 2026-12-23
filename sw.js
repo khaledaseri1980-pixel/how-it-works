@@ -24,6 +24,7 @@ const FILES = {
  "content/relations.json": "d5c1580c69",
  "content/simple.json": "a7b5a585b2",
  "content/start.json": "782c5ffad6",
+ "content/tasks.json": "30ee844a72",
  "content/topics/ac-dc.json": "7f8890d80d",
  "content/topics/batteries.json": "093822ddb1",
  "content/topics/breakers-fuses.json": "29f449f5b9",
@@ -69,7 +70,7 @@ const FILES = {
  "content/topics/transistor.json": "9d41d2a2ed",
  "content/topics/vfd.json": "0bcdd3da0f",
  "content/zero.json": "f139573d86",
- "css/app.css": "7ddef55d30",
+ "css/app.css": "adcfd7745b",
  "css/figures.css": "77fe9bab93",
  "css/fonts.css": "a8f01111c5",
  "fonts/alexandria-arabic-500.woff2": "376f66859e",
@@ -258,7 +259,7 @@ const FILES = {
  "js/ads.js": "83077f3b04",
  "js/app.js": "24d02e34c6",
  "js/card.js": "498d30eb4c",
- "js/content.js": "70164b43aa",
+ "js/content.js": "12f18a4502",
  "js/count.js": "6c4305f588",
  "js/engine/grow.js": "1a565beb60",
  "js/engine/scope.js": "e046a419be",
@@ -290,6 +291,7 @@ const FILES = {
  "js/lab/units.js": "063b82f525",
  "js/lab/values.js": "196f83a4c3",
  "js/nav.js": "eab441256b",
+ "js/pages/apply.js": "1e14b68a29",
  "js/pages/colors.js": "ea7a35a043",
  "js/pages/compare.js": "fd3ef04bda",
  "js/pages/explore.js": "89ac48e952",
@@ -311,7 +313,7 @@ const FILES = {
  "js/pages/start.js": "6592ab1dec",
  "js/pages/tools.js": "f35477f3ea",
  "js/pages/topic-tabs.js": "a8be18a8b2",
- "js/pages/topic.js": "5c1808cc73",
+ "js/pages/topic.js": "318cb40053",
  "js/pages/tour.js": "3b64722ea5",
  "js/pages/zero.js": "701afd88d5",
  "js/pull.js": "f08f8d701d",
@@ -340,7 +342,7 @@ const FILES = {
  "js/tools/smart.js": "da1c28b765",
  "js/tools/solar.js": "399c7bee28",
  "js/tools/wiring.js": "6b25cda9a3",
- "js/ui.js": "9fc8493c66",
+ "js/ui.js": "8d2832e938",
  "js/visuals/acdc.js": "06aadf8492",
  "js/visuals/battery.js": "7e6045b9a9",
  "js/visuals/board.js": "2281dfe298",
@@ -398,7 +400,7 @@ const FILES = {
  "manifest.json": "d6c9b939cb",
  "vendor/three.module.min.js": "3e690ac7d1"
 };
-const VERSION = 'fa2b047fc8';
+const VERSION = '8b62d426b7';
 const PREFIX = 'hiw-', CACHE = PREFIX + VERSION, META = '__files';
 const at = path => new URL(path, self.registration.scope).href;
 

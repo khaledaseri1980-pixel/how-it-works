@@ -1,18 +1,19 @@
 import { $, $$, eq, esc, icon, make, rich } from '../ui.js';
 import { storyHtml } from '../gloss.js';
-import { loadCircuits, loadExplain, loadLibrary, loadModels3d, loadSimple, loadTopic, stageOf, topicMeta, topics } from '../content.js';
+import { loadCircuits, loadExplain, loadLibrary, loadModels3d, loadSimple, loadTasks, loadTopic, stageOf, topicMeta, topics } from '../content.js';
 import { store } from '../store.js';
 import { visual, visualPanel } from '../visuals/index.js';
 import { circuitPanel } from '../engine/view.js';
 import { narrow, tabbed } from './topic-tabs.js';
 import { colorTable } from './colors.js';
+import { applyBox } from './apply.js';
 import { mountLive } from './pic.js';
 import { crumbs, favButton, topicCard } from './parts.js';
 
 export default async function (id) {
   const t = topicMeta(id);
   if (!t) throw new Error('هذا الموضوع غير متاح بعد.');
-  const [d, lib, v, src, m3, laws, zero, plain] = await Promise.all([loadTopic(id), loadCircuits(), visual(t.visual), loadLibrary('sources'), loadModels3d(), loadLibrary('laws'), loadExplain(), loadSimple()]);
+  const [d, lib, v, src, m3, laws, zero, plain, tasks] = await Promise.all([loadTopic(id), loadCircuits(), visual(t.visual), loadLibrary('sources'), loadModels3d(), loadLibrary('laws'), loadExplain(), loadSimple(), loadTasks()]);
   const solid = m3.items.filter(x => x.topics.includes(id));
   const refs = src.items.filter(x => x.topics.includes(id));
   store.visit(id);
@@ -43,6 +44,7 @@ export default async function (id) {
     ${related.length ? '<section data-sec="related"><h2>مواضيع مرتبطة</h2><div class="cards"></div></section>' : ''}</div></div></article>`);
   $('.thead', el).append(favButton(id, true));
   $('.stick', el).append(visualPanel(v, d.steps));
+  $('.over .from0', el).after(applyBox(el, { t, d, v, task: tasks[id], plain: plain['#topic-' + id], zero: zero.topics[id] }));
   const btns = $$('.partlist button', el), clear = () => btns.forEach(b => b.setAttribute('aria-pressed', false));
   btns.forEach(b => b.addEventListener('click', () => {
     const on = b.getAttribute('aria-pressed') === 'true';

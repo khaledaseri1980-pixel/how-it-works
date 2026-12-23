@@ -128,6 +128,7 @@ const I = {
   go: '<path d="M19 12H5M11 6l-6 6 6 6"/>',
   play: '<path d="M8 5l11 7-11 7z"/>', pause: '<path d="M8 5v14M16 5v14"/>',
   reset: '<path d="M5 12a7 7 0 1 0 2.200-5M7 3v4.500h4.500"/>',
+  print: '<path d="M7 8V3h10v5M7 17H3.500V8h17v9H17M7 13.500h10V21H7z"/>',
   warn: '<path d="M12 3.500L22 20.500H2zM12 10v5M12 17.500v.5"/>',
   check: '<path d="M5 12.500l4.500 4.500L19 7.500"/>', x: '<path d="M6 6l12 12M18 6L6 18"/>',
   basics: '<path d="M3 12h4l2-7 4 14 3-10 1.500 3H21"/>',

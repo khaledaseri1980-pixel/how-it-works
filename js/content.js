@@ -36,6 +36,7 @@ export const loadAds = () => json('ads.json');
 export const loadZero = () => json('zero.json');
 export const loadSimple = () => json('simple.json');
 export const loadExplain = () => json('explain.json');
+export const loadTasks = () => json('tasks.json');
 export const loadPath = () => json('path.json');
 export const loadQuiz = () => json('quiz.json');
 export const loadBuy = () => json('buy.json');
