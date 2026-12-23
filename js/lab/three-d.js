@@ -1,13 +1,15 @@
 import { $, $$, esc, icon, make, reduced, slider } from '../ui.js';
-import { loadModels3d, topicMeta } from '../content.js';
+import { loadLibrary, loadModels3d, topicMeta } from '../content.js';
 import { pageHead } from '../pages/parts.js';
+import { chips } from '../pages/glyph.js';
 
 const count = n => n === 1 ? '' : n === 2 ? 'قطعتان' : n <= 10 ? `${n} قطع` : `${n} قطعة`;
 const nParts = n => n <= 10 ? `${n} أجزاء` : `${n} جزءًا`;
-/** فهرس المجسمات بصور مجهزة مسبقًا، مجموعات من الأبسط إلى الأعقد. */
+/** فهرس المجسمات بصور مجهزة مسبقًا، وتبويب لكل مجموعة. */
 function gallery({ groups, items }) {
-  return { title: 'النماذج ثلاثية الأبعاد', el: make(`<div>${pageHead({ path: [['#lab', 'المختبر']], title: 'النماذج ثلاثية الأبعاد', desc: `${items.length} مجسمًا. كل واحد يُفكك على مرحلتين: الأجزاء أولًا، ثم كل قطعة وحدها حتى البراغي.` })}
-    ${groups.map((g, i) => `<section><div class="wrap"><h2 class="ghead"><b class="num">${i + 1}</b>${esc(g)}</h2><div class="gal">${items.filter(x => x.group === g).map(x => `<a href="#lab-3d-${x.id}"><span class="sheet"><img src="img/3d/${x.id}.webp" alt="" width="320" height="240" loading="lazy"></span><b>${esc(x.title)}</b><small>${nParts(Object.keys(x.parts).length)}</small></a>`).join('')}</div></div></section>`).join('')}</div>`) };
+  const el = make(`<div>${pageHead({ path: [['#lab', 'المختبر']], title: 'النماذج ثلاثية الأبعاد', desc: `${items.length} مجسمًا. كل واحد يُفكك على مرحلتين: الأجزاء أولًا، ثم كل قطعة وحدها حتى البراغي.` })}<section><div class="wrap gal3"></div></section></div>`);
+  $('.gal3', el).append(chips('فئات المجسمات', groups.map(g => [g, items.filter(x => x.group === g)]), 'gal', x => `<a href="#lab-3d-${x.id}"><span class="sheet"><img src="img/3d/${x.id}.webp" alt="" width="320" height="240" loading="lazy"></span><b>${esc(x.title)}</b><small>${nParts(Object.keys(x.parts).length)}</small></a>`, 'lab-3d'));
+  return { title: 'النماذج ثلاثية الأبعاد', el };
 }
 
 export default async function (id) {
@@ -16,14 +18,14 @@ export default async function (id) {
   const at = items.findIndex(x => x.id === id), m = items[at];
   if (!m) throw new Error('هذا المجسم غير موجود.');
   const { BUILD, T, layout } = await import('./models3d/index.js');
-  const model = BUILD[m.id](), parts = layout(model.parts), pcs = parts.reduce((n, p) => n + p.pieces.length, 0);
+  const model = BUILD[m.id](), axis = model.axis || 'x', guide = (await loadLibrary('devices')).items.findIndex(x => x.m3 === id), parts = layout(model.parts), pcs = parts.reduce((n, p) => n + p.pieces.length, 0);
   const near = (x, l) => x ? `<a href="#lab-3d-${x.id}"><small>${l}</small><b>${esc(x.title)}</b></a>` : `<a href="#lab-3d"><small>${l}</small><b>كل المجسمات</b></a>`;
   const el = make(`<div>${pageHead({ path: [['#lab', 'المختبر'], ['#lab-3d', 'النماذج ثلاثية الأبعاد']], title: m.title, desc: m.desc })}
     <section><div class="wrap cpanel d3"><div class="d3v"><div class="sheet stage3" tabindex="0" role="img" aria-label="مجسم ${esc(m.title)}. استخدم الأسهم للتدوير"></div>
       <div class="d3bar"><div class="choice" role="group" aria-label="مرحلة التفكيك">${['مجمّع', 'الأجزاء', 'كل القطع'].map((t, i) => `<button type="button" data-x="${i * 50}" aria-pressed="${!i}">${t}</button>`).join('')}</div><button class="btn quiet xray" type="button" aria-pressed="false">إخفاء الباقي</button></div>
       <div class="ctrls"></div><div class="now3" aria-live="polite"></div></div>
     <div class="side"><h2>الأجزاء <small>${nParts(parts.length)}، ${pcs} قطعة</small></h2><p class="hint">اضغط جزءًا ليقترب منه العرض. اسحب للتدوير، وقرّب بإصبعين أو بالعجلة مع Ctrl. الأبعاد تقريبية للتوضيح.</p><ul class="partlist">${parts.map(({ key: k, pieces }) => `<li><button type="button" data-k="${k}" aria-pressed="false"><b>${esc(m.parts[k][0])} <span>${count(pieces.length)}</span></b><span>${esc(m.parts[k][1])}</span></button></li>`).join('')}</ul>
-      ${m.topics.map(topicMeta).filter(Boolean).map(t => `<a class="btn quiet" href="#topic-${t.id}">موضوع: ${esc(t.title)}</a>`).join(' ')}</div>
+      ${guide >= 0 ? `<a class="btn quiet" href="#library-devices-${guide}">كيف يعمل وأعطاله</a> ` : ''}${m.topics.map(topicMeta).filter(Boolean).map(t => `<a class="btn quiet" href="#topic-${t.id}">موضوع: ${esc(t.title)}</a>`).join(' ')}</div>
     <nav class="pn" aria-label="مجسمات متجاورة">${near(items[at - 1], 'السابق')}${near(items[at + 1], 'التالي')}</nav></div></section></div>`);
   const stage = $('.stage3', el), btns = $$('.partlist button', el), modes = $$('[data-x]', el), now3 = $('.now3', el), xray = $('.xray', el);
   let gl;
@@ -39,7 +41,7 @@ export default async function (id) {
   const explode = () => { const a = Math.min(1, ex * 2), b = Math.max(0, ex * 2 - 1); for (const p of parts) for (const o of p.pieces) { const { home, s1, s2 } = o.userData; o.position.copy(home).addScaledVector(s1, a * (1 - b)).addScaledVector(s2, b); } };
   const paintHl = () => root.children.forEach(g => { const off = hl && g.userData.key !== hl; g.visible = !(off && hide); g.traverse(o => { if (!o.isMesh) return; const M = o.material; if (o.userData.op == null) { o.userData.op = M.opacity; o.userData.tr = M.transparent; o.userData.dw = M.depthWrite; } M.transparent = off || o.userData.tr; M.opacity = off ? 0.08 : o.userData.op; M.depthWrite = off ? false : o.userData.dw; M.needsUpdate = true; }); });
   const pick = k => { hl = hl === k ? null : k; zoom = 1; btns.forEach(b => b.setAttribute('aria-pressed', b.dataset.k === hl)); now3.innerHTML = hl ? `<b>${esc(m.parts[hl][0])}</b><p>${esc(m.parts[hl][1])}</p>` : ''; if (hl) stopSpin(); paintHl(); clampBox(); dirty = true; };
-  const stopSpin = () => { spin = 0; groups.forEach(g => { g.rotation.x = 0; }); idle = false; };
+  const stopSpin = () => { spin = 0; groups.forEach(g => { g.rotation[axis] = 0; }); idle = false; };
   btns.forEach(b => b.addEventListener('click', () => { pick(b.dataset.k); if (hl && innerWidth < 1000) $('.d3v', el).scrollIntoView({ block: 'start', behavior: 'smooth' }); }));
   xray.addEventListener('click', () => { hide = !hide; xray.setAttribute('aria-pressed', hide); paintHl(); dirty = true; if (hide && !hl) now3.innerHTML = '<p>اختر جزءًا من القائمة أو من المجسم ليظهر وحده.</p>'; });
   const sl = slider({ label: 'تفكيك تدريجي', min: 0, max: 100, step: 1, value: 0, format: v => v + ' %' }, v => {
@@ -77,7 +79,7 @@ export default async function (id) {
     if (Math.abs(aimR - R) > 0.004 * R || c.distanceTo(aim) > 0.004 * R) { const f = reduced() ? 1 : Math.min(1, dt * 7); R += (aimR - R) * f; c.lerp(aim, f); dirty = true; }
     if (turn) { const f = reduced() ? 1 : Math.min(1, dt * 5); yaw += (turn[0] - yaw) * f; pitch += (turn[1] - pitch) * f; if (Math.abs(turn[0] - yaw) < 0.003) turn = null; dirty = true; }
     if (idle) { yaw += dt * 0.25; dirty = true; }
-    if (model.spin && !reduced() && !hl && !target && ex < 0.01) { spin += dt * 1.6; for (const k of model.spin) groups.get(k).rotation.x = spin; dirty = true; }
+    if (model.spin && !reduced() && !hl && !target && ex < 0.01) { spin += dt * 1.6; for (const k of model.spin) groups.get(k).rotation[axis] = spin; dirty = true; }
     if (!dirty) return; dirty = false;
     const wide = Math.max(1, 1.25 / cam.aspect), d = R / Math.sin(19 * Math.PI / 180) * 0.88 * zoom * wide;
     cam.position.set(c.x + d * Math.sin(yaw) * Math.cos(pitch), c.y + d * Math.sin(pitch), c.z + d * Math.cos(yaw) * Math.cos(pitch)); cam.lookAt(c); gl.render(scene, cam);

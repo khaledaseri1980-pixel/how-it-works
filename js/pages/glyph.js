@@ -106,23 +106,32 @@ export function glyph(kind, i) {
 }
 export const COUNT = { devices: DEVICE.length, parts: PART.length };
 
-/** شبكة الدليل: تبويب لكل فئة، وبطاقات متساوية برموزها. */
-export function guideGrid(kind, meta, items) {
-  const cats = [...new Set(items.map(x => x.cat))], of = c => items.flatMap((x, i) => x.cat === c ? [[x, i]] : []);
-  const el = make(`<section class="guide"><div class="gtop"><h2 class="sub">${esc(meta.title)}</h2><a href="${meta.href}">عرض الكل (${items.length})</a></div>
-    <div class="gtabs" role="tablist" aria-label="فئات ${esc(meta.title)}">${cats.map((c, k) => `<button type="button" role="tab" id="g-${k}" aria-controls="gbody">${esc(c)}<small>${of(c).length}</small></button>`).join('')}</div>
-    <ul class="ggrid" id="gbody" role="tabpanel"></ul></section>`);
-  const tabs = $$('.gtabs button', el), body = $('.ggrid', el);
+const picked = {};
+/** تبويب لكل فئة وتحته محتواها فقط. groups: [[العنوان، العناصر]]، وmem يحفظ الفئة المفتوحة عند الرجوع. */
+export function chips(label, groups, cls, item, mem) {
+  const el = make(`<div><div class="gtabs" role="tablist" aria-label="${esc(label)}">${groups.map(([g, l], k) => `<button type="button" role="tab" id="g-${k}" aria-controls="gbody">${esc(g)}<small>${l.length}</small></button>`).join('')}</div><div class="${cls}" id="gbody" role="tabpanel"></div></div>`);
+  const tabs = $$('.gtabs button', el), body = $('#gbody', el), bar = $('.gtabs', el);
+  const center = (k, behavior) => { const r = tabs[k].getBoundingClientRect(), q = bar.getBoundingClientRect(); bar.scrollBy({ left: r.left + r.width / 2 - q.left - q.width / 2, behavior }); };
   const go = (k, user) => {
+    picked[mem] = k;
     tabs.forEach((b, j) => { b.setAttribute('aria-selected', j === k); b.tabIndex = j === k ? 0 : -1; });
     body.setAttribute('aria-labelledby', 'g-' + k);
-    body.innerHTML = of(cats[k]).map(([x, i]) => `<li><a href="${meta.href}-${i}"><span class="gic">${glyph(kind, i)}</span><b>${esc(x.name)}</b></a></li>`).join('');
-    if (user) { tabs[k].focus({ preventScroll: true }); const bar = tabs[k].parentElement, r = tabs[k].getBoundingClientRect(), q = bar.getBoundingClientRect(); bar.scrollBy({ left: r.left + r.width / 2 - q.left - q.width / 2, behavior: 'smooth' }); }
+    body.innerHTML = groups[k][1].map(item).join('');
+    if (user) { tabs[k].focus({ preventScroll: true }); center(k, 'smooth'); }
   };
   tabs.forEach((b, k) => {
     b.addEventListener('click', () => go(k, true));
     b.addEventListener('keydown', e => { const s = { ArrowLeft: 1, ArrowRight: -1 }[e.key]; if (s) { e.preventDefault(); go((k + s + tabs.length) % tabs.length, true); } });
   });
-  go(0);
+  go(picked[mem] || 0);
+  if (picked[mem]) requestAnimationFrame(() => center(picked[mem], 'auto'));
+  return el;
+}
+/** شبكة الدليل: بطاقات متساوية برموزها تحت تبويب فئتها. */
+export function guideGrid(kind, meta, items) {
+  const cats = [...new Set(items.map(x => x.cat))].map(c => [c, items.flatMap((x, i) => x.cat === c ? [[x, i]] : [])]);
+  const el = make(`<section class="guide"><div class="gtop"><h2 class="sub">${esc(meta.title)}</h2><a href="${meta.href}">عرض الكل (${items.length})</a></div></section>`);
+  el.append(chips('فئات ' + meta.title, cats, 'ggrid', ([x, i]) => `<a href="${meta.href}-${i}"><span class="gic">${glyph(kind, i)}</span><b>${esc(x.name)}</b></a>`, kind));
+  if (kind === 'devices') el.append(make('<p class="to3d"><a class="btn quiet" href="#lab-3d">فكّك الأجهزة ثلاثية الأبعاد</a></p>'));
   return el;
 }

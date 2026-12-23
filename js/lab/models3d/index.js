@@ -4,4 +4,7 @@ import * as parts from './parts.js';
 import * as protect from './protect.js';
 import * as machines from './machines.js';
 import * as systems from './systems.js';
-export const BUILD = { ...basic, switch: basic.wallswitch, ...parts, ...protect, ...machines, ...systems };
+import * as kitchen from './kitchen.js';
+import * as home from './home.js';
+import * as energy from './energy.js';
+export const BUILD = { ...basic, switch: basic.wallswitch, ...parts, ...protect, ...machines, ...systems, ...kitchen, ...home, ...energy };

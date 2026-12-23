@@ -17,7 +17,7 @@ const more = (x, i, { deep, ex } = {}) => {
   return `<details class="more"><summary>الشرح${x.pic ? ' بالصورة' : ''}${ex ? ' والمثال' : ''}</summary><div class="body${x.pic ? ' has-pic' : ''}">${x.pic ? `<div class="pic" data-pic="${esc(x.pic)}"></div>` : ''}<div class="txt">${txt}</div></div></details>`;
 };
 const head = x => `<h3>${esc(x.name)} <span dir="ltr">${esc(x.en)}</span></h3>`;
-const thing = kind => (x, i) => `<div class="ghead"><span class="gic">${glyph(kind, i)}</span><div>${head(x)}<p>${rich(x.d)}</p></div></div>${more(x, i)}`;
+const thing = kind => (x, i) => `<div class="gcard"><span class="gic">${glyph(kind, i)}</span><div>${head(x)}<p>${rich(x.d)}</p>${x.m3 ? `<a class="btn quiet m3" href="#lab-3d-${x.m3}">فكّكه ثلاثي الأبعاد</a>` : ''}</div></div>${more(x, i)}`;
 const CARD = {
   devices: thing('devices'), parts: thing('parts'),
   laws: (x, i) => `${head(x)}${eq(x.eq)}<p>${rich(x.g)}</p>${x.lab ? `<a href="#lab-values-${x.lab}">جرّب تأثير القيم</a>` : ''}${more(x, i, { deep: x.d, ex: `<div class="exm-host" data-ex="${i}"></div>` })}`,

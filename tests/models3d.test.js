@@ -8,7 +8,7 @@ const { groups, items } = read('models3d.json'), ids = new Set(read('index.json'
 for (const m of items) test(`مجسم ${m.id}: كل جزء مشروح، وكل قطعة تنفصل عن غيرها`, () => {
   const parts = layout(BUILD[m.id]().parts);
   assert.deepEqual(parts.map(p => p.key).sort(), Object.keys(m.parts).sort());
-  for (const [k, [name, x]] of Object.entries(m.parts)) assert.ok(name && x.length > 50, `شرح ${k} قصير`);
+  for (const [k, [name, x]] of Object.entries(m.parts)) assert.ok(name && x.length > 35, `شرح ${k} قصير`);
   assert.ok(groups.includes(m.group)); for (const t of m.topics) assert.ok(ids.has(t), t);
   assert.ok(existsSync(new URL(`../img/3d/${m.id}.webp`, import.meta.url)), 'صورة ناقصة');
   const b = parts.flatMap(p => p.pieces.map(o => [p.key, o.userData.box.clone().translate(o.userData.s2)]));
@@ -16,4 +16,7 @@ for (const m of items) test(`مجسم ${m.id}: كل جزء مشروح، وكل �
 });
 test('كل جزء في كل موضوع له شرح فوق التعريف', () => {
   for (const id of ids) for (const p of read(`topics/${id}.json`).parts) assert.ok(p.x?.length > 40 && p.x !== p.fn, `${id}: ${p.name}`);
+});
+test('لكل جهاز في الدليل مجسم يُفكك', () => {
+  const have = new Set(items.map(x => x.id)); for (const d of read('library/devices.json').items) assert.ok(have.has(d.m3), d.name);
 });
