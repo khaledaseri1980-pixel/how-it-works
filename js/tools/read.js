@@ -1,6 +1,7 @@
 // كيف تقرأ مخططًا: ثلاثة مخططات متدرجة، خطوة بخطوة، وكل رمز فيها يُضغط فيشرح نفسه.
-import { $, $$, esc, make, rich } from '../ui.js';
+import { $, $$, esc, make, reduced, rich } from '../ui.js';
 import { pageHead } from '../pages/parts.js';
+import { symbol } from '../pages/glyph.js';
 import { visual, visualPanel } from '../visuals/index.js';
 
 const RESET = [{ S0: { pressed: true }, S1: { pressed: false }, F2: { trip: false } }, { S0: { pressed: false } }], RUN = [...RESET, { S1: { pressed: true } }, { S1: { pressed: false } }];
@@ -26,16 +27,19 @@ const PLANS = [
     { t: 'ثم اقرأ القدرة', d: 'K1.2 في مسار منفصل يغذي H1. دائرة صغيرة تتحكم في دائرة كبيرة.', hl: 'K1.2', set: RUN }],
   { V1: ['مصدر التحكم', 'جهده غالبًا منخفض مثل 24V.'], F1: ['فيوز', 'F للحماية.'], F2: ['تماس الحماية الحرارية', 'يفتح حين يسخن المحرك.'], S0: ['ضاغط إيقاف NC', 'مغلق حتى تضغطه. لو انقطع سلكه توقفت الآلة، وهذا هو المقصود.'], S1: ['ضاغط تشغيل NO', 'يغلق ما دمت تضغطه.'], 'K1.1': ['تماس الإمساك', 'على التوازي مع S1.'], K1: ['ملف الكونتاكتور', 'K للريليه والكونتاكتور.'], 'K1.2': ['تماس الحمل', 'يغذي H1.'], H1: ['لمبة', 'مكانها محرك في الواقع.'] }],
 ];
+// شكل كل عنصر في المخطط
+const PIC = { V: 'battery', R: 'resistor', D: 'led', H: 'lamp', F1: 'fuse', F2: 'overload', K1: 'coil', 'K1.1': 'contact-no', 'K1.2': 'contact-no' }, BTN = { S0: 'button-nc', S1: 'button-no' };
+const pic = (id, k) => symbol((id === 'start-stop' && BTN[k]) || PIC[k] || PIC[k[0]] || 'switch');
 const LET = [['F', 'حماية: فيوز أو قاطع'], ['K', 'ريليه أو كونتاكتور'], ['S', 'مفتاح أو ضاغط يدوي'], ['B', 'حساس'], ['M', 'محرك'], ['H أو P', 'لمبة بيان'], ['Q', 'مفتاح قدرة'], ['T', 'محول'], ['X', 'أطراف توصيل'], ['NO', 'مفتوح في السكون (13–14)'], ['NC', 'مغلق في السكون (11–12)'], ['A1 وA2', 'طرفا الملف']];
 
 export default async function (at = '1') {
   const i = Math.min(PLANS.length, Math.max(1, +at || 1)) - 1, [id, , steps, parts] = PLANS[i], v = await visual('circuit:' + id);
   const el = make(`<div>${pageHead({ path: [['#tools', 'الأدوات']], title: 'كيف تقرأ مخططًا كهربائيًا', desc: 'المخطط يبين الاتصال لا المكان. ثلاثة مخططات من الأسهل إلى الأصعب.' })}<section><div class="wrap"><nav class="tabs3" aria-label="المخططات">${PLANS.map((p, k) => `<a href="#read-${k + 1}"${k === i ? ' aria-current="page"' : ''}>${k + 1}. ${p[1]}</a>`).join('')}</nav>
-    <div class="readx"><div class="pv"></div><div><h2>رموز هذا المخطط</h2><p class="hint">اضغط رمزًا في القائمة ليظهر مكانه.</p><div class="syms">${Object.entries(parts).map(([k, [n]]) => `<button type="button" data-k="${k}" aria-pressed="false"><b dir="ltr">${k}</b>${esc(n)}</button>`).join('')}</div><p class="symsay" aria-live="polite"></p>
+    <div class="readx"><div class="pv"></div><div><h2>رموز هذا المخطط</h2><p class="hint">اضغط رمزًا ليظهر مكانه ومعناه في المخطط.</p><div class="syms">${Object.entries(parts).map(([k, [n]]) => `<button type="button" data-k="${k}" aria-pressed="false">${pic(id, k)}<span><b dir="ltr">${k}</b>${esc(n)}</span></button>`).join('')}</div>
     <details class="more"><summary>معاني الأحرف والأرقام</summary><dl class="lets">${LET.map(([a, b]) => `<div><dt dir="auto">${a}</dt><dd>${esc(b)}</dd></div>`).join('')}</dl></details><p class="lk"><a href="#library-symbols">كل الرموز</a></p></div></div></div></section></div>`);
-  const panel = visualPanel(v, steps), say = $('.symsay', el), bs = $$('.syms button', el), clear = () => { bs.forEach(b => b.setAttribute('aria-pressed', false)); say.textContent = ''; };
-  $('.pv', el).append(panel);
-  bs.forEach(b => b.addEventListener('click', () => { const on = b.getAttribute('aria-pressed') === 'true'; clear(); if (on) return v.highlight(null); b.setAttribute('aria-pressed', true); v.highlight(b.dataset.k); const [n, d] = parts[b.dataset.k]; say.innerHTML = `<b>${esc(n)}:</b> ${rich(d)}`; }));
+  const panel = visualPanel(v, steps), say = make('<p class="symsay" aria-live="polite"></p>'), bs = $$('.syms button', el), clear = () => { bs.forEach(b => b.setAttribute('aria-pressed', false)); say.textContent = ''; };
+  $('.pv', el).append(panel); $('.sheet', panel).after(say);
+  bs.forEach(b => b.addEventListener('click', () => { const on = b.getAttribute('aria-pressed') === 'true'; clear(); if (on) return v.highlight(null); b.setAttribute('aria-pressed', true); v.highlight(b.dataset.k); const [n, d] = parts[b.dataset.k]; say.innerHTML = `<b>${esc(n)}:</b> ${rich(d)}`; if (innerWidth < 1000) panel.scrollIntoView({ block: 'start', behavior: reduced() ? 'auto' : 'smooth' }); }));
   $('.steps', panel).addEventListener('click', clear);
   v.highlight(steps[0].hl);
   return { el, title: 'كيف تقرأ مخططًا كهربائيًا' };
