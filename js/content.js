@@ -26,7 +26,13 @@ export const topicMeta = id => topics.find(t => t.id === id);
 export const section = id => sections.find(s => s.id === id);
 /** مواضيع القسم المنشورة، ومعها ما ينتمي إليه من أقسام أخرى عبر also. */
 export const topicsIn = s => topics.filter(t => t.section === s || t.also?.includes(s.id));
-export const loadTopic = id => json(`topics/${id}.json`);
+/** كل ما تعرضه صفحة الموضوع في ملف واحد. */
+export const loadTopic = id => json(`gen/t-${id}.json`);
+export const loadWords = () => json('gen/words.json');
+export const loadModelList = () => json('gen/models.json');
+export const loadModel = id => json(`gen/m-${id}.json`);
+/** أسماء عناصر المكتبة وحدها: {القسم: [[الاسم، الإنجليزي]]}. */
+export const loadNames = () => json('gen/find.json');
 export const loadCircuits = () => json('circuits.json');
 export const loadExperiments = () => json('experiments.json');
 export const loadStart = () => json('start.json');
@@ -35,7 +41,7 @@ export const loadRelations = () => json('relations.json');
 export const loadAds = () => json('ads.json');
 export const loadZero = () => json('zero.json');
 export const loadSimple = () => json('simple.json');
-export const loadExplain = () => json('explain.json');
+export const loadExplain = kind => json(`gen/e-${kind}.json`);
 export const loadTasks = () => json('tasks.json');
 export const loadPath = () => json('path.json');
 export const loadQuiz = () => json('quiz.json');
@@ -50,8 +56,8 @@ const places = [{ id: 'path', href: '#path', title: 'المسار التعليم
 let entries = [];
 /** يضيف محتوى المكتبة إلى البحث العام. */
 export async function loadLibraryIndex() {
-  const all = await Promise.all(LIBRARY.map(async k => (await loadLibrary(k.id)).items.map((x, i) => ({ title: x.name, en: x.en, href: `#library-${k.id}-${i}`, where: k.title }))));
-  entries = all.flat(); words = null;
+  const names = await loadNames();
+  entries = LIBRARY.flatMap(k => names[k.id].map(([title, en], i) => ({ title, en, href: `#library-${k.id}-${i}`, where: k.title }))); words = null;
 }
 
 const seen = new Map(), flatText = t => seen.get(t) ?? (seen.set(t, norm(t)), seen.get(t));   // نصوص الموقع ثابتة، فتُوحَّد مرة واحدة

@@ -15,6 +15,8 @@ export async function saved() {
   return null;
 }
 export const canSave = usable;
+/** يطلب حفظ الموقع كاملًا الآن. */
+export const saveAll = async () => (await nav.serviceWorker.ready).active.postMessage('fill');
 
 function toast(text, action, run) {
   $('.toast')?.remove();
@@ -89,6 +91,9 @@ export async function startPwa() {
     // التطبيق المثبّت قد يبقى مفتوحًا أيامًا، فنسأل عن تحديث عند العودة إليه مرة كل ساعة على الأكثر
     document.addEventListener('visibilitychange', () => { if (!document.hidden && nav.onLine && Date.now() - asked > 36e5) checkUpdate(); });
     if (installed()) nav.storage?.persist?.();
-    await nav.serviceWorker.ready; connection();
+    const active = (await nav.serviceWorker.ready).active; connection();
+    // باقي الموقع يُحفظ بعد هدوء الصفحة، ولا يُحفظ تلقائيًا مع توفير البيانات أو الشبكة البطيئة إلا إن ثُبّت التطبيق
+    const net = nav.connection, thrifty = net && (net.saveData || /2g/.test(net.effectiveType));
+    if (!thrifty || installed()) setTimeout(() => (window.requestIdleCallback || setTimeout)(() => active.postMessage('fill')), 8000);
   } catch (e) { console.warn('تعذّر تفعيل الحفظ دون اتصال', e.message); }
 }

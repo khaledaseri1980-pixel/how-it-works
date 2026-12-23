@@ -25,8 +25,8 @@ const grid = (l, o, v, f) => { const c = choice(l, o, v, f); if (o.length > 3) c
 function open(el, id, { SCENES, about, act, actOf, apart, partsOf, T }, items) {
   let m = SCENES[id](), s = { ...m.init, ...el.state }; const home = m, homeS = s, kit = partsOf(id, m.g).map(k => items.find(x => x.id === k)).filter(Boolean);
   el.classList.remove('rcard'); $('h2', el).hidden = false;
-  const box = $('.rstage', el), gl = new T.WebGLRenderer({ antialias: true, alpha: true }), cv = gl.domElement, tags = make('<div class="rtags"></div>'), say = make('<p class="zsay" role="status"></p>');
-  gl.setPixelRatio(Math.min(devicePixelRatio, 2)); box.replaceChildren(cv, tags); box.tabIndex = 0; box.setAttribute('role', 'group'); box.setAttribute('aria-label', 'مجسم. اسحب أو استخدم الأسهم للتدوير');
+  const box = $('.rstage', el), gl = new T.WebGLRenderer({ antialias: true, alpha: true }), cv = gl.domElement, tags = make('<div class="rtags"></div>'), lines = make('<svg class="rlines" aria-hidden="true"></svg>'), say = make('<p class="zsay" role="status"></p>');
+  gl.setPixelRatio(Math.min(devicePixelRatio, 2)); box.replaceChildren(cv, lines, tags); box.tabIndex = 0; box.setAttribute('role', 'group'); box.setAttribute('aria-label', 'مجسم. اسحب أو استخدم الأسهم للتدوير');
   const scene = new T.Scene(), cam = new T.PerspectiveCamera(34, 1, 0.1, 200), sun = new T.DirectionalLight(0xffffff, 2.6), c = new T.Vector3(...m.c), v = new T.Vector3(), q = new T.Vector3();
   sun.position.set(5, 9, 9); scene.add(new T.HemisphereLight(0xffffff, 0x8899bb, 2.2), sun, m.g); m.g.updateMatrixWorld(true);
   let [yaw, pitch] = m.view, zoom = 1, turn = null, sway = !reduced(), t = 0, dirty = true, seen = true, names = [], R = m.R, on = '', side = true;
@@ -82,8 +82,20 @@ function open(el, id, { SCENES, about, act, actOf, apart, partsOf, T }, items) {
     const y = yaw + (sway ? Math.sin(t * 0.7) * 0.16 : 0), d = R / Math.sin(17 * Math.PI / 180) * 0.86 * zoom * Math.max(1, 1.3 / cam.aspect);
     cam.position.set(c.x + d * Math.sin(y) * Math.cos(pitch), c.y + d * Math.sin(pitch), c.z + d * Math.cos(y) * Math.cos(pitch)); cam.lookAt(c); gl.render(scene, cam);
     const w = box.clientWidth, h = box.clientHeight; const at = names.map(([, p], i) => { q.copy(v.set(...(typeof p === 'function' ? p() : p))).project(cam); const o = tags.children[i], hw = o.offsetWidth / 2 + 4; return [clamp((q.x + 1) / 2 * w, hw, w - hw), clamp((1 - q.y) / 2 * h, 14, h - 14), o, hw, o.className.startsWith('num')]; });
-    // الأرقام المتراكبة تتباعد حتى يُضغط كل منها وحده
-    for (let r = 0; r < 12; r++) at.forEach((a, i) => { if (a[4]) for (const b of at.slice(i + 1)) { const dx = b[0] - a[0] || 0.1, dy = b[1] - a[1], n = Math.hypot(dx, dy), f = (33 - n) / 2 / n; if (f > 0) { a[0] = clamp(a[0] - dx * f, a[3], w - a[3]); a[1] = clamp(a[1] - dy * f, 16, h - 16); b[0] = clamp(b[0] + dx * f, b[3], w - b[3]); b[1] = clamp(b[1] + dy * f, 16, h - 16); } } });
+    // الأرقام تصطف على الجانبين ويصل خط رفيع كل رقم بقطعته، فلا تغطي المجسم
+    const nums = at.filter(a => a[4]); let path = '', dots = '';
+    if (nums.length) {
+      const by = [...nums].sort((a, b) => a[0] - b[0]), half = Math.ceil(nums.length / 2);
+      if (!nums[0][2].dataset.s) by.forEach((a, k) => { a[2].dataset.s = k < half ? 'l' : 'r'; });
+      // عند التدوير لا ينتقل رقم إلى الجانب الآخر إلا إذا ابتعدت قطعته عنه بوضوح، فلا تتقافز الأرقام
+      for (let r = 0; r < 3; r++) { const l = by.filter(a => a[2].dataset.s === 'l').at(-1), rr = by.find(a => a[2].dataset.s === 'r'); if (l && rr && l[0] - rr[0] > 46) { l[2].dataset.s = 'r'; rr[2].dataset.s = 'l'; } }
+      for (const sd of ['l', 'r']) {
+        const col = nums.filter(a => a[2].dataset.s === sd).sort((a, b) => a[1] - b[1]), g = Math.min(30, (h - 30) / Math.max(1, col.length - 1)), x = sd === 'l' ? 17 : w - 17; let y = 15; const ys = col.map(a => (y = Math.max(y, a[1]), y += g, y - g));
+        for (let k = ys.length - 1, top = h - 15; k >= 0; k--, top -= g) ys[k] = Math.min(ys[k], top);
+        col.forEach((a, k) => { const [px, py] = a, me = a[2].className.includes('sel'); path += `<path${me ? ' class="me"' : ''} d="M${x + (sd === 'l' ? 12 : -12)} ${ys[k].toFixed(1)}L${px.toFixed(1)} ${py.toFixed(1)}"/>`; dots += `<circle${me ? ' class="me"' : ''} cx="${px.toFixed(1)}" cy="${py.toFixed(1)}" r="${me ? 4 : 2.5}"/>`; a[0] = x; a[1] = ys[k]; });
+      }
+    }
+    lines.innerHTML = path + dots;
     for (const [x, y2, o] of at) o.style.transform = `translate(${x}px,${y2}px) translate(-50%,-50%)`;
   };
   if (el.name) { on = find(el.name); controls(); }

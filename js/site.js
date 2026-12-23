@@ -1,6 +1,6 @@
 // هيكل الموقع الثابت: شريط التنقل بقوائمه المنسدلة، والتذييل. يُبنى من nav.js ومن فهرس المحتوى.
 import { $, $$, choice, esc, icon } from './ui.js';
-import { loadLibrary, sections, topicsIn } from './content.js';
+import { loadNames, sections, topicsIn } from './content.js';
 import { DOCK, LIBRARY, SITE } from './nav.js';
 import { store } from './store.js';
 
@@ -77,6 +77,13 @@ export function buildSite() {
   // الضغط على تبويب الصفحة المفتوحة يعيدك إلى أعلاها
   dock.addEventListener('click', e => { if (e.target.closest('a')?.getAttribute('href') === (location.hash || '#home')) scrollTo({ top: 0, behavior: 'smooth' }); });
 
+  // شريط تقدم القراءة وزر الصعود، ولا يظهران إلا في الصفحات الطويلة
+  const bar = document.createElement('i'), up = document.createElement('button'); bar.className = 'readbar'; bar.setAttribute('aria-hidden', 'true');
+  up.className = 'upbtn'; up.type = 'button'; up.hidden = true; up.setAttribute('aria-label', 'إلى أعلى الصفحة'); up.innerHTML = icon('go'); document.body.append(bar, up);
+  up.addEventListener('click', () => { scrollTo({ top: 0, behavior: 'smooth' }); $('#main').focus({ preventScroll: true }); });
+  let due = 0; const read = () => { due = 0; const full = document.documentElement.scrollHeight - innerHeight, long = full > 2 * innerHeight; bar.style.transform = `scaleX(${long ? Math.min(1, scrollY / full) : 0})`; up.hidden = !long || scrollY < innerHeight; };
+  addEventListener('scroll', () => { due ||= requestAnimationFrame(read); }, { passive: true });
+
   return hash => {
     closeAll();
     $$('a', dock).forEach((l, i) => DOCK[i].match.test(hash) ? l.setAttribute('aria-current', 'page') : l.removeAttribute('aria-current'));
@@ -87,5 +94,6 @@ export function buildSite() {
 
 /** عناصر المكتبة الشائعة في القائمة، تُضاف بعد ظهور الصفحة. */
 export async function fillLibraryMenu() {
-  for (const k of LIBRARY) { const { items } = await loadLibrary(k.id); $(`[data-kind=${k.id}]`).innerHTML = k.picks.map(i => `<li>${a(`#library-${k.id}-${i}`, items[i].name)}</li>`).join(''); }
+  const names = await loadNames();
+  for (const k of LIBRARY) { $(`[data-kind=${k.id}]`).innerHTML = k.picks.map(i => `<li>${a(`#library-${k.id}-${i}`, names[k.id][i][0])}</li>`).join(''); }
 }

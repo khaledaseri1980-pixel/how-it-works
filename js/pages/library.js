@@ -1,7 +1,7 @@
 import { PLATE_OF } from '../tools/plates.js';
 import { $, $$, eq, esc, icon, make, rich } from '../ui.js';
 import { storyHtml } from '../gloss.js';
-import { forgiving, loadExplain, loadLibrary, norm, topicMeta } from '../content.js';
+import { forgiving, loadExplain, loadLibrary, loadNames, norm, topicMeta } from '../content.js';
 import { LIBRARY } from '../nav.js';
 import { glyph, symbol } from './glyph.js';
 import { UNIT_EX } from '../lab/examples.js';
@@ -37,13 +37,13 @@ const NOTE = { sources: 'المصادر بالإنجليزية وتحتاج ات
 
 export default async function (kind, target) {
   if (!kind) {
-    const list = await Promise.all(LIBRARY.map(async k => ({ ...k, links: (({ items }) => k.picks.map(i => [`#library-${k.id}-${i}`, items[i].name]))(await loadLibrary(k.id)) })));
+    const names = await loadNames(), list = LIBRARY.map(k => ({ ...k, links: k.picks.map(i => [`#library-${k.id}-${i}`, names[k.id][i][0]]) }));
     return { title: 'المكتبة', el: make(`<div>${pageHead({ title: 'المكتبة', desc: 'مرجع سريع. افتح قسمًا، أو ابحث في كل المكتبة من أيقونة البحث أعلى الصفحة.' })}<section><div class="wrap">${directory(list)}</div></section></div>`) };
   }
   const meta = LIBRARY.find(x => x.id === kind);
   if (!meta) throw new Error('هذا القسم غير موجود في المكتبة.');
-  zero = await loadExplain();
-  const { items } = await loadLibrary(kind), cats = [...new Set(items.map(x => x.cat))];
+  const [extra, { items }] = await Promise.all([loadExplain(kind), loadLibrary(kind)]); zero = extra;
+  const cats = [...new Set(items.map(x => x.cat))];
   // العرض مجموعات مطوية مرقّمة من الأبسط إلى الأعقد، والبحث يفتح ما فيه نتيجة. الرقم في الرابط يبقى موضع العنصر في الملف.
   const art = (x, i) => `<article data-i="${i}">${CARD[kind](x, i)}</article>`;
   const groups = folds(cats.map(c => { const l = items.filter(x => x.cat === c); return [c, l.slice(0, 3).map(x => x.name).join('، ') + (l.length > 3 ? '…' : ''), l.length, `<div class="lib ${kind}">${items.map((x, i) => x.cat === c ? art(x, i) : '').join('')}</div>`]; }));

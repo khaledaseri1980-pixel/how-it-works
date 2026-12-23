@@ -64,22 +64,32 @@ export function choice(label, options, value, onPick) {
   return el;
 }
 
+// مراقب ظهور واحد لكل الرسوم: المتصفح يحتفظ بكل مراقب أُنشئ مع كل ما يشير إليه حتى بعد إيقافه
+const eyes = new WeakMap(), eye = globalThis.IntersectionObserver && new IntersectionObserver(es => { for (const e of es) eyes.get(e.target)?.(e.isIntersecting); });
+let leaving = [];
+/** يسجّل ما يجب إيقافه حين يغادر الزائر الصفحة التي تُبنى الآن. */
+export const onLeave = fn => { leaving.push(fn); };
+/** يأخذه الموجّه قبل بناء الصفحة التالية، ويشغّله قبل إزالة القديمة. */
+export const takeLeave = () => { const l = leaving; leaving = []; return l; };
 /** حلقة رسم تعمل فقط ما دام العنصر ظاهرًا وموجودًا، وتتوقف وحدها عند مغادرة الصفحة. */
 export function loop(el, frame) {
-  let last = 0, seen = false, raf = 0, attached = false;
-  const ctl = { paused: false, stop: () => { io.disconnect(); cancelAnimationFrame(raf); } };
+  let last = 0, drawn = 0, pace = 16, skip = false, seen = false, raf = 0, attached = false;
+  const ctl = { paused: false, stop: () => { eye.unobserve(el); eyes.delete(el); cancelAnimationFrame(raf); raf = 0; seen = false; } };
   const tick = now => {
     if (el.isConnected) attached = true; else if (attached) return ctl.stop();
-    const dt = Math.max(0, Math.min(0.05, (now - last) / 1000)); last = now;
+    // جهاز لا يلحق بستين لقطة في الثانية يُرسم له نصفها بانتظام بدل التقطّع
+    const gap = now - last; pace += (Math.min(gap, 50) - pace) * 0.05; if (pace > 24 && (skip = !skip)) { last = now; raf = seen ? requestAnimationFrame(tick) : 0; return; }
+    const dt = Math.max(0, Math.min(0.05, (now - drawn) / 1000)); last = drawn = now;
     if (!ctl.paused) frame(dt);
     raf = seen ? requestAnimationFrame(tick) : 0;
   };
-  const io = new IntersectionObserver(es => {
-    seen = es[es.length - 1].isIntersecting;
-    if (seen && !raf) { last = performance.now(); raf = requestAnimationFrame(tick); }
+  eyes.set(el, now => {
+    seen = now;
+    if (seen && !raf) { last = drawn = performance.now(); raf = requestAnimationFrame(tick); }
     else if (!seen && !el.isConnected && attached) ctl.stop();
   });
-  io.observe(el);
+  eye.observe(el);
+  onLeave(ctl.stop);   // رسم لم يصل إليه الزائر لا يوقفه المراقب وحده
   return ctl;
 }
 

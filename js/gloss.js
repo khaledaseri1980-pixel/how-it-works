@@ -1,12 +1,12 @@
 // يضع خطًا منقّطًا تحت أول ظهور لكل مصطلح في الصفحة، ولمسه يفتح معناه بكلام بسيط.
 import { $, esc, make } from './ui.js';
-import { loadExplain } from './content.js';
+import { loadWords } from './content.js';
 import { pattern } from './spell-words.js';
 
 const SKIP = 'a,button,summary,h1,h2,h3,h4,label,svg,math,input,select,textarea,.eq,.now3,.mono,[dir=ltr],[contenteditable],.gl';
 const OFF = /^(level|cards|progress|privacy|preferences|favorites|history|path|zero|start|home|$)/;
 let ready;
-const load = () => ready ||= loadExplain().then(d => ({ words: d.words, ...pattern(d.words) }));
+const load = () => ready ||= loadWords().then(words => ({ words, ...pattern(words) }));
 
 function mark(root, P, seen, skip) {
   const walk = document.createTreeWalker(root, NodeFilter.SHOW_TEXT), nodes = [];

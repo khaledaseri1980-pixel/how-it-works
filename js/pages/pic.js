@@ -1,5 +1,5 @@
 // الصور والأمثلة الحية داخل الشروح المطوية. لا يُبنى أي منها إلا حين يظهر على الشاشة.
-import { $, $$, esc, make, rich, slider } from '../ui.js';
+import { $, $$, esc, make, onLeave, rich, slider } from '../ui.js';
 import { loadCircuits } from '../content.js';
 import { circuitPanel } from '../engine/view.js';
 import { grow } from '../engine/grow.js';
@@ -32,5 +32,6 @@ export function mountLive(root) {
     io.unobserve(t);
     try { t.replaceChildren(t.dataset.pic ? await picture(t.dataset.pic) : example(+t.dataset.ex)); t.classList.add('ready'); } catch (e) { console.error(e); t.remove(); }
   }), { rootMargin: '250px' });
+  onLeave(() => io.disconnect());
   $$('[data-pic],[data-ex]', root).forEach(t => io.observe(t));
 }

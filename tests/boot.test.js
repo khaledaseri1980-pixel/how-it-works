@@ -16,7 +16,7 @@ test('كل اسم يُستورد من ملف موجود فيه فعلًا', () =
 test('الهيكل الثابت: عنوان ووصف وروابط قبل عمل البرنامج', () => {
   const h = read('index.html'), main = h.match(/<main[\s\S]+?<\/main>/)[0];
   assert.match(main, /<h1>/); assert.match(main, /<noscript>/); assert.ok(main.match(/<li><a href="#/g).length >= 5); assert.match(main, /data-retry/);
-  assert.ok(h.indexOf('js/boot.js') < h.indexOf('js/app.js')); assert.doesNotMatch(read('js/boot.js'), /\bimport\b/);
+  assert.ok(h.indexOf('src="js/boot.js"') < h.indexOf('src="js/app.js"')); assert.doesNotMatch(read('js/boot.js'), /\bimport\b/);
   assert.match(h, /og:description/);
 });
 test('الشريط السفلي وأعراض الصيانة', async () => {

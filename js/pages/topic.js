@@ -1,6 +1,6 @@
-import { $, $$, eq, esc, icon, make, rich } from '../ui.js';
+import { $, $$, eq, esc, icon, make, onLeave, rich } from '../ui.js';
 import { storyHtml } from '../gloss.js';
-import { loadCircuits, loadExplain, loadLibrary, loadModels3d, loadSimple, loadTasks, loadTopic, stageOf, topicMeta, topics } from '../content.js';
+import { loadTopic, stageOf, topicMeta, topics } from '../content.js';
 import { store } from '../store.js';
 import { visual, visualPanel } from '../visuals/index.js';
 import { circuitPanel } from '../engine/view.js';
@@ -11,33 +11,29 @@ import { rateBox } from './rate.js';
 import { mountLive } from './pic.js';
 import { crumbs, favButton, topicCard } from './parts.js';
 
-const soft = load => load().catch(() => ({}));   // إضافة إن غابت بقي الشرح كاملًا
 export default async function (id) {
   const t = topicMeta(id);
   if (!t) throw new Error('هذا الموضوع غير متاح بعد.');
-  const [d, lib, v, src, m3, laws, zero, plain, tasks] = await Promise.all([loadTopic(id), loadCircuits(), visual(t.visual), loadLibrary('sources'), loadModels3d(), loadLibrary('laws'), loadExplain(), soft(loadSimple), soft(loadTasks)]);
-  const solid = m3.items.filter(x => x.topics.includes(id));
-  const refs = src.items.filter(x => x.topics.includes(id));
+  const [{ d, circuits: lib, solid, refs, solved, zero, plain = t.desc, task }, v] = await Promise.all([loadTopic(id), visual(t.visual)]);
   store.visit(id);
   const at = topics.indexOf(topics.find(x => x.id === id)), st = stageOf(id);
   const nx = topics[at + 1], pv = topics[at - 1], [ic, href, name, note] = nx ? ['start', '#topic-' + nx.id, nx.title, `المرحلة ${stageOf(nx.id).n}: ${stageOf(nx.id).t}`] : ['3d', '#lab-3d', 'فكّك جهازًا', 'أنهيت المسار، جرّب المجسمات'];
   const after = make(`<section class="after"><div class="wrap"><h2>إلى أين بعد هذا؟</h2><a class="cont" href="${href}">${icon(ic)}<span><b>${esc(name)}</b><small>${esc(note)}</small></span>${icon('go')}</a><p class="where"><progress max="${topics.length}" value="${at + 1}"></progress><span>الموضوع ${at + 1} من ${topics.length}</span></p>${pv ? `<a class="back" href="#topic-${pv.id}">السابق: ${esc(pv.title)}</a>` : ''}</div></section>`);
   const related = [...(t.related || []).map(topicMeta).filter(Boolean), ...topics.filter(x => x.section === t.section && x.id !== id && !t.related?.includes(x.id))].slice(0, 3);
-  const solved = laws.items.map((x, i) => [x, i]).filter(([x]) => x.topic === id);
   const toc = [['overview', 'فكرة سريعة'], id === 'resistors' && ['colors', 'جدول الألوان'], ['principle', 'كيف يعمل'], ['parts', 'الأجزاء ووظائفها'], ['steps', 'خطوة بخطوة'], d.circuits?.length && ['circuit', 'المخطط الكهربائي'], ['equations', 'المعادلات'],
     ['uses', 'التطبيقات'], ['faults', 'الأعطال'], ['summary', 'الخلاصة'], related.length && ['related', 'مواضيع مرتبطة']].filter(Boolean);
   const el = make(`<article class="topic">
     <header class="phead">${crumbs([['#explore', 'استكشف'], ['#section-' + t.section.id, t.section.title]], t.title)}<div class="wrap">
-      <div class="thead"><h1>${esc(t.title)}</h1><span class="en" dir="ltr">${esc(t.en)}</span></div><p>${esc(plain['#topic-' + id] || t.desc)}</p><p class="meta" data-cat="${t.section.id}">${icon(t.section.id)}${esc(t.section.title)}، المرحلة ${st.n}: ${esc(st.t)}، ${esc(t.level)}، ${t.mins} دقيقة قراءة</p></div></header>
+      <div class="thead"><h1>${esc(t.title)}</h1><span class="en" dir="ltr">${esc(t.en)}</span></div><p>${esc(plain)}</p><p class="meta" data-cat="${t.section.id}">${icon(t.section.id)}${esc(t.section.title)}، المرحلة ${st.n}: ${esc(st.t)}، ${esc(t.level)}، ${t.mins} دقيقة قراءة</p></div></header>
     <div class="wrap doc"><nav class="toc" aria-label="محتويات الصفحة"><button class="fold" type="button" aria-expanded="false"><span>محتويات الصفحة</span><b></b></button><h2>محتويات الصفحة</h2><ol>${toc.map(([k, n]) => `<li><button type="button" data-to="${k}">${n}</button></li>`).join('')}</ol></nav><div class="flow">
-    <section class="bench"><div class="over" data-sec="overview"><h2>فكرة سريعة</h2><details class="from0" open><summary>من الصفر</summary>${storyHtml(zero.topics[id])}</details><h3>التعريف العلمي</h3><p>${rich(d.definition)}</p><h3>جرّب في الرسم</h3><p>${rich(d.intro)}</p></div>
+    <section class="bench"><div class="over" data-sec="overview"><h2>فكرة سريعة</h2><details class="from0" open><summary>من الصفر</summary>${storyHtml(zero)}</details><h3>التعريف العلمي</h3><p>${rich(d.definition)}</p><h3>جرّب في الرسم</h3><p>${rich(d.intro)}</p></div>
     <div class="stick" data-sec="steps"></div><div class="side">
       <div data-sec="principle"><h2>كيف يعمل</h2><p>${rich(d.principle)}</p><div class="deep"><h3>افهمها أعمق</h3><div class="qa">${d.deep.map((x, i) => `<details${i ? '' : ' open'}><summary><b>${esc(x.q)}</b></summary>${Array.isArray(x.a) ? `<ol class="why">${x.a.map(l => `<li><span>${rich(l)}</span></li>`).join('')}</ol>` : `<p>${rich(x.a)}</p>`}</details>`).join('')}</div></div></div>
       <div data-sec="parts"><h2>الأجزاء ووظائفها</h2><p class="hint">اضغط أي جزء ليظهر في الرسم ويُفتح شرحه.</p>
       <ul class="partlist">${d.parts.map(p => `<li><button type="button" data-k="${esc(p.key)}" aria-pressed="false"><b>${esc(p.name)} <span dir="ltr">${esc(p.en)}</span></b><span>${rich(p.fn)}</span><span class="px">${rich(p.x)}</span></button></li>`).join('')}</ul>
       ${solid.length ? `<div class="to3d"><h3>فكّكه بالأبعاد الثلاثة</h3><div class="row">${solid.map(x => `<a class="btn quiet" href="#lab-3d-${x.id}">${icon('3d')}${esc(x.title)}</a>`).join('')}</div></div>` : ''}</div></div></section>
     ${d.circuits?.length ? `<section data-sec="circuit"><h2>المخطط الكهربائي</h2><p class="lead">${rich(d.circuitNote || 'المفاتيح تعمل، والقيم محسوبة لحظيًا من قوانين الدائرة.')} <span class="virtual">محاكاة تعليمية، وليست مخططًا للتنفيذ.</span></p><div class="circs"></div></section>` : ''}
-    <section data-sec="equations"><h2>المعادلات</h2><div class="eqs">${d.equations.map(e => `<div><h3>${esc(e.name)}</h3>${eq(e.eq)}<p>${rich(e.note)}</p></div>`).join('')}</div>${solved.map(([x, i]) => `<details class="more"><summary>مثال محلول: ${esc(x.name)}</summary><div class="exm-host" data-ex="${i}"></div></details>`).join('')}</section>
+    <section data-sec="equations"><h2>المعادلات</h2><div class="eqs">${d.equations.map(e => `<div><h3>${esc(e.name)}</h3>${eq(e.eq)}<p>${rich(e.note)}</p></div>`).join('')}</div>${solved.map(([x, i]) => `<details class="more"><summary>مثال محلول: ${esc(x)}</summary><div class="exm-host" data-ex="${i}"></div></details>`).join('')}</section>
     <section data-sec="uses"><h2>التطبيقات العملية والصناعية</h2><dl class="uses tight">${d.uses.map(u => `<div><dt>${esc(u.t)}</dt><dd>${rich(u.d)}</dd></div>`).join('')}</dl></section>
     <section data-sec="faults"><h2>أعطال شائعة وأسبابها</h2><p class="hint">اضغط العَرَض لتعرف كيف تتأكد منه.</p><div class="qa flt">${d.faults.map(f => `<details><summary><span><b>${esc(f.sign)}</b><small>${rich(f.cause)}</small></span></summary><p>${icon('check')}<span>${rich(f.check)}</span></p></details>`).join('')}</div>
       <aside class="safety slim">${icon('warn')}<div><h3>السلامة</h3><p>${rich(d.safety)}</p></div></aside></section>
@@ -46,7 +42,7 @@ export default async function (id) {
     ${related.length ? '<section data-sec="related"><h2>مواضيع مرتبطة</h2><div class="cards"></div></section>' : ''}</div></div></article>`);
   const top = make('<div class="topb"></div>'); top.append(favButton(id, true), showButton(el, t)); $('.thead', el).append(top);
   $('.stick', el).append(visualPanel(v, d.steps));
-  if (tasks[id]) $('.over .from0', el).after(applyBox(el, { t, d, v, task: tasks[id], plain: plain['#topic-' + id] || t.desc, zero: zero.topics[id] }));
+  if (task) $('.over .from0', el).after(applyBox(el, { t, d, v, task, plain, zero }));
   const btns = $$('.partlist button', el), clear = () => btns.forEach(b => b.setAttribute('aria-pressed', false));
   btns.forEach(b => b.addEventListener('click', () => {
     const on = b.getAttribute('aria-pressed') === 'true';
@@ -60,7 +56,7 @@ export default async function (id) {
   $('.wrap', after).append(rateBox(t)); el.append(after);
   // تدوير الجهاز أو تغيير عرض النافذة ينقل الصفحة بين الترتيبين
   const turn = () => { narrow.removeEventListener('change', turn); if (el.isConnected) dispatchEvent(new HashChangeEvent('hashchange')); };
-  narrow.addEventListener('change', turn);
+  narrow.addEventListener('change', turn); onLeave(() => narrow.removeEventListener('change', turn));
   if (narrow.matches) { tabbed(el, related); return { el, title: t.title }; }
   $('[data-sec=related] .cards', el)?.append(...related.map(topicCard));
   return { el, title: t.title, after: () => spy(el) };

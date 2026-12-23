@@ -1,6 +1,6 @@
 import { $, $$, esc, icon, make, reduced, rich, slider } from '../ui.js';
 import { storyHtml } from '../gloss.js';
-import { loadExplain, loadLibrary, loadModels3d, topicMeta } from '../content.js';
+import { loadModel, loadModelList, topicMeta } from '../content.js';
 import { pageHead } from '../pages/parts.js';
 import { chips } from '../pages/glyph.js';
 
@@ -9,18 +9,17 @@ const nParts = n => n <= 10 ? `${n} أجزاء` : `${n} جزءًا`;
 /** فهرس المجسمات بصور مجهزة مسبقًا، وتبويب لكل مجموعة. */
 function gallery({ groups, items }) {
   const el = make(`<div>${pageHead({ path: [['#lab', 'المختبر']], title: 'النماذج ثلاثية الأبعاد', desc: `${items.length} مجسمًا. كل واحد يُفكك على مرحلتين: الأجزاء أولًا، ثم كل قطعة وحدها حتى البراغي.` })}<section><div class="wrap gal3"></div></section></div>`);
-  $('.gal3', el).append(chips('فئات المجسمات', groups.map(g => [g, items.filter(x => x.group === g)]), 'gal', x => `<a href="#lab-3d-${x.id}"><span class="sheet"><img src="img/3d/${x.id}.webp" alt="" width="320" height="240" loading="lazy"></span><b>${esc(x.title)}</b><small>${nParts(Object.keys(x.parts).length)}</small></a>`, 'lab-3d'));
+  $('.gal3', el).append(chips('فئات المجسمات', groups.map(g => [g, items.filter(x => x.group === g)]), 'gal', x => `<a href="#lab-3d-${x.id}"><span class="sheet"><img src="img/3d/${x.id}.webp" alt="" width="320" height="240" loading="lazy"></span><b>${esc(x.title)}</b><small>${nParts(x.n)}</small></a>`, 'lab-3d'));
   return { title: 'النماذج ثلاثية الأبعاد', el };
 }
 
 export default async function (id) {
-  const data = await loadModels3d(), { items } = data;
+  const data = await loadModelList(), { items } = data;
   if (!id) return gallery(data);
-  const at = items.findIndex(x => x.id === id), m = items[at];
-  if (!m) throw new Error('هذا المجسم غير موجود.');
-  const { BUILD, T, layout } = await import('./models3d/index.js');
-  const devs = (await loadLibrary('devices')).items, say = (await loadExplain()).models[id], lines = x => x ? `<p>${rich(x)}</p>` : '';
-  const model = BUILD[m.id](), axis = model.axis || 'x', guide = devs.findIndex(x => x.m3 === id), dev = devs[guide], parts = layout(model.parts), pcs = parts.reduce((n, p) => n + p.pieces.length, 0);
+  const at = items.findIndex(x => x.id === id);
+  if (at < 0) throw new Error('هذا المجسم غير موجود.');
+  const [{ BUILD, T, layout }, { m, say, guide, dev }] = await Promise.all([import('./models3d/index.js'), loadModel(id)]), lines = x => x ? `<p>${rich(x)}</p>` : '';
+  const model = BUILD[m.id](), axis = model.axis || 'x', parts = layout(model.parts), pcs = parts.reduce((n, p) => n + p.pieces.length, 0);
   const near = (x, l) => x ? `<a href="#lab-3d-${x.id}"><small>${l}</small><b>${esc(x.title)}</b></a>` : `<a href="#lab-3d"><small>${l}</small><b>كل المجسمات</b></a>`;
   const el = make(`<div>${pageHead({ path: [['#lab', 'المختبر'], ['#lab-3d', 'النماذج ثلاثية الأبعاد']], title: m.title, desc: '' })}
     <section class="tell"><div class="wrap"><h2>ما هو؟</h2><p class="what">${esc(say.s)}</p>

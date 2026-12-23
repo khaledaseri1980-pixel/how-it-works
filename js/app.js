@@ -1,5 +1,5 @@
 // الموجّه: كل عنوان #اسم يقابله ملف صفحة يُحمَّل عند الحاجة.
-import { $, icon } from './ui.js';
+import { $, icon, takeLeave } from './ui.js';
 import { init, loadLibraryIndex } from './content.js';
 import { buildSite, fillLibraryMenu } from './site.js';
 import { startPwa } from './pwa.js';
@@ -64,6 +64,7 @@ try { history.scrollRestoration = 'manual'; } catch { /* غير مدعوم */ }
 let timer = 0, moving = false;
 addEventListener('scroll', () => { if (moving) return; clearTimeout(timer); timer = setTimeout(() => { try { history.replaceState({ y: scrollY }, ''); } catch { /* إطار مقيّد */ } }, 120); }, { passive: true });
 
+const gone = [], leave = () => gone.splice(0).forEach(f => f());   // إيقاف رسوم الصفحة السابقة قبل إزالتها، وإلا بقيت مراقباتها في الذاكرة
 let turn = 0, mark = () => {};
 const readHash = () => { const h = location.hash.slice(1); try { return decodeURIComponent(h); } catch { return h; } };   // رابط مشوّه مثل #% يصل إلى صفحة «غير موجودة»
 async function route() {
@@ -72,6 +73,7 @@ async function route() {
   if (hash === 'main') return main.focus();
   const me = ++turn;
   if (finder.open) finder.close();
+  gone.push(...takeLeave());
   mark(hash);
   let page, args = [];
   for (const [re, load] of ROUTES) { const m = hash.match(re); if (m) { page = load; args = m.slice(1); break; } }
@@ -83,7 +85,7 @@ async function route() {
     await placeStep(view.el, hash);
     await gloss(view.el, hash).catch(() => {});   // الشرح إضافة، فلا يعطل الصفحة إن غاب
     if (me !== turn) return;
-    main.replaceChildren(view.el);
+    leave(); main.replaceChildren(view.el);
     const tab = $('.tabs3 [aria-current]', main); if (tab) { const a = tab.getBoundingClientRect(), b = tab.parentElement.getBoundingClientRect(); tab.parentElement.scrollLeft += a.left + a.width / 2 - b.left - b.width / 2; }
     view.after?.(); edges();
     document.title = view.title ? `${view.title} | How It Works` : 'How It Works | كيف تعمل الأشياء';
@@ -100,6 +102,7 @@ async function route() {
     const row = document.createElement('div'); row.className = 'row'; a.classList.add('quiet'); row.append(again, a);
     box.append(p, row); main.replaceChildren(box);
   }
+  leave();
   if (!(back === 0 && $('[data-target]', main))) scrollTo(0, back);
   requestAnimationFrame(() => { moving = false; });
 }

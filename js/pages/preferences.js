@@ -1,7 +1,7 @@
 import { $, choice, make } from '../ui.js';
 import { store } from '../store.js';
 import { MORE } from '../nav.js';
-import { canSave, checkUpdate, installed, saved } from '../pwa.js';
+import { canSave, checkUpdate, installed, saveAll, saved } from '../pwa.js';
 import { themeChoice } from '../site.js';
 import { counting } from '../count.js';
 import { pageHead, split, subnav } from './parts.js';
@@ -28,10 +28,11 @@ export default async function () {
   row('المسار التعليمي', 'يعيدك إلى بداية كل المسارات.', danger('ابدأ من جديد', 'أُعيد المسار', () => store.clearPath()));
   if (counting) row('عدّ الزيارات', 'نعدّ زيارات كل صفحة لنعرف ما يفيد الزوار، بلا كوكيز ولا معرّف شخصي. الخدمة: GoatCounter.', choice('عدّ الزيارات', [['', 'يعمل'], ['on', 'لا تعدّ هذا الجهاز']], store.setting('nocount') || '', v => store.set('nocount', v)));
   if (canSave) {
-    const act = make('<div class="row"><button class="btn quiet" type="button" data-install>تثبيت التطبيق</button><button class="btn quiet up" type="button">ابحث عن تحديث</button></div>'), up = $('.up', act);
+    const act = make('<div class="row"><button class="btn quiet" type="button" data-install>تثبيت التطبيق</button><button class="btn quiet up" type="button">ابحث عن تحديث</button><button class="btn quiet keepall" type="button">احفظ الموقع كاملًا (نحو 4 ميغابايت)</button></div>'), up = $('.up', act);
     row('التطبيق', '', act);
     const p = act.previousElementSibling.lastElementChild;
     const state = async () => { const v = await saved(); p.textContent = `${installed() ? 'مثبّت على هذا الجهاز. ' : ''}${v ? `الموقع محفوظ كاملًا ويعمل دون اتصال، الإصدار ${v}.` : 'يجري حفظ الموقع للاستخدام دون اتصال.'}`; };
+    const keep = $('.keepall', act); saved().then(v => { keep.hidden = !!v; }); keep.addEventListener('click', async () => { keep.disabled = true; keep.textContent = 'يجري الحفظ…'; await saveAll(); const wait = setInterval(async () => { if (!el.isConnected) return clearInterval(wait); if (await saved()) { clearInterval(wait); keep.hidden = true; state(); } }, 2000); });
     state(); navigator.serviceWorker.ready.then(() => state());
     up.addEventListener('click', async () => { up.disabled = true; up.textContent = 'جارٍ البحث…'; const r = await checkUpdate(); up.textContent = { new: 'وُجد إصدار جديد', same: 'لديك أحدث إصدار', offline: 'يحتاج البحث اتصالًا' }[r]; up.disabled = false; });
   }

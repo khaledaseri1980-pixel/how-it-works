@@ -1,6 +1,6 @@
 // الرئيسية: سؤال واحد وأربعة أبواب تُفتح في مكانها. بقية العرض في «استكشف».
 import { $, $$, esc, icon, make, reduced } from '../ui.js';
-import { loadLibrary, loadModels3d, loadPath, topicMeta, topics } from '../content.js';
+import { loadLibrary, loadModelList, loadNames, loadPath, topicMeta, topics } from '../content.js';
 import { store } from '../store.js';
 import { chips, glyph } from './glyph.js';
 import { searchBox } from './parts.js';
@@ -31,11 +31,11 @@ const PANEL = {
     ['parts', '#library-parts', 'قطعة إلكترونية', `${await count('parts')} قطعة: عملها وأرقامها وأعطالها`], ['components', '#topic-resistors', 'ألوان المقاومة', 'جدول الألوان وقارئ القيمة'],
     ['load', '#load', 'هل يتحمل؟', 'أجهزتك على مشترك أو خط'], ['bill', '#bill', 'فاتورة بيتك', 'أي جهاز يستهلك أكثر'], ['compare', '#compare', 'الفرق بين جهازين', 'مقارنة جنبًا إلى جنب'], ['calc', '#calc', 'حساب', 'أي متغير في أي قانون، ووحدة مع وحدة'], ['relations', '#relations', 'علاقة شيء بشيء', 'أيهما يزيد الآخر أو ينقصه'], ['plate', '#plate', 'ملصق خلف الجهاز', 'معنى كل رقم ورمز'], ['read', '#read', 'قراءة مخطط', 'خطوة بخطوة'], ['safety', '#safety', 'السلامة والإسعاف', 'عند الصعق وقبل أي عمل']].map(row).join('')}</ul></div>`),
   play: async () => make(`<div><div class="gtop"><h2>ماذا تجرّب؟</h2></div><ul class="ways">${[
-    ['3d', '#lab-3d', 'فكّك جهازًا', `${(await loadModels3d()).items.length} مجسمًا ثلاثي الأبعاد حتى البراغي`], ['circuits', '#lab-builder', 'ابنِ دائرة', 'ضع القطع وصِلها وشاهد التيار'],
+    ['3d', '#lab-3d', 'فكّك جهازًا', `${(await loadModelList()).items.length} مجسمًا ثلاثي الأبعاد حتى البراغي`], ['circuits', '#lab-builder', 'ابنِ دائرة', 'ضع القطع وصِلها وشاهد التيار'],
     ['basics', '#lab-experiments', 'جرّب دائرة جاهزة', 'غيّر قيمها مع خطوات وتفسير'], ['values', '#lab-values', 'غيّر رقمًا في قانون', 'وشاهد المنحنى يتحرك معه'],
     ['models', '#lab-models', 'شاهد جهازًا يعمل', 'مقاطع متحركة تتحكم فيها']].map(row).join('')}</ul></div>`),
 };
-const count = async id => (await loadLibrary(id)).items.length;
+const count = async id => (await loadNames())[id].length;
 // ما يكثر السؤال عنه في هذا الشهر (نصف الأرض الشمالي)
 const SEASON = m => m >= 4 && m <= 9 ? ['fix', '#fix-14', 'موسم الحر', 'المكيف: اجعله يبرد أكثر ويستهلك أقل'] : m >= 11 || m <= 2 ? ['fix', '#fix-13', 'موسم البرد', 'سخان الماء: أعطاله وكيف تستعمله بأمان'] : ['bill', '#bill', 'بين الموسمين', 'احسب فاتورة بيتك قبل أن ترتفع'];
 let open = null;   // يبقى الباب مفتوحًا عند الرجوع إلى الرئيسية
