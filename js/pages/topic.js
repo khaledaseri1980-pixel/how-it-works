@@ -1,5 +1,5 @@
 import { $, $$, eq, esc, icon, make, rich } from '../ui.js';
-import { loadCircuits, loadLibrary, loadTopic, topicMeta, topics } from '../content.js';
+import { loadCircuits, loadLibrary, loadTopic, stageOf, topicMeta, topics } from '../content.js';
 import { store } from '../store.js';
 import { visual, visualPanel } from '../visuals/index.js';
 import { circuitPanel } from '../engine/view.js';
@@ -12,12 +12,14 @@ export default async function (id) {
   const [d, lib, v, src] = await Promise.all([loadTopic(id), loadCircuits(), visual(t.visual), loadLibrary('sources')]);
   const refs = src.items.filter(x => x.topics.includes(id));
   store.visit(id);
+  const at = topics.indexOf(topics.find(x => x.id === id)), st = stageOf(id);
+  const steps2 = `<nav class="pn" aria-label="الترتيب في المسار">${[['السابق', topics[at - 1]], ['التالي', topics[at + 1]]].map(([l, x]) => x ? `<a href="#topic-${x.id}"><small>${l}</small><b>${esc(x.title)}</b></a>` : l === 'السابق' ? '<a href="#start"><small>السابق</small><b>دائرة اللمبة</b></a>' : '<a href="#lab-builder"><small>التالي</small><b>ابنِ دائرتك بنفسك</b></a>').join('')}</nav>`;
   const related = [...(t.related || []).map(topicMeta).filter(Boolean), ...topics.filter(x => x.section === t.section && x.id !== id && !t.related?.includes(x.id))].slice(0, 3);
   const toc = [['overview', 'نظرة عامة'], ['parts', 'الأجزاء ووظائفها'], ['principle', 'مبدأ العمل'], ['steps', 'خطوة بخطوة'], d.circuits?.length && ['circuit', 'المخطط الكهربائي'], ['equations', 'المعادلات'],
     ['uses', 'التطبيقات'], ['faults', 'الأعطال'], ['summary', 'الخلاصة'], related.length && ['related', 'مواضيع مرتبطة']].filter(Boolean);
   const el = make(`<article class="topic">
     <header class="phead">${crumbs([['#explore', 'استكشف'], ['#section-' + t.section.id, t.section.title]], t.title)}<div class="wrap">
-      <div class="thead"><h1>${esc(t.title)}</h1><span class="en" dir="ltr">${esc(t.en)}</span></div><p>${rich(d.intro)}</p><p class="meta">${esc(t.level)}، ${t.mins} دقيقة قراءة</p></div></header>
+      <div class="thead"><h1>${esc(t.title)}</h1><span class="en" dir="ltr">${esc(t.en)}</span></div><p>${rich(d.intro)}</p><p class="meta">المرحلة ${st.n}: ${esc(st.t)}، ${esc(t.level)}، ${t.mins} دقيقة قراءة</p></div></header>
     <div class="wrap doc"><nav class="toc" aria-label="محتويات الصفحة"><button class="fold" type="button" aria-expanded="false"><span>محتويات الصفحة</span><b></b></button><h2>محتويات الصفحة</h2><ol>${toc.map(([k, n]) => `<li><button type="button" data-to="${k}">${n}</button></li>`).join('')}</ol></nav><div class="flow">
     <section class="bench"><div class="over" data-sec="overview"><h2>نظرة عامة</h2><p>${rich(d.definition)}</p></div>
     <div class="stick" data-sec="steps"></div><div class="side">
@@ -43,6 +45,7 @@ export default async function (id) {
   }));
   $('.steps', el).addEventListener('click', clear);
   $('.circs', el)?.append(...d.circuits.map(c => circuitPanel(lib[c])));
+  $('.doc', el).append(make(steps2));
   // تدوير الجهاز أو تغيير عرض النافذة ينقل الصفحة بين الترتيبين
   const turn = () => { narrow.removeEventListener('change', turn); if (el.isConnected) dispatchEvent(new HashChangeEvent('hashchange')); };
   narrow.addEventListener('change', turn);

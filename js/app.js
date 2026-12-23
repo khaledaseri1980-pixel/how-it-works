@@ -16,6 +16,7 @@ const ROUTES = [
   [/^lab-values(?:-(.+))?$/, () => import('./lab/values.js')],
   [/^lab-models(?:-(.+))?$/, () => import('./lab/models.js')],
   [/^lab-3d(?:-(.+))?$/, () => import('./lab/three-d.js')],
+  [/^start(?:-(\d+))?$/, () => import('./pages/start.js')],
   [/^library(?:-([a-z]+))?(?:-(\d+))?$/, () => import('./pages/library.js')],
   [/^more$/, () => import('./pages/more.js')],
   [/^compare(?:-(.+))?$/, () => import('./pages/compare.js')],

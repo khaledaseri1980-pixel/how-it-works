@@ -17,7 +17,7 @@ const PANELS = {
       <div class="mside">${col('#section-' + basics.id, basics.title, `<p>${esc(basics.desc)}.</p>${topicLinks(basics, 3)}`)}</div>`;
   },
   library: () => `<div class="mgrid five">${LIBRARY.map(k => col(k.href, k.title, `<p>${esc(k.desc)}</p><ul class="msub" data-kind="${k.id}"></ul>`)).join('')}</div>`,
-  lab: s => `${s.pages.filter(x => !x.extra).map(entry).join('')}<div class="mrule"></div>${s.pages.filter(x => x.extra).map(entry).join('')}`,
+  lab: s => s.pages.map(entry).join(''),
   more: s => `${s.pages.map(entry).join('')}<div class="mrule"></div><button class="mlink" type="button" data-install><b>تثبيت التطبيق</b><span>أضفه إلى شاشتك الرئيسية ليعمل كتطبيق ودون اتصال.</span></button><div class="mtheme"></div>`,
 };
 
@@ -30,7 +30,7 @@ export const themeChoice = () => {
 
 export function buildSite() {
   const nav = $('#site'), burger = $('#burger'), top = $('.top');
-  nav.innerHTML = `<ul class="menu">${SITE.map(s => s.id === 'home' ? `<li>${a('#home', s.title, 'trig')}</li>`
+  nav.innerHTML = `<ul class="menu">${SITE.map(s => s.link ? `<li>${a('#' + s.id, s.title, 'trig')}</li>`
     : `<li class="has${s.mega ? ' mega' : ''}"><button class="trig" type="button" aria-expanded="false" aria-controls="m-${s.id}">${s.title}<svg class="caret" viewBox="0 0 12 8" aria-hidden="true"><path d="M1.500 1.500L6 6l4.500-4.500"/></svg></button>
       <div class="panel" id="m-${s.id}"><div class="pin">${PANELS[s.id](s)}</div>${a('#' + s.id, s.all, 'mall')}</div></li>`).join('')}</ul>`;
   $('.mtheme', nav).append(themeChoice());
@@ -69,11 +69,11 @@ export function buildSite() {
   top.addEventListener('click', e => { const l = e.target.closest('a, [data-install]'); if (!l) return; closeAll(); if (l.getAttribute('href') === location.hash) scrollTo({ top: 0, behavior: 'smooth' }); });
   WIDE.addEventListener('change', closeAll);
 
-  $('#sitemap').innerHTML = SITE.filter(s => s.id !== 'home').map(s => `<div><h2>${a('#' + s.id, s.title)}</h2><ul>${(s.pages || sections.map(x => ({ title: x.title, href: '#section-' + x.id }))).map(x => `<li>${a(x.href, x.title)}</li>`).join('')}</ul></div>`).join('');
+  $('#sitemap').innerHTML = SITE.filter(s => !s.link).map(s => `<div><h2>${a('#' + s.id, s.title)}</h2><ul>${(s.pages || sections.map(x => ({ title: x.title, href: '#section-' + x.id }))).map(x => `<li>${a(x.href, x.title)}</li>`).join('')}</ul></div>`).join('');
 
   return hash => {
     closeAll();
-    $$('.trig', nav).forEach((t, i) => SITE[i].match.test(hash) ? t.setAttribute('aria-current', i ? 'true' : 'page') : t.removeAttribute('aria-current'));
+    $$('.trig', nav).forEach((t, i) => SITE[i].match.test(hash) ? t.setAttribute('aria-current', SITE[i].link ? 'page' : 'true') : t.removeAttribute('aria-current'));
     $$('.panel a, #sitemap a').forEach(l => { const h = l.getAttribute('href').slice(1); l.toggleAttribute('data-here', h === hash || (hash.startsWith('lab-') && h.length > 4 && hash.startsWith(h + '-')) || (/^library-\w+-\d+$/.test(hash) && hash.replace(/-\d+$/, '') === h)); });
   };
 }

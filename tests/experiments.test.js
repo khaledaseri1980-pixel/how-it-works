@@ -42,3 +42,11 @@ test('كل موضوع له مرجع، وكل مرجع رابطه سليم', () =
   for (const x of src) { assert.equal(new URL(x.url).protocol.startsWith('http'), true); assert.ok(x.by, x.name); for (const t of x.topics) assert.ok(ids.includes(t), `${x.name}: ${t}`); }
   for (const t of ids) assert.ok(src.some(x => x.topics.includes(t)), `بلا مرجع: ${t}`);
 });
+test('لكل عنصر في المكتبة شرح لا يكرر تعريفه', () => {
+  const ids = read('index.json').sections.flatMap(s => s.topics.map(t => t.id));
+  for (const k of ['laws', 'terms', 'symbols', 'units']) for (const x of read(`library/${k}.json`).items) { assert.ok(x.x?.length > 70, `${k}: ${x.name}`); assert.ok(!x.topic || ids.includes(x.topic), x.name); }
+});
+test('المسار يضم كل المواضيع مرة واحدة', () => {
+  const x = read('index.json'), all = x.path.flatMap(p => p.topics), ids = x.sections.flatMap(s => s.topics.filter(t => t.added).map(t => t.id));
+  assert.deepEqual([...all].sort(), [...ids].sort());
+});

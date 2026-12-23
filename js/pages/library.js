@@ -1,5 +1,5 @@
 import { $, $$, eq, esc, make, rich } from '../ui.js';
-import { loadLibrary, matcher } from '../content.js';
+import { loadLibrary, matcher, topicMeta } from '../content.js';
 import { LIBRARY } from '../nav.js';
 import { SYMBOLS } from '../engine/symbols.js';
 import { directory, pageHead, split, subnav } from './parts.js';
@@ -36,11 +36,13 @@ function symbol(id) {
   return `<svg class="circuit symsvg" viewBox="-60 -42 120 84" aria-hidden="true"><g class="sym">${body}</g></svg>`;
 }
 
+// الشرح مطوي تحت التعريف، فتبقى الصفحة قصيرة ويفتحه من يريده
+const more = x => { const t = x.topic && topicMeta(x.topic); return x.x ? `<details class="more"><summary>الشرح</summary>${x.how ? `<p>${rich(x.how)}</p>` : ''}<p>${rich(x.x)}</p>${x.code ? `<p>حرف الترميز: <bdi>${esc(x.code)}</bdi></p>` : ''}${t ? `<p><a href="#topic-${t.id}">الموضوع الكامل: ${esc(t.title)}</a></p>` : ''}</details>` : ''; };
 const CARD = {
-  laws: x => `<h3>${esc(x.name)} <span dir="ltr">${esc(x.en)}</span></h3>${eq(x.eq)}<p>${rich(x.d)}</p>${x.lab ? `<a href="#lab-values-${x.lab}">جرّب تأثير القيم</a>` : ''}`,
-  terms: x => `<h3>${esc(x.name)} <span dir="ltr">${esc(x.en)}</span></h3><p>${rich(x.d)}</p>`,
-  symbols: x => `<div class="sheet">${symbol(x.sym)}</div><h3>${esc(x.name)} <span dir="ltr">${esc(x.en)}</span></h3><p>${esc(x.d)}</p><details><summary>كيف يعمل؟</summary><p>${rich(x.how)}</p><p>حرف الترميز: <bdi>${esc(x.code)}</bdi></p></details>`,
-  units: x => `<b class="usym" dir="ltr">${esc(x.sym)}</b><div><h3>${esc(x.name)} <span dir="ltr">${esc(x.en)}</span></h3><p>${esc(x.q)}. ${rich(x.d)}</p>${x.m ? `<p class="hint">يُقاس بـ: ${esc(x.m)}</p>` : ''}</div>`,
+  laws: x => `<h3>${esc(x.name)} <span dir="ltr">${esc(x.en)}</span></h3>${eq(x.eq)}<p>${rich(x.d)}</p>${x.lab ? `<a href="#lab-values-${x.lab}">جرّب تأثير القيم</a>` : ''}${more(x)}`,
+  terms: x => `<h3>${esc(x.name)} <span dir="ltr">${esc(x.en)}</span></h3><p>${rich(x.d)}</p>${more(x)}`,
+  symbols: x => `<div class="sheet">${symbol(x.sym)}</div><h3>${esc(x.name)} <span dir="ltr">${esc(x.en)}</span></h3><p>${esc(x.d)}</p>${more(x)}`,
+  units: x => `<b class="usym" dir="ltr">${esc(x.sym)}</b><div><h3>${esc(x.name)} <span dir="ltr">${esc(x.en)}</span></h3><p>${esc(x.q)}. ${rich(x.d)}</p>${x.m ? `<p class="hint">يُقاس بـ: ${esc(x.m)}</p>` : ''}${more(x)}</div>`,
 };
 
 CARD.sources = x => `<h3>${esc(x.name)} <span dir="ltr">${esc(x.en)}</span></h3><p>${rich(x.d)}</p><a href="${esc(x.url)}" target="_blank" rel="noopener">افتح المصدر لدى <bdi>${esc(x.by)}</bdi></a>`;
@@ -55,21 +57,27 @@ export default async function (kind, target) {
   const meta = LIBRARY.find(x => x.id === kind);
   if (!meta) throw new Error('هذا القسم غير موجود في المكتبة.');
   const { items } = await loadLibrary(kind), cats = [...new Set(items.map(x => x.cat))];
+  // العرض مجموعات مرقّمة من الأبسط إلى الأعقد. الرقم في الرابط يبقى موضع العنصر في الملف.
+  const art = (x, i) => `<article data-i="${i}">${CARD[kind](x)}</article>`;
+  const groups = cats.map((c, n) => `<section class="group"><h2><b class="num">${n + 1}</b>${esc(c)}</h2><div class="lib ${kind}">${items.map((x, i) => x.cat === c ? art(x, i) : '').join('')}</div></section>`).join('');
   const el = make(`<div>${pageHead({ path: [['#library', 'المكتبة']], title: meta.title, desc: meta.desc })}
     ${split(subnav('أقسام المكتبة', LIBRARY, kind), `<form class="filters" role="search"><label class="grow">بحث في هذا القسم<input type="search" placeholder="بالعربية أو الإنجليزية" autocomplete="off"></label>
     <label>التصنيف<select><option value="">الكل</option>${cats.map(c => `<option>${esc(c)}</option>`).join('')}</select></label></form><p class="count" role="status"></p>
-    ${NOTE[kind] ? `<p class="hint">${NOTE[kind]}</p>` : ''}${kind === 'units' ? '<div class="conv"></div>' : ''}<div class="lib ${kind}">${items.map((x, i) => `<article data-i="${i}">${CARD[kind](x)}</article>`).join('')}</div>`)}</div>`);
-  const arts = $$('.lib article', el), input = $('.filters input', el), sel = $('.filters select', el);
+    ${NOTE[kind] ? `<p class="hint">${NOTE[kind]}</p>` : ''}${kind === 'units' ? '<div class="conv"></div>' : ''}${items.some(x => x.x) ? '<button class="btn quiet openall" type="button" aria-pressed="false">افتح كل الشروح</button>' : ''}${groups}`)}</div>`);
+  const arts = $$('.lib article', el).sort((a, b) => a.dataset.i - b.dataset.i), all = $('.openall', el), input = $('.filters input', el), sel = $('.filters select', el);
   const paint = () => {
     const hit = matcher(input.value); let n = 0;
-    items.forEach((x, i) => { const on = (!sel.value || x.cat === sel.value) && hit(`${x.name} ${x.en} ${x.d} ${x.q || ''} ${x.sym || ''} ${x.code || ''} ${x.by || ''}`); arts[i].hidden = !on; n += on; });
+    items.forEach((x, i) => { const on = (!sel.value || x.cat === sel.value) && hit(`${x.name} ${x.en} ${x.d} ${x.q || ''} ${x.sym || ''} ${x.code || ''} ${x.by || ''} ${x.x || ''}`); arts[i].hidden = !on; n += on; });
+    $$('.group', el).forEach(g => { g.hidden = !$('article:not([hidden])', g); });
+    if (input.value && n <= 3) arts.forEach(a => { if (!a.hidden) $('.more', a)?.setAttribute('open', ''); });
     $('.count', el).textContent = n ? `${n} من ${items.length}` : 'لا نتيجة. جرّب الاسم باللغة الأخرى.';
   };
   $('form', el).addEventListener('submit', e => e.preventDefault());
   input.addEventListener('input', paint); sel.addEventListener('change', paint); paint();
+  all?.addEventListener('click', () => { const on = all.getAttribute('aria-pressed') !== 'true'; all.setAttribute('aria-pressed', on); all.textContent = on ? 'أغلق كل الشروح' : 'افتح كل الشروح'; $$('.more', el).forEach(d => { d.open = on; }); });
   if (kind === 'units') $('.conv', el).append(converter());
   const mark = target != null && arts[target];
-  if (mark) { mark.dataset.target = ''; mark.tabIndex = -1; }
+  if (mark) { mark.dataset.target = ''; mark.tabIndex = -1; $('.more', mark)?.setAttribute('open', ''); }
   return { el, title: meta.title, after: () => { if (mark) { mark.scrollIntoView({ block: 'center' }); mark.focus({ preventScroll: true }); } } };
 }
 

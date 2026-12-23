@@ -1,11 +1,12 @@
 // خريطة الموقع: الأقسام الخمسة وصفحاتها. منها تُبنى القوائم المنسدلة والتذييل والبحث ومسار التصفح.
-const link = (base, list) => list.map(x => ({ ...x, href: base + x.id }));
+const link = (base, list) => list.map(x => ({ ...x, href: x.href || base + x.id }));
 export const LAB = link('#lab-', [
-  { id: 'builder', title: 'محاكاة الدوائر', desc: 'ضع المكونات وصِلها بنفسك، وراقب التيار والجهد لحظيًا.', kw: 'محاكي مختبر افتراضي simulator توصيل بناء الدوائر' },
+  { id: 'start', href: '#start', title: 'دائرة اللمبة', desc: 'ابدأ بمصدر ولمبة، ثم أضف ما تشاء وشاهد ما يتغير.', kw: 'ابدأ مبتدئ أول دائرة بسيطة لمبة مسار من الصفر' },
   { id: 'experiments', title: 'التجارب التفاعلية', desc: 'دوائر جاهزة تغيّر قيمها بنفسك، ومعها خطوات التجربة وتفسير ما يحدث.', kw: 'تجربة experiment' },
+  { id: 'values', title: 'تأثير القيم', desc: 'غيّر متغيرًا في القانون وشاهد المنحنى والنتيجة يتحركان معه.', kw: 'حاسبة منحنى calculator' },
+  { id: 'models', title: 'المقاطع المتحركة', desc: 'مقاطع لأجهزة تعمل أمامك وتتحكم في ظروفها.', kw: 'رسوم متحركة نماذج تفاعلية model' },
   { id: '3d', title: 'النماذج ثلاثية الأبعاد', desc: 'أدر الجهاز، وافصل أجزاءه، واضغط أي جزء لتعرف وظيفته.', kw: '3D تفكيك مجسم استكشاف' },
-  { id: 'values', title: 'تأثير القيم', desc: 'غيّر متغيرًا في القانون وشاهد المنحنى والنتيجة يتحركان معه.', kw: 'حاسبة منحنى calculator', extra: true },
-  { id: 'models', title: 'المقاطع المتحركة', desc: 'مقاطع لأجهزة تعمل أمامك وتتحكم في ظروفها.', kw: 'رسوم متحركة نماذج تفاعلية model', extra: true },
+  { id: 'builder', title: 'محاكاة الدوائر', desc: 'ضع المكونات وصِلها بنفسك، وراقب التيار والجهد لحظيًا.', kw: 'محاكي مختبر افتراضي simulator توصيل بناء الدوائر' },
 ]);
 // picks: عناصر شائعة تظهر في القائمة المنسدلة، بأرقام مواضعها في ملف القسم
 export const LIBRARY = link('#library-', [
@@ -22,7 +23,8 @@ export const MORE = link('#', [
   { id: 'preferences', title: 'الإعدادات', desc: 'المظهر وحجم النص والحركة وبياناتك المحفوظة.', kw: 'خط ليلي نهاري settings' },
 ]);
 export const SITE = [
-  { id: 'home', title: 'الرئيسية', match: /^(home)?$/ },
+  { id: 'home', title: 'الرئيسية', link: true, match: /^(home)?$/ },
+  { id: 'start', title: 'ابدأ من هنا', link: true, match: /^start/ },
   { id: 'explore', title: 'استكشف', all: 'كل الشروحات', mega: true, match: /^(explore|sections|section-|topic-)/ },
   { id: 'lab', title: 'المختبر', all: 'عن المختبر', pages: LAB, match: /^lab/ },
   { id: 'library', title: 'المكتبة', all: 'صفحة المكتبة', mega: true, pages: LIBRARY, match: /^library/ },

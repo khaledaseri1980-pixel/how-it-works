@@ -11,11 +11,15 @@ const json = path => {
 };
 
 export let sections = [];
+export let path = [];        // مراحل التعلّم من الأبسط إلى الأعقد
 export let topics = [];      // المنشورة فقط
 export async function init() {
-  ({ sections } = await json('index.json'));
-  topics = sections.flatMap(s => s.topics.filter(t => t.added).map(t => ({ ...t, section: s })));
+  ({ sections, path } = await json('index.json'));
+  const rank = new Map(path.flatMap(p => p.topics).map((id, i) => [id, i]));
+  topics = sections.flatMap(s => s.topics.filter(t => t.added).map(t => ({ ...t, section: s }))).sort((a, b) => rank.get(a.id) - rank.get(b.id));
 }
+/** المرحلة التي يقع فيها الموضوع، ورقمها. */
+export const stageOf = id => { const n = path.findIndex(p => p.topics.includes(id)); return { ...path[n], n: n + 1 }; };
 export const topicMeta = id => topics.find(t => t.id === id);
 export const section = id => sections.find(s => s.id === id);
 /** مواضيع القسم المنشورة، ومعها ما ينتمي إليه من أقسام أخرى عبر also. */
@@ -23,6 +27,7 @@ export const topicsIn = s => topics.filter(t => t.section === s || t.also?.inclu
 export const loadTopic = id => json(`topics/${id}.json`);
 export const loadCircuits = () => json('circuits.json');
 export const loadExperiments = () => json('experiments.json');
+export const loadStart = () => json('start.json');
 export const loadCompare = () => json('compare.json');
 export const loadModels3d = () => json('models3d.json');
 export const loadLibrary = kind => json(`library/${kind}.json`);
