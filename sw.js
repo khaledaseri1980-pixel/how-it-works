@@ -70,7 +70,7 @@ const FILES = {
  "content/topics/transistor.json": "9d41d2a2ed",
  "content/topics/vfd.json": "0bcdd3da0f",
  "content/zero.json": "f139573d86",
- "css/app.css": "adcfd7745b",
+ "css/app.css": "de07915cce",
  "css/figures.css": "77fe9bab93",
  "css/fonts.css": "a8f01111c5",
  "fonts/alexandria-arabic-500.woff2": "376f66859e",
@@ -291,7 +291,7 @@ const FILES = {
  "js/lab/units.js": "063b82f525",
  "js/lab/values.js": "196f83a4c3",
  "js/nav.js": "eab441256b",
- "js/pages/apply.js": "1e14b68a29",
+ "js/pages/apply.js": "fce52e2616",
  "js/pages/colors.js": "ea7a35a043",
  "js/pages/compare.js": "fd3ef04bda",
  "js/pages/explore.js": "89ac48e952",
@@ -313,7 +313,7 @@ const FILES = {
  "js/pages/start.js": "6592ab1dec",
  "js/pages/tools.js": "f35477f3ea",
  "js/pages/topic-tabs.js": "a8be18a8b2",
- "js/pages/topic.js": "318cb40053",
+ "js/pages/topic.js": "59d200acb8",
  "js/pages/tour.js": "3b64722ea5",
  "js/pages/zero.js": "701afd88d5",
  "js/pull.js": "f08f8d701d",
@@ -400,7 +400,7 @@ const FILES = {
  "manifest.json": "d6c9b939cb",
  "vendor/three.module.min.js": "3e690ac7d1"
 };
-const VERSION = '8b62d426b7';
+const VERSION = '0c0880bcda';
 const PREFIX = 'hiw-', CACHE = PREFIX + VERSION, META = '__files';
 const at = path => new URL(path, self.registration.scope).href;
 

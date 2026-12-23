@@ -6,7 +6,7 @@ import { visual, visualPanel } from '../visuals/index.js';
 import { circuitPanel } from '../engine/view.js';
 import { narrow, tabbed } from './topic-tabs.js';
 import { colorTable } from './colors.js';
-import { applyBox } from './apply.js';
+import { applyBox, showButton } from './apply.js';
 import { mountLive } from './pic.js';
 import { crumbs, favButton, topicCard } from './parts.js';
 
@@ -42,7 +42,7 @@ export default async function (id) {
     <section data-sec="summary"><h2>الخلاصة</h2><ul class="sum">${d.summary.map(s => `<li>${rich(s)}</li>`).join('')}</ul>
       ${refs.length ? `<details class="refs"><summary>المراجع (${refs.length})</summary><ul>${refs.map(r => `<li><a href="${esc(r.url)}" target="_blank" rel="noopener">${esc(r.name)}</a> <bdi>${esc(r.by)}</bdi></li>`).join('')}</ul></details>` : ''}</section>
     ${related.length ? '<section data-sec="related"><h2>مواضيع مرتبطة</h2><div class="cards"></div></section>' : ''}</div></div></article>`);
-  $('.thead', el).append(favButton(id, true));
+  const top = make('<div class="topb"></div>'); top.append(favButton(id, true), showButton(el, t)); $('.thead', el).append(top);
   $('.stick', el).append(visualPanel(v, d.steps));
   $('.over .from0', el).after(applyBox(el, { t, d, v, task: tasks[id], plain: plain['#topic-' + id], zero: zero.topics[id] }));
   const btns = $$('.partlist button', el), clear = () => btns.forEach(b => b.setAttribute('aria-pressed', false));

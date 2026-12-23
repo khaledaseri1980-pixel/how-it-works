@@ -7,16 +7,22 @@ export function applyBox(el, { t, d, v, task, plain, zero }) {
   const box = make(`<div class="apply"><details class="from0"><summary>جرّب بنفسك</summary><p>${esc(task.do)}</p>
     <details class="saw"><summary>ماذا ستلاحظ؟ ولماذا؟</summary><p>${esc(task.see)}</p><p>${esc(task.why)}</p></details>
     <p class="hint">لا تفتح جهازًا كهربائيًا ولا تلمس سلكًا مكشوفًا.</p></details>
-    <div class="applyb"><button type="button" class="btn quiet show">${icon('play')}عرض للصف</button><button type="button" class="btn quiet print">${icon('print')}ورقة للطباعة</button></div></div>`);
-  $('.show', box).addEventListener('click', () => present(el, t));
+    <div class="applyb"><button type="button" class="btn quiet print">${icon('print')}ورقة للطباعة</button></div></div>`);
   $('.print', box).addEventListener('click', () => paper({ t, d, v, task, plain, zero }));
   return box;
+}
+
+/** زر «عرض المعلم» في رأس الصفحة بجانب «حفظ». */
+export function showButton(el, t) {
+  const b = make(`<button type="button" class="btn icon show">${icon('play')}<span>عرض المعلم</span></button>`);
+  b.addEventListener('click', () => present(el, t));
+  return b;
 }
 
 /** ينقل الرسم وخطواته نفسها إلى نافذة تملأ الشاشة، ثم يعيدها إلى مكانها عند الإغلاق. */
 function present(el, t) {
   const panel = $('.stick .vpanel', el), home = panel.parentNode;
-  const dlg = make(`<dialog class="showx" aria-label="عرض للصف"><header><h2>${esc(t.title)}</h2><button type="button" class="btn quiet out">${icon('x')}إنهاء العرض</button></header></dialog>`);
+  const dlg = make(`<dialog class="showx" aria-label="عرض المعلم"><header><h2>${esc(t.title)}</h2><button type="button" class="btn quiet out">${icon('x')}إنهاء العرض</button></header></dialog>`);
   const full = () => { if (!document.fullscreenElement) dlg.close(); };
   const gone = () => dlg.close();
   dlg.append(panel); el.append(dlg); dlg.showModal(); $('.next', panel)?.focus();
