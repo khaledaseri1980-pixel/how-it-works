@@ -3,6 +3,7 @@ import { store } from '../store.js';
 import { MORE } from '../nav.js';
 import { canSave, checkUpdate, installed, saved } from '../pwa.js';
 import { themeChoice } from '../site.js';
+import { counting } from '../count.js';
 import { pageHead, split, subnav } from './parts.js';
 
 /** زر حذف يطلب تأكيدًا في مكانه. */
@@ -24,6 +25,7 @@ export default async function () {
   row('حجم النص', 'يكبّر نصوص الشرح في كل الصفحات.', choice('حجم النص', [['', 'عادي'], ['lg', 'كبير'], ['xl', 'أكبر']], store.setting('text') || '', v => store.set('text', v)));
   row('الرسوم المتحركة', 'عند الإيقاف تبدأ الرسوم ثابتة، ويمكنك تشغيل كل رسم بزره.', choice('الحركة', [['', 'حسب الجهاز'], ['on', 'تعمل'], ['off', 'متوقفة']], store.setting('motion') || '', v => store.set('motion', v)));
   row('سجل المشاهدة', 'يمسح المواضيع التي فتحتها وعدد مرات فتحها.', danger('مسح السجل', 'مُسح السجل', () => store.clearHistory()));
+  if (counting) row('عدّ الزيارات', 'نعدّ زيارات كل صفحة لنعرف ما يفيد الزوار، بلا كوكيز ولا معرّف شخصي. الخدمة: GoatCounter.', choice('عدّ الزيارات', [['', 'يعمل'], ['on', 'لا تعدّ هذا الجهاز']], store.setting('nocount') || '', v => store.set('nocount', v)));
   if (canSave) {
     const act = make('<div class="row"><button class="btn quiet" type="button" data-install>تثبيت التطبيق</button><button class="btn quiet up" type="button">ابحث عن تحديث</button></div>'), up = $('.up', act);
     row('التطبيق', '', act);

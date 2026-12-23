@@ -155,9 +155,10 @@ const FILES = {
  "img/3d/welder.webp": "4a880bc0a5",
  "img/apart.webp": "59df4fe959",
  "index.html": "2505943c69",
- "js/ads.js": "c407972b57",
- "js/app.js": "8c5fa362ef",
+ "js/ads.js": "83077f3b04",
+ "js/app.js": "de584dc949",
  "js/content.js": "3a446ea949",
+ "js/count.js": "068897bb42",
  "js/engine/grow.js": "441b284f13",
  "js/engine/scope.js": "e046a419be",
  "js/engine/solver.js": "a5313813b7",
@@ -196,7 +197,7 @@ const FILES = {
  "js/pages/more.js": "3ffc0821a2",
  "js/pages/parts.js": "2b9130585c",
  "js/pages/pic.js": "e114e05670",
- "js/pages/preferences.js": "2aef93e405",
+ "js/pages/preferences.js": "2a388427a5",
  "js/pages/section.js": "fe2df2f016",
  "js/pages/start.js": "6592ab1dec",
  "js/pages/tools.js": "ef2bad8d98",
@@ -206,7 +207,7 @@ const FILES = {
  "js/pull.js": "f08f8d701d",
  "js/pwa.js": "2f36e0d043",
  "js/site.js": "010c3c379f",
- "js/store.js": "545eecc8dc",
+ "js/store.js": "73c8089369",
  "js/tools/bill.js": "ed9fa5eec7",
  "js/tools/calc.js": "d96eef4c21",
  "js/tools/convert.js": "651cc2de97",
@@ -266,7 +267,7 @@ const FILES = {
  "manifest.json": "d6c9b939cb",
  "vendor/three.module.min.js": "3e690ac7d1"
 };
-const VERSION = 'a1737516b5';
+const VERSION = 'fad2b5a208';
 const PREFIX = 'hiw-', CACHE = PREFIX + VERSION, META = '__files';
 const at = path => new URL(path, self.registration.scope).href;
 

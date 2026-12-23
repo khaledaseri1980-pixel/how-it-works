@@ -6,6 +6,7 @@ import { startPwa } from './pwa.js';
 import { startPull } from './pull.js';
 import { searchBox } from './pages/parts.js';
 import { placeAd } from './ads.js';
+import { countPage } from './count.js';
 
 const main = $('#main'), finder = $('#finder');
 const ROUTES = [
@@ -67,6 +68,7 @@ async function route() {
     const tab = $('.tabs3 [aria-current]', main); if (tab) { const a = tab.getBoundingClientRect(), b = tab.parentElement.getBoundingClientRect(); tab.parentElement.scrollLeft += a.left + a.width / 2 - b.left - b.width / 2; }
     view.after?.();
     document.title = view.title ? `${view.title} | How It Works` : 'How It Works';
+    countPage(hash, view.title || 'الرئيسية');
   } catch (e) {
     if (me !== turn) return;
     console.error(e);
