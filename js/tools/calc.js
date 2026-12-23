@@ -57,7 +57,7 @@ function lawTab(start) {
   };
   sel.addEventListener('change', () => fill(sel.value));
   const f = /^\d+$/.test(start || '') && FORMULAS.find(x => x.laws.includes(+start));
-  if (f) { const k = Object.keys(f.eq)[0] || null; fill(k ? f.vars[k].q || 'V' : 'I', [f, k]); } else fill(Q[start] ? start : keep.q);
+  if (f) { const k = Object.keys(f.eq)[0] || null; fill(k ? f.vars[k].q || 'V' : 'I', [f, k]); } else fill(Object.hasOwn(Q, start ?? '') ? start : keep.q);
   return el;
 }
 

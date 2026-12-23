@@ -15,7 +15,7 @@ export default async function (id) {
   if (kind) {
     const { items } = await loadLibrary(kind), meta = LIBRARY.find(x => x.id === kind);
     $('.list', el).prepend(guideGrid(kind, meta, items));
-    $('.browser', el).before(make('<h2 class="sub">شروحات مفصلة</h2>'));
+    $('.browser', el).before(make('<h2 class="sub">شروح مفصلة</h2>'));
   }
   return { el, title: s.title };
 }

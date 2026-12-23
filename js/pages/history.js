@@ -10,5 +10,5 @@ export default async function () {
   const list = store.history().map(([id, at]) => [topicMeta(id), at]).filter(([t]) => t);
   return { title: 'سجل المشاهدة', el: make(`<div>${pageHead({ path: [['#more', 'المزيد']], title: 'سجل المشاهدة' })}${split(subnav('المزيد', MORE, 'history'), list.length
     ? `<ul class="rows">${list.map(([t, at]) => topicRow(t, at ? fmtDate.format(at) : 'زيارة سابقة')).join('')}</ul>`
-    : '<p class="none">لم تفتح أي موضوع بعد. <a href="#explore">تصفّح الشروحات</a></p>')}</div>`) };
+    : '<p class="none">لم تفتح أي موضوع بعد. <a href="#explore">تصفّح الشروح</a></p>')}</div>`) };
 }

@@ -23,3 +23,8 @@ test('كل رابط خارجي https', () => {
   const all = readdirSync(new URL('content', root), { recursive: true }).filter(f => f.endsWith('.json')).flatMap(f => urls(JSON.parse(readFileSync(new URL('content/' + f, root), 'utf8'))));
   assert.ok(all.length > 20); for (const u of all) assert.match(u, /^https:\/\//);
 });
+test('كلمة العنوان لا تصل إلى خصائص موروثة، وما يكتبه الزائر يُهرَّب', () => {
+  const src = f => readFileSync(new URL('js/tools/' + f, root), 'utf8');
+  for (const [f, t] of [['meter.js', 'THINGS'], ['calc.js', 'Q'], ['relations.js', 'Q'], ['safety.js', 'TABS']]) assert.match(src(f), new RegExp(`Object\\.hasOwn\\(${t}, `), f);
+  assert.match(src('bill.js'), /value="\$\{esc\(price\)\}"/);
+});

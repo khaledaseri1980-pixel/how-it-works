@@ -50,7 +50,7 @@ function map(a, b) {
 
 export default async function (a, b) {
   const things = a === 'things';
-  if (!Q[a]) { a = 'I'; b = 'R'; } if (!Q[b]) b = near(a)[0];
+  if (!Object.hasOwn(Q, a)) { a = 'I'; b = 'R'; } if (!Object.hasOwn(Q, b)) b = near(a)[0];
   const el = make(`<div>${pageHead({ path: [['#tools', 'الأدوات']], title: 'العلاقات', desc: 'ما علاقة هذا بهذا؟ اختر اثنين لترى أيهما يؤثر في الآخر وكيف.' })}<section><div class="wrap">
     <nav class="tabs3" aria-label="نوع العلاقة"><a href="#relations"${things ? '' : ' aria-current="page"'}>بين الكميات</a><a href="#relations-things"${things ? ' aria-current="page"' : ''}>بين الأشياء</a></nav><div class="host"></div></div></section></div>`), host = $('.host', el);
   if (things) {

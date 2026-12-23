@@ -10,7 +10,7 @@ export default async function () {
   const el = make(`<div>${pageHead({ path: [['#tools', 'الأدوات']], title: 'هل يتحمل؟', desc: 'اختر ما تشغّله معًا، وشاهد هل يتحمله المشترك أو الخط.' })}<section><div class="wrap loadx">
     <div class="lres" role="status"></div><div class="lset"></div>
     <div class="ldev"><h2>ما الذي يعمل معًا؟</h2><div class="picks">${LOADS.map((d, i) => `<button type="button" data-i="${i}" aria-pressed="false">${glyph('devices', d.g)}<span>${esc(d.n)}<small dir="ltr">${d.w} W</small></span></button>`).join('')}</div></div>
-    <p class="hint lnote">القدرات نموذجية، فاقرأ ملصق جهازك. تحمّل الأسلاك لنحاس بعزل PVC داخل ماسورة على الجدار. التنفيذ والمقطع النهائي لكهربائي مؤهل حسب كود بلدك.</p></div></section></div>`);
+    <p class="hint lnote">القدرات نموذجية، فاقرأ ملصق جهازك. تحمّل الأسلاك لنحاس بعزل PVC داخل ماسورة على الجدار. التنفيذ والمقطع النهائي لكهربائي مؤهل بحسب اشتراطات بلدك.</p></div></section></div>`);
   const row = (t, c) => { const r = make(`<div class="lrow"><b>${t}</b></div>`); r.append(c); return r; }, set = $('.lset', el);
   const pick = (t, k, o, num = true) => row(t, choice(t, o, s[k], v => { s[k] = num ? +v : v; paint(); }));
   const opts = () => set.replaceChildren(row('موصولة على', choice('موصولة على', [['strip', 'مشترك'], ['line', 'خط في الجدار']], s.mode, v => { s.mode = v; opts(); paint(); })),

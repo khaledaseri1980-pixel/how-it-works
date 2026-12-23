@@ -43,7 +43,7 @@ const PIC = {
 const END = { socket: [240, 270, 145], aa: [230, 300, 142], car: [227, 283, 98], fuse: [212, 298, 144], blown: [212, 298, 144], res: [206, 304, 144], lamp: [214, 296, 144] };
 
 export default async function (at) {
-  const s = { k: THINGS[at] ? at : 'socket', dial: 'off', jack: 'v', swap: false };
+  const s = { k: Object.hasOwn(THINGS, at ?? '') ? at : 'socket', dial: 'off', jack: 'v', swap: false };
   const el = make(`<div>${pageHead({ path: [['#tools', 'الأدوات']], title: 'كيف تقيس بالملتيميتر', desc: 'اختر ما تقيسه، ثم الوضع والمنفذ. أخطئ هنا بأمان لتعرف النتيجة.' })}<section><div class="wrap metx">
     <div class="mpic sheet"></div><div class="mside"><div class="msay" role="status"></div>
     <div class="lrow"><b>ماذا تقيس؟</b><div class="opts mt">${Object.entries(THINGS).map(([k, t]) => `<button type="button" data-k="${k}">${esc(t.n)}</button>`).join('')}</div></div>

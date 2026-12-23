@@ -10,8 +10,8 @@ const f = x => x >= 100 ? Math.round(x).toString() : x.toFixed(1);
 export default async function () {
   const el = make(`<div>${pageHead({ path: [['#tools', 'الأدوات']], title: 'فاتورة بيتك', desc: 'أيّ جهاز يأكل الفاتورة؟ اضغط جهازًا لتغيّر ساعاته وقدرته.' })}<section><div class="wrap billx">
     <div class="bsum" role="status"></div><div class="blist"></div>
-    <div class="bset"><label>أضف جهازًا<select><option value="">اختر…</option>${LOADS.map((d, i) => `<option value="${i}">${esc(d.n)}</option>`).join('')}</select></label><label>سعر الكيلوواط ساعة<input type="text" inputmode="decimal" dir="ltr" value="${price}"></label></div>
-    <p class="hint">الحساب لشهر من 30 يومًا. الجهاز ذو الترموستات يعمل ويقف، فنحسب جزءًا من وقته فقط. السعر مثال: خذه من فاتورتك، وإن كانت بشرائح فخذ سعر شريحتك.</p></div></section></div>`);
+    <div class="bset"><label>أضف جهازًا<select><option value="">اختر…</option>${LOADS.map((d, i) => `<option value="${i}">${esc(d.n)}</option>`).join('')}</select></label><label>سعر الكيلوواط ساعة<input type="text" inputmode="decimal" dir="ltr" value="${esc(price)}"></label></div>
+    <p class="hint">الحساب لشهر من 30 يومًا. الجهاز ذو الثرموستات يعمل ويقف، فنحسب جزءًا من وقته فقط. السعر مثال: خذه من فاتورتك، وإن كانت بشرائح فخذ سعر شريحتك.</p></div></section></div>`);
   const box = $('.blist', el), sum = $('.bsum', el), rows = new Map();
   const paint = () => {
     const p = number(price), ok = p >= 0, T = list.reduce((a, d) => a + kwh(d), 0), top = [...list].sort((a, b) => kwh(b) - kwh(a))[0];
