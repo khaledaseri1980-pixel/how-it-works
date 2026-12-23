@@ -1,8 +1,22 @@
-import { $, $$, esc, make, icon } from '../ui.js';
-import { path, sections, topicMeta, topics } from '../content.js';
+import { $, $$, esc, eq, make, icon, rich } from '../ui.js';
+import { loadLibrary, path, sections, topicMeta, topics } from '../content.js';
 import { store } from '../store.js';
 import { chips } from './glyph.js';
 import { folds, keepOpen, pageHead, topicBrowser, topicRow } from './parts.js';
+
+// «فاجئني»: كل يوم مصطلح وقانون وجهاز وقطعة من مكتبة الموقع، والزر يأتي بغيرها
+const KIND = [['terms', 'مصطلح'], ['laws', 'معادلة'], ['devices', 'جهاز'], ['parts', 'قطعة']];
+async function surprise() {
+  const libs = await Promise.all(KIND.map(([k]) => loadLibrary(k)));
+  let n = Math.floor(Date.now() / 864e5) * 4 + new Date().getDay();
+  const el = make('<section class="wow"><div class="wrap"><h2>فاجئني</h2><div class="wowb" aria-live="polite"></div><button type="button" class="btn quiet">معلومة أخرى</button></div></section>');
+  const show = () => {
+    const [k, name] = KIND[n % 4], list = libs[n % 4].items, i = (n * 37) % list.length, x = list[i];
+    $('.wowb', el).innerHTML = `<p class="kind">${name}</p><h3>${esc(x.name)} <bdi dir="ltr">${esc(x.en)}</bdi></h3>${x.eq ? `<p>${eq(x.eq)}</p>` : ''}<p>${rich(x.g || x.d)}</p>${x.i ? `<p class="im">${rich(x.i)}</p>` : ''}<p><a href="#library-${k}-${i}">الشرح كاملًا</a></p>`;
+  };
+  $('button', el).addEventListener('click', () => { n += 1 + Math.floor(Math.random() * 400); show(); });
+  show(); return el;
+}
 
 export default async function () {
   const soon = sections.flatMap(s => s.topics.filter(t => !t.added).map(t => ({ ...t, section: s })));
@@ -21,5 +35,6 @@ export default async function () {
   const shelf = [['مميزة', topics.filter(t => t.featured)], ['الأحدث', [...topics].sort((a, b) => b.added.localeCompare(a.added)).slice(0, 5)], ['لم تفتحها بعد', topics.filter(t => !store.seen(t.id)).slice(0, 5)]];
   if (seen.length) shelf.push(['الأكثر مشاهدة لديك', seen.map(([t]) => t)]);
   $('.shelf .wrap', el).append(chips('مختارات', shelf, 'rows', t => topicRow(t, t.section.title), 'shelf', true));
+  $('section', el).before(await surprise());
   return { el, title: 'استكشف' };
 }

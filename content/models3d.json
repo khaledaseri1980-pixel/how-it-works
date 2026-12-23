@@ -1976,7 +1976,8 @@
 "title": "منظم الجهد",
 "group": "الإضاءة والطاقة",
 "topics": [
-"transformers"
+"transformers",
+"voltage-quality"
 ],
 "desc": "محرك يحرك فرشاة على ملف فيصحح الجهد باستمرار.",
 "parts": {
@@ -4254,7 +4255,9 @@
 "distribution-boards",
 "protection",
 "commissioning",
-"wet-areas"
+"wet-areas",
+"earthing-systems",
+"surge-lightning"
 ],
 "desc": "قاطع تسرب بقطبين.",
 "parts": {
@@ -4660,7 +4663,8 @@
 "em-induction",
 "power-grid",
 "travel-voltage",
-"substation"
+"substation",
+"load-design"
 ],
 "desc": "محوّل صغير أحادي الطور بقلب E وI.",
 "parts": {
@@ -5684,7 +5688,8 @@
 "distribution-boards",
 "protection",
 "commissioning",
-"home-circuits"
+"home-circuits",
+"single-line"
 ],
 "desc": "لوحة منزلية بصفين.",
 "parts": {

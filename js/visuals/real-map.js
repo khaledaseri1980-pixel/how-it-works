@@ -114,4 +114,9 @@ export const REAL_AT = {
   '#topic-hvdc': ['m-hvdc', 'كابل تحت البحر بين مدينتين'],
   '#topic-medical-devices': ['m-medical', 'غرفة التخطيط وغرفة الرنين'],
   '#topic-superconductors': ['m-super', 'قطار يطفو على مجال'],
+  '#topic-earthing-systems': ['m-earthsys', 'غسالة ووتد في التراب وشخص يلمسها'],
+  '#topic-surge-lightning': ['m-surge', 'صاعقة على بيت له مانعة وواقيات'],
+  '#topic-voltage-quality': ['m-quality', 'ورشة لحام وبيت على خط واحد'],
+  '#topic-single-line': ['m-ring', 'ثلاثة أحياء على حلقة واحدة'],
+  '#topic-load-design': ['m-load', 'مبنى ومحوله وقت الذروة'],
 };
