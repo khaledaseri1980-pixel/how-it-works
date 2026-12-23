@@ -21,7 +21,7 @@ export default function () {
     el, controls: [sf, sl],
     set(o) { Object.assign(s, o); sf.set(s.f); sl.set(s.load); },
     frame(dt) {
-      t += dt * 0.012; const V = Math.min(400, 400 * s.f / 50), m = V / 400, w = TAU * s.f, sync = 60 * s.f / 2, slip = 60 * 50 / 2 * 0.03 * s.load / 100, n = Math.max(0, sync - slip), T = s.f > 50 ? 5000 / s.f : 100;
+      t += dt * 0.012; const V = Math.min(400, 400 * s.f / 50), m = V / 400, w = TAU * s.f, sync = 60 * s.f / 2, slip = 60 * 50 / 2 * 0.03 * s.load / 100, n = Math.max(0, sync - slip), T = s.f > 50 ? 100 * (50 / s.f) ** 2 : 100;
       rot = (rot + n * dt * 0.5) % 360; put(el, '.rt', { transform: `rotate(${rot.toFixed(1)} 556 86)` });
       let d = `M${G.x} ${G.y1}`; const cell = G.w / N;
       for (let i = 0; i < N; i++) { const v = m * sin(w * (t + (i + 0.5) / N * WIN)), h = 52 * Math.sign(v), b = cell * Math.abs(v), x = G.x + i * cell + (cell - b) / 2; if (b > 0.4) d += `H${x.toFixed(1)}V${G.y1 - h}H${(x + b).toFixed(1)}V${G.y1}`; }

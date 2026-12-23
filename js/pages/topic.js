@@ -1,5 +1,5 @@
 import { $, $$, eq, esc, icon, make, rich } from '../ui.js';
-import { loadCircuits, loadTopic, topicMeta, topics } from '../content.js';
+import { loadCircuits, loadLibrary, loadTopic, topicMeta, topics } from '../content.js';
 import { store } from '../store.js';
 import { visual, visualPanel } from '../visuals/index.js';
 import { circuitPanel } from '../engine/view.js';
@@ -9,7 +9,8 @@ import { crumbs, favButton, topicCard } from './parts.js';
 export default async function (id) {
   const t = topicMeta(id);
   if (!t) throw new Error('هذا الموضوع غير متاح بعد.');
-  const [d, lib, v] = await Promise.all([loadTopic(id), loadCircuits(), visual(t.visual)]);
+  const [d, lib, v, src] = await Promise.all([loadTopic(id), loadCircuits(), visual(t.visual), loadLibrary('sources')]);
+  const refs = src.items.filter(x => x.topics.includes(id));
   store.visit(id);
   const related = [...(t.related || []).map(topicMeta).filter(Boolean), ...topics.filter(x => x.section === t.section && x.id !== id && !t.related?.includes(x.id))].slice(0, 3);
   const toc = [['overview', 'نظرة عامة'], ['parts', 'الأجزاء ووظائفها'], ['principle', 'مبدأ العمل'], ['steps', 'خطوة بخطوة'], d.circuits?.length && ['circuit', 'المخطط الكهربائي'], ['equations', 'المعادلات'],
@@ -29,7 +30,8 @@ export default async function (id) {
     <section data-sec="uses"><h2>التطبيقات العملية والصناعية</h2><dl class="uses">${d.uses.map(u => `<div><dt>${esc(u.t)}</dt><dd>${rich(u.d)}</dd></div>`).join('')}</dl></section>
     <section data-sec="faults"><h2>أعطال شائعة وأسبابها</h2><div class="faults">${d.faults.map(f => `<div><h3>${esc(f.sign)}</h3><p><b>السبب</b>${rich(f.cause)}</p><p><b>كيف يُكشف</b>${rich(f.check)}</p></div>`).join('')}</div>
       <aside class="safety">${icon('warn')}<div><h3>تنبيه سلامة</h3><p>${rich(d.safety)}</p></div></aside></section>
-    <section data-sec="summary"><h2>الخلاصة</h2><ul class="sum">${d.summary.map(s => `<li>${rich(s)}</li>`).join('')}</ul></section>
+    <section data-sec="summary"><h2>الخلاصة</h2><ul class="sum">${d.summary.map(s => `<li>${rich(s)}</li>`).join('')}</ul>
+      ${refs.length ? `<details class="refs"><summary>المراجع (${refs.length})</summary><ul>${refs.map(r => `<li><a href="${esc(r.url)}" target="_blank" rel="noopener">${esc(r.name)}</a> <bdi>${esc(r.by)}</bdi></li>`).join('')}</ul></details>` : ''}</section>
     ${related.length ? '<section data-sec="related"><h2>مواضيع مرتبطة</h2><div class="cards"></div></section>' : ''}</div></div></article>`);
   $('.thead', el).append(favButton(id, true));
   $('.stick', el).append(visualPanel(v, d.steps));

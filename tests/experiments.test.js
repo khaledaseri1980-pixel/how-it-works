@@ -34,6 +34,11 @@ for (const x of items) test('تجربة ' + x.id, () => {
   });
 });
 test('المكتبة والمقارنات مكتملة', () => {
-  for (const k of ['laws', 'terms', 'symbols', 'units']) { const l = read(`library/${k}.json`).items; for (const i of l) for (const f of ['cat', 'name', 'en', 'd']) assert.ok(i[f], `${k}: ${i.name} ${f}`); assert.equal(new Set(l.map(i => i.name)).size, l.length); }
+  for (const k of ['laws', 'terms', 'symbols', 'units', 'sources']) { const l = read(`library/${k}.json`).items; for (const i of l) for (const f of ['cat', 'name', 'en', 'd']) assert.ok(i[f], `${k}: ${i.name} ${f}`); assert.equal(new Set(l.map(i => i.name)).size, l.length); }
   for (const c of read('compare.json').items) assert.ok(c.rows.length > 3 && c.rows.every(r => r.length === 3) && c.whenA && c.whenB, c.id);
+});
+test('كل موضوع له مرجع، وكل مرجع رابطه سليم', () => {
+  const src = read('library/sources.json').items, ids = read('index.json').sections.flatMap(s => s.topics.filter(t => t.added).map(t => t.id));
+  for (const x of src) { assert.equal(new URL(x.url).protocol.startsWith('http'), true); assert.ok(x.by, x.name); for (const t of x.topics) assert.ok(ids.includes(t), `${x.name}: ${t}`); }
+  for (const t of ids) assert.ok(src.some(x => x.topics.includes(t)), `بلا مرجع: ${t}`);
 });

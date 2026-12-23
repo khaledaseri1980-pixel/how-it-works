@@ -20,7 +20,7 @@
 | `css/app.css`، `css/figures.css` | تنسيق الموقع (Mobile-First)، وتنسيق الرسوم الهندسية |
 | `js/pages/` | الصفحات |
 | `js/lab/` | أدوات المختبر: البناء، التجارب، القيم، النماذج، ثلاثي الأبعاد |
-| `content/library/` | القوانين والمصطلحات والرموز والوحدات |
+| `content/library/` | القوانين والمصطلحات والرموز والوحدات والمراجع |
 | `content/experiments.json`، `compare.json`، `models3d.json` | التجارب والمقارنات ونصوص المجسمات |
 | `manifest.json`، `icons/` | هوية التطبيق المثبّت (PWA) وأيقوناته |
 | `sw.js` | عامل الخدمة، **مُولَّد** من `tools/sw-template.js`. لا يُعدَّل يدويًا |
