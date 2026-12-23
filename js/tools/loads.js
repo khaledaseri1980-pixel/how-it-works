@@ -22,6 +22,12 @@ export function line({ W, In, S, L, T }) {
 /** فحص مشترك. البكرة الملفوفة لا تبرد، فلا تتحمل إلا نحو 4A. */
 export function strip({ W, In, wound }) { const I = W / V, max = wound ? 4 : In; return { I, max, ok: I <= max, tight: I <= max && I > max * 0.8 }; }
 
+/** تعرفة القطاع السكني في السعودية كما نشرتها الهيئة السعودية لتنظيم الكهرباء: ريال لكل كيلوواط ساعة، والشريحة الثانية لما فوق 6000 في الشهر. */
+export const tariff = (now = new Date()) => now >= new Date(2027, 0, 1) ? { from: 2027, a: 0.21, b: 0.33 } : { from: 2026, a: 0.18, b: 0.30 };
+export const VAT = 0.15, USD = 3.75;   // الدولار مثبت عند 3.75 ريال
+/** تكلفة الشهر بالريال شاملة الضريبة، دون الرسم الثابت. */
+export const billSA = (k, t = tariff()) => (Math.min(k, 6000) * t.a + Math.max(0, k - 6000) * t.b) * (1 + VAT);
+
 export const kwh = ({ w, duty, h, c = 1 }) => w * duty * h * c * 30 / 1000;
 
 const SIZES = [1, 2, 3, 5, 6, 8, 10, 12, 15, 20];

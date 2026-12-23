@@ -33,3 +33,7 @@ test('أدوات الحمل والشمسية والقياس والتوصيل', a
 test('لكل قانون وجهاز وقطعة شرح أعمق', () => {
   for (const f of ['laws', 'devices', 'parts']) for (const x of JSON.parse(readFileSync(new URL(`../content/library/${f}.json`, import.meta.url))).items) assert.ok(x.deep?.q.endsWith('؟') && x.deep.a.length >= 2 && x.deep.a.join('').length > 90, x.name);
 });
+test('فاتورة السعودية: الشريحتان والضريبة، والتعرفة تتبدل مع بداية 2027', async () => {
+  const { billSA, tariff } = await import('../js/tools/loads.js'), old = tariff(new Date(2026, 11, 31)), now = tariff(new Date(2027, 0, 1));
+  assert.ok(Math.abs(billSA(1000, old) - 207) < 1e-6); assert.ok(Math.abs(billSA(7000, old) - (1080 + 300) * 1.15) < 1e-6); assert.ok(Math.abs(billSA(7000, now) - (1260 + 330) * 1.15) < 1e-6);
+});

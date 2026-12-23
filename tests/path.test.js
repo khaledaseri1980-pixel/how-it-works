@@ -17,10 +17,12 @@ test('التالي: بعد الحالية، ثم ما فات، ثم النهاي
   assert.equal(nextOf(l, d()), '#a'); assert.equal(nextOf(l, d('#a'), '#a'), '#b'); assert.equal(nextOf(l, d(), '#c'), '#a'); assert.equal(nextOf(l, d('#a', '#b'), '#c'), undefined);
   assert.equal(stationOf(['#start', '#safety-work'], 'start-3'), '#start'); assert.equal(stationOf(['#safety-work'], 'safety'), undefined);
 });
-test('الاختبار في المسار وحده: لكل مرحلة أسئلة، ولكل سؤال ثلاث خيارات مختلفة وشرح', () => {
+test('الاختبار في المسار وحده: عشرة أسئلة لكل درس و40 لنهائي كل وحدة', async () => {
+  const { pickFinal } = await import('../js/pages/quiz.js'), asked = new Set();
   const Q = JSON.parse(text('content/quiz.json')), used = new Set(goals.flatMap(stations));
-  for (const [h, [ask, o, why]] of Object.entries(Q)) { assert.ok(used.has(h) && ask.endsWith('؟') | ask.endsWith('.') && why, h); assert.equal(new Set(o).size, 3, h); }
-  for (const g of goals) for (const s of g.stages) assert.ok(s.s.filter(x => Q[x[0]]).length >= 3, g.id + s.t);
+  for (const h of used) assert.equal(Q[h]?.length, 10, h);
+  for (const [h, l] of Object.entries(Q)) for (const [ask, o, why] of l) { assert.ok(used.has(h) && /[؟.]$/.test(ask) && why, h + ask); assert.equal(new Set(o).size, 3, ask); assert.ok(!asked.has(ask), ask); asked.add(ask); }
+  for (const g of goals) g.stages.forEach((s, i) => { const l = pickFinal(g, i, Q); assert.equal(new Set(l.map(x => x[1][0])).size, 40, g.id + s.t); assert.ok(s.s.every(x => l.some(q => q[0] === x)) || s.s.length > 40); });
 });
 test('السير في كل مسار يمر بكل محطة وكل اختبار مرة واحدة ثم ينتهي', () => {
   for (const g of goals) { const done = new Set(), is = h => done.has(h), seen = []; let at = stations(g)[0];

@@ -14,7 +14,7 @@ export default async function () {
   const row = (t, c) => { const r = make(`<div class="lrow"><b>${t}</b></div>`); r.append(c); return r; }, set = $('.lset', el);
   const pick = (t, k, o, num = true) => row(t, choice(t, o, s[k], v => { s[k] = num ? +v : v; paint(); }));
   const opts = () => set.replaceChildren(row('موصولة على', choice('موصولة على', [['strip', 'مشترك'], ['line', 'خط في الجدار']], s.mode, v => { s.mode = v; opts(); paint(); })),
-    ...(s.mode === 'strip' ? [pick('المكتوب على المشترك', 'In', [[10, '10A'], [13, '13A'], [16, '16A']]), pick('إن كان بكرة', 'wound', [['', 'مفرودة كلها'], ['y', 'ملفوفة']], false)]
+    ...(s.mode === 'strip' ? [pick('المكتوب على المشترك', 'In', [[10, '10A'], [13, '13A'], [16, '16A']]), pick('سلك المشترك', 'wound', [['', 'مفرود كله'], ['y', 'ملفوف على بكرة']], false), make('<p class="hint">المفرود يبرّده الهواء فيتحمل المكتوب عليه. والملفوف تحبس لفاته الحرارة، فلا يتحمل إلا نحو 4 A وقد يذوب عازله.</p>')]
       : [pick('القاطع', 'B', [10, 16, 20, 25, 32].map(x => [x, x + 'A'])), pick('مقطع السلك mm²', 'S', Object.keys(WIRE).sort((a, b) => a - b).map(x => [x, x])), pick('حرارة المكان', 'T', Object.keys(HEAT).map(x => [x, x + '°'])), slider({ label: 'طول الخط', min: 5, max: 60, step: 5, value: s.L, unit: 'm' }, v => { s.L = v; paint(); })]));
   function paint() {
     $$('.picks button', el).forEach(b => b.setAttribute('aria-pressed', on.has(+b.dataset.i)));

@@ -115,7 +115,9 @@ export const COUNT = { devices: DEVICE.length, parts: PART.length };
 
 const picked = {};
 /** تبويب لكل فئة وتحته محتواها فقط. groups: [[العنوان، العناصر]]، وmem يحفظ الفئة المفتوحة عند الرجوع، وlist لعناصر <li>. */
-export function chips(label, groups, cls, item, mem, list = false) {
+export function chips(label, cats, cls, item, mem, list = false) {
+  // «الكل» أولًا، وتُفتح وحدها إن كانت العناصر قليلة حتى لا تطول الصفحة
+  const all = cats.flatMap(g => g[1]), groups = list || cats.length < 2 ? cats : [['الكل', all], ...cats], first = groups !== cats && all.length > 24 ? 1 : 0;
   const el = make(`<div><div class="gtabs" role="tablist" aria-label="${esc(label)}">${groups.map(([g, l], k) => `<button type="button" role="tab" id="g-${k}" aria-controls="gbody">${esc(g)}<small>${l.length}</small></button>`).join('')}</div><div class="${list ? '' : cls}" id="gbody" role="tabpanel"></div></div>`);
   const tabs = $$('.gtabs button', el), body = $('#gbody', el), bar = $('.gtabs', el);
   const center = (k, behavior) => { const r = tabs[k].getBoundingClientRect(), q = bar.getBoundingClientRect(); bar.scrollBy({ left: r.left + r.width / 2 - q.left - q.width / 2, behavior }); };
@@ -131,7 +133,7 @@ export function chips(label, groups, cls, item, mem, list = false) {
     b.addEventListener('click', () => go(k, true));
     b.addEventListener('keydown', e => { const s = { ArrowLeft: 1, ArrowRight: -1 }[e.key]; if (s) { e.preventDefault(); go((k + s + tabs.length) % tabs.length, true); } });
   });
-  go(picked[mem] || 0);
+  go(picked[mem] ?? first);
   if (picked[mem]) requestAnimationFrame(() => center(picked[mem], 'auto'));
   return el;
 }
