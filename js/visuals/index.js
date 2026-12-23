@@ -3,6 +3,10 @@
 import { $, $$, esc, icon, loop, make, reduced, rich } from '../ui.js';
 
 const REG = {
+  earthing: () => import('./earthing.js'),
+  cable: () => import('./cable.js'),
+  battery: () => import('./battery.js'),
+  ev: () => import('./ev.js'),
   ohm: () => import('./ohm.js'),
   relay: () => import('./relay.js'),
   motor: () => import('./motor.js'),

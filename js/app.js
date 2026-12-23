@@ -27,6 +27,11 @@ const ROUTES = [
   [/^read(?:-(\d+))?$/, () => import('./tools/read.js')],
   [/^plate(?:-(\d+))?$/, () => import('./tools/plate.js')],
   [/^safety(?:-(\w+))?$/, () => import('./tools/safety.js')],
+  [/^load$/, () => import('./tools/load.js')],
+  [/^bill$/, () => import('./tools/bill.js')],
+  [/^solar$/, () => import('./tools/solar.js')],
+  [/^meter(?:-(\w+))?$/, () => import('./tools/meter.js')],
+  [/^wiring(?:-(\d+))?$/, () => import('./tools/wiring.js')],
   [/^more$/, () => import('./pages/more.js')],
   [/^compare(?:-(.+))?$/, () => import('./pages/compare.js')],
   [/^favorites$/, () => import('./pages/favorites.js')],
@@ -80,6 +85,12 @@ main.addEventListener('click', e => {
 
 // زر المشاركة في مسار التصفح أعلى كل صفحة
 main.addEventListener('click', async e => {
+  const z = e.target.closest('.fsize');
+  if (z) {
+    const next = { '': 'lg', lg: 'xl', xl: null }[store.setting('text') || ''], b = z.lastElementChild;
+    store.set('text', next); b.textContent = { lg: 'كبير', xl: 'أكبر' }[next] || 'عادي';
+    clearTimeout(z.tm); z.tm = setTimeout(() => { b.textContent = 'الخط'; }, 1800); return;
+  }
   const b = e.target.closest('.share'); if (!b) return;
   const url = location.href, say = t => { b.lastElementChild.textContent = t; setTimeout(() => { b.lastElementChild.textContent = 'مشاركة'; }, 2200); };
   if (navigator.share) { try { await navigator.share({ title: document.title, url }); return; } catch (x) { if (x.name === 'AbortError') return; } }

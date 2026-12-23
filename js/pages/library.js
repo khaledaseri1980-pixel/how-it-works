@@ -15,7 +15,7 @@ const more = (x, i, { deep, ex } = {}) => {
   const t = x.topic && topicMeta(x.topic);
   if (!x.x) return '';
   const flow = x.flow && `<ol class="flowx">${x.flow.map(([a, b]) => `<li><b>${esc(a)}</b>${rich(b)}</li>`).join('')}</ol>`;
-  const txt = `${block('في حياتك', p(x.u))}${ex || ''}${block('تخيّل', p(x.i), 'imagine')}${block('كيف يعمل', flow || p(x.how))}${block(x.flow ? 'أرقام مهمة' : 'التفاصيل', p(deep) + p(x.x) + (x.code ? `<p>حرف الترميز: <bdi>${esc(x.code)}</bdi></p>` : ''))}${block('أعطال شائعة', p(x.bad))}${t ? `<p><a href="#topic-${t.id}">الموضوع الكامل: ${esc(t.title)}</a></p>` : ''}`;
+  const txt = `${block('في حياتك', p(x.u))}${ex || ''}${block('تخيّل', p(x.i), 'imagine')}${block('كيف يعمل', flow || p(x.how))}${block(x.flow ? 'أرقام مهمة' : 'التفاصيل', p(deep) + p(x.x) + (x.code ? `<p>حرف الترميز: <bdi>${esc(x.code)}</bdi></p>` : ''))}${block('أعطال شائعة', p(x.bad))}${x.deep ? `<details class="dq"><summary><b>${esc(x.deep.q)}</b></summary><ol class="why">${x.deep.a.map(l => `<li><span>${rich(l)}</span></li>`).join('')}</ol></details>` : ''}${t ? `<p><a href="#topic-${t.id}">الموضوع الكامل: ${esc(t.title)}</a></p>` : ''}`;
   return `<details class="more"><summary>الشرح${x.pic ? ' بالصورة' : ''}${ex ? ' والمثال' : ''}</summary><div class="body${x.pic ? ' has-pic' : ''}">${x.pic ? `<div class="pic" data-pic="${esc(x.pic)}"></div>` : ''}<div class="txt">${txt}</div></div></details>`;
 };
 const head = x => `<h3>${esc(x.name)} <span dir="ltr">${esc(x.en)}</span></h3>`;

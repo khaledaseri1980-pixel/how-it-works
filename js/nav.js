@@ -25,6 +25,11 @@ export const TOOLS = link('#', [
   { id: 'house', title: 'كهرباء بيتك', desc: 'شغّل أجهزة البيت وتتبع التيار من الشارع إليها.', kw: 'منزل لوحة قواطع تمديدات غرفة عداد' },
   { id: 'read', title: 'اقرأ المخطط', desc: 'ثلاثة مخططات خطوة بخطوة من الأسهل إلى الأصعب.', kw: 'مخطط كهربائي قراءة رموز schematic' },
   { id: 'plate', title: 'اقرأ لوحة البيانات', desc: 'معنى كل رقم ورمز على ملصقات 22 جهازًا.', kw: 'ملصق لوحة بيانات nameplate IP محرك شاحن مكيف ثلاجة ميكروويف لوح شمسي قاطع مضخة محول عداد بطارية' },
+  { id: 'load', title: 'هل يتحمل؟', desc: 'اختر أجهزتك على مشترك أو خط، واعرف هل يتحملها السلك والقاطع.', kw: 'مشترك توصيلة بكرة حمل زائد أمبير سلك مقطع قاطع يتحمل' },
+  { id: 'bill', title: 'فاتورة بيتك', desc: 'أي جهاز يستهلك أكثر، وكم توفر لو قللته.', kw: 'فاتورة استهلاك كيلوواط توفير تكلفة كهرباء' },
+  { id: 'meter', title: 'كيف تقيس', desc: 'ملتيميتر تفاعلي: اختر الوضع والمنفذ وشاهد القراءة أو نتيجة الخطأ.', kw: 'ملتيميتر قياس جهد فيوز بطارية مقبس multimeter أفوميتر' },
+  { id: 'wiring', title: 'مخططات التوصيل', desc: 'لمبة الدرج والجرس والمروحة وغيرها: اضغط المفتاح وتتبع التيار.', kw: 'توصيل مفتاحين درج جرس مروحة سقف حساس حركة لمبة سخان wiring' },
+  { id: 'solar', title: 'الطاقة الشمسية', desc: 'كم لوحًا وبطارية وأي عاكس يحتاج بيتك، مع الحساب.', kw: 'ألواح شمسية بطارية عاكس انفرتر solar طاقة شمسية' },
   { id: 'safety', title: 'السلامة', desc: 'ماذا تفعل عند الصعق، ولماذا يؤذي، وما التوصيلات الخطرة.', kw: 'صعق إسعاف تأريض خطر حريق أمان' },
 ]);
 export const MORE = link('#', [
@@ -38,7 +43,7 @@ export const SITE = [
   { id: 'start', title: 'ابدأ من هنا', link: true, match: /^start/ },
   { id: 'explore', title: 'استكشف', all: 'كل الشروحات', mega: true, match: /^(explore|sections|section-|topic-)/ },
   { id: 'lab', title: 'المختبر', all: 'عن المختبر', pages: LAB, match: /^lab/ },
-  { id: 'tools', title: 'الأدوات', all: 'كل الأدوات', pages: TOOLS, match: /^(tools|fix|calc|relations|house|read|plate|safety)/ },
+  { id: 'tools', title: 'الأدوات', all: 'كل الأدوات', pages: TOOLS, match: /^(tools|fix|calc|relations|house|read|plate|safety|load|bill|meter|wiring|solar)/ },
   { id: 'library', title: 'المكتبة', all: 'صفحة المكتبة', mega: true, pages: LIBRARY, match: /^library/ },
   { id: 'more', title: 'المزيد', all: 'كل الصفحات', pages: MORE, match: /^(more|compare|favorites|history|preferences)/ },
 ];

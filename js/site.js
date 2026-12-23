@@ -75,7 +75,7 @@ export function buildSite() {
   return hash => {
     closeAll();
     $$('.trig', nav).forEach((t, i) => SITE[i].match.test(hash) ? t.setAttribute('aria-current', SITE[i].link ? 'page' : 'true') : t.removeAttribute('aria-current'));
-    $$('.panel a, #sitemap a').forEach(l => { const h = l.getAttribute('href').slice(1); l.toggleAttribute('data-here', h === hash || (hash.startsWith('lab-') && h.length > 4 && hash.startsWith(h + '-')) || (/^(fix|calc|relations|read|plate|safety)$/.test(h) && hash.startsWith(h + '-')) || (/^library-\w+-\d+$/.test(hash) && hash.replace(/-\d+$/, '') === h)); });
+    $$('.panel a, #sitemap a').forEach(l => { const h = l.getAttribute('href').slice(1); l.toggleAttribute('data-here', h === hash || (hash.startsWith('lab-') && h.length > 4 && hash.startsWith(h + '-')) || (/^(fix|calc|relations|read|plate|safety|meter|wiring)$/.test(h) && hash.startsWith(h + '-')) || (/^library-\w+-\d+$/.test(hash) && hash.replace(/-\d+$/, '') === h)); });
   };
 }
 
