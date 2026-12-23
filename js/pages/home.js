@@ -1,32 +1,65 @@
-import { $, esc, make } from '../ui.js';
-import { topicMeta, topics } from '../content.js';
+// الرئيسية: سؤال واحد وأربعة أبواب تُفتح في مكانها. بقية العرض في «استكشف».
+import { $, $$, esc, icon, make, reduced } from '../ui.js';
+import { loadLibrary, loadModels3d, path, topicMeta, topics } from '../content.js';
 import { store } from '../store.js';
-import { sectionTiles } from './explore.js';
-import { lampBoard } from './start.js';
-import { searchBox, stages, topicCard, topicRow } from './parts.js';
+import { chips, glyph } from './glyph.js';
+import { searchBox } from './parts.js';
+import { tour } from './tour.js';
 
-const date = d => new Intl.DateTimeFormat('ar-u-nu-latn', { day: 'numeric', month: 'long', year: 'numeric' }).format(new Date(d + 'T12:00'));
+const DOORS = [
+  ['device', 'أفهم جهازًا', 'غسالة، مكيف، ثلاجة…', '<img src="img/3d/washer.webp" alt="">'],
+  ['learn', 'أتعلم من الصفر', 'تبدأ بلمبة ومفتاح', '<img src="img/3d/bulb.webp" alt="">'],
+  ['ref', 'أبحث عن معلومة', 'قانون، رمز، وحدة…', '<span class="law" dir="ltr">V = I × R</span>'],
+  ['play', 'أجرّب وأفكك', 'مجسمات ودوائر حية', '<img src="img/apart.webp" alt="">'],
+];
+const row = ([ic, href, t, d]) => `<li><a href="${href}">${icon(ic)}<span><b>${esc(t)}</b><small>${esc(d)}</small></span>${icon('go')}</a></li>`;
+
+const PANEL = {
+  async device() {
+    const { items } = await loadLibrary('devices'), cats = [...new Set(items.map(x => x.cat))].map(c => [c, items.flatMap((x, i) => x.cat === c ? [[x, i]] : [])]);
+    const el = make(`<div><div class="gtop"><h2>أي جهاز؟</h2><a href="#library-devices">عرض الكل (${items.length})</a></div></div>`);
+    el.append(chips('فئات الأجهزة', cats, 'ggrid', ([x, i]) => `<a href="#library-devices-${i}"><span class="gic">${glyph('devices', i)}</span><b>${esc(x.name)}</b></a>`, 'home'));
+    return el;
+  },
+  learn: () => make(`<div><div class="gtop"><h2>ثماني مراحل بالترتيب</h2></div><a class="btn hot" href="#start">ابدأ من دائرة اللمبة</a><ol class="steps8">${path.map((p, i) => {
+    const done = p.topics.filter(store.seen).length, next = p.topics.find(t => !store.seen(t)) || p.topics[0];
+    return `<li><a href="#topic-${next}"><b class="num">${i + 1}</b><span><b>${esc(p.t)}</b><small>${done ? `فتحت ${done} من ${p.topics.length}` : esc(p.d)}</small></span>${icon('go')}</a></li>`; }).join('')}</ol></div>`),
+  ref: async () => make(`<div><div class="gtop"><h2>ما الذي تبحث عنه؟</h2></div><ul class="ways">${[
+    ['laws', '#library-laws', 'قانون أو معادلة', `${await count('laws')} قانونًا، لكل واحد مثال محلول`], ['terms', '#library-terms', 'معنى مصطلح', `${await count('terms')} مصطلحًا بالعربية والإنجليزية`],
+    ['symbols', '#library-symbols', 'رمز في مخطط', 'شكل الرمز وحرفه ووظيفته'], ['units', '#library-units', 'وحدة أو تحويل', `${await count('units')} وحدة ومحوّل يعرض طريقة الحساب`],
+    ['parts', '#library-parts', 'قطعة إلكترونية', `${await count('parts')} قطعة: عملها وأرقامها وأعطالها`], ['components', '#topic-resistors', 'ألوان المقاومة', 'جدول الألوان وقارئ القيمة'],
+    ['compare', '#compare', 'الفرق بين جهازين', 'مقارنة جنبًا إلى جنب']].map(row).join('')}</ul></div>`),
+  play: async () => make(`<div><div class="gtop"><h2>ماذا تجرّب؟</h2></div><ul class="ways">${[
+    ['3d', '#lab-3d', 'فكّك جهازًا', `${(await loadModels3d()).items.length} مجسمًا ثلاثي الأبعاد حتى البراغي`], ['circuits', '#lab-builder', 'ابنِ دائرة', 'ضع القطع وصِلها وشاهد التيار'],
+    ['basics', '#lab-experiments', 'جرّب دائرة جاهزة', 'غيّر قيمها مع خطوات وتفسير'], ['values', '#lab-values', 'غيّر رقمًا في قانون', 'وشاهد المنحنى يتحرك معه'],
+    ['models', '#lab-models', 'شاهد جهازًا يعمل', 'مقاطع متحركة تتحكم فيها']].map(row).join('')}</ul></div>`),
+};
+const count = async id => (await loadLibrary(id)).items.length;
+let open = null;   // يبقى الباب مفتوحًا عند الرجوع إلى الرئيسية
 
 export default async function () {
   const last = topicMeta(store.last());
-  const viewed = store.mostViewed().map(([id, n]) => [topicMeta(id), n]).filter(([t]) => t).slice(0, 4);
-  // الاقتراحات: ما لم يُفتح بعد، والأقرب إلى آخر موضوع أولًا
-  const near = t => last ? (last.related?.includes(t.id) ? 2 : 0) + (t.section === last.section ? 1 : 0) : 0;
-  const suggest = topics.filter(t => !store.seen(t.id) && !t.featured).sort((a, b) => near(b) - near(a)).slice(0, 3);
-  const latest = [...topics].sort((a, b) => b.added.localeCompare(a.added)).slice(0, 4);
-  const el = make(`<div class="home">
-    <section class="hero"><div class="wrap"><div class="say"><h1>افهم كيف تعمل الأشياء من الداخل</h1>
-      <p>هذه أبسط دائرة: مصدر ومفتاح ولمبة. افتح المفتاح وغيّر الجهد، ثم أضف إليها قطعة بعد قطعة حتى تصل إلى المحركات وأنظمة المصانع.</p>
-      <div class="s"></div><div class="row"><a class="btn hot" href="#start">ابدأ من دائرة اللمبة</a>${last ? `<a class="btn quiet" href="#topic-${last.id}">تابع: ${esc(last.title)}</a>` : '<a class="btn quiet" href="#explore">كل المواضيع</a>'}</div></div><div class="live"></div></div></section>
-    <section><div class="wrap"><h2>من الأبسط إلى الأعقد</h2>${stages(false)}</div></section>
-    <section id="s-sections" class="tint"><div class="wrap"><h2>التصنيفات</h2>${sectionTiles()}</div></section>
-    <section><div class="wrap"><h2>مواضيع مميزة</h2><div class="cards"></div></div></section>
-    <section class="tint"><div class="wrap duo"><div><h2>أحدث الشروحات</h2><ul class="rows">${latest.map(t => topicRow(t, date(t.added))).join('')}</ul></div>
-      <div><h2>الأكثر مشاهدة لديك</h2><ul class="rows">${viewed.map(([t, n]) => topicRow(t, `فتحته ${n === 1 ? 'مرة' : n === 2 ? 'مرتين' : n <= 10 ? n + ' مرات' : n + ' مرة'}`)).join('') || '<li class="none">ستظهر هنا المواضيع التي تعود إليها أكثر على هذا الجهاز.</li>'}</ul></div></div></section>
-    ${suggest.length ? '<section><div class="wrap"><h2>اقتراحات لك</h2><div class="cards sug"></div></div></section>' : ''}</div>`);
-  $('.s', el).append(searchBox());
-  $('.cards', el).append(...topics.filter(t => t.featured).map(topicCard));
-  $('.sug', el)?.append(...suggest.map(topicCard));
-  $('.live', el).append(lampBoard(['sw']).el);
+  const el = make(`<div class="home2"><section class="ask"><div class="wrap">
+    <div class="asktop"><h1>${last ? 'أهلًا بعودتك. ماذا تريد اليوم؟' : 'ماذا تريد أن تعرف؟'}</h1><div class="s"></div>
+      <p class="try">جرّب: ${['الثلاجة', 'الفيوز', 'قانون أوم'].map(x => `<button type="button">${x}</button>`).join('')}</p></div>
+    ${last ? `<a class="cont" href="#topic-${last.id}">${icon('history')}<span><small>تابع من حيث توقفت</small><b>${esc(last.title)}</b></span>${icon('go')}</a>`
+      : store.toured() ? '' : `<div class="cont first"><button type="button" class="go">${icon('start')}<span><b>أول مرة هنا؟</b><small>جولة من ثلاث بطاقات</small></span>${icon('go')}</button><button type="button" class="no" aria-label="إخفاء الجولة">${icon('x')}</button></div>`}
+    <div class="doors">${DOORS.map(([k, t, d, pic]) => `<button type="button" id="door-${k}" data-k="${k}" aria-expanded="false" aria-controls="doorbody"><span class="art">${pic}</span><b>${t}</b><small>${d}</small></button>`).join('')}</div>
+    <div id="doorbody" hidden></div>
+    <p class="allof">لا تدري من أين تبدأ؟ <a href="#explore">تصفح كل المواضيع (${topics.length})</a></p>
+  </div></section></div>`);
+  const box = searchBox(), body = $('#doorbody', el), doors = $$('.doors button', el);
+  $('.s', el).append(box);
+  $$('.try button', el).forEach(b => b.addEventListener('click', () => { const i = $('input', box); i.value = b.textContent; i.focus(); i.dispatchEvent(new Event('input', { bubbles: true })); }));
+  $('.first .go', el)?.addEventListener('click', () => tour(k => { $('.first', el)?.remove(); if (k) show(k, true); }));
+  $('.first .no', el)?.addEventListener('click', () => { store.setToured(); $('.first', el).remove(); });
+  async function show(k, user) {
+    open = k; doors.forEach(b => b.setAttribute('aria-expanded', b.dataset.k === k)); body.hidden = !k;
+    if (!k) return body.replaceChildren();
+    const p = await PANEL[k](); if (open !== k) return; body.replaceChildren(p);
+    if (user) body.scrollIntoView({ block: innerWidth < 760 ? 'start' : 'nearest', behavior: reduced() ? 'auto' : 'smooth' });
+  }
+  doors.forEach(b => b.addEventListener('click', () => show(open === b.dataset.k ? null : b.dataset.k, true)));
+  if (open) await show(open);
   return { el };
 }

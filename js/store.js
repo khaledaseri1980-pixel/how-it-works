@@ -1,7 +1,7 @@
 // المفضلة والسجل والإعدادات. كل الواجهة تمر من هنا، فاستبدال التخزين المحلي
 // بـ Firestore لاحقًا يعني تعديل load/save فقط. المفاتيح القديمة تبقى مقروءة.
 const KEY = 'hiw.v1';
-const blank = () => ({ fav: [], views: {}, seen: {}, last: null, theme: null, motion: null, text: null, lab: null });
+const blank = () => ({ fav: [], views: {}, seen: {}, last: null, theme: null, motion: null, text: null, lab: null, toured: false });
 let state = load();
 
 function load() {
@@ -13,7 +13,7 @@ function clean(old) {
   const obj = o => o && typeof o === 'object' && !Array.isArray(o) ? Object.fromEntries(Object.entries(o).filter(([, v]) => Number.isFinite(v))) : {};
   const pick = (v, ok) => ok.includes(v) ? v : null;
   return { ...blank(), fav: Array.isArray(old.fav) ? old.fav.filter(x => typeof x === 'string') : [], views: obj(old.views), seen: obj(old.seen),
-    last: typeof old.last === 'string' ? old.last : null, theme: pick(old.theme, ['light', 'dark']), motion: pick(old.motion, ['on', 'off']), text: pick(old.text, ['lg', 'xl']), lab: Array.isArray(old.lab) && old.lab.every(p => p && typeof p === 'object') ? old.lab : null };
+    last: typeof old.last === 'string' ? old.last : null, theme: pick(old.theme, ['light', 'dark']), motion: pick(old.motion, ['on', 'off']), text: pick(old.text, ['lg', 'xl']), lab: Array.isArray(old.lab) && old.lab.every(p => p && typeof p === 'object') ? old.lab : null, toured: old.toured === true };
 }
 function save() { try { localStorage.setItem(KEY, JSON.stringify(state)); } catch { /* التخزين غير متاح */ } }
 
@@ -38,6 +38,8 @@ export const store = {
   clearHistory() { state.views = {}; state.seen = {}; state.last = null; save(); },
   setting: k => state[k],
   set(k, v) { state[k] = v || null; save(); apply(); },
+  toured: () => state.toured,
+  setToured() { state.toured = true; save(); },
   lab: () => state.lab,
   saveLab(parts) { state.lab = parts; save(); },
 };

@@ -16,7 +16,8 @@ export default async function (id) {
   const refs = src.items.filter(x => x.topics.includes(id));
   store.visit(id);
   const at = topics.indexOf(topics.find(x => x.id === id)), st = stageOf(id);
-  const steps2 = `<nav class="pn" aria-label="الترتيب في المسار">${[['السابق', topics[at - 1]], ['التالي', topics[at + 1]]].map(([l, x]) => x ? `<a href="#topic-${x.id}"><small>${l}</small><b>${esc(x.title)}</b></a>` : l === 'السابق' ? '<a href="#start"><small>السابق</small><b>دائرة اللمبة</b></a>' : '<a href="#lab-builder"><small>التالي</small><b>ابنِ دائرتك بنفسك</b></a>').join('')}</nav>`;
+  const nx = topics[at + 1], [ic, href, name, note] = nx ? ['start', '#topic-' + nx.id, nx.title, `المرحلة ${stageOf(nx.id).n}: ${stageOf(nx.id).t}`] : ['3d', '#lab-3d', 'فكّك جهازًا', 'أنهيت المسار، جرّب المجسمات'];
+  const after = make(`<section class="after"><div class="wrap"><h2>إلى أين بعد هذا؟</h2><a class="cont" href="${href}">${icon(ic)}<span><b>${esc(name)}</b><small>${esc(note)}</small></span>${icon('go')}</a></div></section>`);
   const related = [...(t.related || []).map(topicMeta).filter(Boolean), ...topics.filter(x => x.section === t.section && x.id !== id && !t.related?.includes(x.id))].slice(0, 3);
   const solved = laws.items.map((x, i) => [x, i]).filter(([x]) => x.topic === id);
   const toc = [['overview', 'نظرة عامة'], id === 'resistors' && ['colors', 'جدول الألوان'], ['parts', 'الأجزاء ووظائفها'], ['principle', 'مبدأ العمل'], ['steps', 'خطوة بخطوة'], d.circuits?.length && ['circuit', 'المخطط الكهربائي'], ['equations', 'المعادلات'],
@@ -51,7 +52,7 @@ export default async function (id) {
   if (id === 'resistors') $('[data-sec=equations]', el).before(colorTable());
   mountLive(el);
   $('.circs', el)?.append(...d.circuits.map(c => circuitPanel(lib[c])));
-  $('.doc', el).append(make(steps2));
+  el.append(after);
   // تدوير الجهاز أو تغيير عرض النافذة ينقل الصفحة بين الترتيبين
   const turn = () => { narrow.removeEventListener('change', turn); if (el.isConnected) dispatchEvent(new HashChangeEvent('hashchange')); };
   narrow.addEventListener('change', turn);

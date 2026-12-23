@@ -60,7 +60,7 @@ export default async function (n) {
       <label class="pickstep">الخطوة<select>${steps.map((s, i) => `<option value="${i}">${i + 1}. ${esc(s.t)}</option>`).join('')}</select></label>
       <div class="say2" aria-live="polite"></div><div class="nav"><button class="btn quiet prev" type="button">السابقة</button><button class="btn hot next" type="button"></button></div></div>
       <fieldset class="addons"><legend>أضف إلى الدائرة أو احذف منها</legend>${GROUPS.map(([g, ks]) => `<div role="group" aria-label="${g}"><h3>${g}</h3>${ks.map(k => `<button type="button" data-a="${k}" aria-pressed="false"><svg viewBox="-36 -28 72 56" class="circuit" aria-hidden="true"><g class="sym">${ICON[k]}</g></svg><span>${NAME[k]}</span></button>`).join('')}</div>`).join('')}<p class="hint" role="status"></p></fieldset></div></section>
-    <section class="tint"><div class="wrap"><h2>بعد اللمبة: ثماني مراحل</h2>${stages(true)}</div></section></div>`);
+    <section class="tint"><div class="wrap"><h2>بعد اللمبة: ثماني مراحل</h2>${stages()}</div></section></div>`);
   const board = lampBoard(steps[at].set), chips = $$('.addons button', el), sel = $('select', el), hint = $('.addons .hint', el);
   $('.live', el).append(board.el);
   const paint = () => chips.forEach(b => { const k = b.dataset.a; b.setAttribute('aria-pressed', board.set.includes(k)); b.disabled = (k === 'sw2' && !board.set.includes('par')) || (k === 'ac' && board.set.includes('motor')); });

@@ -68,8 +68,8 @@ export function topicBrowser(ready, soon, { groups } = {}) {
   return el;
 }
 
-/** مراحل التعلّم مرقّمة. full يعرض كل موضوع في المرحلة. */
-export const stages = full => `<ol class="stages">${path.map((p, i) => `<li><b class="num">${i + 1}</b><div><h3>${full ? esc(p.t) : `<a href="#topic-${p.topics[0]}">${esc(p.t)}</a>`}</h3><p>${esc(p.d)}</p>${full ? `<ul>${p.topics.map(id => `<li><a href="#topic-${id}"${store.seen(id) ? ' data-seen' : ''}>${esc(topicMeta(id).title)}</a></li>`).join('')}</ul>` : ''}</div></li>`).join('')}</ol>`;
+/** مراحل التعلّم مرقّمة، ومع كل مرحلة مواضيعها. */
+export const stages = () => `<ol class="stages">${path.map((p, i) => `<li><b class="num">${i + 1}</b><div><h3>${esc(p.t)}</h3><p>${esc(p.d)}</p><ul>${p.topics.map(id => `<li><a href="#topic-${id}"${store.seen(id) ? ' data-seen' : ''}>${esc(topicMeta(id).title)}</a></li>`).join('')}</ul></div></li>`).join('')}</ol>`;
 
 export function topicRow(t, note) {
   return `<li><a href="#topic-${t.id}"><b>${esc(t.title)}</b><small>${esc(note)}</small></a></li>`;

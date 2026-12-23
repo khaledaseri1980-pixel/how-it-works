@@ -107,16 +107,17 @@ export function glyph(kind, i) {
 export const COUNT = { devices: DEVICE.length, parts: PART.length };
 
 const picked = {};
-/** تبويب لكل فئة وتحته محتواها فقط. groups: [[العنوان، العناصر]]، وmem يحفظ الفئة المفتوحة عند الرجوع. */
-export function chips(label, groups, cls, item, mem) {
-  const el = make(`<div><div class="gtabs" role="tablist" aria-label="${esc(label)}">${groups.map(([g, l], k) => `<button type="button" role="tab" id="g-${k}" aria-controls="gbody">${esc(g)}<small>${l.length}</small></button>`).join('')}</div><div class="${cls}" id="gbody" role="tabpanel"></div></div>`);
+/** تبويب لكل فئة وتحته محتواها فقط. groups: [[العنوان، العناصر]]، وmem يحفظ الفئة المفتوحة عند الرجوع، وlist لعناصر <li>. */
+export function chips(label, groups, cls, item, mem, list = false) {
+  const el = make(`<div><div class="gtabs" role="tablist" aria-label="${esc(label)}">${groups.map(([g, l], k) => `<button type="button" role="tab" id="g-${k}" aria-controls="gbody">${esc(g)}<small>${l.length}</small></button>`).join('')}</div><div class="${list ? '' : cls}" id="gbody" role="tabpanel"></div></div>`);
   const tabs = $$('.gtabs button', el), body = $('#gbody', el), bar = $('.gtabs', el);
   const center = (k, behavior) => { const r = tabs[k].getBoundingClientRect(), q = bar.getBoundingClientRect(); bar.scrollBy({ left: r.left + r.width / 2 - q.left - q.width / 2, behavior }); };
   const go = (k, user) => {
     picked[mem] = k;
     tabs.forEach((b, j) => { b.setAttribute('aria-selected', j === k); b.tabIndex = j === k ? 0 : -1; });
     body.setAttribute('aria-labelledby', 'g-' + k);
-    body.innerHTML = groups[k][1].map(item).join('');
+    const html = groups[k][1].map(item).join('');
+    body.innerHTML = list ? `<ul class="${cls}">${html}</ul>` : html;
     if (user) { tabs[k].focus({ preventScroll: true }); center(k, 'smooth'); }
   };
   tabs.forEach((b, k) => {
