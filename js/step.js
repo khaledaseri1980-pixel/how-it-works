@@ -28,7 +28,7 @@ export async function placeStep(el, hash) {
   const box = make(`<section class="pstep"><div class="wrap"><p><span>${esc(g.t)}: المحطة ${n} من ${list.length}</span><a href="#path-${g.id}">المسار كله</a></p><span class="pbar"><i style="width:${n / list.length * 100}%"></i></span>${tested ? '' : `<a class="btn hot" href="${quizOf(g, at)}">اختبر الدرس: 10 أسئلة</a>`}<a class="btn ${tested ? 'hot' : 'quiet'} fwd" href="${nx || '#path-' + g.id}">${quiz ? 'فهمتها، الاختبار النهائي للوحدة' : nx ? `فهمتها، التالي: ${esc(nameOf(all.find(x => x[0] === nx)))}` : 'فهمتها، أنهِ المسار'}</a></div></section>`);
   $('.fwd', box).addEventListener('click', () => store.setDone(at, true));
   const plain = (await loadSimple().catch(() => ({})))[at], head = $('.phead', el);
-  if (plain && head) head.after(make(`<aside class="simple"><div class="wrap"><p><b>ببساطة:</b> ${esc(plain)} <a href="#zero">راجع الأساسيات</a></p></div></aside>`));
+  if (plain && head && !at.startsWith('#topic-')) head.after(make(`<aside class="simple"><div class="wrap"><p><b>ببساطة:</b> ${esc(plain)} <a href="#zero">راجع الأساسيات</a></p></div></aside>`));
   const real = REAL_AT[at], under = $('.simple', el) || head; if (real && under && '#' + hash === at) under.after(realCard(...real));
   const old = $('.after', el); old ? old.replaceWith(box) : el.append(box);
 }

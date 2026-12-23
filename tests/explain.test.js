@@ -8,7 +8,7 @@ const J = p => JSON.parse(readFileSync(new URL('../content/' + p, import.meta.ur
 test('لكل مجسم وموضوع وقطعة شرح من الصفر', () => {
   assert.deepEqual(Object.keys(E.models), J('models3d.json').items.map(x => x.id));
   assert.deepEqual(Object.keys(E.topics).sort(), J('index.json').sections.flatMap(s => s.topics.map(t => t.id)).sort());
-  assert.equal(E.parts.length, J('library/parts.json').items.length);
+  for (const k of ['parts', 'laws', 'symbols', 'units', 'terms']) { assert.equal(E[k].length, J(`library/${k}.json`).items.length, k); E[k].forEach((s, i) => assert.ok(s.length >= 3 && s.every(l => l.length > 10), k + i)); }
   for (const [k, x] of [...Object.entries(E.models), ...Object.entries(E.topics)]) { assert.ok(x.steps.length >= 4, k); assert.ok(x.tip.length > 30, k); }
   for (const x of Object.values(E.models)) assert.ok(x.s.length > 40);
 });

@@ -22,7 +22,7 @@ test('قبل أن تشتري: ثلاثة أرقام وخطأ ونصيحة', () =
 });
 test('الأسئلة الشائعة: جواب قصير ورابط صحيح', () => {
   const all = faq.groups.flatMap(g => g[1]); assert.equal(new Set(all.map(q => q[0])).size, all.length);
-  for (const [q, a, h, t] of all) { assert.ok(q.endsWith('؟') && a.length < 210 && t, q); exists(h); }
+  for (const [q, a, h, t, why, act] of all) { assert.ok(q.endsWith('؟') && a.length < 130 && t, q); assert.ok(why.length > 90 && act.length > 30, q); exists(h); }
 });
 test('رموز الأعطال: لا رمز مكرر عند الشركة نفسها، ولكل رمز فعل ومصدر', () => {
   for (const b of codes.brands) {
