@@ -2,6 +2,7 @@
 const link = (base, list) => list.map(x => ({ ...x, href: x.href || base + x.id }));
 export const LAB = link('#lab-', [
   { id: 'start', href: '#start', title: 'دائرة اللمبة', desc: 'ابدأ بمصدر ولمبة، ثم أضف ما تشاء وشاهد ما يتغير.', kw: 'ابدأ مبتدئ أول دائرة بسيطة لمبة مسار من الصفر' },
+  { id: 'projects', href: '#projects', title: 'مشاريع بالبطارية', desc: 'ستة مشاريع تبنيها بيدك ببطاريات AA: أدواتها وخطواتها ودائرتها.', kw: 'مشروع مشاريع تجربة منزلية أطفال مدرسة مغناطيس مصباح إنذار بطارية project diy' },
   { id: 'experiments', title: 'التجارب التفاعلية', desc: 'دوائر جاهزة تغيّر قيمها بنفسك، ومعها خطوات التجربة وتفسير ما يحدث.', kw: 'تجربة experiment' },
   { id: 'values', title: 'تأثير القيم', desc: 'غيّر متغيرًا في القانون وشاهد المنحنى والنتيجة يتحركان معه.', kw: 'حاسبة منحنى calculator' },
   { id: 'models', title: 'المقاطع المتحركة', desc: 'مقاطع لأجهزة تعمل أمامك وتتحكم في ظروفها.', kw: 'رسوم متحركة نماذج تفاعلية model' },
@@ -39,6 +40,7 @@ export const TOOLS = link('#', [
 export const MORE = link('#', [
   { id: 'faq', title: 'أسئلة شائعة', desc: 'ما يسأله الناس عن كهرباء البيت: الجواب، والسبب، وماذا تفعل.', kw: 'سؤال جواب شاحن يستهلك قاطع يفصل ليلا فاتورة' },
   { id: 'compare', title: 'المقارنات', desc: 'جهازان متشابهان جنبًا إلى جنب: الفرق ومتى تختار كلًا منهما.', kw: 'فرق مقارنة' },
+  { id: 'timeline', title: 'من اكتشف ماذا', desc: 'من الكهرمان إلى الشريحة: من اكتشفها، ومتى، وأين تراها اليوم.', kw: 'تاريخ الكهرباء مخترع مكتشف اختراع تسلا إديسون فاراداي فولتا أوم history timeline' },
   { id: 'progress', title: 'تقدمي', desc: 'ما أنهيته في المسارات، وآخر موضوع، وما التالي.', kw: 'تقدم إنجاز نسبة إكمال progress' },
   { id: 'favorites', title: 'المفضلة', desc: 'المواضيع التي حفظتها للرجوع إليها.', kw: 'محفوظات' },
   { id: 'history', title: 'سجل المشاهدة', desc: 'المواضيع التي فتحتها، من الأحدث إلى الأقدم.', kw: 'سجل زيارات' },
@@ -50,16 +52,16 @@ export const SITE = [
   { id: 'start', title: 'ابدأ من هنا', link: true, match: /^start/ },
   { id: 'path', title: 'المسار التعليمي', link: true, match: /^(path|zero|level|cards)/ },
   { id: 'explore', title: 'استكشف', all: 'كل الشروح', mega: true, match: /^(explore|sections|section-|topic-)/ },
-  { id: 'lab', title: 'المختبر', all: 'عن المختبر', pages: LAB, match: /^lab/ },
+  { id: 'lab', title: 'المختبر', all: 'عن المختبر', pages: LAB, match: /^(lab|projects)/ },
   { id: 'tools', title: 'الأدوات', all: 'كل الأدوات', pages: TOOLS, match: /^(tools|fix|calc|relations|house|read|plate|safety|load|bill|meter|wiring|solar|buy|codes|smart|saudi)/ },
   { id: 'library', title: 'المكتبة', all: 'صفحة المكتبة', mega: true, pages: LIBRARY, match: /^library/ },
-  { id: 'more', title: 'المزيد', all: 'كل الصفحات', pages: MORE, match: /^(more|faq|compare|progress|favorites|history|preferences|privacy)/ },
+  { id: 'more', title: 'المزيد', all: 'كل الصفحات', pages: MORE, match: /^(more|faq|compare|timeline|progress|favorites|history|preferences|privacy)/ },
 ];
 // شريط الجوال السفلي: الأكثر استعمالًا، وبقية الصفحات في القائمة
 export const DOCK = [
   { id: 'home', title: 'الرئيسية', match: /^(home)?$/ },
   { id: 'explore', title: 'استكشف', match: /^(explore|sections|section-|topic-)/ },
-  { id: 'lab', title: 'المختبر', match: /^(lab|start)/ },
+  { id: 'lab', title: 'المختبر', match: /^(lab|start|projects)/ },
   { id: 'fix', title: 'الصيانة', match: /^(fix|codes)/ },
   { id: 'progress', title: 'تقدمي', match: /^(progress|path|zero|level|cards|history|favorites)/ },
 ];

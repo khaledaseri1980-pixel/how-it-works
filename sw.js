@@ -101,7 +101,7 @@ const FILES = {
  "content/topics/voltage-regulator.json": "2267568283",
  "content/topics/wireless.json": "952757d063",
  "content/zero.json": "f139573d86",
- "css/app.css": "fe37e22786",
+ "css/app.css": "144666f588",
  "css/figures.css": "77fe9bab93",
  "css/fonts.css": "a8f01111c5",
  "fonts/alexandria-arabic-500.woff2": "376f66859e",
@@ -329,7 +329,7 @@ const FILES = {
  "img/real/wire.webp": "a4994a2bf2",
  "index.html": "2e8e560c14",
  "js/ads.js": "83077f3b04",
- "js/app.js": "4aa2838347",
+ "js/app.js": "4eeedcd4d7",
  "js/boot.js": "3ad35d2d98",
  "js/card.js": "498d30eb4c",
  "js/content.js": "12f18a4502",
@@ -361,10 +361,11 @@ const FILES = {
  "js/lab/models3d/protect.js": "6c1f285297",
  "js/lab/models3d/systems.js": "3a0883d690",
  "js/lab/models3d/wiring.js": "384e14e860",
+ "js/lab/projects.js": "b9d701428b",
  "js/lab/three-d.js": "83b9fcc188",
  "js/lab/units.js": "063b82f525",
  "js/lab/values.js": "196f83a4c3",
- "js/nav.js": "455c435c65",
+ "js/nav.js": "ae18b066f3",
  "js/pages/apply.js": "9102ca0a3b",
  "js/pages/cards.js": "a6aeb20624",
  "js/pages/colors.js": "ea7a35a043",
@@ -389,6 +390,7 @@ const FILES = {
  "js/pages/rate.js": "3f2194a922",
  "js/pages/section.js": "fe2df2f016",
  "js/pages/start.js": "6592ab1dec",
+ "js/pages/timeline.js": "f23aa86749",
  "js/pages/tools.js": "f35477f3ea",
  "js/pages/topic-tabs.js": "e1e2065831",
  "js/pages/topic.js": "b15396fb1c",
@@ -421,7 +423,7 @@ const FILES = {
  "js/tools/solar.js": "399c7bee28",
  "js/tools/walk.js": "ee0273bc4e",
  "js/tools/wiring.js": "6b25cda9a3",
- "js/ui.js": "ee7f6d3da7",
+ "js/ui.js": "d9a78369e3",
  "js/visuals/acdc.js": "06aadf8492",
  "js/visuals/alarm.js": "e0a61e2c3c",
  "js/visuals/battery.js": "7e6045b9a9",
@@ -512,7 +514,7 @@ const FILES = {
  "manifest.json": "d6c9b939cb",
  "vendor/three.module.min.js": "3e690ac7d1"
 };
-const VERSION = '07751e4f91';
+const VERSION = '95d7df5de2';
 const PREFIX = 'hiw-', CACHE = PREFIX + VERSION, META = '__files';
 const at = path => new URL(path, self.registration.scope).href;
 
