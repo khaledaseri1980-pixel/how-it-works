@@ -10,23 +10,24 @@ import { applyBox, showButton } from './apply.js';
 import { mountLive } from './pic.js';
 import { crumbs, favButton, topicCard } from './parts.js';
 
+const soft = load => load().catch(() => ({}));   // إضافة إن غابت بقي الشرح كاملًا
 export default async function (id) {
   const t = topicMeta(id);
   if (!t) throw new Error('هذا الموضوع غير متاح بعد.');
-  const [d, lib, v, src, m3, laws, zero, plain, tasks] = await Promise.all([loadTopic(id), loadCircuits(), visual(t.visual), loadLibrary('sources'), loadModels3d(), loadLibrary('laws'), loadExplain(), loadSimple(), loadTasks()]);
+  const [d, lib, v, src, m3, laws, zero, plain, tasks] = await Promise.all([loadTopic(id), loadCircuits(), visual(t.visual), loadLibrary('sources'), loadModels3d(), loadLibrary('laws'), loadExplain(), soft(loadSimple), soft(loadTasks)]);
   const solid = m3.items.filter(x => x.topics.includes(id));
   const refs = src.items.filter(x => x.topics.includes(id));
   store.visit(id);
   const at = topics.indexOf(topics.find(x => x.id === id)), st = stageOf(id);
-  const nx = topics[at + 1], [ic, href, name, note] = nx ? ['start', '#topic-' + nx.id, nx.title, `المرحلة ${stageOf(nx.id).n}: ${stageOf(nx.id).t}`] : ['3d', '#lab-3d', 'فكّك جهازًا', 'أنهيت المسار، جرّب المجسمات'];
-  const after = make(`<section class="after"><div class="wrap"><h2>إلى أين بعد هذا؟</h2><a class="cont" href="${href}">${icon(ic)}<span><b>${esc(name)}</b><small>${esc(note)}</small></span>${icon('go')}</a></div></section>`);
+  const nx = topics[at + 1], pv = topics[at - 1], [ic, href, name, note] = nx ? ['start', '#topic-' + nx.id, nx.title, `المرحلة ${stageOf(nx.id).n}: ${stageOf(nx.id).t}`] : ['3d', '#lab-3d', 'فكّك جهازًا', 'أنهيت المسار، جرّب المجسمات'];
+  const after = make(`<section class="after"><div class="wrap"><h2>إلى أين بعد هذا؟</h2><a class="cont" href="${href}">${icon(ic)}<span><b>${esc(name)}</b><small>${esc(note)}</small></span>${icon('go')}</a><p class="where"><progress max="${topics.length}" value="${at + 1}"></progress><span>الموضوع ${at + 1} من ${topics.length}</span></p>${pv ? `<a class="back" href="#topic-${pv.id}">السابق: ${esc(pv.title)}</a>` : ''}</div></section>`);
   const related = [...(t.related || []).map(topicMeta).filter(Boolean), ...topics.filter(x => x.section === t.section && x.id !== id && !t.related?.includes(x.id))].slice(0, 3);
   const solved = laws.items.map((x, i) => [x, i]).filter(([x]) => x.topic === id);
   const toc = [['overview', 'نظرة عامة'], id === 'resistors' && ['colors', 'جدول الألوان'], ['parts', 'الأجزاء ووظائفها'], ['principle', 'مبدأ العمل'], ['steps', 'خطوة بخطوة'], d.circuits?.length && ['circuit', 'المخطط الكهربائي'], ['equations', 'المعادلات'],
     ['uses', 'التطبيقات'], ['faults', 'الأعطال'], ['summary', 'الخلاصة'], related.length && ['related', 'مواضيع مرتبطة']].filter(Boolean);
   const el = make(`<article class="topic">
     <header class="phead">${crumbs([['#explore', 'استكشف'], ['#section-' + t.section.id, t.section.title]], t.title)}<div class="wrap">
-      <div class="thead"><h1>${esc(t.title)}</h1><span class="en" dir="ltr">${esc(t.en)}</span></div><p>${esc(plain['#topic-' + id])}</p><p class="meta">المرحلة ${st.n}: ${esc(st.t)}، ${esc(t.level)}، ${t.mins} دقيقة قراءة</p></div></header>
+      <div class="thead"><h1>${esc(t.title)}</h1><span class="en" dir="ltr">${esc(t.en)}</span></div><p>${esc(plain['#topic-' + id] || t.desc)}</p><p class="meta">المرحلة ${st.n}: ${esc(st.t)}، ${esc(t.level)}، ${t.mins} دقيقة قراءة</p></div></header>
     <div class="wrap doc"><nav class="toc" aria-label="محتويات الصفحة"><button class="fold" type="button" aria-expanded="false"><span>محتويات الصفحة</span><b></b></button><h2>محتويات الصفحة</h2><ol>${toc.map(([k, n]) => `<li><button type="button" data-to="${k}">${n}</button></li>`).join('')}</ol></nav><div class="flow">
     <section class="bench"><div class="over" data-sec="overview"><h2>نظرة عامة</h2><details class="from0" open><summary>من الصفر</summary>${storyHtml(zero.topics[id])}</details><h3>التعريف العلمي</h3><p>${rich(d.definition)}</p><h3>جرّب في الرسم</h3><p>${rich(d.intro)}</p></div>
     <div class="stick" data-sec="steps"></div><div class="side">
@@ -44,7 +45,7 @@ export default async function (id) {
     ${related.length ? '<section data-sec="related"><h2>مواضيع مرتبطة</h2><div class="cards"></div></section>' : ''}</div></div></article>`);
   const top = make('<div class="topb"></div>'); top.append(favButton(id, true), showButton(el, t)); $('.thead', el).append(top);
   $('.stick', el).append(visualPanel(v, d.steps));
-  $('.over .from0', el).after(applyBox(el, { t, d, v, task: tasks[id], plain: plain['#topic-' + id], zero: zero.topics[id] }));
+  if (tasks[id]) $('.over .from0', el).after(applyBox(el, { t, d, v, task: tasks[id], plain: plain['#topic-' + id] || t.desc, zero: zero.topics[id] }));
   const btns = $$('.partlist button', el), clear = () => btns.forEach(b => b.setAttribute('aria-pressed', false));
   btns.forEach(b => b.addEventListener('click', () => {
     const on = b.getAttribute('aria-pressed') === 'true';

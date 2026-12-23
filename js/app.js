@@ -80,19 +80,31 @@ async function route() {
     if (me !== turn) return;
     main.replaceChildren(view.el);
     const tab = $('.tabs3 [aria-current]', main); if (tab) { const a = tab.getBoundingClientRect(), b = tab.parentElement.getBoundingClientRect(); tab.parentElement.scrollLeft += a.left + a.width / 2 - b.left - b.width / 2; }
-    view.after?.();
-    document.title = view.title ? `${view.title} | How It Works` : 'How It Works';
+    view.after?.(); edges();
+    document.title = view.title ? `${view.title} | How It Works` : 'How It Works | كيف تعمل الأشياء';
     countPage(hash, view.title || 'الرئيسية');
   } catch (e) {
     if (me !== turn) return;
     console.error(e);
+    // خطأ برمجي بعد تحديث الموقع يعني غالبًا ملفًا قديمًا محفوظًا: يُجلب من جديد مرة واحدة
+    if (e.name !== 'Error' && navigator.onLine && await window.hiwFresh?.()) return;
     const box = document.createElement('div'); box.className = 'wrap wait';
-    const p = document.createElement('p'); p.textContent = navigator.onLine ? e.message : 'هذه الصفحة تحتاج اتصالًا بالإنترنت لأنها لم تُحفظ على جهازك بعد.';
+    const p = document.createElement('p'); p.textContent = navigator.onLine ? (/غير (موجود|متاح)/.test(e.message) ? e.message : 'تعذّر فتح هذه الصفحة الآن. أعد المحاولة، وإن تكرر ذلك فعد إليها بعد دقائق.') : 'هذه الصفحة تحتاج اتصالًا بالإنترنت لأنها لم تُحفظ على جهازك بعد.';
     const a = document.createElement('a'); a.href = '#home'; a.className = 'btn'; a.textContent = 'العودة إلى الرئيسية';
-    box.append(p, a); main.replaceChildren(box);
+    const again = document.createElement('button'); again.type = 'button'; again.className = 'btn'; again.textContent = 'إعادة المحاولة'; again.dataset.retry = '';
+    const row = document.createElement('div'); row.className = 'row'; a.classList.add('quiet'); row.append(again, a);
+    box.append(p, row); main.replaceChildren(box);
   }
   if (!(back === 0 && $('[data-target]', main))) scrollTo(0, back);
   requestAnimationFrame(() => { moving = false; });
+}
+
+/** تدرّج عند حافة كل صف يُسحب أفقيًا ما دام وراءها شيء لم يظهر. */
+function edges() {
+  for (const x of main.querySelectorAll('.gtabs,.palette')) {
+    const see = () => { const at = Math.abs(x.scrollLeft), rest = x.scrollWidth - x.clientWidth - at; x.classList.toggle('moreL', rest > 8); x.classList.toggle('moreR', at > 8); };
+    x.addEventListener('scroll', see, { passive: true }); new ResizeObserver(see).observe(x); see();
+  }
 }
 
 // القوائم الفرعية داخل الصفحات (التصنيفات، محتويات الموضوع) تنطوي خلف زر على الشاشات الضيقة
@@ -121,6 +133,6 @@ finder.addEventListener('click', e => { if (e.target === finder || e.target.clos
 
 startPwa(); startPull();
 try {
-  await init(); mark = buildSite(); addEventListener('hashchange', route); await route();
+  await init(); mark = buildSite(); addEventListener('hashchange', route); await route(); window.hiwReady = true;
   (window.requestIdleCallback || setTimeout)(() => Promise.all([loadLibraryIndex(), fillLibraryMenu()]).catch(console.error));
-} catch (e) { $('.wait').textContent = 'تعذّر تحميل المحتوى. تحقق من الاتصال ثم أعد تحميل الصفحة.'; console.error(e); }
+} catch (e) { console.error(e); if (e.name === 'Error' || !await window.hiwFresh?.()) { const s = $('#slow'); if (s) s.hidden = false; } }

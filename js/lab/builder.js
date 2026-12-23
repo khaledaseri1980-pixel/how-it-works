@@ -25,11 +25,12 @@ export default async function () {
     <section><div class="wrap bgrid"><div class="palette" role="toolbar" aria-label="المكونات">
       <div class="modes"><button type="button" data-t="select">تحديد وتشغيل</button><button type="button" data-t="wire">سلك</button></div>
       ${PALETTE.map(([g, ts]) => `<div><h3>${g}</h3><div class="chips">${ts.map(t => `<button type="button" data-t="${t}" title="${NAMES[t]}">${thumb(t)}<span>${NAMES[t]}</span></button>`).join('')}</div></div>`).join('')}</div>
-    <div class="work"><div class="bar2"><button class="btn quiet" type="button" data-a="undo">تراجع</button><button class="btn quiet" type="button" data-a="redo">إعادة</button><button class="btn quiet" type="button" data-a="clear">مسح الكل</button>
+    <div class="work"><div class="bar2"><button class="btn quiet" type="button" data-a="undo">تراجع</button><button class="btn quiet" type="button" data-a="redo">إعادة</button><button class="btn quiet" type="button" data-a="clear">مسح الكل</button><button class="btn quiet zoom" type="button" aria-pressed="false">تكبير اللوحة</button>
       <label>افتح مثالًا<select><option value="">اختر دائرة</option>${Object.entries(lib).map(([k, c]) => `<option value="${k}">${esc(c.title)}</option>`).join('')}</select></label></div>
       <p class="tip" role="status"></p><div class="sheet canvas"></div><div class="scopebox"></div></div>
     <aside class="props"><div class="p1"></div></aside></div></section></div>`);
   const canvas = $('.canvas', el), tip = $('.tip', el), props = $('.p1', el), sbox = $('.scopebox', el);
+  $('.zoom', el).addEventListener('click', e => { const on = canvas.classList.toggle('big'); e.target.setAttribute('aria-pressed', on); e.target.textContent = on ? 'اللوحة كاملة' : 'تكبير اللوحة'; });
   let parts = [], view, tool = 'select', sel = null, past = [], future = [], sc = null, box = BOX;
 
   const plain = () => parts.map(({ s, els, g, sym, val, glow, m, rms, sig, shown, u, i, L, a, ...p }) => ({ ...p, p: [...p.p] }));

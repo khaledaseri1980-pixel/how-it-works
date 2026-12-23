@@ -70,7 +70,7 @@ const FILES = {
  "content/topics/transistor.json": "9d41d2a2ed",
  "content/topics/vfd.json": "0bcdd3da0f",
  "content/zero.json": "f139573d86",
- "css/app.css": "de07915cce",
+ "css/app.css": "551d54f300",
  "css/figures.css": "77fe9bab93",
  "css/fonts.css": "a8f01111c5",
  "fonts/alexandria-arabic-500.woff2": "376f66859e",
@@ -255,9 +255,10 @@ const FILES = {
  "img/real/w-stairs.webp": "7b1f9f96e0",
  "img/real/w-timer.webp": "e4ff864cf0",
  "img/real/wire.webp": "a4994a2bf2",
- "index.html": "42ac2cd4da",
+ "index.html": "2e8e560c14",
  "js/ads.js": "83077f3b04",
- "js/app.js": "24d02e34c6",
+ "js/app.js": "14291cda1f",
+ "js/boot.js": "3ad35d2d98",
  "js/card.js": "498d30eb4c",
  "js/content.js": "12f18a4502",
  "js/count.js": "6c4305f588",
@@ -267,7 +268,7 @@ const FILES = {
  "js/engine/symbols.js": "388623dd71",
  "js/engine/view.js": "4805314132",
  "js/gloss.js": "6e35c62d14",
- "js/lab/builder.js": "135323f492",
+ "js/lab/builder.js": "b73911233c",
  "js/lab/examples.js": "5339ab6d4f",
  "js/lab/experiments.js": "74193257e6",
  "js/lab/expr.js": "fde881fffa",
@@ -303,7 +304,7 @@ const FILES = {
  "js/pages/lab.js": "0d471017c7",
  "js/pages/library.js": "d329daa689",
  "js/pages/more.js": "d0f5ab7659",
- "js/pages/parts.js": "6c17d650cc",
+ "js/pages/parts.js": "0d6a50de5b",
  "js/pages/path.js": "d44de91f7b",
  "js/pages/pic.js": "e114e05670",
  "js/pages/preferences.js": "1251206aa5",
@@ -313,7 +314,7 @@ const FILES = {
  "js/pages/start.js": "6592ab1dec",
  "js/pages/tools.js": "f35477f3ea",
  "js/pages/topic-tabs.js": "a8be18a8b2",
- "js/pages/topic.js": "59d200acb8",
+ "js/pages/topic.js": "d9ed0244c1",
  "js/pages/tour.js": "3b64722ea5",
  "js/pages/zero.js": "701afd88d5",
  "js/pull.js": "f08f8d701d",
@@ -400,7 +401,7 @@ const FILES = {
  "manifest.json": "d6c9b939cb",
  "vendor/three.module.min.js": "3e690ac7d1"
 };
-const VERSION = '0c0880bcda';
+const VERSION = '754b3d08c3';
 const PREFIX = 'hiw-', CACHE = PREFIX + VERSION, META = '__files';
 const at = path => new URL(path, self.registration.scope).href;
 
