@@ -154,9 +154,9 @@ const FILES = {
  "img/3d/washer.webp": "09ca959762",
  "img/3d/welder.webp": "4a880bc0a5",
  "img/apart.webp": "59df4fe959",
- "index.html": "2505943c69",
+ "index.html": "08a1ecc367",
  "js/ads.js": "83077f3b04",
- "js/app.js": "de584dc949",
+ "js/app.js": "46eab32867",
  "js/content.js": "3a446ea949",
  "js/count.js": "068897bb42",
  "js/engine/grow.js": "441b284f13",
@@ -184,7 +184,7 @@ const FILES = {
  "js/lab/three-d.js": "e5c7386c66",
  "js/lab/units.js": "063b82f525",
  "js/lab/values.js": "edec324f00",
- "js/nav.js": "0446623aac",
+ "js/nav.js": "e39b537524",
  "js/pages/colors.js": "ea7a35a043",
  "js/pages/compare.js": "fd3ef04bda",
  "js/pages/explore.js": "f36e3c685e",
@@ -198,6 +198,7 @@ const FILES = {
  "js/pages/parts.js": "2b9130585c",
  "js/pages/pic.js": "e114e05670",
  "js/pages/preferences.js": "2a388427a5",
+ "js/pages/privacy.js": "6b0badaa64",
  "js/pages/section.js": "fe2df2f016",
  "js/pages/start.js": "6592ab1dec",
  "js/pages/tools.js": "ef2bad8d98",
@@ -223,7 +224,7 @@ const FILES = {
  "js/tools/safety.js": "90745454ed",
  "js/tools/solar.js": "399c7bee28",
  "js/tools/wiring.js": "888bad3ad1",
- "js/ui.js": "6bbeaa4641",
+ "js/ui.js": "ffc9409788",
  "js/visuals/acdc.js": "e43f177c50",
  "js/visuals/battery.js": "7e6045b9a9",
  "js/visuals/board.js": "2281dfe298",
@@ -267,7 +268,7 @@ const FILES = {
  "manifest.json": "d6c9b939cb",
  "vendor/three.module.min.js": "3e690ac7d1"
 };
-const VERSION = 'fad2b5a208';
+const VERSION = '9b9b0dbe73';
 const PREFIX = 'hiw-', CACHE = PREFIX + VERSION, META = '__files';
 const at = path => new URL(path, self.registration.scope).href;
 

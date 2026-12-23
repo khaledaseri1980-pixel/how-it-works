@@ -39,6 +39,7 @@ const ROUTES = [
   [/^favorites$/, () => import('./pages/favorites.js')],
   [/^history$/, () => import('./pages/history.js')],
   [/^preferences$/, () => import('./pages/preferences.js')],
+  [/^privacy$/, () => import('./pages/privacy.js')],
   [/^(?:home)?$/, () => import('./pages/home.js')],
 ];
 

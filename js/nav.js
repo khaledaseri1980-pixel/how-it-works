@@ -37,6 +37,7 @@ export const MORE = link('#', [
   { id: 'favorites', title: 'المفضلة', desc: 'المواضيع التي حفظتها للرجوع إليها.', kw: 'محفوظات' },
   { id: 'history', title: 'سجل المشاهدة', desc: 'المواضيع التي فتحتها، من الأحدث إلى الأقدم.', kw: 'سجل زيارات' },
   { id: 'preferences', title: 'الإعدادات', desc: 'المظهر وحجم النص والحركة وبياناتك المحفوظة.', kw: 'خط ليلي نهاري settings' },
+  { id: 'privacy', title: 'سياسة الخصوصية', desc: 'ما يُحفظ على جهازك، وما يُعدّ، وكيف تحذفه.', kw: 'خصوصية بيانات كوكيز privacy cookies' },
 ]);
 export const SITE = [
   { id: 'home', title: 'الرئيسية', link: true, match: /^(home)?$/ },
@@ -45,5 +46,5 @@ export const SITE = [
   { id: 'lab', title: 'المختبر', all: 'عن المختبر', pages: LAB, match: /^lab/ },
   { id: 'tools', title: 'الأدوات', all: 'كل الأدوات', pages: TOOLS, match: /^(tools|fix|calc|relations|house|read|plate|safety|load|bill|meter|wiring|solar)/ },
   { id: 'library', title: 'المكتبة', all: 'صفحة المكتبة', mega: true, pages: LIBRARY, match: /^library/ },
-  { id: 'more', title: 'المزيد', all: 'كل الصفحات', pages: MORE, match: /^(more|compare|favorites|history|preferences)/ },
+  { id: 'more', title: 'المزيد', all: 'كل الصفحات', pages: MORE, match: /^(more|compare|favorites|history|preferences|privacy)/ },
 ];
