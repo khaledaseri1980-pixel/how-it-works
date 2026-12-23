@@ -4164,7 +4164,9 @@
 "arc-fault",
 "lockout",
 "protective-relays",
-"fault-current"
+"fault-current",
+"protection-coordination",
+"switchgear"
 ],
 "desc": "قاطع سكة DIN مفتوح يظهر نظامي الفصل.",
 "parts": {
@@ -4664,7 +4666,8 @@
 "power-grid",
 "travel-voltage",
 "substation",
-"load-design"
+"load-design",
+"transformer-testing"
 ],
 "desc": "محوّل صغير أحادي الطور بقلب E وI.",
 "parts": {
@@ -4734,7 +4737,8 @@
 "induction-motor",
 "motor-starters",
 "vfd",
-"three-phase"
+"three-phase",
+"sync-machines"
 ],
 "desc": "محرك ثلاثي الطور بعضو دوار قفصي، مفكك حتى الكرات والبراغي.",
 "parts": {
@@ -4900,7 +4904,8 @@
 "three-phase",
 "power-grid",
 "standby-power",
-"power-sources"
+"power-sources",
+"sync-machines"
 ],
 "desc": "مولد ثلاثي الطور بأقطاب دوارة.",
 "parts": {
@@ -5080,7 +5085,8 @@
 "topics": [
 "tank-level",
 "vfd",
-"hazardous-areas"
+"hazardous-areas",
+"maintenance"
 ],
 "desc": "مضخة أفقية بمرحلة واحدة.",
 "parts": {
@@ -5335,7 +5341,9 @@
 "group": "أجهزة القياس",
 "topics": [
 "insulation-tester",
-"commissioning"
+"commissioning",
+"transformer-testing",
+"maintenance"
 ],
 "desc": "جهاز يولّد جهدًا عاليًا مستمرًا ويقيس التسرب.",
 "parts": {

@@ -119,4 +119,9 @@ export const REAL_AT = {
   '#topic-voltage-quality': ['m-quality', 'ورشة لحام وبيت على خط واحد'],
   '#topic-single-line': ['m-ring', 'ثلاثة أحياء على حلقة واحدة'],
   '#topic-load-design': ['m-load', 'مبنى ومحوله وقت الذروة'],
+  '#topic-maintenance': ['m-maint', 'فني يقيس اهتزاز مضخة تعمل'],
+  '#topic-transformer-testing': ['m-trtest', 'محول معزول وجهاز فحص وعينة زيت'],
+  '#topic-sync-machines': ['m-sync', 'مولد ينتظر لحظة الربط بالشبكة'],
+  '#topic-protection-coordination': ['m-coord', 'قصر في مكتب، فأي طابق ينطفئ؟'],
+  '#topic-switchgear': ['m-mvgear', 'خلية جهد متوسط وعربة قاطعها'],
 };
