@@ -15,6 +15,9 @@ export function gen() {
     put('t-' + t.id, { d, circuits: Object.fromEntries((d.circuits || []).map(c => [c, C[c]])), solid: M.items.filter(x => x.topics.includes(t.id)).map(x => ({ id: x.id, title: x.title })),
       refs: src.filter(x => x.topics.includes(t.id)), solved: lib.laws.flatMap((x, i) => x.topic === t.id ? [[x.name, i]] : []), zero: E.topics[t.id], plain: S['#topic-' + t.id], task: K[t.id] });
   }
+  const T = read('index.json').sections.flatMap(s => s.topics.filter(t => t.added).map(t => ({ ...t, s: s.id }))), at = (l, id) => l.flatMap((x, i) => x.topic === id ? [i] : []);
+  put('web', Object.fromEntries(T.map(t => [t.id, { near: [...new Set([...(t.related || []), ...T.filter(x => x.related?.includes(t.id)).map(x => x.id), ...T.filter(x => x.s === t.s && x.id !== t.id).map(x => x.id)])].filter(x => T.some(y => y.id === x)).slice(0, 8),
+    ...Object.fromEntries(LIB.map(k => [k, at(lib[k], t.id)]).filter(([, l]) => l.length)), models: M.items.filter(x => x.topics.includes(t.id)).map(x => [x.id, x.title]) }])));
   put('words', E.words);
   put('find', { ...Object.fromEntries(LIB.map(k => [k, lib[k].map(x => [x.name, x.en])])), sources: src.map(x => [x.name, x.en]) });
   put('models', { groups: M.groups, items: M.items.map(x => ({ id: x.id, title: x.title, group: x.group, n: Object.keys(x.parts).length })) });

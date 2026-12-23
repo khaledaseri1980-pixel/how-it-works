@@ -27,7 +27,7 @@ export async function draw(d) {
   }
   if (lines.length) { y += 20; for (const l of lines) { say(l, R, y + 36, `500 34px ${B}`, C.soft); y += 52; } }
   const f = c.height - 60; x.fillStyle = C.rule; x.fillRect(PAD, f - 56, W - PAD * 2, 2);
-  say('How It Works', R, f, `700 32px ${H}`, C.ink, 'right', 'ltr'); say((location.host + location.pathname).replace(/index\.html$|\/$/g, ''), PAD, f, `500 26px ${B}`, C.soft, 'left', 'ltr', 620);
+  say('كهربيديا', R, f, `700 32px ${H}`, C.ink); say((location.host + location.pathname).replace(/index\.html$|\/$/g, ''), PAD, f, `500 26px ${B}`, C.soft, 'left', 'ltr', 620);
   return c;
 }
 /** زر يرسم البطاقة عند الضغط. get تعيد بياناتها وقت الضغط، أو null إن لم توجد نتيجة. */

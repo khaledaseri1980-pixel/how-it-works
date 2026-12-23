@@ -3,7 +3,7 @@ import { TOOLS } from '../nav.js';
 import { iconGrid, pageHead } from './parts.js';
 
 // الأدوات بحسب ما يريده الزائر. كل أداة في nav.js يجب أن تظهر هنا مرة واحدة.
-export const KINDS = [['لبيتك وأجهزتك', ['fix', 'codes', 'buy', 'plate', 'bill', 'load', 'smart', 'saudi', 'safety']], ['احسب', ['calc', 'relations', 'solar']], ['قِس ووصّل', ['house', 'read', 'meter', 'wiring']]];
+export const KINDS = [['لبيتك وأجهزتك', ['fix', 'codes', 'buy', 'plate', 'bill', 'load', 'smart', 'saudi', 'safety']], ['احسب واربط', ['calc', 'relations', 'web', 'solar']], ['قِس ووصّل', ['house', 'read', 'meter', 'wiring']]];
 // تتكرر أعلى الصفحة لمن يريدها مباشرة
 export const QUICK = ['fix', 'bill', 'calc'];
 export default async function () {

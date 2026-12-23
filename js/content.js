@@ -28,6 +28,8 @@ export const section = id => sections.find(s => s.id === id);
 export const topicsIn = s => topics.filter(t => t.section === s || t.also?.includes(s.id));
 /** كل ما تعرضه صفحة الموضوع في ملف واحد. */
 export const loadTopic = id => json(`gen/t-${id}.json`);
+export const loadWeb = () => json('gen/web.json');
+export const loadUpdates = () => json('updates.json');
 export const loadWords = () => json('gen/words.json');
 export const loadModelList = () => json('gen/models.json');
 export const loadModel = id => json(`gen/m-${id}.json`);

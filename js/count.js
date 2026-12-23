@@ -19,3 +19,7 @@ export function countPage(hash, title) {
 /** رأي الزائر في شرح: نعم أو لا مع اسم الموضوع فقط. */
 export const countRate = (v, t) => send({ p: `rate-${v}-${t.id}`, t: t.title, e: true });
 export const countAd = (store, title) => send({ p: 'ad-' + store, t: title, e: true });
+/** كلمة البحث وهل وجدت نتيجة، بلا ما قد يكون رقم هاتف أو بريدًا، ومرة واحدة لكل كلمة. */
+const asked = new Set();
+export const cleanQuery = q => { q = q.trim().replace(/\s+/g, ' ').toLowerCase(); return q.length > 1 && q.length <= 40 && !/[@/:]|\d{5}|\d[\d\s-]{6}/.test(q) ? q : ''; };
+export function countSearch(q, found) { q = cleanQuery(q); if (!q || asked.has(q)) return; asked.add(q); send({ p: (found ? 'search-' : 'nosearch-') + q, t: (found ? 'بحث: ' : 'بلا نتيجة: ') + q, e: true }); }

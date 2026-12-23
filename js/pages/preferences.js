@@ -24,9 +24,15 @@ export default async function () {
   row('المظهر', 'يُحفظ اختيارك على هذا الجهاز.', themeChoice());
   row('حجم النص', 'يكبّر نصوص الشرح في كل الصفحات.', choice('حجم النص', [['', 'عادي'], ['lg', 'كبير'], ['xl', 'أكبر']], store.setting('text') || '', v => store.set('text', v)));
   row('الرسوم المتحركة', 'عند الإيقاف تبدأ الرسوم ثابتة، ويمكنك تشغيل كل رسم بزره.', choice('الحركة', [['', 'حسب الجهاز'], ['on', 'تعمل'], ['off', 'متوقفة']], store.setting('motion') || '', v => store.set('motion', v)));
+  const io = make('<div class="row"><button class="btn quiet" type="button">تصدير</button><button class="btn quiet" type="button">استيراد</button><input type="file" accept="application/json,.json" hidden aria-label="ملف النسخة"></div>'), [ex, im] = io.querySelectorAll('button'), file = $('input', io);
+  ex.addEventListener('click', () => { const a = document.createElement('a'), u = URL.createObjectURL(new Blob([store.dump()], { type: 'application/json' })); a.href = u; a.download = 'kahrapedia.json'; a.click(); setTimeout(() => URL.revokeObjectURL(u), 2000); });
+  im.addEventListener('click', () => file.click());
+  file.addEventListener('change', async () => { const f = file.files[0]; if (!f) return; const ok = f.size < 1e6 && store.restore(await f.text()); im.textContent = ok ? 'استُعيدت بياناتك' : 'ملف غير صالح'; file.value = ''; });
+  row('نقل بياناتك', 'احفظ مفضلتك وتقدمك وإعداداتك في ملف، ثم استوردها في جهاز آخر.', io);
   row('سجل المشاهدة', 'يمسح المواضيع التي فتحتها وعدد مرات فتحها.', danger('مسح السجل', 'مُسح السجل', () => store.clearHistory()));
   row('المسار التعليمي', 'يعيدك إلى بداية كل المسارات.', danger('ابدأ من جديد', 'أُعيد المسار', () => store.clearPath()));
   if (counting) row('عدّ الزيارات', 'نعدّ زيارات كل صفحة لنعرف ما يفيد الزوار، بلا كوكيز ولا معرّف شخصي. الخدمة: GoatCounter.', choice('عدّ الزيارات', [['', 'يعمل'], ['on', 'لا تعدّ هذا الجهاز']], store.setting('nocount') || '', v => store.set('nocount', v)));
+  row('اختصار البحث', 'على الكمبيوتر اضغط Ctrl+K أو ⌘K لفتح البحث من أي صفحة.', make('<kbd dir="ltr">Ctrl + K</kbd>'));
   if (canSave) {
     const act = make('<div class="row"><button class="btn quiet" type="button" data-install>تثبيت التطبيق</button><button class="btn quiet up" type="button">ابحث عن تحديث</button><button class="btn quiet keepall" type="button">احفظ الموقع كاملًا (نحو 4 ميغابايت)</button></div>'), up = $('.up', act);
     row('التطبيق', '', act);

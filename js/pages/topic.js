@@ -38,7 +38,7 @@ export default async function (id) {
     <section data-sec="faults"><h2>أعطال شائعة وأسبابها</h2><p class="hint">اضغط العَرَض لتعرف كيف تتأكد منه.</p><div class="qa flt">${d.faults.map(f => `<details><summary><span><b>${esc(f.sign)}</b><small>${rich(f.cause)}</small></span></summary><p>${icon('check')}<span>${rich(f.check)}</span></p></details>`).join('')}</div>
       <aside class="safety slim">${icon('warn')}<div><h3>السلامة</h3><p>${rich(d.safety)}</p></div></aside></section>
     <section data-sec="summary"><h2>الخلاصة</h2><ul class="sum">${d.summary.map(s => `<li>${rich(s)}</li>`).join('')}</ul>
-      ${refs.length ? `<details class="refs"><summary>المراجع (${refs.length})</summary><ul>${refs.map(r => `<li><a href="${esc(r.url)}" target="_blank" rel="noopener">${esc(r.name)}</a> <bdi>${esc(r.by)}</bdi></li>`).join('')}</ul></details>` : ''}</section>
+      ${refs.length ? `<details class="refs"><summary>المراجع (${refs.length})</summary><ul>${refs.map(r => `<li><a href="${esc(r.url)}" target="_blank" rel="noopener">${esc(r.name)}</a> <bdi>${esc(r.by)}</bdi><small>${esc(r.d)}</small></li>`).join('')}</ul></details>` : ''}</section>
     ${related.length ? '<section data-sec="related"><h2>مواضيع مرتبطة</h2><div class="cards"></div></section>' : ''}</div></div></article>`);
   const top = make('<div class="topb"></div>'); top.append(favButton(id, true), showButton(el, t)); $('.thead', el).append(top);
   $('.stick', el).append(visualPanel(v, d.steps));
@@ -53,28 +53,32 @@ export default async function (id) {
   if (id === 'resistors') $('[data-sec=equations]', el).before(colorTable());
   mountLive(el);
   $('.circs', el)?.append(...d.circuits.map(c => circuitPanel(lib[c])));
-  $('.wrap', after).append(rateBox(t)); el.append(after);
+  $('.wrap', after).append(make(`<p class="alsox"><a href="#web-${id}">خريطة هذا الموضوع</a><a href="r/${id}/">نسخة خفيفة للطباعة وPDF</a></p>`), rateBox(t)); el.append(after);
   // تدوير الجهاز أو تغيير عرض النافذة ينقل الصفحة بين الترتيبين
   const turn = () => { narrow.removeEventListener('change', turn); if (el.isConnected) dispatchEvent(new HashChangeEvent('hashchange')); };
   narrow.addEventListener('change', turn); onLeave(() => narrow.removeEventListener('change', turn));
-  if (narrow.matches) { tabbed(el, related); return { el, title: t.title }; }
+  // رابط القسم المفتوح يظهر في العنوان، فتشاركه أو تعود إليه
+  const onSec = (k, link) => { store.setAt(k); if (link) try { history.replaceState(history.state, '', `#topic-${id}~${k}`); } catch { /* إطار مقيّد */ } };
+  if (narrow.matches) { const open = tabbed(el, related, k => onSec(k, true)); return { el, title: t.title, after: open }; }
   $('[data-sec=related] .cards', el)?.append(...related.map(topicCard));
-  return { el, title: t.title, after: () => spy(el) };
+  return { el, title: t.title, after: sec => spy(el, sec, onSec) };
 }
 
 /** محتويات الصفحة: انتقال بالضغط، وإبراز الجزء المقروء الآن. */
-function spy(el) {
+function spy(el, sec, onSec) {
   const links = $$('.toc ol button', el), now = $('.toc .fold b', el), secs = links.map(b => $(`[data-sec="${b.dataset.to}"]`, el));
   let hold = 0;
   const mark = i => { links.forEach((b, k) => k === i ? b.setAttribute('aria-current', 'true') : b.removeAttribute('aria-current')); now.textContent = links[i].textContent; };
-  links.forEach((b, i) => b.addEventListener('click', () => { hold = performance.now() + 900; mark(i); secs[i].scrollIntoView({ behavior: 'smooth', block: 'start' }); }));
+  links.forEach((b, i) => b.addEventListener('click', () => { hold = performance.now() + 900; mark(i); onSec(b.dataset.to, true); secs[i].scrollIntoView({ behavior: 'smooth', block: 'start' }); }));
+  let was = 0;
   const onScroll = () => {
     if (!el.isConnected) return removeEventListener('scroll', onScroll);
     if (performance.now() < hold) return;
     // العمود المثبّت (الخطوات) يظهر دائمًا، فلا يدخل في تتبع القراءة إلا على الشاشات الضيقة
     const wide = innerWidth >= 1000; let best = 0, top = -Infinity;
     secs.forEach((s, i) => { if (wide && links[i].dataset.to === 'steps') return; const y = s.getBoundingClientRect().top - 170; if (y <= 0 && y > top) { top = y; best = i; } });
-    mark(best);
+    mark(best); if (best !== was) { was = best; onSec(links[best].dataset.to); }
   };
   addEventListener('scroll', onScroll, { passive: true }); onScroll();
+  const to = links.findIndex(b => b.dataset.to === sec); if (to > 0) { hold = performance.now() + 400; mark(to); secs[to].scrollIntoView(); }
 }

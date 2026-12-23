@@ -1,0 +1,73 @@
+// صفحات ثابتة خفيفة تقرؤها محركات البحث ومن لا يعمل عنده JavaScript، مع خريطة الموقع وصفحة 404.
+// كلها مولّدة من content/ عبر npm run build:sw، فلا تعدّلها يدويًا.
+import { existsSync, mkdirSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
+import { EN, MARK, NAME, TAG } from '../js/brand.js';
+import { eq, esc, rich } from '../js/ui.js';
+const root = new URL('../', import.meta.url), text = p => readFileSync(new URL(p, root), 'utf8'), read = p => JSON.parse(text('content/' + p));
+export const BASE = text('index.html').match(/rel="canonical" href="([^"]+)"/)[1];
+const KINDS = { terms: ['قاموس المصطلحات الكهربائية', 'مصطلحات الكهرباء والإلكترونيات بالعربية والإنجليزية، ومعنى كل منها بكلام بسيط.'], laws: ['قوانين الكهرباء ومعادلاتها', 'قوانين الكهرباء مع رموزها ووحداتها ومثال على كل قانون.'], symbols: ['رموز المخططات الكهربائية', 'أسماء رموز المخططات وحروفها ووظيفة كل قطعة.'], units: ['وحدات القياس الكهربائية', 'الفولت والأمبير والأوم وغيرها: ما تقيسه كل وحدة وكيف.'], parts: ['المكونات الكهربائية والإلكترونية', 'عمل كل قطعة وأرقامها وأعطالها.'], devices: ['كيف تعمل الأجهزة الكهربائية', 'ما يحدث داخل كل جهاز خطوة بخطوة، وأرقامه وأعطاله.'] };
+const plain = t => String(t).replace(/<[^>]+>/g, '').replace(/[*`_{}|]/g, ' ').replace(/\s+/g, ' ').trim(), cut = (t, n = 155) => { t = plain(t); return t.length <= n ? t : t.slice(0, t.lastIndexOf(' ', n)) + '…'; };
+const ld = o => `<script type="application/ld+json">${JSON.stringify({ '@context': 'https://schema.org', ...o }).replace(/</g, '\\u003c')}</script>`;
+const crumb = l => ({ '@type': 'BreadcrumbList', itemListElement: l.map(([name, u], i) => ({ '@type': 'ListItem', position: i + 1, name, item: BASE + u })) });
+
+function page({ url, up, title, desc, body, data, trail, open, type = 'article' }) {
+  return `<!DOCTYPE html>
+<html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'self'; img-src 'self'; font-src 'self'; base-uri 'none'; form-action 'none'">
+<title>${esc(title)} | ${NAME}</title><meta name="description" content="${esc(cut(desc))}"><link rel="canonical" href="${BASE + url}">
+<meta property="og:type" content="${type}"><meta property="og:locale" content="ar_SA"><meta property="og:site_name" content="${NAME}"><meta property="og:title" content="${esc(title)}"><meta property="og:description" content="${esc(cut(desc))}"><meta property="og:url" content="${BASE + url}"><meta property="og:image" content="${BASE}icons/share.png"><meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="${up}icons/icon.svg" type="image/svg+xml"><link rel="stylesheet" href="${up}css/fonts.css"><link rel="stylesheet" href="${up}css/lite.css">
+${ld({ '@graph': [data, crumb(trail)] })}</head>
+<body><header><a class="logo" href="${up}"><svg viewBox="0 0 44 32" aria-hidden="true">${MARK}</svg><span><b>${NAME}</b><small>${TAG}</small></span></a></header>
+<main><nav aria-label="مسار التصفح">${trail.slice(0, -1).map(([n, u]) => `<a href="${up + u}">${esc(n)}</a>`).join(' ‹ ')}</nav>
+${body}
+<p><a class="open" href="${up}#${open}">افتح النسخة التفاعلية بالرسوم والمجسمات</a></p></main>
+<footer><p><b>للتعلّم فقط.</b> لا تعمل على دوائر حيّة أو جهد الشبكة ما لم تكن مؤهلًا لذلك.</p><p><a href="${up}">${NAME}</a>، <a href="${up}r/">فهرس الصفحات</a>، <a href="${up}#privacy">سياسة الخصوصية</a></p></footer></body></html>
+`;
+}
+const list = a => `<ul>${a.map(x => `<li>${x}</li>`).join('')}</ul>`;
+const answer = a => Array.isArray(a) ? `<ol>${a.map(l => `<li>${rich(l)}</li>`).join('')}</ol>` : `<p>${rich(a)}</p>`;
+
+export function pages() {
+  const out = {}, map = [['', null]], { sections } = read('index.json'), topics = sections.flatMap(s => s.topics.filter(t => t.added).map(t => ({ ...t, s }))), by = new Map(topics.map(t => [t.id, t]));
+  const home = [NAME, ''], idx = ['فهرس الصفحات', 'r/'], org = { '@type': 'Organization', name: NAME, alternateName: EN, url: BASE };
+  for (const t of topics) {
+    const { d, zero, refs, plain: say = t.desc } = read(`gen/t-${t.id}.json`), url = `r/${t.id}/`;
+    const near = [...(t.related || []).map(x => by.get(x)).filter(Boolean), ...topics.filter(x => x.s === t.s && x !== t)].filter((x, i, a) => a.indexOf(x) === i).slice(0, 6);
+    out[url + 'index.html'] = page({ url, up: '../../', title: t.title, desc: say, open: 'topic-' + t.id, trail: [home, idx, [t.title, url]],
+      data: { '@type': 'TechArticle', headline: t.title, alternativeHeadline: t.en, description: cut(say), inLanguage: 'ar', datePublished: t.added, articleSection: t.s.title, educationalLevel: t.level, isAccessibleForFree: true, url: BASE + url, publisher: org, author: org, citation: refs.map(r => ({ '@type': 'CreativeWork', name: r.name, url: r.url })) },
+      body: `<h1>${esc(t.title)}</h1><p class="en" dir="ltr">${esc(t.en)}</p><p class="lead">${esc(say)}</p>
+<h2 id="simple">من الصفر</h2><ol>${zero.steps.map(s => `<li>${esc(s)}</li>`).join('')}</ol>${zero.tip ? `<p class="keep">${esc(zero.tip)}</p>` : ''}
+<h2 id="definition">التعريف العلمي</h2><p>${rich(d.definition)}</p><h2 id="principle">كيف يعمل</h2><p>${rich(d.principle)}</p>${d.deep.map(x => `<h3>${esc(x.q)}</h3>${answer(x.a)}`).join('')}
+<h2 id="parts">الأجزاء ووظائفها</h2><dl>${d.parts.map(p => `<dt>${esc(p.name)} <bdi>${esc(p.en)}</bdi></dt><dd>${rich(p.fn)}</dd>`).join('')}</dl>
+<h2 id="steps">خطوة بخطوة</h2><ol>${d.steps.map(s => `<li><b>${esc(s.t)}:</b> ${rich(s.d)}</li>`).join('')}</ol>
+<h2 id="equations">المعادلات</h2>${d.equations.map(e => `<h3>${esc(e.name)}</h3>${eq(e.eq)}<p>${rich(e.note)}</p>`).join('')}
+<h2 id="uses">التطبيقات</h2><dl>${d.uses.map(u => `<dt>${esc(u.t)}</dt><dd>${rich(u.d)}</dd>`).join('')}</dl>
+<h2 id="faults">أعطال شائعة</h2><dl>${d.faults.map(f => `<dt>${esc(f.sign)}</dt><dd>${rich(f.cause)} ${rich(f.check)}</dd>`).join('')}</dl>
+<h2 id="safety">السلامة</h2><p class="warn">${rich(d.safety)}</p><h2 id="summary">الخلاصة</h2>${list(d.summary.map(rich))}
+${refs.length ? `<h2 id="refs">المراجع</h2>${list(refs.map(r => `<a href="${esc(r.url)}" rel="noopener">${esc(r.name)}</a> <bdi>${esc(r.by)}</bdi>`))}` : ''}
+<h2 id="related">مواضيع مرتبطة</h2>${list(near.map(x => `<a href="../${x.id}/">${esc(x.title)}</a>`))}` });
+    map.push([url, t.added]);
+  }
+  for (const [k, [title, desc]] of Object.entries(KINDS)) {
+    const { items } = read(`library/${k}.json`), url = `r/${k}/`, cats = [...new Set(items.map(x => x.cat))];
+    const item = (x, i) => `<article id="i-${i}"><h3>${esc(x.name)} <bdi>${esc(x.en)}</bdi></h3>${x.eq ? eq(x.eq) : ''}<p>${rich(x.g || x.d)}</p>${x.g && x.d !== x.g ? `<p>${rich(x.d)}</p>` : ''}${x.flow ? `<ol>${x.flow.map(([a, b]) => `<li><b>${esc(a)}:</b> ${rich(b)}</li>`).join('')}</ol>` : ''}${x.x ? `<p>${rich(x.x)}</p>` : ''}${x.bad ? `<p><b>أعطاله:</b> ${rich(x.bad)}</p>` : ''}<p class="go"><a href="../../#library-${k}-${i}">التفاصيل والرسم</a>${by.has(x.topic) ? `، <a href="../${x.topic}/">${esc(by.get(x.topic).title)}</a>` : ''}</p></article>`;
+    const data = k === 'terms' ? { '@type': 'DefinedTermSet', name: title, inLanguage: 'ar', url: BASE + url, hasDefinedTerm: items.map((x, i) => ({ '@type': 'DefinedTerm', name: x.name, alternateName: x.en, description: cut(x.d), url: `${BASE + url}#i-${i}` })) }
+      : { '@type': 'CollectionPage', name: title, description: desc, inLanguage: 'ar', url: BASE + url, publisher: org };
+    out[url + 'index.html'] = page({ url, up: '../../', title, desc, open: 'library-' + k, data, trail: [home, idx, [title, url]], body: `<h1>${title}</h1><p class="lead">${desc}</p>${cats.map(c => `<h2>${esc(c)}</h2>${items.map((x, i) => x.cat === c ? item(x, i) : '').join('')}`).join('')}` });
+    map.push([url, null]);
+  }
+  out['r/index.html'] = page({ url: 'r/', up: '../', title: 'فهرس الصفحات', desc: `كل مواضيع ${NAME} في صفحة واحدة، بنسخة خفيفة تُقرأ على أي جهاز وتُطبع.`, open: 'explore', type: 'website', trail: [home, idx], data: { '@type': 'CollectionPage', name: 'فهرس الصفحات', inLanguage: 'ar', url: BASE + 'r/', publisher: org },
+    body: `<h1>فهرس الصفحات</h1><p class="lead">نسخة خفيفة من كل موضوع: نص كامل بلا رسوم متحركة، تصلح للشبكة البطيئة وللطباعة.</p><h2>المكتبة</h2>${list(Object.entries(KINDS).map(([k, [t]]) => `<a href="${k}/">${t}</a>`))}${sections.map(s => `<h2>${esc(s.title)}</h2>${list(s.topics.filter(t => t.added).map(t => `<a href="${t.id}/">${esc(t.title)}</a>`))}`).join('')}` });
+  map.push(['r/', null]);
+  out['404.html'] = page({ url: '404.html', up: new URL(BASE).pathname, title: 'الصفحة غير موجودة', desc: 'هذا الرابط لا يقود إلى صفحة.', open: 'home', type: 'website', trail: [home, ['غير موجودة', '404.html']], data: { '@type': 'WebPage', name: 'الصفحة غير موجودة' },
+    body: `<h1>هذه الصفحة غير موجودة</h1><p class="lead">قد يكون الرابط ناقصًا أو قديمًا. ابدأ من <a href="${new URL(BASE).pathname}">الرئيسية</a> أو من <a href="${new URL(BASE).pathname}r/">فهرس الصفحات</a>.</p>` }).replace('<link rel="canonical"', '<meta name="robots" content="noindex"><link rel="canonical"');
+  out['sitemap.xml'] = `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${map.map(([u, d]) => `<url><loc>${BASE + u}</loc>${d ? `<lastmod>${d}</lastmod>` : ''}</url>`).join('\n')}\n</urlset>\n`;
+  out['robots.txt'] = `User-agent: *\nAllow: /\n\nSitemap: ${BASE}sitemap.xml\n`;
+  return out;
+}
+export function writePages() {
+  const all = pages(), dir = new URL('r/', root); mkdirSync(dir, { recursive: true });
+  for (const f of readdirSync(dir)) if (f !== 'index.html' && !Object.hasOwn(all, `r/${f}/index.html`)) rmSync(new URL(f, dir), { recursive: true });
+  for (const [f, v] of Object.entries(all)) { const u = new URL(f, root); mkdirSync(new URL('./', u), { recursive: true }); if (!existsSync(u) || readFileSync(u, 'utf8') !== v) writeFileSync(u, v); }
+}

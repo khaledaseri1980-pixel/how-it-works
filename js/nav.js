@@ -25,6 +25,7 @@ export const TOOLS = link('#', [
   { id: 'buy', title: 'قبل أن تشتري', desc: 'ثلاثة أرقام تنظر إليها في كل جهاز، وخطأ واحد تتجنبه.', kw: 'شراء دليل اختيار أفضل مكيف سخان ثلاجة أفوميتر باور بانك مشترك متجر' },
   { id: 'calc', title: 'الحاسبة', desc: 'احسب أي متغير في أي قانون، أو اضرب الوحدات واقسمها.', kw: 'حساب جهد أمبير واط تكلفة فاتورة وحدات تحويل calculator' },
   { id: 'relations', title: 'العلاقات', desc: 'ما علاقة هذا بهذا؟ وأيهما يزيد الآخر أو ينقصه.', kw: 'علاقة طردية عكسية تأثير' },
+  { id: 'web', title: 'خريطة المواضيع', desc: 'اختر موضوعًا وشاهد ما يرتبط به من مواضيع وأجهزة وقوانين.', kw: 'شبكة معرفة روابط علاقة خريطة ذهنية graph' },
   { id: 'house', title: 'كهرباء بيتك', desc: 'شغّل أجهزة البيت وتتبع التيار من الشارع إليها.', kw: 'منزل لوحة قواطع تمديدات غرفة عداد' },
   { id: 'read', title: 'اقرأ المخطط', desc: 'ثلاثة مخططات خطوة بخطوة من الأسهل إلى الأصعب.', kw: 'مخطط كهربائي قراءة رموز schematic' },
   { id: 'plate', title: 'اقرأ لوحة البيانات', desc: 'معنى كل رقم ورمز على ملصقات 22 جهازًا.', kw: 'ملصق لوحة بيانات nameplate IP محرك شاحن مكيف ثلاجة ميكروويف لوح شمسي قاطع مضخة محول عداد بطارية' },
@@ -38,6 +39,8 @@ export const TOOLS = link('#', [
   { id: 'safety', title: 'السلامة', desc: 'ماذا تفعل عند الصعق، ولماذا يؤذي، وما التوصيلات الخطرة.', kw: 'صعق إسعاف تأريض خطر حريق أمان' },
 ]);
 export const MORE = link('#', [
+  { id: 'about', title: 'عن الموسوعة', desc: 'لمن هي، وكيف نراجع المعلومات، وكيف تستشهد بها.', kw: 'من نحن كهربيديا about استشهاد' },
+  { id: 'updates', title: 'سجل التحديثات', desc: 'ما أُضيف وما تغيّر.', kw: 'جديد إصدار تغييرات changelog' },
   { id: 'faq', title: 'أسئلة شائعة', desc: 'ما يسأله الناس عن كهرباء البيت: الجواب، والسبب، وماذا تفعل.', kw: 'سؤال جواب شاحن يستهلك قاطع يفصل ليلا فاتورة' },
   { id: 'compare', title: 'المقارنات', desc: 'جهازان متشابهان جنبًا إلى جنب: الفرق ومتى تختار كلًا منهما.', kw: 'فرق مقارنة' },
   { id: 'timeline', title: 'من اكتشف ماذا', desc: 'من الكهرمان إلى الشريحة: من اكتشفها، ومتى، وأين تراها اليوم.', kw: 'تاريخ الكهرباء مخترع مكتشف اختراع تسلا إديسون فاراداي فولتا أوم history timeline' },
@@ -53,9 +56,9 @@ export const SITE = [
   { id: 'path', title: 'المسار التعليمي', link: true, match: /^(path|zero|level|cards)/ },
   { id: 'explore', title: 'استكشف', all: 'كل الشروح', mega: true, match: /^(explore|sections|section-|topic-)/ },
   { id: 'lab', title: 'المختبر', all: 'عن المختبر', pages: LAB, match: /^(lab|projects)/ },
-  { id: 'tools', title: 'الأدوات', all: 'كل الأدوات', pages: TOOLS, match: /^(tools|fix|calc|relations|house|read|plate|safety|load|bill|meter|wiring|solar|buy|codes|smart|saudi)/ },
+  { id: 'tools', title: 'الأدوات', all: 'كل الأدوات', pages: TOOLS, match: /^(tools|web|fix|calc|relations|house|read|plate|safety|load|bill|meter|wiring|solar|buy|codes|smart|saudi)/ },
   { id: 'library', title: 'المكتبة', all: 'صفحة المكتبة', mega: true, pages: LIBRARY, match: /^library/ },
-  { id: 'more', title: 'المزيد', all: 'كل الصفحات', pages: MORE, match: /^(more|faq|compare|timeline|progress|favorites|history|preferences|privacy)/ },
+  { id: 'more', title: 'المزيد', all: 'كل الصفحات', pages: MORE, match: /^(more|about|updates|faq|compare|timeline|progress|favorites|history|preferences|privacy)/ },
 ];
 // شريط الجوال السفلي: الأكثر استعمالًا، وبقية الصفحات في القائمة
 export const DOCK = [

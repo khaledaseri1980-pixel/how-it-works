@@ -47,6 +47,9 @@ const ROUTES = [
   [/^wiring(?:-(\d+))?$/, () => import('./tools/wiring.js')],
   [/^projects(?:-(\d+))?$/, () => import('./lab/projects.js')],
   [/^timeline(?:-(\w+))?$/, () => import('./pages/timeline.js')],
+  [/^web(?:-(.+))?$/, () => import('./pages/web.js')],
+  [/^about$/, () => import('./pages/about.js')],
+  [/^updates$/, () => import('./pages/updates.js')],
   [/^more$/, () => import('./pages/more.js')],
   [/^compare(?:-(.+))?$/, () => import('./pages/compare.js')],
   [/^favorites$/, () => import('./pages/favorites.js')],
@@ -69,7 +72,7 @@ let turn = 0, mark = () => {};
 const readHash = () => { const h = location.hash.slice(1); try { return decodeURIComponent(h); } catch { return h; } };   // رابط مشوّه مثل #% يصل إلى صفحة «غير موجودة»
 async function route() {
   clearTimeout(timer);
-  const hash = readHash(), back = history.state?.y || 0;
+  const [hash, sec] = readHash().split('~'), back = history.state?.y || 0;
   if (hash === 'main') return main.focus();
   const me = ++turn;
   if (finder.open) finder.close();
@@ -87,8 +90,8 @@ async function route() {
     if (me !== turn) return;
     leave(); main.replaceChildren(view.el);
     const tab = $('.tabs3 [aria-current]', main); if (tab) { const a = tab.getBoundingClientRect(), b = tab.parentElement.getBoundingClientRect(); tab.parentElement.scrollLeft += a.left + a.width / 2 - b.left - b.width / 2; }
-    view.after?.(); edges();
-    document.title = view.title ? `${view.title} | How It Works` : 'How It Works | كيف تعمل الأشياء';
+    view.after?.(back ? '' : sec); edges();
+    document.title = view.title ? `${view.title} | كهربيديا` : 'كهربيديا | موسوعة الكهرباء التفاعلية';
     countPage(hash, view.title || 'الرئيسية');
   } catch (e) {
     if (me !== turn) return;
@@ -103,7 +106,7 @@ async function route() {
     box.append(p, row); main.replaceChildren(box);
   }
   leave();
-  if (!(back === 0 && $('[data-target]', main))) scrollTo(0, back);
+  if (!(back === 0 && (sec || $('[data-target]', main)))) scrollTo(0, back);
   requestAnimationFrame(() => { moving = false; });
 }
 
@@ -137,6 +140,7 @@ main.addEventListener('click', async e => {
 
 $('#find').innerHTML = icon('search');
 $('#find').addEventListener('click', () => { $('.searchhost', finder).replaceChildren(searchBox()); finder.showModal(); $('input', finder).focus(); });
+addEventListener('keydown', e => { if ((e.ctrlKey || e.metaKey) && !e.shiftKey && !e.altKey && e.code === 'KeyK') { e.preventDefault(); if (!finder.open) $('#find').click(); } });
 finder.addEventListener('click', e => { if (e.target === finder || e.target.closest('a')) finder.close(); });
 
 startPwa(); startPull();

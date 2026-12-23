@@ -1,7 +1,7 @@
 // المفضلة والسجل والإعدادات. كل الواجهة تمر من هنا، فاستبدال التخزين المحلي
 // بـ Firestore لاحقًا يعني تعديل load/save فقط. المفاتيح القديمة تبقى مقروءة.
 const KEY = 'hiw.v1';
-const blank = () => ({ fav: [], views: {}, seen: {}, last: null, theme: null, motion: null, text: null, nocount: null, lab: null, toured: false, goal: null, done: [] });
+const blank = () => ({ fav: [], views: {}, seen: {}, last: null, at: null, theme: null, motion: null, text: null, nocount: null, lab: null, toured: false, goal: null, done: [] });
 let state = load();
 
 function load() {
@@ -13,7 +13,7 @@ function clean(old) {
   const obj = o => o && typeof o === 'object' && !Array.isArray(o) ? Object.fromEntries(Object.entries(o).filter(([, v]) => Number.isFinite(v))) : {};
   const pick = (v, ok) => ok.includes(v) ? v : null;
   return { ...blank(), fav: Array.isArray(old.fav) ? old.fav.filter(x => typeof x === 'string') : [], goal: pick(old.goal, ['home', 'elec', 'tech', 'all']), done: Array.isArray(old.done) ? old.done.filter(x => typeof x === 'string') : [], views: obj(old.views), seen: obj(old.seen),
-    last: typeof old.last === 'string' ? old.last : null, theme: pick(old.theme, ['light', 'dark']), motion: pick(old.motion, ['on', 'off']), text: pick(old.text, ['lg', 'xl']), nocount: pick(old.nocount, ['on']), lab: Array.isArray(old.lab) && old.lab.every(p => p && typeof p === 'object') ? old.lab : null, toured: old.toured === true };
+    last: typeof old.last === 'string' ? old.last : null, at: /^[a-z]+$/.test(old.at) ? old.at : null, theme: pick(old.theme, ['light', 'dark']), motion: pick(old.motion, ['on', 'off']), text: pick(old.text, ['lg', 'xl']), nocount: pick(old.nocount, ['on']), lab: Array.isArray(old.lab) && old.lab.every(p => p && typeof p === 'object') ? old.lab : null, toured: old.toured === true };
 }
 function save() { try { localStorage.setItem(KEY, JSON.stringify(state)); } catch { /* التخزين غير متاح */ } }
 
@@ -29,7 +29,13 @@ export const store = {
   isFav: id => state.fav.includes(id),
   favs: () => [...state.fav],
   toggleFav(id) { state.fav = this.isFav(id) ? state.fav.filter(x => x !== id) : [id, ...state.fav]; save(); return this.isFav(id); },
-  visit(id) { state.views[id] = (state.views[id] || 0) + 1; state.seen[id] = Date.now(); state.last = id; save(); },
+  visit(id) { state.views[id] = (state.views[id] || 0) + 1; state.seen[id] = Date.now(); if (state.last !== id) state.at = null; state.last = id; save(); },
+  /** القسم الذي بلغه القارئ في آخر موضوع. */
+  at: () => state.at,
+  setAt(k) { state.at = k === 'overview' ? null : k; save(); },
+  dump: () => JSON.stringify(state, null, 1),
+  /** يستعيد نسخة صدّرها الزائر بعد تنقيتها. يعيد false إن لم تكن نسخة صالحة. */
+  restore(text) { try { const o = JSON.parse(text); if (!o || typeof o !== 'object' || !Array.isArray(o.fav) || !Array.isArray(o.done)) return false; const { quiz, exp, ...rest } = o; state = clean(rest); save(); apply(); return true; } catch { return false; } },
   seen: id => !!state.views[id],
   last: () => state.last,
   mostViewed: () => Object.entries(state.views).sort((a, b) => b[1] - a[1]),

@@ -53,15 +53,15 @@ export async function checkUpdate() {
 /* التثبيت */
 const ua = nav.userAgent, ios = /iPhone|iPad|iPod/.test(ua) || (/Macintosh/.test(ua) && nav.maxTouchPoints > 1);
 const safariMac = !ios && /Macintosh/.test(ua) && /Safari/.test(ua) && !/Chrome|Chromium|Edg/.test(ua);
-const HOW = ios ? ['اضغط زر المشاركة في المتصفح (مربع يخرج منه سهم إلى أعلى).', 'اختر «إضافة إلى الشاشة الرئيسية».', 'اضغط «إضافة». تظهر أيقونة How It Works مع تطبيقاتك.']
+const HOW = ios ? ['اضغط زر المشاركة في المتصفح (مربع يخرج منه سهم إلى أعلى).', 'اختر «إضافة إلى الشاشة الرئيسية».', 'اضغط «إضافة». تظهر أيقونة كهربيديا مع تطبيقاتك.']
   : safariMac ? ['افتح قائمة «ملف» في Safari.', 'اختر «إضافة إلى Dock».', 'اضغط «إضافة».']
     : /Android/.test(ua) ? ['افتح قائمة المتصفح (النقاط الثلاث).', 'اختر «تثبيت التطبيق» أو «إضافة إلى الشاشة الرئيسية».', 'أكّد التثبيت.']
-      : ['في Chrome أو Edge: اضغط رمز التثبيت في طرف شريط العنوان، أو افتح قائمة المتصفح.', 'اختر «تثبيت How It Works».', 'لا يدعم Firefox على الكمبيوتر التثبيت، ويبقى الموقع يعمل فيه كالمعتاد.'];
+      : ['في Chrome أو Edge: اضغط رمز التثبيت في طرف شريط العنوان، أو افتح قائمة المتصفح.', 'اختر «تثبيت كهربيديا».', 'لا يدعم Firefox على الكمبيوتر التثبيت، ويبقى الموقع يعمل فيه كالمعتاد.'];
 
 async function install() {
   const e = window.hiwInstall;
   if (e) { window.hiwInstall = null; e.prompt(); if ((await e.userChoice).outcome === 'accepted') paint(true); return; }
-  const d = make(`<dialog class="how-to" aria-labelledby="hwt"><h2 id="hwt">تثبيت How It Works</h2><ol class="how">${HOW.map(x => `<li>${x}</li>`).join('')}</ol><button class="btn" type="button">حسنًا</button></dialog>`);
+  const d = make(`<dialog class="how-to" aria-labelledby="hwt"><h2 id="hwt">تثبيت كهربيديا</h2><ol class="how">${HOW.map(x => `<li>${x}</li>`).join('')}</ol><button class="btn" type="button">حسنًا</button></dialog>`);
   document.body.append(d); d.addEventListener('close', () => d.remove());
   d.addEventListener('click', x => { if (x.target === d || x.target.closest('button')) d.close(); }); d.showModal();
 }

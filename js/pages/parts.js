@@ -2,6 +2,7 @@
 import { $, $$, esc, icon, make } from '../ui.js';
 import { forgiving, path, search, topicMeta } from '../content.js';
 import { store } from '../store.js';
+import { countSearch } from '../count.js';
 import { visual } from '../visuals/index.js';
 
 
@@ -111,7 +112,8 @@ export function searchBox() {
   const el = make(`<form class="search" role="search"><label><span class="vh">ابحث عن جهاز أو قانون أو مصطلح</span>${icon('search')}<input type="search" placeholder="ابحث عن جهاز أو قانون أو مصطلح" autocomplete="off"></label><p class="vsay" role="status" hidden></p><ul class="results" hidden></ul></form>`);
   const input = $('input', el), list = $('ul', el);
   input.addEventListener('input', () => {
-    const q = input.value.trim(), all = search(q), found = all.slice(0, 8), note = found.length && all.fixed ? `<li class="fixed">هل تقصد «${esc(all.fixed)}»؟</li>` : '';
+    const q = input.value.trim(), all = search(q); clearTimeout(input.t); if (q) input.t = setTimeout(() => countSearch(q, all.length), 2500);
+    const found = all.slice(0, 8), note = found.length && all.fixed ? `<li class="fixed">هل تقصد «${esc(all.fixed)}»؟</li>` : '';
     list.hidden = !q;
     list.innerHTML = note + found.map(t => `<li><a href="${t.href}"${t.soon ? ' class="soon"' : ''}><b>${esc(t.title)}</b><small>${esc(t.where)}</small></a></li>`).join('')
       || `<li class="none">لا نتائج لـ«${esc(q)}». جرّب كلمة أعمّ، أو افتح:</li>` + [['#explore', 'كل الشروح'], ['#fix', 'فيه مشكلة؟'], ['#library-terms', 'قاموس المصطلحات'], ['#faq', 'أسئلة شائعة']].map(([h, t]) => `<li><a href="${h}"><b>${t}</b></a></li>`).join('');

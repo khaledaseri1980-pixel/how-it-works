@@ -31,7 +31,7 @@ const CARD = {
   units: (x, i) => `<b class="usym" dir="ltr">${esc(x.sym)}</b><div>${head(x)}<p>${rich(x.g)}</p>${x.m ? `<p class="hint">يُقاس بـ: ${esc(x.m)}</p>` : ''}${more(x, i, { story: { steps: zero.units[i] }, deep: `${x.q}. ${x.d}`, ex: block('أمثلة تحويل محلولة', `<ol class="work" dir="ltr">${UNIT_EX[i].map(e => `<li>${esc(e)}</li>`).join('')}</ol>`) })}</div>`,
 };
 
-CARD.sources = x => `<h3>${esc(x.name)} <span dir="ltr">${esc(x.en)}</span></h3><p>${rich(x.d)}</p><a href="${esc(x.url)}" target="_blank" rel="noopener">افتح المصدر لدى <bdi>${esc(x.by)}</bdi></a>`;
+CARD.sources = x => `<h3>${esc(x.name)} <span dir="ltr">${esc(x.en)}</span></h3><p>${rich(x.d)}</p><p class="hint">أُضيف في <bdi>${esc(x.on)}</bdi></p><a href="${esc(x.url)}" target="_blank" rel="noopener">افتح المصدر لدى <bdi>${esc(x.by)}</bdi></a>`;
 const NOTE = { sources: 'المصادر بالإنجليزية وتحتاج اتصالًا. راجعنا عليها الأرقام والحدود الأساسية، لا كل جملة في الموقع. الحدود تختلف من بلد إلى آخر، فالمرجع عند التنفيذ هو اشتراطات بلدك ودليل المصنّع.',
   symbols: 'أحرف الترميز بأسلوب IEC 81346-2، وقد تجد الأحرف الأقدم في مخططات كثيرة.' };
 

@@ -49,7 +49,7 @@ function paper({ t, d, v, task, plain, zero }) {
     <div class="cols"><section><h2>من الصفر</h2>${storyHtml(zero)}</section><section><div class="fig"></div><h2>أهم المعادلات</h2>${d.equations.slice(0, 3).map(e => `<div class="pe"><b>${esc(e.name)}</b>${eq(e.eq)}</div>`).join('')}</section></div>
     <div class="cols"><section><h2>الخلاصة</h2><ul>${d.summary.map(s => `<li>${rich(s)}</li>`).join('')}</ul></section><section><h2>جرّب بنفسك</h2><p>${esc(task.do)}</p><p class="line">ماذا لاحظت؟</p><p class="line"></p></section></div>
     <div class="cols"><section><h2>الأجزاء</h2><ul>${d.parts.slice(0, 5).map(x => `<li><b>${esc(x.name)}:</b> ${rich(x.fn)}</li>`).join('')}</ul></section><section><h2>أعطال شائعة</h2><ul>${d.faults.slice(0, 4).map(x => `<li><b>${esc(x.sign)}:</b> ${rich(x.cause)}</li>`).join('')}</ul></section></div>
-    <p class="warn"><b>السلامة:</b> ${rich(d.safety)}</p><footer><span>How It Works</span><bdi dir="ltr">${esc(location.href)}</bdi></footer></article>`);
+    <p class="warn"><b>السلامة:</b> ${rich(d.safety)}</p><footer><span>كهربيديا</span><bdi dir="ltr">${esc(location.href)}</bdi></footer></article>`);
   const fig = v.el.cloneNode(true); fig.classList.remove('focus'); $('.fig', p).append(fig);
   document.body.prepend(p); document.documentElement.classList.add('papered');
   addEventListener('afterprint', () => { p.remove(); document.documentElement.classList.remove('papered'); }, { once: true });

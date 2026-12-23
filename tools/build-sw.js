@@ -5,8 +5,9 @@ import { fileURLToPath } from 'node:url';
 const root = new URL('../', import.meta.url), sha = x => createHash('sha256').update(x).digest('hex').slice(0, 10);
 
 import { core, write } from './build-gen.js';
-// أصول تُقرأ منها ملفات content/gen، ولا تطلبها أي صفحة
-const SOURCE = /^content\/topics\//;
+import { writePages } from './build-pages.js';
+// ما لا يطلبه الموقع التفاعلي: أصول content/gen وملفات النسخة الخفيفة
+const SOURCE = /^(content\/topics\/|css\/lite\.css|icons\/share\.png)/;
 
 export function build() {
   const files = ['index.html', 'manifest.json'];
@@ -19,4 +20,4 @@ export function build() {
   const first = core(); for (const f of first) if (!map[f]) throw new Error('ملف أساسي غائب: ' + f);
   return tpl.replace('/*CORE*/[]', () => JSON.stringify(first)).replace('/*FILES*/{}', () => JSON.stringify(map, null, 1)).replace("/*VERSION*/''", `'${sha(JSON.stringify(map) + tpl)}'`);
 }
-if (process.argv[1] === fileURLToPath(import.meta.url)) { write(); writeFileSync(new URL('sw.js', root), build()); console.log('sw.js جاهز'); }
+if (process.argv[1] === fileURLToPath(import.meta.url)) { write(); writePages(); writeFileSync(new URL('sw.js', root), build()); console.log('sw.js جاهز'); }

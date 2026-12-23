@@ -45,7 +45,7 @@ export default async function () {
   const el = make(`<div class="home2"><section class="ask"><div class="wrap">
     <div class="asktop"><h1>${last ? 'أهلًا بعودتك. ماذا تريد اليوم؟' : 'ماذا تريد أن تعرف؟'}</h1><div class="s"></div>
       <p class="try">جرّب: ${['الثلاجة', 'الفيوز', 'قانون أوم'].map(x => `<button type="button">${x}</button>`).join('')}</p></div>
-    ${last ? `<a class="cont" href="#topic-${last.id}">${icon('history')}<span><small>تابع من حيث توقفت</small><b>${esc(last.title)}</b></span>${icon('go')}</a>`
+    ${last ? `<a class="cont" href="#topic-${last.id}${store.at() ? '~' + store.at() : ''}">${icon('history')}<span><small>تابع من حيث توقفت</small><b>${esc(last.title)}</b></span>${icon('go')}</a>`
       : store.toured() ? '' : `<div class="cont first"><button type="button" class="go">${icon('start')}<span><b>أول مرة هنا؟</b><small>جولة من ثلاث بطاقات</small></span>${icon('go')}</button><button type="button" class="no" aria-label="إخفاء الجولة">${icon('x')}</button></div>`}
     <div class="doors">${DOORS.map(([k, t, d, pic]) => `<button type="button" id="door-${k}" data-k="${k}" aria-expanded="false" aria-controls="doorbody"><span class="art">${pic}</span><b>${t}</b><small>${d}</small></button>`).join('')}</div>
     <div id="doorbody" hidden></div>
