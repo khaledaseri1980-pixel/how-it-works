@@ -4151,7 +4151,9 @@
 "distribution-boards",
 "protection",
 "arc-fault",
-"lockout"
+"lockout",
+"protective-relays",
+"fault-current"
 ],
 "desc": "قاطع سكة DIN مفتوح يظهر نظامي الفصل.",
 "parts": {
@@ -4241,7 +4243,8 @@
 "breakers-fuses",
 "distribution-boards",
 "protection",
-"commissioning"
+"commissioning",
+"wet-areas"
 ],
 "desc": "قاطع تسرب بقطبين.",
 "parts": {
@@ -4645,7 +4648,8 @@
 "transformers",
 "em-induction",
 "power-grid",
-"travel-voltage"
+"travel-voltage",
+"substation"
 ],
 "desc": "محوّل صغير أحادي الطور بقلب E وI.",
 "parts": {
@@ -5920,7 +5924,8 @@
 "group": "أجهزة أخرى",
 "topics": [
 "smps",
-"wireless"
+"wireless",
+"home-network"
 ],
 "desc": "صندوق صغير فيه معالج ودائرتا راديو ومنافذ.",
 "parts": {
@@ -6324,7 +6329,8 @@
 "title": "كاميرا المراقبة",
 "group": "أجهزة أخرى",
 "topics": [
-"switches-sensors"
+"switches-sensors",
+"home-network"
 ],
 "desc": "كاميرا خارجية من زجاجها إلى سلكها.",
 "parts": {
