@@ -56,7 +56,7 @@ const FILES = {
  "content/topics/transformers.json": "3a1d0b7b4c",
  "content/topics/transistor.json": "45abaabe5c",
  "content/topics/vfd.json": "6d4ed28f97",
- "css/app.css": "425c5fdb61",
+ "css/app.css": "478cbf39a1",
  "css/figures.css": "3715b0d835",
  "css/fonts.css": "a8f01111c5",
  "fonts/alexandria-arabic-500.woff2": "376f66859e",
@@ -203,13 +203,13 @@ const FILES = {
  "js/store.js": "545eecc8dc",
  "js/tools/calc.js": "382f725159",
  "js/tools/convert.js": "651cc2de97",
- "js/tools/fix.js": "914b86794c",
+ "js/tools/fix.js": "def3196c3b",
  "js/tools/house.js": "f85980f7c6",
  "js/tools/plate.js": "aa9648c840",
  "js/tools/read.js": "de8aa96e4d",
  "js/tools/relations.js": "b87bde0a3e",
  "js/tools/safety.js": "ba6cad6c27",
- "js/ui.js": "292ac07d1c",
+ "js/ui.js": "a8bb5aaa16",
  "js/visuals/acdc.js": "e43f177c50",
  "js/visuals/board.js": "2281dfe298",
  "js/visuals/breaker.js": "7b2236436f",
@@ -249,7 +249,7 @@ const FILES = {
  "manifest.json": "d6c9b939cb",
  "vendor/three.module.min.js": "3e690ac7d1"
 };
-const VERSION = '77ca78665a';
+const VERSION = '78219878ca';
 const PREFIX = 'hiw-', CACHE = PREFIX + VERSION, META = '__files';
 const at = path => new URL(path, self.registration.scope).href;
 

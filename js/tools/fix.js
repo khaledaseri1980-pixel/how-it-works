@@ -6,7 +6,7 @@ import { pageHead } from '../pages/parts.js';
 
 const STOP = ['shock', 'burn'];
 /** أعراض جهاز: الخاصة به ثم العامة. */
-export const symptoms = (F, d) => d === 'h' ? F.home : [...F.devices[d].s, ...F.devices[d].g.map(k => ({ ...F.general[k], stop: STOP.includes(k) }))];
+export const symptoms = (F, d) => d === 'h' ? F.home : [...F.devices[d].s, ...F.devices[d].g.map(k => ({ ...F.general[k], k, stop: STOP.includes(k) }))];
 const causes = s => `<ol class="checks">${s.c.map(([a, b, k]) => `<li class="${['', 'pro', 'now'][k || 0]}"><div><b>${esc(a)}</b><p>${rich(b)}</p></div>${k === 1 ? '<span class="tagp">فني</span>' : k === 2 ? `<span class="tagp">${icon('warn')}الآن</span>` : ''}</li>`).join('')}</ol>`;
 
 export default async function (d, at) {
@@ -27,7 +27,7 @@ export default async function (d, at) {
     return { el, title };
   }
   const S = symptoms(F, d), i = Math.min(S.length - 1, +(at ?? 0)), s = S[i], stop = s.stop || s.c.some(c => c[2] === 2);
-  const el = make(`<div>${pageHead({ path: [...path, ['#fix', title]], title: x.name, desc: 'ماذا يحدث؟' })}<section><div class="wrap fix two2"><nav class="syl" aria-label="الأعراض">${S.map((q, k) => `<a href="#fix-${d}-${k}"${k === i ? ' aria-current="page"' : ''}>${esc(q.t)}</a>`).join('')}</nav><div class="ans">${stop ? `<p class="stopnow">${icon('warn')}<b>أوقف استعماله الآن.</b></p>` : ''}<h2>${esc(s.t)}</h2><p class="hint">من الأسهل فحصًا. افصل القابس أو القاطع قبل أن تلمس أي جزء.</p>${causes(s)}
+  const el = make(`<div>${pageHead({ path: [...path, ['#fix', title]], title: x.name, desc: 'ماذا يحدث؟' })}<section><div class="wrap fix two2"><nav class="syl" aria-label="الأعراض">${[['في هذا الجهاز', S.filter(q => !q.k)], ['في أي جهاز', S.filter(q => q.k)]].filter(g => g[1].length).map(([t, l], _, g) => `${g.length > 1 ? `<h2>${t}</h2>` : ''}<div>${l.map(q => `<a href="#fix-${d}-${S.indexOf(q)}"${q.stop ? ' class="hz"' : ''}${q === s ? ' aria-current="page"' : ''}>${q.k ? icon(q.k) : ''}<span>${esc(q.t)}</span></a>`).join('')}</div>`).join('')}</nav><div class="ans">${stop ? `<p class="stopnow">${icon('warn')}<b>أوقف استعماله الآن.</b></p>` : ''}<h2>${esc(s.t)}</h2>${stop ? '' : '<p class="hint">من الأسهل فحصًا. افصل القابس أو القاطع قبل أن تلمس أي جزء.</p>'}${causes(s)}
     <p class="lk">${home ? '<a href="#house">كيف تصل الكهرباء إلى الغرف</a>' : `<a href="#library-devices-${d}">كيف يعمل ${esc(x.name)}</a>${x.m3 ? `<a href="#lab-3d-${x.m3}">فكّكه ثلاثي الأبعاد</a>` : ''}`}<a href="#safety-work">قبل أن تعمل</a></p></div></div></section></div>`);
   if (at != null) return { el, title: `${x.name}: ${s.t}`, after: () => { if (innerWidth < 1000 && !history.state?.y) $('.ans', el).scrollIntoView({ block: 'start' }); } };
   return { el, title: `${x.name}: ${title}` };
