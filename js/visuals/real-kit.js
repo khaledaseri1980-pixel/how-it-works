@@ -1,12 +1,12 @@
 // أثاث المشاهد الواقعية: أجهزة جاهزة من مختبر المجسمات، وطاولة وجدار وشخص.
-import { BUILD } from '../lab/models3d/index.js';
+import { BASE } from '../lab/models3d/index.js';
 import { T, ball, box, cyl, m, many, mat, one } from '../lab/models3d/kit.js';
 import { fade, flow, glow, put, run } from './real-scenes.js';
 
 export const WOOD = 0xc89b66, WALL = 0xe9dfcc;
 /** جهاز جاهز: أكبر أبعاده size، وقاعدته عند p. */
 export function prop(id, size, p = [0, 0, 0], ry = 0) {
-  const d = BUILD[id](), g = new T.Group(), inner = new T.Group(), parts = {}; g.add(inner);
+  const d = BASE[id](), g = new T.Group(), inner = new T.Group(), parts = {}; g.add(inner);
   for (const q of d.parts) { const h = new T.Group(); h.add(...q.pieces); parts[q.key] = h; inner.add(h); }
   const b = new T.Box3().setFromObject(inner), s = b.getSize(new T.Vector3()), c = b.getCenter(new T.Vector3()), k = size / Math.max(s.x, s.y, s.z);
   inner.scale.setScalar(k); inner.position.set(-c.x * k, -b.min.y * k, -c.z * k); put(g, p, [0, ry, 0]);

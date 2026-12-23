@@ -1,5 +1,6 @@
 import { $, $$, eq, esc, icon, make, rich } from '../ui.js';
-import { loadCircuits, loadLibrary, loadModels3d, loadTopic, stageOf, topicMeta, topics } from '../content.js';
+import { storyHtml } from '../gloss.js';
+import { loadCircuits, loadExplain, loadLibrary, loadModels3d, loadTopic, stageOf, topicMeta, topics } from '../content.js';
 import { store } from '../store.js';
 import { visual, visualPanel } from '../visuals/index.js';
 import { circuitPanel } from '../engine/view.js';
@@ -11,7 +12,7 @@ import { crumbs, favButton, topicCard } from './parts.js';
 export default async function (id) {
   const t = topicMeta(id);
   if (!t) throw new Error('هذا الموضوع غير متاح بعد.');
-  const [d, lib, v, src, m3, laws] = await Promise.all([loadTopic(id), loadCircuits(), visual(t.visual), loadLibrary('sources'), loadModels3d(), loadLibrary('laws')]);
+  const [d, lib, v, src, m3, laws, zero] = await Promise.all([loadTopic(id), loadCircuits(), visual(t.visual), loadLibrary('sources'), loadModels3d(), loadLibrary('laws'), loadExplain()]);
   const solid = m3.items.filter(x => x.topics.includes(id));
   const refs = src.items.filter(x => x.topics.includes(id));
   store.visit(id);
@@ -26,7 +27,7 @@ export default async function (id) {
     <header class="phead">${crumbs([['#explore', 'استكشف'], ['#section-' + t.section.id, t.section.title]], t.title)}<div class="wrap">
       <div class="thead"><h1>${esc(t.title)}</h1><span class="en" dir="ltr">${esc(t.en)}</span></div><p>${rich(d.intro)}</p><p class="meta">المرحلة ${st.n}: ${esc(st.t)}، ${esc(t.level)}، ${t.mins} دقيقة قراءة</p></div></header>
     <div class="wrap doc"><nav class="toc" aria-label="محتويات الصفحة"><button class="fold" type="button" aria-expanded="false"><span>محتويات الصفحة</span><b></b></button><h2>محتويات الصفحة</h2><ol>${toc.map(([k, n]) => `<li><button type="button" data-to="${k}">${n}</button></li>`).join('')}</ol></nav><div class="flow">
-    <section class="bench"><div class="over" data-sec="overview"><h2>نظرة عامة</h2><p>${rich(d.definition)}</p></div>
+    <section class="bench"><div class="over" data-sec="overview"><h2>نظرة عامة</h2><p>${rich(d.definition)}</p><details class="from0" open><summary>اشرحها لي من الصفر</summary>${storyHtml(zero.topics[id])}</details></div>
     <div class="stick" data-sec="steps"></div><div class="side">
       <div data-sec="parts"><h2>الأجزاء ووظائفها</h2><p class="hint">اضغط أي جزء ليظهر في الرسم ويُفتح شرحه.</p>
       <ul class="partlist">${d.parts.map(p => `<li><button type="button" data-k="${esc(p.key)}" aria-pressed="false"><b>${esc(p.name)} <span dir="ltr">${esc(p.en)}</span></b><span>${rich(p.fn)}</span><span class="px">${rich(p.x)}</span></button></li>`).join('')}</ul>

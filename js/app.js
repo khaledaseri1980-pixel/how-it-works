@@ -9,6 +9,7 @@ import { placeAd } from './ads.js';
 import { store } from './store.js';
 import { placeStep } from './step.js';
 import { countPage } from './count.js';
+import { gloss } from './gloss.js';
 
 const main = $('#main'), finder = $('#finder');
 const ROUTES = [
@@ -75,6 +76,7 @@ async function route() {
     const view = await (await page()).default(...args);
     await placeAd(view.el, hash);
     if (store.goal()) await placeStep(view.el, hash);
+    await gloss(view.el, hash).catch(() => {});   // الشرح إضافة، فلا يعطل الصفحة إن غاب
     if (me !== turn) return;
     main.replaceChildren(view.el);
     const tab = $('.tabs3 [aria-current]', main); if (tab) { const a = tab.getBoundingClientRect(), b = tab.parentElement.getBoundingClientRect(); tab.parentElement.scrollLeft += a.left + a.width / 2 - b.left - b.width / 2; }

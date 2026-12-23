@@ -30,7 +30,7 @@ export const oven = () => ({ view: [5, 3, 9], open: [8, 4, 6], parts: [
   part('controls', 'f', board('f', 3, 0.7, [0, 1.6, 1.2]), to('f', one(pan(4.4, 1, 'black', [0, 1.6, 1.9]), box(1.1, 0.4, 0.05, mat(0x1b4f8f), [0, 1.6, 1.98]))), ...[-1.5, 1.5].map(x => to('f', cyl(0.3, 0.3, 'steel', [x, 1.6, 2.15], 'z')))),
   part('insul', 'b', to('b', box(4.2, 3, 0.35, 'yellow', [0, -0.5, -3.2])), ...[-1, 1].map(s => to(s < 0 ? 'l' : 'r', box(0.3, 3, 3, 'yellow', [s * 2.3, -0.5, 0])))),
   part('door', 'f', ...[1.75, 2.0].map((z, i) => to('f', pan(i ? 4.4 : 3.8, i ? 3 : 2.5, i ? glass(0x2a313c, 0.6) : glass(), [0, -0.5, z], [], 0.06))), to('f', one(cyl(0.09, 3.6, 'steel', [0, 0.8, 2.5], 'x'), ...[-1.5, 1.5].map(x => box(0.12, 0.12, 0.4, 'steel', [x, 0.8, 2.3]))))),
-  part('case', 'b', to('b', shell(5, 4.4, 4, 'grey', [0, 0, -1.6])), scr4('b', 2.2, 1.9, -3.7)) ] });
+  part('case', 'b', to('b', shell(5, 4.4, 5.2, 'grey', [0, 0, -1])), to('f', pan(4.9, 4.3, 'steel', [0, 0, 1.63], [[0, -0.5, 4.1, 2.9], [0, 1.55, 4, 0.8]], 0.05)), scr4('b', 2.2, 1.9, -3.7)) ] });
 export const microwave = () => ({ view: [4, 3, 9], open: [8, 4, 6], parts: [
   part('cavity', null, shell(3.6, 2.6, 2.8, 'white', [-0.8, 0, 0], 0.07)),
   part('plate', 'f', to('f', cyl(1.2, 0.08, glass(0xcfe4f5, 0.55), [-0.8, -0.95, 0])), to('f', one(torus(0.7, 0.05, 'cream', [-0.8, -1.08, 0]), ...many(3, i => cyl(0.12, 0.1, 'cream', [-0.8 + 0.7 * Math.cos(i * 2.09), -1.08, 0.7 * Math.sin(i * 2.09)], 'x'))))),
@@ -42,7 +42,7 @@ export const microwave = () => ({ view: [4, 3, 9], open: [8, 4, 6], parts: [
   part('interlock', 'f', ...[0.6, 0, -0.6].map(y => to('f', one(box(0.25, 0.35, 0.5, 'black', [1.25, y, 1.5]), box(0.08, 0.1, 0.1, 'red', [1.25, y, 1.8]))))),
   part('panel', 'f', board('f', 0.9, 2, [2, 0, 1.6], 2), to('f', one(pan(1.2, 2.7, 'black', [2, 0, 2.1]), box(0.8, 0.35, 0.05, mat(0x1e7a4c), [2, 0.95, 2.18]), ...many(12, i => box(0.2, 0.2, 0.06, 'grey', [1.72 + i % 3 * 0.28, 0.45 - (i / 3 | 0) * 0.35, 2.18]))))),
   part('door', 'f', to('f', pan(3, 2, 'dark', [-0.8, 0, 1.7], many(60, i => [-1.25 + i % 10 * 0.28, -0.7 + (i / 10 | 0) * 0.28, 0.09]), 0.03)), to('f', one(pan(3.7, 2.7, 'black', [-0.8, 0, 2], [[0, 0, 2.7, 1.8]]), box(0.12, 2.2, 0.2, 'steel', [0.85, 0, 2.2]))), to('f', pan(2.8, 1.9, glass(0x2a313c, 0.4), [-0.8, 0, 2.15], [], 0.05))),
-  part('case', 'u', to('u', one(box(5.2, 0.08, 3.2, 'grey', [0, 1.5, 0]), ...[-2.6, 2.7].map(x => box(0.08, 3, 3.2, 'grey', [x, 0, 0])))), many(3, i => screw('b', [-2 + i * 2, 1.4, -1.65], 0.4, 0.06))) ] });
+  part('case', 'u', to('u', one(box(5.2, 0.08, 3.45, 'grey', [0, 1.5, 0.125]), ...[-2.6, 2.7].map(x => box(0.08, 3, 3.45, 'grey', [x, 0, 0.125])))), many(3, i => screw('b', [-2 + i * 2, 1.4, -1.65], 0.4, 0.06))) ] });
 export const induction = () => ({ view: [4, 6, 7], parts: [
   part('coil', null, to('u', spiral(0.45, 1.7, 9, 0.065, 'copper', [0, 0, 0]))),
   part('ferrite', 'd', many(6, i => { const t = i / 6 * Math.PI * 2, o = box(1.1, 0.12, 0.25, 'ink', [1.1 * Math.cos(t), -0.2, 1.1 * Math.sin(t)]); o.rotation.y = -t; return to('d', o); })),
@@ -53,7 +53,7 @@ export const induction = () => ({ view: [4, 6, 7], parts: [
   part('fan', 'd', to('d', one(cyl(0.7, 0.06, 'black', [0.9, -1.15, -0.5]), ...many(9, i => { const t = i / 9 * 6.28, o = box(0.5, 0.25, 0.04, 'black', [0.9 + 0.42 * Math.cos(t), -1.28, -0.5 + 0.42 * Math.sin(t)]); o.rotation.y = -t; return o; })))),
   part('glass', 'u', to('u', one(box(4.8, 0.12, 4.4, mat(0x161c26, { roughness: 0.15 }), [0, 0.4, 0]), torus(1.75, 0.025, 'grey', [0, 0.47, 0])))),
   part('pot', 'u', to('u', one(tube(1.7, 1.6, 1.5, 'steel', [0, 1.35, 0]), cyl(1.7, 0.14, 'iron', [0, 0.62, 0]), ...[-1, 1].map(s => box(0.5, 0.12, 0.6, 'black', [s * 1.9, 1.8, 0]))))),
-  part('case', 'd', to('d', one(box(4.8, 0.1, 4.4, 'black', [0, -1.75, 0]), ...[-1, 1].flatMap(s => [box(0.1, 1.9, 4.4, 'black', [s * 2.4, -0.8, 0]), box(4.8, 1.9, 0.1, 'black', [0, -0.8, s * 2.2])]))), ...[[-2, -1.8], [2, -1.8], [-2, 1.8], [2, 1.8]].map(([x, z]) => to('d', cyl(0.2, 0.15, 'rubber', [x, -1.9, z])))) ] });
+  part('case', 'd', to('d', one(box(4.8, 0.1, 4.4, 'black', [0, -1.75, 0]), ...[-1, 1].flatMap(s => [box(0.1, 2.05, 4.4, 'black', [s * 2.4, -0.73, 0]), box(4.8, 2.05, 0.1, 'black', [0, -0.73, s * 2.2])]))), ...[[-2, -1.8], [2, -1.8], [-2, 1.8], [2, 1.8]].map(([x, z]) => to('d', cyl(0.2, 0.15, 'rubber', [x, -1.9, z])))) ] });
 export const fridge = () => ({ view: [5, 3, 9], open: [9, 3, 6], parts: [
   part('liner', null, shell(2.6, 1.4, 2.2, 'white', [0, 2, 0], 0.08), to('d', shell(2.6, 2.8, 2.2, 'white', [0, -0.5, 0], 0.08))),
   part('evaporator', 'b', exchanger('f', 2, 0.9, [0, 2, -0.8], 18, 0.25)),
@@ -88,4 +88,4 @@ export const dishwasher = () => ({ view: [5, 3, 9], open: [9, 3, 6], parts: [
   part('valve', 'b', to('b', one(box(0.4, 0.4, 0.5, 'white', [-1.2, -1.9, -1.4]), cyl(0.18, 0.4, 'copper', [-1.2, -1.55, -1.4]))), to('b', cord('blue', [-1.2, -1.9, -1.7], [-1.4, -1.8, -2.2], [-1.6, -1.2, -2.6]))),
   part('control', 'f', board('f', 2.4, 0.4, [0, 2.1, 1.7]), to('f', one(cyl(0.2, 0.3, 'white', [0.8, 0.4, 1.75], 'z'), box(0.7, 0.6, 0.2, 'white', [0.8, 0.4, 1.7])))),
   part('door', 'f', to('f', box(3.4, 4, 0.2, 'white', [0, 0.4, 2.1])), to('f', one(box(3.4, 4, 0.12, 'steel', [0, 0.4, 2.4]), cyl(0.08, 2.4, 'dark', [0, 1.9, 2.65], 'x')))),
-  part('case', 'u', to('u', box(3.6, 0.1, 3.2, 'grey', [0, 2.6, 0])), ...[-1, 1].map(s => to(s < 0 ? 'l' : 'r', box(0.08, 5, 3.2, 'grey', [s * 1.8, 0, 0]))), to('d', box(3.6, 0.1, 3.2, 'dark', [0, -2.55, 0]))) ] });
+  part('case', 'u', to('u', box(3.6, 0.1, 3.55, 'grey', [0, 2.6, 0.175])), ...[-1, 1].map(s => to(s < 0 ? 'l' : 'r', box(0.08, 5, 3.55, 'grey', [s * 1.8, 0, 0.175]))), to('d', box(3.6, 0.1, 3.2, 'dark', [0, -2.55, 0]))) ] });

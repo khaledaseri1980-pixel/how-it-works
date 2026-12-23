@@ -1,5 +1,7 @@
 // تحميل المحتوى والبحث فيه. المحتوى كله ملفات JSON داخل content/.
 import { LAB, LIBRARY, MORE, TOOLS } from './nav.js';
+import { expand, lexicon, norm } from './spell.js';
+export { norm };
 
 const cache = new Map();
 const json = path => {
@@ -33,6 +35,7 @@ export const loadRelations = () => json('relations.json');
 export const loadAds = () => json('ads.json');
 export const loadZero = () => json('zero.json');
 export const loadSimple = () => json('simple.json');
+export const loadExplain = () => json('explain.json');
 export const loadPath = () => json('path.json');
 export const loadQuiz = () => json('quiz.json');
 export const loadBuy = () => json('buy.json');
@@ -47,33 +50,45 @@ let entries = [];
 /** يضيف محتوى المكتبة إلى البحث العام. */
 export async function loadLibraryIndex() {
   const all = await Promise.all(LIBRARY.map(async k => (await loadLibrary(k.id)).items.map((x, i) => ({ title: x.name, en: x.en, href: `#library-${k.id}-${i}`, where: k.title }))));
-  entries = all.flat();
+  entries = all.flat(); words = null;
 }
 
-/** توحيد الكتابة: «المقاومه» و«مقاومات» تطابقان «المقاومة». */
-export const norm = s => s.toLowerCase().normalize('NFKD').replace(/[\u064B-\u065F\u0670\u0640\u0653-\u0655]/g, '')
-  .replace(/[أإآ]/g, 'ا').replace(/ة/g, 'ه').replace(/ى/g, 'ي').replace(/[ؤ]/g, 'و').replace(/ئ/g, 'ي')
-  .split(/[^\p{L}\p{N}]+/u).filter(Boolean).map(w => w.length > 4 ? w.replace(/^ال/, '').replace(/(?<=..)(ات|ه)$/, '') : w).join(' ');
-
-/** يعيد دالة تختبر هل يحوي النص كل كلمات البحث. */
-export function matcher(q) {
-  const words = norm(q).split(' ').filter(Boolean);
-  return Object.assign(text => { const t = norm(text); return words.every(w => t.includes(w)); }, { empty: !words.length });
+const seen = new Map(), flatText = t => seen.get(t) ?? (seen.set(t, norm(t)), seen.get(t));   // نصوص الموقع ثابتة، فتُوحَّد مرة واحدة
+/** يعيد دالة تختبر هل يحوي النص كل كلمات البحث أو بدائلها. fixed ما فُهم من تهجئة مختلفة. */
+export function matcher(q, lex) {
+  const { groups, fixed } = expand(q, lex);
+  return Object.assign(text => { const t = flatText(text); return groups.every(g => g.some(w => t.includes(w))); }, { empty: !groups.length, fixed,
+    starts: text => { const t = ' ' + flatText(text); return groups.every(g => g.some(w => t.includes(' ' + w))); } });
+}
+let words = null;
+const lexiconAll = () => words ||= lexicon([...topics.flatMap(t => [t.title, t.en || '', t.kw || '']), ...places.flatMap(x => [x.title, x.kw]), ...entries.flatMap(x => [x.title, x.en || ''])]);
+/** بحث في قائمة نصوص: الكلمة كما كُتبت أولًا، فإن لم توجد فأقرب كلمة في الموقع، ثم أقرب كلمة في النصوص نفسها. */
+export function forgiving(q, texts) {
+  const plain = matcher(q), some = h => texts.some(t => h(t));
+  if (plain.empty || some(plain)) return plain;
+  const near = matcher(q, lexiconAll()); if (some(near)) return near;
+  const own = matcher(q, lexicon(texts)); return some(own) ? own : plain;
 }
 
-export function search(q) {
-  const hit = matcher(q);
-  if (hit.empty) return [];
+function find(hit) {
   // «قاطع» تطابق بداية كلمة قبل أن تطابق وسطها، فلا تسبق «المقاطع» القواطعَ
-  const words = norm(q).split(' ').filter(Boolean), starts = text => { const l = norm(text).split(' '); return words.every(w => l.some(x => x.startsWith(w))); };
-  const near = (title, all) => (starts(title) ? 4 : 0) - (starts(all) ? 0 : 4);
+  const { starts } = hit, near = (title, all) => (starts(title) ? 4 : 0) - (starts(all) ? 0 : 4);
   const out = [];
   for (const s of sections) for (const t of s.topics) {
-    if (!hit(`${t.title} ${t.en || ''} ${t.kw || ''} ${t.desc || ''} ${s.title}`)) continue;
-    out.push({ title: t.title, href: t.added ? `#topic-${t.id}` : `#section-${s.id}`, where: t.added ? s.title : `${s.title}، قيد الإعداد`, soon: !t.added,
-      rank: (t.added ? 4 : 0) + (hit(`${t.title} ${t.en || ''}`) ? 2 : 0) + (starts(t.kw || '') ? 3 : 0) + near(`${t.title} ${t.en || ''}`, `${t.title} ${t.en || ''} ${t.kw || ''} ${t.desc || ''}`) });
+    const name = `${t.title} ${t.en || ''}`, all = `${name} ${t.kw || ''} ${t.desc || ''}`;
+    if (!hit(`${all} ${s.title}`)) continue;
+    out.push({ title: t.title, href: t.added ? `#topic-${t.id}` : `#section-${s.id}`, where: t.added ? s.title : `${s.title}، قيد الإعداد`, soon: !t.added, sure: starts(all),
+      rank: (t.added ? 4 : 0) + (hit(name) ? 2 : 0) + (starts(t.kw || '') ? 3 : 0) + near(name, all) });
   }
-  for (const x of places) if (hit(`${x.title} ${x.kw}`)) out.push({ ...x, rank: 5 + near(x.title, `${x.title} ${x.kw}`) });
-  for (const x of entries) if (hit(`${x.title} ${x.en || ''}`)) out.push({ ...x, rank: 3 + near(`${x.title} ${x.en || ''}`, `${x.title} ${x.en || ''}`) });
+  for (const x of places) { const all = `${x.title} ${x.kw}`; if (hit(all)) out.push({ ...x, sure: starts(all), rank: 5 + near(x.title, all) }); }
+  for (const x of entries) { const all = `${x.title} ${x.en || ''}`; if (hit(all)) out.push({ ...x, sure: starts(all), rank: 3 + near(all, all) }); }
   return out.sort((a, b) => b.rank - a.rank);
+}
+
+/** نتائج البحث العام. إن لم تبدأ أي كلمة بما كُتب فهو غالبًا خطأ إملائي، فتتقدم نتائج أقرب كلمة. */
+export function search(q) {
+  const hit = matcher(q); if (hit.empty) return [];
+  const list = find(hit); if (list.some(x => x.sure)) return Object.assign(list, { fixed: hit.fixed });
+  const near = matcher(q, lexiconAll()), more = near.fixed ? find(near) : [], had = new Set(more.map(x => x.href));
+  return more.length ? Object.assign([...more, ...list.filter(x => !had.has(x.href))], { fixed: near.fixed }) : list;
 }

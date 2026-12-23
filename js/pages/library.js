@@ -1,6 +1,7 @@
 import { PLATE_OF } from '../tools/plates.js';
 import { $, $$, eq, esc, icon, make, rich } from '../ui.js';
-import { loadLibrary, matcher, norm, topicMeta } from '../content.js';
+import { storyHtml } from '../gloss.js';
+import { forgiving, loadExplain, loadLibrary, norm, topicMeta } from '../content.js';
 import { LIBRARY } from '../nav.js';
 import { glyph, symbol } from './glyph.js';
 import { UNIT_EX } from '../lab/examples.js';
@@ -11,16 +12,17 @@ import { directory, folds, keepOpen, pageHead, split, subnav } from './parts.js'
 // الشرح مطوي تحت التعريف، فتبقى الصفحة قصيرة ويفتحه من يريده. الترتيب: أمثلة، ثم تخيّل، ثم التفاصيل.
 const block = (t, h, cls = '') => h ? `<h4>${t}</h4><div${cls && ` class="${cls}"`}>${h}</div>` : '';
 const p = s => s ? `<p>${rich(s)}</p>` : '';
-const more = (x, i, { deep, ex } = {}) => {
+let zero;   // الشرح من الصفر، يُحمَّل مع الصفحة
+const more = (x, i, { deep, ex, story } = {}) => {
   const t = x.topic && topicMeta(x.topic);
   if (!x.x) return '';
   const flow = x.flow && `<ol class="flowx">${x.flow.map(([a, b]) => `<li><b>${esc(a)}</b>${rich(b)}</li>`).join('')}</ol>`;
-  const txt = `${block('في حياتك', p(x.u))}${ex || ''}${block('تخيّل', p(x.i), 'imagine')}${block('كيف يعمل', flow || p(x.how))}${block(x.flow ? 'أرقام مهمة' : 'التفاصيل', p(deep) + p(x.x) + (x.code ? `<p>حرف الترميز: <bdi>${esc(x.code)}</bdi></p>` : ''))}${block('أعطال شائعة', p(x.bad))}${x.deep ? `<details class="dq"><summary><b>${esc(x.deep.q)}</b></summary><ol class="why">${x.deep.a.map(l => `<li><span>${rich(l)}</span></li>`).join('')}</ol></details>` : ''}${t ? `<p><a href="#topic-${t.id}">الموضوع الكامل: ${esc(t.title)}</a></p>` : ''}`;
+  const txt = `${story ? block('من الصفر', storyHtml(story)) : ''}${block('في حياتك', p(x.u))}${ex || ''}${block('تخيّل', p(x.i), 'imagine')}${story && flow ? `<details class="dq"><summary><b>كيف يعمل بتفصيل تقني</b></summary>${flow}</details>` : block('كيف يعمل', flow || p(x.how))}${block(x.flow ? 'أرقام مهمة' : 'التفاصيل', p(deep) + p(x.x) + (x.code ? `<p>حرف الترميز: <bdi>${esc(x.code)}</bdi></p>` : ''))}${block('أعطال شائعة', p(x.bad))}${x.deep ? `<details class="dq"><summary><b>${esc(x.deep.q)}</b></summary><ol class="why">${x.deep.a.map(l => `<li><span>${rich(l)}</span></li>`).join('')}</ol></details>` : ''}${t ? `<p><a href="#topic-${t.id}">الموضوع الكامل: ${esc(t.title)}</a></p>` : ''}`;
   return `<details class="more"><summary>الشرح${x.pic ? ' بالصورة' : ''}${ex ? ' والمثال' : ''}</summary><div class="body${x.pic ? ' has-pic' : ''}">${x.pic ? `<div class="pic" data-pic="${esc(x.pic)}"></div>` : ''}<div class="txt">${txt}</div></div></details>`;
 };
 const head = x => `<h3>${esc(x.name)} <span dir="ltr">${esc(x.en)}</span></h3>`;
 const acts = l => l.length ? `<div class="acts">${l.map(([h, ic, t]) => `<a class="btn quiet" href="${h}">${icon(ic)}${t}</a>`).join('')}</div>` : '';
-const thing = kind => (x, i) => `<div class="gcard"><span class="gic">${glyph(kind, i)}</span><div>${head(x)}<p>${rich(x.d)}</p>${acts([x.m3 && ['#lab-3d-' + x.m3, '3d', 'فكّكه 3D'], kind === 'devices' && ['#fix-' + i, 'fix', 'فيه مشكلة؟'], kind === 'devices' && PLATE_OF[i] && ['#plate-' + PLATE_OF[i], 'plate', 'لوحة بياناته']].filter(Boolean))}</div></div>${more(x, i)}`;
+const thing = kind => (x, i) => `<div class="gcard"><span class="gic">${glyph(kind, i)}</span><div>${head(x)}<p>${rich(x.d)}</p>${acts([x.m3 && ['#lab-3d-' + x.m3, '3d', 'فكّكه 3D'], kind === 'devices' && ['#fix-' + i, 'fix', 'فيه مشكلة؟'], kind === 'devices' && PLATE_OF[i] && ['#plate-' + PLATE_OF[i], 'plate', 'لوحة بياناته']].filter(Boolean))}</div></div>${more(x, i, { story: kind === 'devices' ? zero.models[x.m3] : { steps: zero.parts[i] } })}`;
 const CARD = {
   devices: thing('devices'), parts: thing('parts'),
   laws: (x, i) => `${head(x)}${eq(x.eq)}<p>${rich(x.g)}</p><div class="row"><a class="btn quiet" href="#calc-${i}">احسب به</a>${x.lab ? `<a class="btn quiet" href="#lab-values-${x.lab}">تأثير القيم</a>` : ''}</div>${more(x, i, { deep: x.d, ex: `<div class="exm-host" data-ex="${i}"></div>` })}`,
@@ -40,6 +42,7 @@ export default async function (kind, target) {
   }
   const meta = LIBRARY.find(x => x.id === kind);
   if (!meta) throw new Error('هذا القسم غير موجود في المكتبة.');
+  zero = await loadExplain();
   const { items } = await loadLibrary(kind), cats = [...new Set(items.map(x => x.cat))];
   // العرض مجموعات مطوية مرقّمة من الأبسط إلى الأعقد، والبحث يفتح ما فيه نتيجة. الرقم في الرابط يبقى موضع العنصر في الملف.
   const art = (x, i) => `<article data-i="${i}">${CARD[kind](x, i)}</article>`;
@@ -51,12 +54,12 @@ export default async function (kind, target) {
   const arts = $$('.lib article', el).sort((a, b) => a.dataset.i - b.dataset.i), all = $('.openall', el), input = $('.filters input', el), grps = $$('.grp', el), was = keepOpen(el, 'library-' + kind);
   let letter = '', wide = false;
   const paint = () => {
-    const hit = matcher(input.value); let n = 0;
-    items.forEach((x, i) => { const on = (!letter || first(x) === letter) && hit(`${x.name} ${x.en} ${x.d} ${x.q || ''} ${x.sym || ''} ${x.code || ''} ${x.by || ''} ${x.x || ''} ${x.g || ''}`); arts[i].hidden = !on; n += on; });
+    const text = x => `${x.name} ${x.en} ${x.d} ${x.q || ''} ${x.sym || ''} ${x.code || ''} ${x.by || ''} ${x.x || ''} ${x.g || ''}`, hit = forgiving(input.value, items.map(text)); let n = 0;
+    items.forEach((x, i) => { const on = (!letter || first(x) === letter) && hit(text(x)); arts[i].hidden = !on; n += on; });
     const asked = letter || !hit.empty;
     grps.forEach(g => { const m = $$('article:not([hidden])', g).length; g.hidden = !m; $('.cnt', g).textContent = m; g.open = !!asked || wide || was(g); });
     if (input.value && n <= 3) arts.forEach(a => { if (!a.hidden) $('.more', a)?.setAttribute('open', ''); });
-    $('.count', el).textContent = n ? `${n} من ${items.length}` : 'لا نتيجة. جرّب الاسم باللغة الأخرى.';
+    $('.count', el).textContent = n ? `${n} من ${items.length}${hit.fixed ? `، نتائج «${hit.fixed}»` : ''}` : 'لا نتيجة. جرّب الاسم باللغة الأخرى.';
   };
   $('form', el).addEventListener('submit', e => e.preventDefault());
   input.addEventListener('input', paint); paint();

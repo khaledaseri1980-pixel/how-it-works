@@ -1,6 +1,6 @@
 // أجزاء مشتركة بين الصفحات: بطاقة الموضوع، البحث، زر المفضلة.
 import { $, $$, esc, icon, make } from '../ui.js';
-import { matcher, path, search, topicMeta } from '../content.js';
+import { forgiving, path, search, topicMeta } from '../content.js';
 import { store } from '../store.js';
 import { visual } from '../visuals/index.js';
 
@@ -52,7 +52,7 @@ export function topicBrowser(ready, soon, { groups } = {}) {
     <p class="count" role="status"></p><div class="cards"></div><div class="soonbox"><h2 class="sub">قيد الإعداد</h2><ul class="soonlist"></ul></div></div>`);
   const cards = new Map(ready.map(t => [t, topicCard(t)]));
   const paint = () => {
-    const hit = matcher(f.q), text = t => `${t.title} ${t.en || ''} ${t.kw || ''} ${t.desc || ''}`;
+    const text = t => `${t.title} ${t.en || ''} ${t.kw || ''} ${t.desc || ''}`, hit = forgiving(f.q, [...ready, ...soon].map(text));
     const inGroup = t => !f.group || t.section.id === f.group || t.also?.includes(f.group);
     const a = ready.filter(t => hit(text(t)) && inGroup(t) && (!f.level || t.level === f.level));
     const b = f.level ? [] : soon.filter(t => hit(text(t)) && inGroup(t));
@@ -91,9 +91,9 @@ export function searchBox() {
   const el = make(`<form class="search" role="search"><label><span class="vh">ابحث عن جهاز أو قانون أو مصطلح</span>${icon('search')}<input type="search" placeholder="ابحث عن جهاز أو قانون أو مصطلح" autocomplete="off"></label><ul class="results" hidden></ul></form>`);
   const input = $('input', el), list = $('ul', el);
   input.addEventListener('input', () => {
-    const q = input.value.trim(), found = search(q).slice(0, 8);
+    const q = input.value.trim(), all = search(q), found = all.slice(0, 8), note = found.length && all.fixed ? `<li class="fixed">نتائج «${esc(all.fixed)}»</li>` : '';
     list.hidden = !q;
-    list.innerHTML = found.map(t => `<li><a href="${t.href}"${t.soon ? ' class="soon"' : ''}><b>${esc(t.title)}</b><small>${esc(t.where)}</small></a></li>`).join('')
+    list.innerHTML = note + found.map(t => `<li><a href="${t.href}"${t.soon ? ' class="soon"' : ''}><b>${esc(t.title)}</b><small>${esc(t.where)}</small></a></li>`).join('')
       || `<li class="none">لا نتائج لـ«${esc(q)}». جرّب كلمة أعمّ مثل: محرك، ريليه، تيار.</li>`;
   });
   el.addEventListener('submit', e => { e.preventDefault(); const a = $('a', list); if (a) location.hash = a.getAttribute('href'); });

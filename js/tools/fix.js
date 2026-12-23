@@ -1,6 +1,6 @@
 // «فيه مشكلة»: الجهاز، ثم العَرَض، ثم الأسباب من الأسهل فحصًا إلى ما يحتاج فنيًا.
 import { $, $$, esc, icon, make, rich } from '../ui.js';
-import { loadFaults, loadLibrary, matcher } from '../content.js';
+import { forgiving, loadFaults, loadLibrary } from '../content.js';
 import { chips, glyph } from '../pages/glyph.js';
 import { pageHead } from '../pages/parts.js';
 
@@ -20,7 +20,7 @@ export default async function (d, at) {
     $('.pickd', el).append(chips('فئات الأجهزة', cats, 'ggrid', ([i, k]) => `<a href="#fix-${k}"><span class="gic">${glyph('devices', k)}</span><b>${esc(i.name)}</b></a>`, 'fix'));
     const all = ['h', ...items.keys()].flatMap(k => symptoms(F, k).map((s, i) => ({ s, href: `#fix-${k}-${i}`, n: k === 'h' ? 'كهرباء البيت' : items[k].name })));
     $('input', el).addEventListener('input', e => {
-      const hit = matcher(e.target.value), out = $('.found', el), r = hit.empty ? [] : all.filter(a => hit(`${a.n} ${a.s.t} ${a.s.c.map(c => c[0]).join(' ')}`)).slice(0, 12);
+      const text = a => `${a.n} ${a.s.t} ${a.s.c.map(c => c[0]).join(' ')}`, hit = forgiving(e.target.value, all.map(text)), out = $('.found', el), r = hit.empty ? [] : all.filter(a => hit(text(a))).slice(0, 12);
       out.hidden = hit.empty; $('.pickd', el).hidden = !hit.empty;
       out.innerHTML = r.map(a => `<li><a href="${a.href}"><b>${esc(a.s.t)}</b><small>${esc(a.n)}</small></a></li>`).join('') || '<li class="none">لا نتيجة. اكتب كلمة واحدة، أو امسحها واختر الجهاز.</li>';
     });

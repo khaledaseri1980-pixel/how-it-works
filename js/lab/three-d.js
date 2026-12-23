@@ -1,5 +1,6 @@
-import { $, $$, esc, icon, make, reduced, slider } from '../ui.js';
-import { loadLibrary, loadModels3d, topicMeta } from '../content.js';
+import { $, $$, esc, icon, make, reduced, rich, slider } from '../ui.js';
+import { storyHtml } from '../gloss.js';
+import { loadExplain, loadLibrary, loadModels3d, topicMeta } from '../content.js';
 import { pageHead } from '../pages/parts.js';
 import { chips } from '../pages/glyph.js';
 
@@ -18,14 +19,17 @@ export default async function (id) {
   const at = items.findIndex(x => x.id === id), m = items[at];
   if (!m) throw new Error('هذا المجسم غير موجود.');
   const { BUILD, T, layout } = await import('./models3d/index.js');
-  const model = BUILD[m.id](), axis = model.axis || 'x', guide = (await loadLibrary('devices')).items.findIndex(x => x.m3 === id), parts = layout(model.parts), pcs = parts.reduce((n, p) => n + p.pieces.length, 0);
+  const devs = (await loadLibrary('devices')).items, say = (await loadExplain()).models[id], lines = x => x ? `<p>${rich(x)}</p>` : '';
+  const model = BUILD[m.id](), axis = model.axis || 'x', guide = devs.findIndex(x => x.m3 === id), dev = devs[guide], parts = layout(model.parts), pcs = parts.reduce((n, p) => n + p.pieces.length, 0);
   const near = (x, l) => x ? `<a href="#lab-3d-${x.id}"><small>${l}</small><b>${esc(x.title)}</b></a>` : `<a href="#lab-3d"><small>${l}</small><b>كل المجسمات</b></a>`;
-  const el = make(`<div>${pageHead({ path: [['#lab', 'المختبر'], ['#lab-3d', 'النماذج ثلاثية الأبعاد']], title: m.title, desc: m.desc })}
+  const el = make(`<div>${pageHead({ path: [['#lab', 'المختبر'], ['#lab-3d', 'النماذج ثلاثية الأبعاد']], title: m.title, desc: '' })}
+    <section class="tell"><div class="wrap"><h2>ما هو؟</h2><p class="what">${esc(say.s)}</p>
+      <details open><summary>كيف يعمل، خطوة بخطوة</summary>${storyHtml(say)}</details>${dev ? `<details><summary>أرقام وأعطال</summary><div class="nums">${lines(dev.x)}${dev.bad ? `<h3>أعطال شائعة</h3>${lines(dev.bad)}` : ''}<p><a href="#library-devices-${guide}">الشرح الأعمق في المكتبة</a></p></div></details>` : ''}<p class="hint">الكلمة التي تحتها خط منقّط مصطلح: اضغطها ليظهر معناها.</p></div></section>
     <section><div class="wrap cpanel d3"><div class="d3v"><div class="sheet stage3" tabindex="0" role="img" aria-label="مجسم ${esc(m.title)}. استخدم الأسهم للتدوير"></div>
       <div class="d3bar"><div class="choice" role="group" aria-label="مرحلة التفكيك">${['مجمّع', 'الأجزاء', 'كل القطع'].map((t, i) => `<button type="button" data-x="${i * 50}" aria-pressed="${!i}">${t}</button>`).join('')}</div><button class="btn quiet xray" type="button" aria-pressed="false">إخفاء الباقي</button></div>
       <div class="ctrls"></div><div class="now3" aria-live="polite"></div></div>
-    <div class="side"><h2>الأجزاء <small>${nParts(parts.length)}، ${pcs} قطعة</small></h2><p class="hint">اضغط جزءًا ليقترب منه العرض. اسحب للتدوير، وقرّب بإصبعين أو بالعجلة مع Ctrl. الأبعاد تقريبية للتوضيح.</p><ul class="partlist">${parts.map(({ key: k, pieces }) => `<li><button type="button" data-k="${k}" aria-pressed="false"><b>${esc(m.parts[k][0])} <span>${count(pieces.length)}</span></b><span>${esc(m.parts[k][1])}</span></button></li>`).join('')}</ul>
-      ${guide >= 0 ? `<a class="btn quiet" href="#library-devices-${guide}">كيف يعمل وأعطاله</a> ` : ''}${m.topics.map(topicMeta).filter(Boolean).map(t => `<a class="btn quiet" href="#topic-${t.id}">موضوع: ${esc(t.title)}</a>`).join(' ')}</div>
+    <div class="side slim"><h2>الأجزاء <small>${nParts(parts.length)}، ${pcs} قطعة</small></h2><p class="hint">اضغط جزءًا ليقترب منه العرض. اسحب للتدوير، وقرّب بإصبعين أو بالعجلة مع Ctrl. الأبعاد تقريبية للتوضيح.</p><ul class="partlist">${parts.map(({ key: k, pieces }) => `<li><button type="button" data-k="${k}" aria-pressed="false"><b>${esc(m.parts[k][0])} <span>${count(pieces.length)}</span></b><span>${esc(m.parts[k][1])}</span></button></li>`).join('')}</ul>
+      ${m.topics.map(topicMeta).filter(Boolean).map(t => `<a class="btn quiet" href="#topic-${t.id}">موضوع: ${esc(t.title)}</a>`).join(' ')}</div>
     <nav class="pn" aria-label="مجسمات متجاورة">${near(items[at - 1], 'السابق')}${near(items[at + 1], 'التالي')}</nav></div></section></div>`);
   const stage = $('.stage3', el), btns = $$('.partlist button', el), modes = $$('[data-x]', el), now3 = $('.now3', el), xray = $('.xray', el);
   let gl;
