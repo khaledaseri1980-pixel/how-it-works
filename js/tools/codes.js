@@ -22,7 +22,7 @@ export default async function (at) {
   const el = make(`<div>${pageHead({ path: b ? [...path, ['#codes', T]] : path, title: b ? name : T, desc: b ? 'اضغط الرمز لترى ما تفعله.' : 'اكتب الرمز الظاهر على الشاشة، أو اختر الشركة.' })}<section><div class="wrap codx">
     <label class="fq">الرمز<input type="search" dir="ltr" placeholder="E1" autocomplete="off" autocapitalize="characters"></label><div class="qa found" role="status" hidden></div>
     <div class="base">${b ? `<div class="qa">${b.codes.map(c => row(D, c)).join('')}</div>` : Object.entries(KIND).map(([k, [t, g]]) => `<h2>${t}</h2><div class="ggrid brands">${D.brands.map((x, i) => x.t === k ? `<a href="#codes-${i}"><span class="gic">${glyph('devices', g)}</span><b dir="ltr">${esc(x.n)}</b></a>` : '').join('')}</div>`).join('')}</div>
-    <p class="hint">الرمز نفسه قد يختلف بين موديل وآخر من الشركة نفسها، فدليل جهازك هو الحكم.${b ? ` المصدر: <a href="${esc(b.src[1])}" target="_blank" rel="noopener">${esc(b.src[0])}</a>.` : ''}</p>
+    <p class="hint">الرمز نفسه قد يختلف بين موديل وآخر من الشركة نفسها، فدليل جهازك هو الحكم.${b ? ` المصدر: ${b.src.flatMap((s, i) => i % 2 ? [] : `<a href="${esc(b.src[i + 1])}" target="_blank" rel="noopener">${esc(s)}</a>`).join('، ')}.` : ''}</p>
     <p class="lk"><a href="#fix">الجهاز بلا رمز؟ افحصه بالأعراض</a></p></div></section></div>`);
   $('input', el).addEventListener('input', e => {
     const q = e.target.value, out = $('.found', el), r = find(b ? [b] : D.brands, q);

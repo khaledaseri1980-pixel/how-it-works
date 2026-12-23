@@ -4,7 +4,7 @@ const FILES = {
  "content/ads.json": "bcedc7da27",
  "content/buy.json": "f52ea16beb",
  "content/circuits.json": "e91f3d0746",
- "content/codes.json": "94050d4a9b",
+ "content/codes.json": "e072a90e6a",
  "content/compare.json": "bcd548ef80",
  "content/experiments.json": "18258dc888",
  "content/explain.json": "eeec46109b",
@@ -331,7 +331,7 @@ const FILES = {
  "js/tools/bill.js": "551f135b7e",
  "js/tools/buy.js": "5fd4f4b74d",
  "js/tools/calc.js": "7b11058499",
- "js/tools/codes.js": "087249c353",
+ "js/tools/codes.js": "678a3c2a43",
  "js/tools/convert.js": "651cc2de97",
  "js/tools/fix.js": "f9e0eb906a",
  "js/tools/house.js": "4ae1a5fbdf",
@@ -406,7 +406,7 @@ const FILES = {
  "manifest.json": "d6c9b939cb",
  "vendor/three.module.min.js": "3e690ac7d1"
 };
-const VERSION = '88f1f416c4';
+const VERSION = '38d2440a31';
 const PREFIX = 'hiw-', CACHE = PREFIX + VERSION, META = '__files';
 const at = path => new URL(path, self.registration.scope).href;
 
