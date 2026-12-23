@@ -13,13 +13,13 @@ const FILES = {
  "content/library/devices.json": "caddc5222f",
  "content/library/laws.json": "6fc2035181",
  "content/library/parts.json": "a109b1df51",
- "content/library/sources.json": "9977545deb",
+ "content/library/sources.json": "8e34535f4d",
  "content/library/symbols.json": "3413ec4bae",
  "content/library/terms.json": "94555e42e5",
  "content/library/units.json": "ad9291ee50",
  "content/models3d.json": "1c3bd3c61a",
- "content/path.json": "669126e9ed",
- "content/quiz.json": "06ec5d706f",
+ "content/path.json": "cce0f59e47",
+ "content/quiz.json": "39bdce30fe",
  "content/relations.json": "43b55a1dc8",
  "content/simple.json": "aac53fabeb",
  "content/start.json": "782c5ffad6",
@@ -67,8 +67,8 @@ const FILES = {
  "content/topics/transformers.json": "359c0e8f03",
  "content/topics/transistor.json": "9d41d2a2ed",
  "content/topics/vfd.json": "a9d11a0507",
- "content/zero.json": "4f9e17ac8a",
- "css/app.css": "b185f3a51d",
+ "content/zero.json": "5312da9870",
+ "css/app.css": "abdbb678f5",
  "css/figures.css": "3715b0d835",
  "css/fonts.css": "a8f01111c5",
  "fonts/alexandria-arabic-500.woff2": "376f66859e",
@@ -172,7 +172,7 @@ const FILES = {
  "js/ads.js": "83077f3b04",
  "js/app.js": "0d2ce70812",
  "js/card.js": "498d30eb4c",
- "js/content.js": "fe73462728",
+ "js/content.js": "921be6f995",
  "js/count.js": "6c4305f588",
  "js/engine/grow.js": "1a565beb60",
  "js/engine/scope.js": "e046a419be",
@@ -224,7 +224,7 @@ const FILES = {
  "js/pages/topic-tabs.js": "a8be18a8b2",
  "js/pages/topic.js": "7d06d55eb4",
  "js/pages/tour.js": "3b64722ea5",
- "js/pages/zero.js": "d4ec260e05",
+ "js/pages/zero.js": "c1a1c3c37e",
  "js/pull.js": "f08f8d701d",
  "js/pwa.js": "2f36e0d043",
  "js/site.js": "010c3c379f",
@@ -268,6 +268,7 @@ const FILES = {
  "js/visuals/index.js": "a7069da43f",
  "js/visuals/inductor.js": "55eb942c7f",
  "js/visuals/kit.js": "8d1cb4ede8",
+ "js/visuals/lamp-home.js": "35e9d65ff1",
  "js/visuals/loop4.js": "161798d6a8",
  "js/visuals/megger.js": "9d0b55b411",
  "js/visuals/meter.js": "2d0ddef767",
@@ -290,11 +291,11 @@ const FILES = {
  "js/visuals/transformer.js": "5ed18b6be0",
  "js/visuals/transistor.js": "934ce75967",
  "js/visuals/vfd.js": "53bd1efed6",
- "js/visuals/zero.js": "a5249dfc91",
+ "js/visuals/zero.js": "e5f1791422",
  "manifest.json": "d6c9b939cb",
  "vendor/three.module.min.js": "3e690ac7d1"
 };
-const VERSION = '9a78ab66d1';
+const VERSION = '58a0cee778';
 const PREFIX = 'hiw-', CACHE = PREFIX + VERSION, META = '__files';
 const at = path => new URL(path, self.registration.scope).href;
 

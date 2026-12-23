@@ -1,6 +1,7 @@
 // رسوم دروس «من الصفر»: دائرة واحدة (مصدر ومفتاح وحِمل) يتغير منها شيء واحد في كل درس.
 import { $, $$, choice, make, slider } from '../ui.js';
 import { SYMBOLS } from '../engine/symbols.js';
+import { lampHomeFigure } from './lamp-home.js';
 
 const LOOP = 'M50 72V40H300V84M300 156V200H50V168', SHORT = 'M50 72V40H220V200H50V168';
 const sym = (t, x, y, r, on) => `<g class="zsym" transform="translate(${x} ${y}) rotate(${r})">${SYMBOLS[t].draw({}, on, 0).replace(/<circle class="glow"[^>]*>/, '')}</g>`;
@@ -21,12 +22,12 @@ export function scene({ on = true, src = 'batt', load = 'bulb', i = 1, gap = '',
     ${gap ? `<path class="gap" d="M150 200H210"/>${gap === 'open' ? '' : `<rect class="${gap === 'block' ? 'zblk' : 'zmet'}" x="146" y="190" width="68" height="20" rx="4"/>`}` : ''}
     ${live ? `<path class="zflow" d="${short ? SHORT : draw ? wire : LOOP}"/>` : ''}${draw ? sym('switch', 178, 40, 0, on) : sw ? lever(on, sw) : ''}${body}</svg>`;
 }
-const HOLES = { e: ['الأرضي (E)', 'لا تمر فيه الكهرباء عادة. يحميك إذا حدث عطل في الجهاز.', 'M166 48h28v44h-28z'], n: ['التعادل (N)', 'تعود منه الكهرباء. لا تلمسه، فقد يكون فيه جهد عند العطل.', 'M100 138h48v22h-48z'], l: ['الطور (L)', 'تأتي منه الكهرباء، وفيه 230V. هذا أخطرها.', 'M212 138h48v22h-48z'] };
+const HOLES = { e: ['الأرضي (E)', 'لا تمر فيه الكهرباء عادة. يحميك إذا حدث عطل في الجهاز.', 'M166 48h28v44h-28z'], n: ['النيوترال (N)', 'ويسمى التعادل. تعود منه الكهرباء. لا تلمسه، فقد يكون فيه جهد عند العطل.', 'M100 138h48v22h-48z'], l: ['الطور (L)', 'تأتي منه الكهرباء، وفيه 230V. هذا أخطرها.', 'M212 138h48v22h-48z'] };
 
 const SAY = { stop: 'الطريق مقطوع: لا شيء يتحرك.', go: 'الطريق كامل: الكهرباء تخرج من + وتعود إلى −.' };
 /** لكل درس: حالته الأولى، وأزراره، والجملة التي تصف ما يحدث. */
 const DEMO = {
-  power: { s: { on: false }, c: [['on', 'حرّك الحبيبات', [['', 'ساكنة'], ['1', 'تتحرك']]]], f: s => [{ on: !!s.on }, s.on ? 'النقط هي حبيبات الكهرباء. كلها تتحرك معًا، فتضيء اللمبة.' : 'الحبيبات موجودة لكنها ساكنة، فاللمبة مطفأة.'] },
+  power: { s: { on: false }, c: [['on', 'حرّك الحبيبات', [['', 'ساكنة'], ['1', 'تتحرك']]]], f: s => [{ on: !!s.on }, s.on ? 'النقط تمثل حركة الكهرباء في السلك. كلها تتحرك معًا، فتضيء اللمبة.' : 'الحبيبات موجودة لكنها ساكنة، فاللمبة مطفأة.'] },
   circuit: { s: { g: 'open' }, c: [['g', 'السلك السفلي', [['open', 'مقطوع'], ['metal', 'موصول']]]], f: s => [{ gap: s.g }, SAY[s.g === 'open' ? 'stop' : 'go']] },
   source: { s: { src: 'none' }, c: [['src', 'المصدر', [['none', 'بلا مصدر'], ['batt', 'بطارية'], ['wall', 'مقبس']]]], f: s => [{ src: s.src, i: s.src === 'batt' ? 0.5 : 1 }, { none: 'الطريق كامل، لكن لا شيء يدفع.', batt: 'البطارية تدفع دفعًا صغيرًا يناسب لمبة صغيرة.', wall: 'المقبس يدفع بقوة كبيرة: 230V. لمبته غير لمبة البطارية. في الواقع نرى القابس فقط، ولا نلمس السلك.' }[s.src]] },
   wire: { s: { m: 'copper' }, c: [['m', 'ضع في الفجوة', [['open', 'لا شيء'], ['copper', 'نحاس'], ['spoon', 'ملعقة معدن'], ['wood', 'خشب جاف'], ['plastic', 'بلاستيك']]]], f: s => { const ok = s.m === 'copper' || s.m === 'spoon'; return [{ gap: s.m === 'open' ? 'open' : ok ? 'metal' : 'block' }, s.m === 'open' ? 'الهواء عازل: لا تمر الكهرباء.' : ok ? 'معدن، إذن موصل: مرت الكهرباء.' : 'عازل: لم تمر الكهرباء.']; } },
@@ -48,6 +49,7 @@ function socket() {
 }
 export function zeroFigure(id) {
   if (id === 'socket') return socket();
+  if (id === 'lamp') return lampHomeFigure();
   const d = DEMO[id], s = { ...d.s }, el = make('<div class="zfig"><div class="sheet"></div></div>'), say = make('<p class="zsay" role="status"></p>'); let timer;
   const paint = () => { const [x, t] = d.f(s); $('.sheet', el).innerHTML = scene(x); say.textContent = t; };
   if (d.sl) el.append(slider({ ...d.sl[1], value: s.v }, v => { s.v = v; paint(); }));

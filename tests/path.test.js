@@ -30,6 +30,6 @@ test('السير في كل مسار يمر بكل محطة وكل اختبار �
 test('شرح مبسط لكل محطة، ولكل درس من الصفر رسمه وكل أقسامه', async () => {
   const I = JSON.parse(text('content/simple.json')), Z = JSON.parse(text('content/zero.json')).items, fig = text('js/visuals/zero.js');
   for (const h of new Set(goals.flatMap(stations))) assert.ok(h.startsWith('#zero-') ? Z.some(z => '#zero-' + z.id === h) : I[h], h);
-  for (const z of Z) { for (const k of ['t', 'sub', 'd', 'life', 'img', 'fix']) assert.ok(z[k], z.id + k); assert.ok(z.more.length && (z.id === 'socket' || fig.includes(`  ${z.id}: { s:`)), z.id); }
+  for (const z of Z) { for (const k of ['t', 'sub', 'd', 'life', 'img', 'fix']) assert.ok(z[k], z.id + k); assert.ok(z.more.length && (['socket', 'lamp'].includes(z.id) || fig.includes(`  ${z.id}: { s:`)), z.id); }
   for (const g of goals) assert.equal(g.stages[0].t, 'من الصفر');
 });
