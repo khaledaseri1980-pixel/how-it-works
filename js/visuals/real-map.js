@@ -124,4 +124,10 @@ export const REAL_AT = {
   '#topic-sync-machines': ['m-sync', 'مولد ينتظر لحظة الربط بالشبكة'],
   '#topic-protection-coordination': ['m-coord', 'قصر في مكتب، فأي طابق ينطفئ؟'],
   '#topic-switchgear': ['m-mvgear', 'خلية جهد متوسط وعربة قاطعها'],
+  '#topic-hv-insulation': ['m-hvlab', 'مختبر جهد عالٍ وكرتان بينهما هواء'],
+  '#topic-wind-power': ['m-wind', 'توربين رياح مفتوح الرأس'],
+  '#topic-power-converters': ['m-conv', 'دراجة كهربائية ومحول جهد في بطاريتها'],
+  '#topic-comm-cables': ['m-comm', 'غرفة اتصالات وثلاثة كابلات'],
+  '#topic-lighting-systems': ['m-lights', 'ممر مبنى لحظة انقطاع الكهرباء'],
+  '#topic-battery-systems': ['m-bess', 'حاوية بطاريات بجانب محطة شمسية'],
 };

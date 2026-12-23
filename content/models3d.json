@@ -1403,7 +1403,8 @@
 "diode",
 "smps",
 "thyristor",
-"lighting"
+"lighting",
+"lighting-systems"
 ],
 "desc": "مشغل صغير يحول تيار الشبكة إلى تيار ثابت لحبات الضوء.",
 "parts": {
@@ -1677,7 +1678,8 @@
 "topics": [
 "power-energy",
 "solar",
-"energy-storage"
+"energy-storage",
+"battery-systems"
 ],
 "desc": "شرائح ملفوفة داخل علبة، تنتقل بينها أيونات الليثيوم.",
 "parts": {
@@ -3382,7 +3384,9 @@
 "distribution-boards",
 "reading-results",
 "insulation-tester",
-"harmonics"
+"harmonics",
+"hv-insulation",
+"comm-cables"
 ],
 "desc": "ثلاثة موصلات بطبقاتها، من النحاس إلى الغلاف الخارجي.",
 "parts": {
@@ -3896,7 +3900,8 @@
 "topics": [
 "transistor",
 "smps",
-"datasheet"
+"datasheet",
+"power-converters"
 ],
 "desc": "عبوة TO-220 مفتوحة ومعها طقم التثبيت.",
 "parts": {
@@ -4905,7 +4910,8 @@
 "power-grid",
 "standby-power",
 "power-sources",
-"sync-machines"
+"sync-machines",
+"wind-power"
 ],
 "desc": "مولد ثلاثي الطور بأقطاب دوارة.",
 "parts": {
@@ -5953,7 +5959,8 @@
 "topics": [
 "smps",
 "wireless",
-"home-network"
+"home-network",
+"comm-cables"
 ],
 "desc": "صندوق صغير فيه معالج ودائرتا راديو ومنافذ.",
 "parts": {
