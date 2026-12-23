@@ -7,14 +7,14 @@ const FILES = {
  "content/codes.json": "94050d4a9b",
  "content/compare.json": "bcd548ef80",
  "content/experiments.json": "18258dc888",
- "content/explain.json": "e600bd74f1",
+ "content/explain.json": "eeec46109b",
  "content/faq.json": "d3b9757388",
  "content/faults.json": "6abc14b2e2",
  "content/index.json": "4efa5b6ba8",
  "content/library/devices.json": "caddc5222f",
  "content/library/laws.json": "6fc2035181",
  "content/library/parts.json": "60bb7ddc46",
- "content/library/sources.json": "38dddf6d38",
+ "content/library/sources.json": "4c79184d48",
  "content/library/symbols.json": "633243cc70",
  "content/library/terms.json": "94555e42e5",
  "content/library/units.json": "ad9291ee50",
@@ -24,7 +24,7 @@ const FILES = {
  "content/relations.json": "d5c1580c69",
  "content/simple.json": "a7b5a585b2",
  "content/start.json": "782c5ffad6",
- "content/tasks.json": "30ee844a72",
+ "content/tasks.json": "2ca0f070f3",
  "content/topics/ac-dc.json": "7f8890d80d",
  "content/topics/batteries.json": "093822ddb1",
  "content/topics/breakers-fuses.json": "29f449f5b9",
@@ -406,7 +406,7 @@ const FILES = {
  "manifest.json": "d6c9b939cb",
  "vendor/three.module.min.js": "3e690ac7d1"
 };
-const VERSION = 'd447fb1f84';
+const VERSION = '5db13b7891';
 const PREFIX = 'hiw-', CACHE = PREFIX + VERSION, META = '__files';
 const at = path => new URL(path, self.registration.scope).href;
 
