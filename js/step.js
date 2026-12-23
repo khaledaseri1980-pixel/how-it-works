@@ -10,11 +10,16 @@ export const minsOf = x => x[0].startsWith('#topic-') ? topicMeta(x[0].slice(7))
 export const stationOf = (list, hash) => { const h = '#' + hash; return list.includes(h) ? h : list.filter(s => h.startsWith(s + '-')).sort((a, b) => b.length - a.length)[0]; };
 /** أول محطة لم تنتهِ بعد هذه، ثم أول ما فات قبلها، أو لا شيء إن اكتمل المسار. */
 export function nextOf(list, done, from) { const i = list.indexOf(from), o = [...list.slice(i + 1), ...list.slice(0, i + 1)]; return o.find(h => h !== from && !done(h)); }
+/** بعد آخر محطة في المرحلة يأتي اختبارها إن لم يُجتز، ثم المحطة التالية. */
+export function afterStep(g, done, at) {
+  const i = g.stages.findIndex(s => s.s.some(x => x[0] === at)), quiz = `#path-${g.id}-${i + 1}`;
+  return i >= 0 && !done(quiz) && g.stages[i].s.every(x => x[0] === at || done(x[0])) ? quiz : nextOf(stations(g), done, at);
+}
 export async function placeStep(el, hash) {
   const g = (await loadPath().catch(() => null))?.goals.find(x => x.id === store.goal()); if (!g) return;
   const list = stations(g), at = stationOf(list, hash); if (!at) return;
-  const nx = nextOf(list, store.isDone, at), all = g.stages.flatMap(s => s.s), n = list.indexOf(at) + 1;
-  const box = make(`<section class="pstep"><div class="wrap"><p><span>${esc(g.t)}: المحطة ${n} من ${list.length}</span><a href="#path-${g.id}">المسار كله</a></p><span class="pbar"><i style="width:${n / list.length * 100}%"></i></span><a class="btn hot" href="${nx || '#path-' + g.id}">${nx ? `فهمتها، التالي: ${esc(nameOf(all.find(x => x[0] === nx)))}` : 'فهمتها، أنهِ المسار'}</a></div></section>`);
+  const nx = afterStep(g, store.isDone, at), quiz = nx?.startsWith('#path-'), all = g.stages.flatMap(s => s.s), n = list.indexOf(at) + 1;
+  const box = make(`<section class="pstep"><div class="wrap"><p><span>${esc(g.t)}: المحطة ${n} من ${list.length}</span><a href="#path-${g.id}">المسار كله</a></p><span class="pbar"><i style="width:${n / list.length * 100}%"></i></span><a class="btn hot" href="${nx || '#path-' + g.id}">${quiz ? 'فهمتها، اختبر فهمك للمرحلة' : nx ? `فهمتها، التالي: ${esc(nameOf(all.find(x => x[0] === nx)))}` : 'فهمتها، أنهِ المسار'}</a></div></section>`);
   $('.btn', box).addEventListener('click', () => store.setDone(at, true));
   const old = $('.after', el); old ? old.replaceWith(box) : el.append(box);
 }

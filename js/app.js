@@ -22,6 +22,7 @@ const ROUTES = [
   [/^lab-models(?:-(.+))?$/, () => import('./lab/models.js')],
   [/^lab-3d(?:-(.+))?$/, () => import('./lab/three-d.js')],
   [/^start(?:-(\d+))?$/, () => import('./pages/start.js')],
+  [/^path-(\w+)-(\d+)$/, () => import('./pages/quiz.js')],
   [/^path(?:-(\w+))?$/, () => import('./pages/path.js')],
   [/^library(?:-([a-z]+))?(?:-(\d+))?$/, () => import('./pages/library.js')],
   [/^tools$/, () => import('./pages/tools.js')],

@@ -19,6 +19,7 @@ const FILES = {
  "content/library/units.json": "ad9291ee50",
  "content/models3d.json": "1c3bd3c61a",
  "content/path.json": "c40ba73888",
+ "content/quiz.json": "810b9466f9",
  "content/relations.json": "43b55a1dc8",
  "content/start.json": "782c5ffad6",
  "content/topics/ac-dc.json": "7f8890d80d",
@@ -65,7 +66,7 @@ const FILES = {
  "content/topics/transformers.json": "359c0e8f03",
  "content/topics/transistor.json": "9d41d2a2ed",
  "content/topics/vfd.json": "a9d11a0507",
- "css/app.css": "e00a28cade",
+ "css/app.css": "9349d7805d",
  "css/figures.css": "3715b0d835",
  "css/fonts.css": "a8f01111c5",
  "fonts/alexandria-arabic-500.woff2": "376f66859e",
@@ -167,9 +168,9 @@ const FILES = {
  "img/apart.webp": "59df4fe959",
  "index.html": "42ac2cd4da",
  "js/ads.js": "83077f3b04",
- "js/app.js": "0256d2fa1a",
+ "js/app.js": "2b29cc905d",
  "js/card.js": "498d30eb4c",
- "js/content.js": "9358b95615",
+ "js/content.js": "6bed3faf1a",
  "js/count.js": "6c4305f588",
  "js/engine/grow.js": "1a565beb60",
  "js/engine/scope.js": "e046a419be",
@@ -210,10 +211,11 @@ const FILES = {
  "js/pages/library.js": "a0492aa964",
  "js/pages/more.js": "3ffc0821a2",
  "js/pages/parts.js": "2b9130585c",
- "js/pages/path.js": "6a6a9b1c84",
+ "js/pages/path.js": "3009ffd6b1",
  "js/pages/pic.js": "e114e05670",
  "js/pages/preferences.js": "445c865980",
  "js/pages/privacy.js": "13f06141f2",
+ "js/pages/quiz.js": "80b0925676",
  "js/pages/section.js": "fe2df2f016",
  "js/pages/start.js": "6592ab1dec",
  "js/pages/tools.js": "f37837c24c",
@@ -223,7 +225,7 @@ const FILES = {
  "js/pull.js": "f08f8d701d",
  "js/pwa.js": "2f36e0d043",
  "js/site.js": "010c3c379f",
- "js/step.js": "d1d76bdfad",
+ "js/step.js": "e1dc34a0df",
  "js/store.js": "4d65c13971",
  "js/tools/bill.js": "8b434f2af7",
  "js/tools/buy.js": "5fd4f4b74d",
@@ -288,7 +290,7 @@ const FILES = {
  "manifest.json": "d6c9b939cb",
  "vendor/three.module.min.js": "3e690ac7d1"
 };
-const VERSION = '63f5677c27';
+const VERSION = 'e7f2458845';
 const PREFIX = 'hiw-', CACHE = PREFIX + VERSION, META = '__files';
 const at = path => new URL(path, self.registration.scope).href;
 

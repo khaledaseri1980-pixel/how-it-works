@@ -32,6 +32,7 @@ export const loadCompare = () => json('compare.json');
 export const loadRelations = () => json('relations.json');
 export const loadAds = () => json('ads.json');
 export const loadPath = () => json('path.json');
+export const loadQuiz = () => json('quiz.json');
 export const loadBuy = () => json('buy.json');
 export const loadCodes = () => json('codes.json');
 export const loadFaq = () => json('faq.json');

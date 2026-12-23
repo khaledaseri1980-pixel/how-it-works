@@ -2,7 +2,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { nextOf, stationOf, stations } from '../js/step.js';
+import { afterStep, nextOf, stationOf, stations } from '../js/step.js';
 const text = p => readFileSync(new URL('../' + p, import.meta.url), 'utf8'), { goals } = JSON.parse(text('content/path.json'));
 const topics = JSON.parse(text('content/index.json')).path.flatMap(p => p.topics), routes = [...text('js/app.js').matchAll(/^ {2}\[(\/\^.*\$\/), /gm)].map(m => new RegExp(m[1].slice(1, -1)));
 test('المحطات صحيحة ولا تتكرر في المسار الواحد', () => {
@@ -16,4 +16,14 @@ test('التالي: بعد الحالية، ثم ما فات، ثم النهاي
   const l = ['#a', '#b', '#c'], d = (...x) => h => x.includes(h);
   assert.equal(nextOf(l, d()), '#a'); assert.equal(nextOf(l, d('#a'), '#a'), '#b'); assert.equal(nextOf(l, d(), '#c'), '#a'); assert.equal(nextOf(l, d('#a', '#b'), '#c'), undefined);
   assert.equal(stationOf(['#start', '#safety-work'], 'start-3'), '#start'); assert.equal(stationOf(['#safety-work'], 'safety'), undefined);
+});
+test('الاختبار في المسار وحده: لكل مرحلة أسئلة، ولكل سؤال ثلاث خيارات مختلفة وشرح', () => {
+  const Q = JSON.parse(text('content/quiz.json')), used = new Set(goals.flatMap(stations));
+  for (const [h, [ask, o, why]] of Object.entries(Q)) { assert.ok(used.has(h) && ask.endsWith('؟') | ask.endsWith('.') && why, h); assert.equal(new Set(o).size, 3, h); }
+  for (const g of goals) for (const s of g.stages) assert.ok(s.s.filter(x => Q[x[0]]).length >= 3, g.id + s.t);
+});
+test('السير في كل مسار يمر بكل محطة وكل اختبار مرة واحدة ثم ينتهي', () => {
+  for (const g of goals) { const done = new Set(), is = h => done.has(h), seen = []; let at = stations(g)[0];
+    while (at && seen.length < 99) { seen.push(at); done.add(at); const m = at.match(/^#path-\w+-(\d+)$/); at = m ? nextOf(stations(g), is, g.stages[m[1] - 1].s.at(-1)[0]) : afterStep(g, is, at); }
+    assert.equal(seen.length, stations(g).length + g.stages.length, g.id); assert.equal(new Set(seen).size, seen.length); }
 });
