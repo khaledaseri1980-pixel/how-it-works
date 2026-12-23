@@ -151,4 +151,7 @@ export const REAL_AT = {
   '#topic-smart-home': ['m-smart', 'ممر بيت يضيء وحده'],
   '#topic-nature-electricity': ['m-storm', 'عاصفة وبيت وشجرة'],
   '#topic-hv-cables': ['m-trench', 'خندق كابلات تحت الشارع'],
+  '#topic-industrial-networks': ['m-ctrlroom', 'غرفة تحكم وخزانان'],
+  '#topic-thermoelectric': ['m-thermo', 'موقد يشحن هاتفًا، وولاعة'],
+  '#topic-water-stations': ['m-pumps', 'محطة ضخ وبرج ماء'],
 };

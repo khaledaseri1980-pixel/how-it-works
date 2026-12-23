@@ -2728,7 +2728,8 @@
 "topics": [
 "relay",
 "electromagnetism",
-"fire-alarm"
+"fire-alarm",
+"thermoelectric"
 ],
 "desc": "ملف يجذب مكبسًا فيضرب لوحًا، ثم يعيده النابض ليضرب الآخر.",
 "parts": {
@@ -4604,7 +4605,8 @@
 "logic-gates",
 "microcontroller",
 "modbus-scada",
-"pid-control"
+"pid-control",
+"industrial-networks"
 ],
 "desc": "وحدة مدمجة على سكة DIN.",
 "parts": {
@@ -5108,7 +5110,8 @@
 "tank-level",
 "vfd",
 "hazardous-areas",
-"maintenance"
+"maintenance",
+"water-stations"
 ],
 "desc": "مضخة أفقية بمرحلة واحدة.",
 "parts": {
