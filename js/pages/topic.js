@@ -4,19 +4,22 @@ import { store } from '../store.js';
 import { visual, visualPanel } from '../visuals/index.js';
 import { circuitPanel } from '../engine/view.js';
 import { narrow, tabbed } from './topic-tabs.js';
+import { colorTable } from './colors.js';
+import { mountLive } from './pic.js';
 import { crumbs, favButton, topicCard } from './parts.js';
 
 export default async function (id) {
   const t = topicMeta(id);
   if (!t) throw new Error('هذا الموضوع غير متاح بعد.');
-  const [d, lib, v, src, m3] = await Promise.all([loadTopic(id), loadCircuits(), visual(t.visual), loadLibrary('sources'), loadModels3d()]);
+  const [d, lib, v, src, m3, laws] = await Promise.all([loadTopic(id), loadCircuits(), visual(t.visual), loadLibrary('sources'), loadModels3d(), loadLibrary('laws')]);
   const solid = m3.items.filter(x => x.topics.includes(id));
   const refs = src.items.filter(x => x.topics.includes(id));
   store.visit(id);
   const at = topics.indexOf(topics.find(x => x.id === id)), st = stageOf(id);
   const steps2 = `<nav class="pn" aria-label="الترتيب في المسار">${[['السابق', topics[at - 1]], ['التالي', topics[at + 1]]].map(([l, x]) => x ? `<a href="#topic-${x.id}"><small>${l}</small><b>${esc(x.title)}</b></a>` : l === 'السابق' ? '<a href="#start"><small>السابق</small><b>دائرة اللمبة</b></a>' : '<a href="#lab-builder"><small>التالي</small><b>ابنِ دائرتك بنفسك</b></a>').join('')}</nav>`;
   const related = [...(t.related || []).map(topicMeta).filter(Boolean), ...topics.filter(x => x.section === t.section && x.id !== id && !t.related?.includes(x.id))].slice(0, 3);
-  const toc = [['overview', 'نظرة عامة'], ['parts', 'الأجزاء ووظائفها'], ['principle', 'مبدأ العمل'], ['steps', 'خطوة بخطوة'], d.circuits?.length && ['circuit', 'المخطط الكهربائي'], ['equations', 'المعادلات'],
+  const solved = laws.items.map((x, i) => [x, i]).filter(([x]) => x.topic === id);
+  const toc = [['overview', 'نظرة عامة'], id === 'resistors' && ['colors', 'جدول الألوان'], ['parts', 'الأجزاء ووظائفها'], ['principle', 'مبدأ العمل'], ['steps', 'خطوة بخطوة'], d.circuits?.length && ['circuit', 'المخطط الكهربائي'], ['equations', 'المعادلات'],
     ['uses', 'التطبيقات'], ['faults', 'الأعطال'], ['summary', 'الخلاصة'], related.length && ['related', 'مواضيع مرتبطة']].filter(Boolean);
   const el = make(`<article class="topic">
     <header class="phead">${crumbs([['#explore', 'استكشف'], ['#section-' + t.section.id, t.section.title]], t.title)}<div class="wrap">
@@ -29,7 +32,7 @@ export default async function (id) {
       ${solid.length ? `<div class="to3d"><h3>فكّكه بالأبعاد الثلاثة</h3><div class="row">${solid.map(x => `<a class="btn quiet" href="#lab-3d-${x.id}">${icon('3d')}${esc(x.title)}</a>`).join('')}</div></div>` : ''}</div>
       <div data-sec="principle"><h2>مبدأ العمل</h2><p>${rich(d.principle)}</p></div></div></section>
     ${d.circuits?.length ? `<section data-sec="circuit"><h2>المخطط الكهربائي</h2><p class="lead">${rich(d.circuitNote || 'المفاتيح تعمل، والقيم محسوبة لحظيًا من قوانين الدائرة.')} <span class="virtual">محاكاة تعليمية، وليست مخططًا للتنفيذ.</span></p><div class="circs"></div></section>` : ''}
-    <section data-sec="equations"><h2>المعادلات</h2><div class="eqs">${d.equations.map(e => `<div><h3>${esc(e.name)}</h3>${eq(e.eq)}<p>${rich(e.note)}</p></div>`).join('')}</div></section>
+    <section data-sec="equations"><h2>المعادلات</h2><div class="eqs">${d.equations.map(e => `<div><h3>${esc(e.name)}</h3>${eq(e.eq)}<p>${rich(e.note)}</p></div>`).join('')}</div>${solved.map(([x, i]) => `<details class="more"><summary>مثال محلول: ${esc(x.name)}</summary><div class="exm-host" data-ex="${i}"></div></details>`).join('')}</section>
     <section data-sec="uses"><h2>التطبيقات العملية والصناعية</h2><dl class="uses">${d.uses.map(u => `<div><dt>${esc(u.t)}</dt><dd>${rich(u.d)}</dd></div>`).join('')}</dl></section>
     <section data-sec="faults"><h2>أعطال شائعة وأسبابها</h2><div class="faults">${d.faults.map(f => `<div><h3>${esc(f.sign)}</h3><p><b>السبب</b>${rich(f.cause)}</p><p><b>كيف يُكشف</b>${rich(f.check)}</p></div>`).join('')}</div>
       <aside class="safety">${icon('warn')}<div><h3>تنبيه سلامة</h3><p>${rich(d.safety)}</p></div></aside></section>
@@ -45,6 +48,8 @@ export default async function (id) {
     if (!on && innerWidth < 1000) $('.stick', el).scrollIntoView({ block: 'start', behavior: 'smooth' });
   }));
   $('.steps', el).addEventListener('click', clear);
+  if (id === 'resistors') $('[data-sec=equations]', el).before(colorTable());
+  mountLive(el);
   $('.circs', el)?.append(...d.circuits.map(c => circuitPanel(lib[c])));
   $('.doc', el).append(make(steps2));
   // تدوير الجهاز أو تغيير عرض النافذة ينقل الصفحة بين الترتيبين

@@ -16,7 +16,7 @@ const PANELS = {
     return `<div class="mgrid six">${sections.filter(s => s !== basics).map(s => col('#section-' + s.id, s.title, topicLinks(s, 3))).join('')}</div>
       <div class="mside">${col('#section-' + basics.id, basics.title, `<p>${esc(basics.desc)}.</p>${topicLinks(basics, 3)}`)}</div>`;
   },
-  library: () => `<div class="mgrid five">${LIBRARY.map(k => col(k.href, k.title, `<p>${esc(k.desc)}</p><ul class="msub" data-kind="${k.id}"></ul>`)).join('')}</div>`,
+  library: () => `<div class="mgrid four">${LIBRARY.map(k => col(k.href, k.title, `<p>${esc(k.desc)}</p><ul class="msub" data-kind="${k.id}"></ul>`)).join('')}</div>`,
   lab: s => s.pages.map(entry).join(''),
   more: s => `${s.pages.map(entry).join('')}<div class="mrule"></div><button class="mlink" type="button" data-install><b>تثبيت التطبيق</b><span>أضفه إلى شاشتك الرئيسية ليعمل كتطبيق ودون اتصال.</span></button><div class="mtheme"></div>`,
 };

@@ -34,7 +34,7 @@ for (const x of items) test('تجربة ' + x.id, () => {
   });
 });
 test('المكتبة والمقارنات مكتملة', () => {
-  for (const k of ['laws', 'terms', 'symbols', 'units', 'sources']) { const l = read(`library/${k}.json`).items; for (const i of l) for (const f of ['cat', 'name', 'en', 'd']) assert.ok(i[f], `${k}: ${i.name} ${f}`); assert.equal(new Set(l.map(i => i.name)).size, l.length); }
+  for (const k of ['devices', 'parts', 'laws', 'terms', 'symbols', 'units', 'sources']) { const l = read(`library/${k}.json`).items; for (const i of l) for (const f of ['cat', 'name', 'en', 'd']) assert.ok(i[f], `${k}: ${i.name} ${f}`); assert.equal(new Set(l.map(i => i.name)).size, l.length); }
   for (const c of read('compare.json').items) assert.ok(c.rows.length > 3 && c.rows.every(r => r.length === 3) && c.whenA && c.whenB, c.id);
 });
 test('كل موضوع له مرجع، وكل مرجع رابطه سليم', () => {
@@ -44,7 +44,7 @@ test('كل موضوع له مرجع، وكل مرجع رابطه سليم', () =
 });
 test('لكل عنصر في المكتبة شرح لا يكرر تعريفه', () => {
   const ids = read('index.json').sections.flatMap(s => s.topics.map(t => t.id));
-  for (const k of ['laws', 'terms', 'symbols', 'units']) for (const x of read(`library/${k}.json`).items) { assert.ok(x.x?.length > 70, `${k}: ${x.name}`); assert.ok(!x.topic || ids.includes(x.topic), x.name); }
+  for (const k of ['devices', 'parts', 'laws', 'terms', 'symbols', 'units']) for (const x of read(`library/${k}.json`).items) { assert.ok(x.x?.length > 70, `${k}: ${x.name}`); assert.ok(!x.topic || ids.includes(x.topic), x.name); }
 });
 test('المسار يضم كل المواضيع مرة واحدة', () => {
   const x = read('index.json'), all = x.path.flatMap(p => p.topics), ids = x.sections.flatMap(s => s.topics.filter(t => t.added).map(t => t.id));

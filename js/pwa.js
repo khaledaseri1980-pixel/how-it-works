@@ -25,6 +25,19 @@ function toast(text, action, run) {
 }
 const offer = () => toast('يتوفر إصدار جديد من الموقع.', 'حدّث الآن', () => reg.waiting ? reg.waiting.postMessage('update') : location.reload());
 
+/** يجلب أي إصدار جديد ثم يعيد تحميل الصفحة. دون اتصال يعيد تحميل النسخة المحفوظة. */
+export async function applyUpdate() {
+  const late = new Promise(r => setTimeout(r, 6000));
+  if (reg && nav.onLine) {
+    await Promise.race([late, reg.update().catch(() => {})]);
+    const w = reg.installing;
+    if (w) await Promise.race([late, new Promise(done => { const f = () => { if (w.state !== 'installing') done(); }; w.addEventListener('statechange', f); f(); })]);
+    // تفعيل النسخة الجديدة يعيد التحميل وحده عبر controllerchange
+    if (reg.waiting) { reg.waiting.postMessage('update'); await new Promise(r => setTimeout(r, 2500)); }
+  }
+  if (!reloading) { reloading = true; location.reload(); }
+}
+
 /** يسأل الخادم عن إصدار جديد. يعيد: new أو same أو offline. */
 export async function checkUpdate() {
   if (!reg) return 'offline';

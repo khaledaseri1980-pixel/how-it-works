@@ -3,6 +3,7 @@ import { $, icon } from './ui.js';
 import { init, loadLibraryIndex } from './content.js';
 import { buildSite, fillLibraryMenu } from './site.js';
 import { startPwa } from './pwa.js';
+import { startPull } from './pull.js';
 import { searchBox } from './pages/parts.js';
 
 const main = $('#main'), finder = $('#finder');
@@ -71,7 +72,7 @@ $('#find').innerHTML = icon('search');
 $('#find').addEventListener('click', () => { $('.searchhost', finder).replaceChildren(searchBox()); finder.showModal(); $('input', finder).focus(); });
 finder.addEventListener('click', e => { if (e.target === finder || e.target.closest('a')) finder.close(); });
 
-startPwa();
+startPwa(); startPull();
 try {
   await init(); mark = buildSite(); addEventListener('hashchange', route); await route();
   (window.requestIdleCallback || setTimeout)(() => Promise.all([loadLibraryIndex(), fillLibraryMenu()]).catch(console.error));

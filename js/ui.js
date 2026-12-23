@@ -96,6 +96,7 @@ const I = {
   models: '<circle cx="12" cy="12" r="3"/><path d="M12 3v4M12 17v4M3 12h4M17 12h4M5.600 5.600l2.900 2.900M15.500 15.500l2.900 2.900M5.600 18.400l2.900-2.900M15.500 8.500l2.900-2.900"/>',
   start: '<path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-3.500 10.900V16h7v-2.100A6 6 0 0 0 12 3z"/>',
   '3d': '<path d="M12 2.500l8.500 4.800v9.400L12 21.500l-8.500-4.800V7.300zM3.500 7.300L12 12l8.500-4.700M12 12v9.500"/>',
+  parts: '<path d="M2 12h5M17 12h5M7 8h10v8H7zM10 8v8M13 8v8"/>',
   laws: '<path d="M18 4H6l6 8-6 8h12"/>', terms: '<path d="M4 4h16v16H4zM8 9h8M8 13h8M8 17h4"/>',
   symbols: '<path d="M2 12h6M8 6v12l9-6zM17 6v12M17 12h5"/>', units: '<path d="M2 8h20v8H2zM6 8v4M10 8v3M14 8v4M18 8v3"/>', sources: '<path d="M12 6C9 4 6 4 3 5v14c3-1 6-1 9 1 3-2 6-2 9-1V5c-3-1-6-1-9 1zM12 6v14"/>',
   compare: '<path d="M12 3v18M4 7h5M4 12h5M4 17h5M15 7h5M15 12h5M15 17h5"/>',
