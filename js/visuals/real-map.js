@@ -99,4 +99,9 @@ export const REAL_AT = {
   '#topic-substation': ['m-subst', 'ساحة محطة فرعية'],
   '#topic-protective-relays': ['m-ctrelay', 'محول تيار ومرحل على خلية'],
   '#topic-fault-current': ['m-fault', 'مبنى بثلاثة قواطع متتالية'],
+  '#topic-hazardous-areas': ['m-ex', 'محطة وقود ومناطق البخار'],
+  '#topic-pid-control': ['m-pid', 'غرفة تحكم وخزان يسخن'],
+  '#topic-industrial-robot': ['m-robot', 'خلية روبوت خلف سياج'],
+  '#topic-building-automation': ['m-bms', 'مكتب تديره ضغطة واحدة'],
+  '#topic-emc': ['m-emc', 'مجرى كابلات في مصنع'],
 };

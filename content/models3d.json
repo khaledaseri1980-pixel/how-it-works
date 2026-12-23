@@ -1096,7 +1096,8 @@
 "title": "وحدة التكييف الداخلية",
 "group": "التبريد والتهوية",
 "topics": [
-"refrigeration"
+"refrigeration",
+"building-automation"
 ],
 "desc": "هواء الغرفة يمر على ملف بارد فيبرد ويجف.",
 "parts": {
@@ -2253,7 +2254,8 @@
 "group": "المحركات الخاصة",
 "topics": [
 "plc",
-"special-motors"
+"special-motors",
+"industrial-robot"
 ],
 "desc": "محرك وتروس وحساس موضع في علبة واحدة تذهب إلى الزاوية المطلوبة.",
 "parts": {
@@ -4570,7 +4572,8 @@
 "sensing",
 "logic-gates",
 "microcontroller",
-"modbus-scada"
+"modbus-scada",
+"pid-control"
 ],
 "desc": "وحدة مدمجة على سكة DIN.",
 "parts": {
@@ -5063,7 +5066,8 @@
 "group": "الآلات",
 "topics": [
 "tank-level",
-"vfd"
+"vfd",
+"hazardous-areas"
 ],
 "desc": "مضخة أفقية بمرحلة واحدة.",
 "parts": {
@@ -5583,7 +5587,8 @@
 "group": "الأنظمة",
 "topics": [
 "vfd",
-"modbus-scada"
+"modbus-scada",
+"emc"
 ],
 "desc": "جهاز ثلاثي الطور من الأمام إلى المبدد.",
 "parts": {
@@ -6626,7 +6631,8 @@
 "topics": [
 "limit-devices",
 "protection",
-"start-stop"
+"start-stop",
+"industrial-robot"
 ],
 "desc": "زر أحمر يوقف الآلة ويبقى منخفضًا حتى تحرره.",
 "parts": {
