@@ -17,8 +17,8 @@ export default async function (id) {
     set(o) {
       for (const stage of [o].flat()) {
         for (const [k, props] of Object.entries(stage)) {
-          const p = view.c.part(k), { pressed, ...rest } = props;
-          Object.assign(p, rest); if (pressed != null) p.s.pressed = pressed;
+          const p = view.c.part(k), { pressed, blown, ...rest } = props;
+          Object.assign(p, rest); if (pressed != null) p.s.pressed = pressed; if (blown != null) Object.assign(p.s, { blown, heat: 0 });
         }
         view.c.run(0.1);
       }

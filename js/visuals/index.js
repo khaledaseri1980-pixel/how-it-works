@@ -19,6 +19,10 @@ const REG = {
   power: () => import('./power.js'),
   acdc: () => import('./acdc.js'),
   pf: () => import('./pf.js'),
+  timer: () => import('./timer.js'),
+  stardelta: () => import('./stardelta.js'),
+  loop4: () => import('./loop4.js'),
+  plc: () => import('./plc.js'),
   circuit: () => import('./circuit.js'),
 };
 

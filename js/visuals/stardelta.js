@@ -3,19 +3,19 @@ import { $, choice, make } from '../ui.js';
 import { curve, put, text } from './kit.js';
 
 const SM = 0.18, TMAX = 2.6, IST = 6.5, G = { x: 330, y: 400, w: 280, h: 190 };
-const torque = sl => TMAX * 2 / (sl / SM + SM / Math.max(sl, 1e-3)), amps = sl => IST * 1.03 / Math.sqrt(1 + (0.14 / Math.max(sl, 1e-3)) ** 2) + 0.35;
+const torque = sl => TMAX * 2 / (sl / SM + SM / Math.max(sl, 1e-3)), amps = sl => IST * 1.03 / Math.sqrt(1 + (0.2 / Math.max(sl, 1e-3)) ** 2) + 0.2;
 
 export default function () {
   const s = { mode: 'off' };
   let n = 0, rot = 0, t = 0;
   const C = [[60, 110], [200, 110], [130, 230]], M = [130, 150];   // ‏U V W ونقطة النجمة
   const coil = (a, b) => { const L = Math.hypot(b[0] - a[0], b[1] - a[1]), g = Math.atan2(b[1] - a[1], b[0] - a[0]) * 180 / Math.PI; return `<g transform="translate(${a}) rotate(${g})"><path d="M0 0H${L / 2 - 30}a7.500 7.500 0 0 1 15 0a7.500 7.500 0 0 1 15 0a7.500 7.500 0 0 1 15 0a7.500 7.500 0 0 1 15 0H${L}"/></g>`; };
-  const k = (x, id, name) => `<g data-part="${id}" class="kk ${id}"><rect class="gap" x="${x}" y="286" width="82" height="54" rx="5"/><text x="${x + 41}" y="309" text-anchor="middle">${id}</text><text class="sm" x="${x + 41}" y="331" text-anchor="middle">${name}</text></g>`;
+  const k = (x, id, name) => `<g class="kk ${id}"><rect class="gap" x="${x}" y="286" width="82" height="54" rx="5"/><text x="${x + 41}" y="309" text-anchor="middle">${id}</text><text class="sm" x="${x + 41}" y="331" text-anchor="middle">${name}</text></g>`;
   const el = make(`<svg class="visual" viewBox="0 0 640 440" role="img" aria-label="ملفات محرك توصل ستار ثم دلتا ومنحنى التيار مع السرعة">
     <g data-part="windings">${C.map(([x, y], i) => `<path class="w p${i}" d="${i < 2 ? `M${x} 36V${y}` : 'M130 270V230'}"/><text class="p${i}" x="${i < 2 ? x : 146}" y="${i < 2 ? 26 : 268}" ${i < 2 ? 'text-anchor="middle"' : ''}>L${i + 1}</text>`).join('')}
       <g class="star" stroke="var(--copper)" stroke-width="5">${C.map(c => coil(c, M)).join('')}<circle class="term" cx="130" cy="150" r="6"/></g><g class="delta" stroke="var(--copper)" stroke-width="5">${coil(C[0], C[1])}${coil(C[1], C[2])}${coil(C[2], C[0])}</g></g>
     <g data-part="motor"><circle class="frame" cx="420" cy="100" r="62"/><g class="rt"><circle class="rcore" cx="420" cy="100" r="42"/><path stroke="var(--draw)" stroke-width="6" d="M420 62V138M382 100H458"/></g><text class="big sp" x="500" y="92"></text><text class="mid uw" x="500" y="126"></text></g>
-    ${k(20, 'K1', 'رئيسي')}${k(112, 'K3', 'ستار')}${k(204, 'K2', 'دلتا')}<text class="mid md" x="20" y="384"></text>
+    <g data-part="K1">${k(20, 'K1', 'رئيسي')}</g><g data-part="K3">${k(112, 'K3', 'ستار')}</g><g data-part="K2">${k(204, 'K2', 'دلتا')}</g><text class="mid md" x="20" y="384"></text>
     <g data-part="curve" class="graph"><path class="ax" d="M${G.x} ${G.y - G.h - 8}V${G.y}H${G.x + G.w + 8}"/><path class="crv dl"/><path class="crv st" style="stroke:var(--blue)"/><circle class="pt" r="7"/><text x="${G.x + 8}" y="${G.y - G.h - 2}">I / In</text><text class="sm" x="${G.x + G.w}" y="${G.y + 26}" text-anchor="end">السرعة</text><text class="sm" x="${G.x + 46}" y="${G.y - 166}">دلتا</text><text class="sm" x="${G.x + 46}" y="${G.y - 74}">ستار</text></g>
     <text class="big ia" x="20" y="424"></text></svg>`);
   put(el, '.dl', { d: curve(G.x, G.y, G.w, G.h / 7, u => amps(1 - u * 0.99)) }); put(el, '.st', { d: curve(G.x, G.y, G.w, G.h / 7, u => amps(1 - u * 0.99) / 3) });

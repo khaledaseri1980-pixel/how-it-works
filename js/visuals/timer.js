@@ -11,7 +11,7 @@ export default function () {
   const el = make(`<svg class="visual" viewBox="0 0 640 440" role="img" aria-label="مؤقت بدخل وخرج ومخطط زمني لهما">
     <g data-part="input"><path class="wire" d="M30 110H96M156 110H230"/><path class="wire dotflow ci" d="M30 110H96M156 110H230"/><circle class="term" cx="96" cy="110" r="6"/><circle class="term" cx="156" cy="110" r="6"/><path class="wire sw" style="stroke:var(--ortext);stroke-width:5"/><text x="126" y="150" text-anchor="middle">S1</text></g>
     <g data-part="clock"><rect class="gap" x="230" y="34" width="180" height="152" rx="8"/><circle class="gap" cx="320" cy="104" r="50"/><path class="pie" fill="var(--or)" opacity=".75"/><path class="wire" d="M320 104V62"/><text class="nm" x="320" y="176" text-anchor="middle"></text></g>
-    <g data-part="output"><path class="wire" d="M410 110H520"/><path class="wire dotflow no" d="M410 110H520"/>${lamp(540, 110, 'out', 20)}<text x="540" y="166" text-anchor="middle">H1</text></g>
+    <g data-part="output"><path class="wire" d="M410 110H520"/><path class="wire dotflow no" d="M410 110H520"/>${lamp(540, 110, 'out', 20)}<text x="540" y="176" text-anchor="middle">H1</text></g>
     ${row(280, 'S1', 'input')}${row(356, 'T', 'clock')}${row(420, 'H1', 'output')}<text class="sm" x="${G.x}" y="222">آخر 12 ثانية</text></svg>`);
   const ct = choice('وظيفة المؤقت', [['ton', 'تأخير وصل'], ['tof', 'تأخير فصل'], ['tp', 'نبضة']], s.type, v => { s.type = v; el_ = 0; run = false; out = false; });
   const ci = choice('الإشارة S1', [[true, 'موصولة'], [false, 'مفصولة']], s.in, v => { s.in = v === 'true'; });
@@ -27,7 +27,7 @@ export default function () {
     el, controls: [ct, ci, st],
     set(o) {
       if (o.type && o.type !== s.type) { el_ = 0; run = out = false; }
-      Object.assign(s, o); if (o.again) was = false; if (o.primed) { was = true; step(s.t); } ct.set(s.type); ci.set(s.in); st.set(s.t);
+      const { again, lead, ...rest } = o; Object.assign(s, rest); if (again) was = run = false; if (lead) { out = true; el_ = 0; } ct.set(s.type); ci.set(s.in); st.set(s.t);
     },
     frame(dt) {
       if (dt) { now += dt; step(dt); buf.push([now, +s.in, Math.min(1, el_ / s.t), +out]); while (buf.length && now - buf[0][0] > WIN) buf.shift(); }
