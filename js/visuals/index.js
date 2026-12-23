@@ -16,6 +16,9 @@ const REG = {
   contactor: () => import('./contactor.js'),
   breaker: () => import('./breaker.js'),
   sensor: () => import('./sensor.js'),
+  power: () => import('./power.js'),
+  acdc: () => import('./acdc.js'),
+  pf: () => import('./pf.js'),
   circuit: () => import('./circuit.js'),
 };
 

@@ -42,8 +42,8 @@
  {"title": "لوحات التوزيع", "en": "Distribution Boards", "kw": "لوحة"}]},
 {"id":"basics", "title":"أساسيات الكهرباء", "desc":"القوانين التي تفسّر كل ما بعدها","topics":[
  {"id": "ohms-law", "title": "الجهد والتيار والمقاومة وقانون أوم", "en": "Ohm's Law", "desc": "لماذا يتضاعف التيار حين تضاعف الجهد؟", "kw": "فولت أمبير أوم إلكترون موصل resistance voltage current", "visual": "ohm", "mins": 8, "level": "مبتدئ", "added": "2026-12-20", "featured": true, "related": ["series-parallel", "multimeter"]},
- {"title": "القدرة والطاقة الكهربائية", "en": "Power & Energy", "kw": "واط كيلوواط ساعة"},
- {"title": "التيار المتردد والمستمر", "en": "AC / DC", "kw": "موجة RMS"},
- {"title": "التردد ومعامل القدرة", "en": "Power Factor", "kw": "هرتز cos phi"},
- {"title": "قوانين كيرشوف", "en": "Kirchhoff's Laws", "kw": "KVL KCL"}]}
+ {"id": "power-energy", "title": "القدرة والطاقة الكهربائية", "en": "Power & Energy", "desc": "لماذا يكلّف جهاز صغير يعمل طوال اليوم أكثر من جهاز كبير لدقائق؟", "kw": "واط كيلوواط ساعة فاتورة عداد استهلاك kWh", "visual": "power", "mins": 7, "level": "مبتدئ", "added": "2026-12-23", "related": ["ohms-law", "power-factor", "ac-dc"]},
+ {"id": "ac-dc", "title": "التيار المتردد والمستمر", "en": "AC / DC", "desc": "المأخذ يعطي 230V، لكنه يصل إلى 325V مئة مرة في الثانية.", "kw": "موجة RMS متردد مستمر تردد هرتز قيمة فعالة ذروة", "visual": "acdc", "mins": 8, "level": "مبتدئ", "added": "2026-12-23", "related": ["ohms-law", "power-factor", "diode"]},
+ {"id": "power-factor", "title": "التردد ومعامل القدرة", "en": "Power Factor", "desc": "الجهاز يعمل بقدرة 2kW، لكن السلك يحمل تيار 3kVA. أين ذهب الفرق؟", "kw": "هرتز cos phi فاي تحسين مكثفات فار kVA kvar", "visual": "pf", "mins": 9, "level": "متوسط", "added": "2026-12-23", "related": ["ac-dc", "capacitors", "induction-motor"]},
+ {"id": "kirchhoff", "title": "قوانين كيرشوف", "en": "Kirchhoff's Laws", "desc": "قانونان يكفيان لحل أي دائرة: تيارات تُجمع عند العقدة، وجهود تُجمع حول الحلقة.", "kw": "KVL KCL عقدة حلقة كيرشوف تحليل دوائر", "visual": "circuit:mixed", "mins": 8, "level": "مبتدئ", "added": "2026-12-23", "related": ["ohms-law", "series-parallel", "multimeter"]}]}
 ]}
