@@ -6,7 +6,7 @@ const root = new URL('../', import.meta.url), sha = x => createHash('sha256').up
 
 export function build() {
   const files = ['index.html', 'manifest.json'];
-  for (const d of ['css', 'js', 'content', 'fonts', 'icons', 'vendor']) for (const f of readdirSync(new URL(d, root), { recursive: true, withFileTypes: true })) {
+  for (const d of ['css', 'js', 'content', 'fonts', 'icons', 'img', 'vendor']) for (const f of readdirSync(new URL(d, root), { recursive: true, withFileTypes: true })) {
     if (f.isFile() && !f.name.endsWith('.txt')) files.push((f.parentPath + '/' + f.name).slice(fileURLToPath(root).length));
   }
   const map = Object.fromEntries(files.sort().map(f => [f, sha(readFileSync(new URL(f, root)))]));

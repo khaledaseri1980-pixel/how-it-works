@@ -1,5 +1,5 @@
 import { $, $$, eq, esc, icon, make, rich } from '../ui.js';
-import { loadCircuits, loadLibrary, loadTopic, stageOf, topicMeta, topics } from '../content.js';
+import { loadCircuits, loadLibrary, loadModels3d, loadTopic, stageOf, topicMeta, topics } from '../content.js';
 import { store } from '../store.js';
 import { visual, visualPanel } from '../visuals/index.js';
 import { circuitPanel } from '../engine/view.js';
@@ -9,7 +9,8 @@ import { crumbs, favButton, topicCard } from './parts.js';
 export default async function (id) {
   const t = topicMeta(id);
   if (!t) throw new Error('هذا الموضوع غير متاح بعد.');
-  const [d, lib, v, src] = await Promise.all([loadTopic(id), loadCircuits(), visual(t.visual), loadLibrary('sources')]);
+  const [d, lib, v, src, m3] = await Promise.all([loadTopic(id), loadCircuits(), visual(t.visual), loadLibrary('sources'), loadModels3d()]);
+  const solid = m3.items.filter(x => x.topics.includes(id));
   const refs = src.items.filter(x => x.topics.includes(id));
   store.visit(id);
   const at = topics.indexOf(topics.find(x => x.id === id)), st = stageOf(id);
@@ -23,9 +24,9 @@ export default async function (id) {
     <div class="wrap doc"><nav class="toc" aria-label="محتويات الصفحة"><button class="fold" type="button" aria-expanded="false"><span>محتويات الصفحة</span><b></b></button><h2>محتويات الصفحة</h2><ol>${toc.map(([k, n]) => `<li><button type="button" data-to="${k}">${n}</button></li>`).join('')}</ol></nav><div class="flow">
     <section class="bench"><div class="over" data-sec="overview"><h2>نظرة عامة</h2><p>${rich(d.definition)}</p></div>
     <div class="stick" data-sec="steps"></div><div class="side">
-      <div data-sec="parts"><h2>الأجزاء ووظائفها</h2><p class="hint">اضغط أي جزء ليظهر في الرسم.</p>
-      <ul class="partlist">${d.parts.map(p => `<li><button type="button" data-k="${esc(p.key)}" aria-pressed="false"><b>${esc(p.name)} <span dir="ltr">${esc(p.en)}</span></b><span>${rich(p.fn)}</span></button></li>`).join('')}</ul>
-      ${d.model3d ? `<a class="btn hot to3d" href="#lab-3d-${d.model3d}">${icon('3d')}فكّكه بالأبعاد الثلاثة</a>` : ''}</div>
+      <div data-sec="parts"><h2>الأجزاء ووظائفها</h2><p class="hint">اضغط أي جزء ليظهر في الرسم ويُفتح شرحه.</p>
+      <ul class="partlist">${d.parts.map(p => `<li><button type="button" data-k="${esc(p.key)}" aria-pressed="false"><b>${esc(p.name)} <span dir="ltr">${esc(p.en)}</span></b><span>${rich(p.fn)}</span><span class="px">${rich(p.x)}</span></button></li>`).join('')}</ul>
+      ${solid.length ? `<div class="to3d"><h3>فكّكه بالأبعاد الثلاثة</h3><div class="row">${solid.map(x => `<a class="btn quiet" href="#lab-3d-${x.id}">${icon('3d')}${esc(x.title)}</a>`).join('')}</div></div>` : ''}</div>
       <div data-sec="principle"><h2>مبدأ العمل</h2><p>${rich(d.principle)}</p></div></div></section>
     ${d.circuits?.length ? `<section data-sec="circuit"><h2>المخطط الكهربائي</h2><p class="lead">${rich(d.circuitNote || 'المفاتيح تعمل، والقيم محسوبة لحظيًا من قوانين الدائرة.')} <span class="virtual">محاكاة تعليمية، وليست مخططًا للتنفيذ.</span></p><div class="circs"></div></section>` : ''}
     <section data-sec="equations"><h2>المعادلات</h2><div class="eqs">${d.equations.map(e => `<div><h3>${esc(e.name)}</h3>${eq(e.eq)}<p>${rich(e.note)}</p></div>`).join('')}</div></section>
