@@ -136,4 +136,7 @@ export const REAL_AT = {
   '#topic-hospital-power': ['m-hosp', 'غرفة عمليات تبقى مضيئة'],
   '#topic-data-center': ['m-dc', 'قاعة خوادم بطريقين للكهرباء'],
   '#topic-railway': ['m-rail', 'قطار كهربائي تحت السلك'],
+  '#topic-electric-making': ['m-weld', 'ورشة لحام بشاشة واقية'],
+  '#topic-ships-aircraft': ['m-plane', 'طائرة تنزل منها مروحة الطوارئ'],
+  '#topic-electric-field': ['m-field', 'بالون مشحون وشعر وقصاصات'],
 };

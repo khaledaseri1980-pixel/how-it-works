@@ -2482,7 +2482,8 @@
 "group": "أجهزة أخرى",
 "topics": [
 "transformers",
-"smps"
+"smps",
+"electric-making"
 ],
 "desc": "عاكس يرفع التردد فيصغر المحول، ثم يخرج جهدًا منخفضًا وتيارًا عاليًا.",
 "parts": {
@@ -3615,7 +3616,8 @@
 "smps",
 "rectifiers",
 "single-phase-motor",
-"resonance-filters"
+"resonance-filters",
+"electric-field"
 ],
 "desc": "مكثف ألمنيوم أسطواني كما في مزودات الطاقة.",
 "parts": {
