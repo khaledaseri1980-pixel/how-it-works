@@ -68,6 +68,18 @@ export function topicBrowser(ready, soon, { groups } = {}) {
   return el;
 }
 
+/** مجموعات مطوية: الرأس يعرض الاسم والعدد وأمثلة. [[اسم، وصف، عدد، محتوى]…] */
+export const folds = list => list.map(([t, d, n, body], i) => `<details class="pstage grp" data-k="${i}"><summary><b class="num">${i + 1}</b><span><b role="heading" aria-level="2">${esc(t)}</b><small>${esc(d)}</small></span><i class="cnt">${n}</i></summary><div class="gbody">${body}</div></details>`).join('');
+const opened = {};
+/** يتذكر ما فتحه الزائر أثناء الجلسة، فيجده مفتوحًا حين يرجع إلى الصفحة. */
+export function keepOpen(el, key) {
+  const set = opened[key] ||= new Set();
+  el.addEventListener('click', e => { const d = e.target.closest('summary')?.parentElement; if (d?.matches('.grp')) set[d.open ? 'delete' : 'add'](d.dataset.k); });
+  return d => set.has(d.dataset.k);
+}
+/** شبكة أزرار متساوية: أيقونة واسم. */
+export const iconGrid = list => `<div class="ggrid">${list.map(x => `<a href="${x.href}" title="${esc(x.desc)}"><span class="gic">${icon(x.id)}</span><b>${esc(x.title)}</b></a>`).join('')}</div>`;
+
 /** مراحل التعلّم مرقّمة، ومع كل مرحلة مواضيعها. */
 export const stages = () => `<ol class="stages">${path.map((p, i) => `<li><b class="num">${i + 1}</b><div><h3>${esc(p.t)}</h3><p>${esc(p.d)}</p><ul>${p.topics.map(id => `<li><a href="#topic-${id}"${store.seen(id) ? ' data-seen' : ''}>${esc(topicMeta(id).title)}</a></li>`).join('')}</ul></div></li>`).join('')}</ol>`;
 

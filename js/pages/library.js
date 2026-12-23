@@ -1,12 +1,12 @@
 import { PLATE_OF } from '../tools/plates.js';
 import { $, $$, eq, esc, icon, make, rich } from '../ui.js';
-import { loadLibrary, matcher, topicMeta } from '../content.js';
+import { loadLibrary, matcher, norm, topicMeta } from '../content.js';
 import { LIBRARY } from '../nav.js';
 import { glyph, symbol } from './glyph.js';
 import { UNIT_EX } from '../lab/examples.js';
 import { converter } from '../tools/convert.js';
 import { mountLive } from './pic.js';
-import { directory, pageHead, split, subnav } from './parts.js';
+import { directory, folds, keepOpen, pageHead, split, subnav } from './parts.js';
 
 // الشرح مطوي تحت التعريف، فتبقى الصفحة قصيرة ويفتحه من يريده. الترتيب: أمثلة، ثم تخيّل، ثم التفاصيل.
 const block = (t, h, cls = '') => h ? `<h4>${t}</h4><div${cls && ` class="${cls}"`}>${h}</div>` : '';
@@ -41,27 +41,30 @@ export default async function (kind, target) {
   const meta = LIBRARY.find(x => x.id === kind);
   if (!meta) throw new Error('هذا القسم غير موجود في المكتبة.');
   const { items } = await loadLibrary(kind), cats = [...new Set(items.map(x => x.cat))];
-  // العرض مجموعات مرقّمة من الأبسط إلى الأعقد. الرقم في الرابط يبقى موضع العنصر في الملف.
+  // العرض مجموعات مطوية مرقّمة من الأبسط إلى الأعقد، والبحث يفتح ما فيه نتيجة. الرقم في الرابط يبقى موضع العنصر في الملف.
   const art = (x, i) => `<article data-i="${i}">${CARD[kind](x, i)}</article>`;
-  const groups = cats.map((c, n) => `<section class="group"><h2><b class="num">${n + 1}</b>${esc(c)}</h2><div class="lib ${kind}">${items.map((x, i) => x.cat === c ? art(x, i) : '').join('')}</div></section>`).join('');
+  const groups = folds(cats.map(c => { const l = items.filter(x => x.cat === c); return [c, l.slice(0, 3).map(x => x.name).join('، ') + (l.length > 3 ? '…' : ''), l.length, `<div class="lib ${kind}">${items.map((x, i) => x.cat === c ? art(x, i) : '').join('')}</div>`]; }));
+  const first = x => norm(x.name.replace(/^ال/, ''))[0], abc = kind === 'terms' ? [...new Set(items.map(first))].filter(c => /[ء-ي]/.test(c)).sort((a, b) => a.localeCompare(b, 'ar')) : [];
   const el = make(`<div>${pageHead({ path: [['#library', 'المكتبة']], title: meta.title, desc: meta.desc })}
-    ${split(subnav('أقسام المكتبة', LIBRARY, kind), `<form class="filters" role="search"><label class="grow">بحث في هذا القسم<input type="search" placeholder="بالعربية أو الإنجليزية" autocomplete="off"></label>
-    <label>التصنيف<select><option value="">الكل</option>${cats.map(c => `<option>${esc(c)}</option>`).join('')}</select></label></form><p class="count" role="status"></p>
+    ${split(subnav('أقسام المكتبة', LIBRARY, kind), `<form class="filters" role="search"><label class="grow">بحث في هذا القسم<input type="search" placeholder="بالعربية أو الإنجليزية" autocomplete="off"></label></form>${abc.length ? `<div class="abc" role="group" aria-label="بأول حرف">${abc.map(c => `<button type="button" aria-pressed="false">${c}</button>`).join('')}</div>` : ''}<p class="count" role="status"></p>
     ${NOTE[kind] ? `<p class="hint">${NOTE[kind]}</p>` : ''}${kind === 'units' ? '<div class="conv"></div>' : ''}${items.some(x => x.x) ? '<button class="btn quiet openall" type="button" aria-pressed="false">افتح كل الشروح</button>' : ''}${groups}`)}</div>`);
-  const arts = $$('.lib article', el).sort((a, b) => a.dataset.i - b.dataset.i), all = $('.openall', el), input = $('.filters input', el), sel = $('.filters select', el);
+  const arts = $$('.lib article', el).sort((a, b) => a.dataset.i - b.dataset.i), all = $('.openall', el), input = $('.filters input', el), grps = $$('.grp', el), was = keepOpen(el, 'library-' + kind);
+  let letter = '', wide = false;
   const paint = () => {
     const hit = matcher(input.value); let n = 0;
-    items.forEach((x, i) => { const on = (!sel.value || x.cat === sel.value) && hit(`${x.name} ${x.en} ${x.d} ${x.q || ''} ${x.sym || ''} ${x.code || ''} ${x.by || ''} ${x.x || ''} ${x.g || ''}`); arts[i].hidden = !on; n += on; });
-    $$('.group', el).forEach(g => { g.hidden = !$('article:not([hidden])', g); });
+    items.forEach((x, i) => { const on = (!letter || first(x) === letter) && hit(`${x.name} ${x.en} ${x.d} ${x.q || ''} ${x.sym || ''} ${x.code || ''} ${x.by || ''} ${x.x || ''} ${x.g || ''}`); arts[i].hidden = !on; n += on; });
+    const asked = letter || !hit.empty;
+    grps.forEach(g => { const m = $$('article:not([hidden])', g).length; g.hidden = !m; $('.cnt', g).textContent = m; g.open = !!asked || wide || was(g); });
     if (input.value && n <= 3) arts.forEach(a => { if (!a.hidden) $('.more', a)?.setAttribute('open', ''); });
     $('.count', el).textContent = n ? `${n} من ${items.length}` : 'لا نتيجة. جرّب الاسم باللغة الأخرى.';
   };
   $('form', el).addEventListener('submit', e => e.preventDefault());
-  input.addEventListener('input', paint); sel.addEventListener('change', paint); paint();
-  all?.addEventListener('click', () => { const on = all.getAttribute('aria-pressed') !== 'true'; all.setAttribute('aria-pressed', on); all.textContent = on ? 'أغلق كل الشروح' : 'افتح كل الشروح'; $$('.more', el).forEach(d => { d.open = on; }); });
+  input.addEventListener('input', paint); paint();
+  $('.abc', el)?.addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; letter = b.textContent === letter ? '' : b.textContent; $$('.abc button', el).forEach(x => x.setAttribute('aria-pressed', x.textContent === letter)); paint(); });
+  all?.addEventListener('click', () => { const on = all.getAttribute('aria-pressed') !== 'true'; all.setAttribute('aria-pressed', on); all.textContent = on ? 'أغلق كل الشروح' : 'افتح كل الشروح'; $$('.more', el).forEach(d => { d.open = on; }); wide = on; paint(); });
   if (kind === 'units') $('.conv', el).append(converter());
   mountLive(el);
   const mark = target != null && arts[target];
-  if (mark) { mark.dataset.target = ''; mark.tabIndex = -1; $('.more', mark)?.setAttribute('open', ''); }
+  if (mark) { mark.closest('.grp').open = true; mark.dataset.target = ''; mark.tabIndex = -1; $('.more', mark)?.setAttribute('open', ''); }
   return { el, title: meta.title, after: () => { if (mark) { mark.scrollIntoView({ block: mark.offsetHeight > innerHeight * 0.7 ? 'start' : 'center' }); mark.focus({ preventScroll: true }); } } };
 }

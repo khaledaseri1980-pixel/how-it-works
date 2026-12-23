@@ -68,7 +68,7 @@ const FILES = {
  "content/topics/transistor.json": "9d41d2a2ed",
  "content/topics/vfd.json": "0bcdd3da0f",
  "content/zero.json": "f139573d86",
- "css/app.css": "b43ddacc43",
+ "css/app.css": "e5476a562d",
  "css/figures.css": "77fe9bab93",
  "css/fonts.css": "a8f01111c5",
  "fonts/alexandria-arabic-500.woff2": "376f66859e",
@@ -289,16 +289,16 @@ const FILES = {
  "js/nav.js": "2ee7cd227e",
  "js/pages/colors.js": "ea7a35a043",
  "js/pages/compare.js": "fd3ef04bda",
- "js/pages/explore.js": "f36e3c685e",
+ "js/pages/explore.js": "89ac48e952",
  "js/pages/faq.js": "e3e9c3b20b",
  "js/pages/favorites.js": "6ba454187b",
  "js/pages/glyph.js": "f3e9798b0a",
  "js/pages/history.js": "040cd8313e",
  "js/pages/home.js": "c00c50cd2c",
- "js/pages/lab.js": "aa43ea6c8d",
- "js/pages/library.js": "a0492aa964",
- "js/pages/more.js": "3ffc0821a2",
- "js/pages/parts.js": "2b9130585c",
+ "js/pages/lab.js": "0d471017c7",
+ "js/pages/library.js": "f676f4cce6",
+ "js/pages/more.js": "d0f5ab7659",
+ "js/pages/parts.js": "2267c13875",
  "js/pages/path.js": "d44de91f7b",
  "js/pages/pic.js": "e114e05670",
  "js/pages/preferences.js": "1251206aa5",
@@ -306,7 +306,7 @@ const FILES = {
  "js/pages/quiz.js": "ddff6bdcb5",
  "js/pages/section.js": "fe2df2f016",
  "js/pages/start.js": "6592ab1dec",
- "js/pages/tools.js": "f37837c24c",
+ "js/pages/tools.js": "f35477f3ea",
  "js/pages/topic-tabs.js": "a8be18a8b2",
  "js/pages/topic.js": "7d06d55eb4",
  "js/pages/tour.js": "3b64722ea5",
@@ -393,7 +393,7 @@ const FILES = {
  "manifest.json": "d6c9b939cb",
  "vendor/three.module.min.js": "3e690ac7d1"
 };
-const VERSION = '2150efada5';
+const VERSION = '09961a44ac';
 const PREFIX = 'hiw-', CACHE = PREFIX + VERSION, META = '__files';
 const at = path => new URL(path, self.registration.scope).href;
 
