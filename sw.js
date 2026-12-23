@@ -154,11 +154,11 @@ const FILES = {
  "img/3d/washer.webp": "09ca959762",
  "img/3d/welder.webp": "4a880bc0a5",
  "img/apart.webp": "59df4fe959",
- "index.html": "08a1ecc367",
+ "index.html": "42ac2cd4da",
  "js/ads.js": "83077f3b04",
  "js/app.js": "46eab32867",
  "js/content.js": "3a446ea949",
- "js/count.js": "068897bb42",
+ "js/count.js": "6c4305f588",
  "js/engine/grow.js": "441b284f13",
  "js/engine/scope.js": "e046a419be",
  "js/engine/solver.js": "a5313813b7",
@@ -268,7 +268,7 @@ const FILES = {
  "manifest.json": "d6c9b939cb",
  "vendor/three.module.min.js": "3e690ac7d1"
 };
-const VERSION = '9b9b0dbe73';
+const VERSION = '61549a0e7a';
 const PREFIX = 'hiw-', CACHE = PREFIX + VERSION, META = '__files';
 const at = path => new URL(path, self.registration.scope).href;
 

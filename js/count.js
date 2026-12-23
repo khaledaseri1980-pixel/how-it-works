@@ -2,7 +2,7 @@
 // للتفعيل: اكتب رمز الحساب في CODE، وأضف عنوانه إلى connect-src في index.html. الاختبار يتأكد من تطابقهما.
 import { store } from './store.js';
 
-export const CODE = '';
+export const CODE = 'howitworks-ar';
 export const counting = !!CODE;
 export const endpoint = code => `https://${code}.goatcounter.com/count`;
 /** عنوان الطلب. الحدث (مثل ضغطة إعلان) اسمه بلا شرطة مائلة. */
