@@ -23,6 +23,16 @@ const REG = {
   stardelta: () => import('./stardelta.js'),
   loop4: () => import('./loop4.js'),
   plc: () => import('./plc.js'),
+  generator: () => import('./generator.js'),
+  transformer: () => import('./transformer.js'),
+  fridge: () => import('./fridge.js'),
+  smps: () => import('./smps.js'),
+  clamp: () => import('./clamp.js'),
+  oscope: () => import('./oscope.js'),
+  megger: () => import('./megger.js'),
+  conveyor: () => import('./conveyor.js'),
+  vfd: () => import('./vfd.js'),
+  board: () => import('./board.js'),
   circuit: () => import('./circuit.js'),
 };
 

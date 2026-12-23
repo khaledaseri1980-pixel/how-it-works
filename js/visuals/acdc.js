@@ -1,6 +1,6 @@
 // تيار مستمر ومتردد في موصل واحد. القيمة الفعّالة: مستمر يعطي الحرارة نفسها. الزمن مبطّأ 100 مرة.
 import { $, $$, choice, fmt, make, slider } from '../ui.js';
-import { TAU, curve, put, sin, text } from './kit.js';
+import { TAU, ar, curve, put, sin, text } from './kit.js';
 
 const G = { x: 70, y: 300, w: 520, h: 90 }, WIN = 0.06, SLOW = 100, VM = 340;
 
@@ -41,7 +41,7 @@ export default function () {
         const yp = G.y - pk * h, yr = G.y - s.v * h; $('.pk', el).style.display = ac ? '' : 'none';
         put(el, '.pk', { d: `M${G.x} ${yp}H${G.x + G.w}` }); put(el, '.pkt', { y: yp - 8 }).textContent = ac ? `Vm = ${Math.round(pk)} V` : '';
         put(el, '.rm', { d: `M${G.x} ${yr}H${G.x + G.w}` }); put(el, '.rmt', { y: G.y + G.h + 6 }).textContent = ac ? `Vrms = ${s.v} V` : `V = ${s.v} V`;
-        $('.per', el).textContent = ac ? `T = ${fmt(1 / s.f, 's')}، الزمن مبطّأ 100 مرة` : 'لا تردد، القيمة ثابتة';
+        $('.per', el).textContent = ar(ac ? `الدورة ${fmt(1 / s.f, 's')}، الزمن مبطّأ 100 مرة` : 'لا تردد، القيمة ثابتة');
       }
       put(el, '.pt', { cx: G.x + (t % WIN) / WIN * G.w, cy: G.y - (ac ? pk * sin(w * (t % WIN)) : pk) * h });
       $('.heat', el).style.opacity = (s.v / 240) ** 2 * 0.35;

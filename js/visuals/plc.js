@@ -1,6 +1,6 @@
 // دورة مسح PLC مبطّأة: قراءة المداخل ← تنفيذ البرنامج ← كتابة المخارج. البرنامج: Q0.0 = I0.1 · (I0.0 + Q0.0)
 import { $, $$, choice, make } from '../ui.js';
-import { lamp } from './kit.js';
+import { ar, lamp } from './kit.js';
 
 export default function () {
   const s = { start: false, stop: false };
@@ -8,7 +8,7 @@ export default function () {
   const cell = (x, y, id, c) => `<g class="bit ${c}"><rect class="gap" x="${x}" y="${y}" width="86" height="34" rx="4"/><text x="${x + 43}" y="${y + 23}" text-anchor="middle"></text></g>`;
   const ct = (x, y, n, c) => `<path class="rung ${c}" d="M${x - 24} ${y}H${x - 9}M${x + 9} ${y}H${x + 24}M${x - 9} ${y - 13}V${y + 13}M${x + 9} ${y - 13}V${y + 13}"/><text class="sm" x="${x}" y="${y - 20}" text-anchor="middle">${n}</text>`;
   const el = make(`<svg class="visual plcv" viewBox="0 0 640 440" role="img" aria-label="متحكم منطقي مبرمج يبين صور المداخل والبرنامج والمخارج ودورة المسح">
-    <g data-part="devices"><text class="sm" x="52" y="66" text-anchor="middle">S1 تشغيل</text><g class="b1"><path class="wire" d="M20 96H34M70 96H128"/><path class="wire arm1"/></g><text class="sm" x="52" y="176" text-anchor="middle">S0 إيقاف</text><g class="b0"><path class="wire" d="M20 206H34M70 206H128"/><path class="wire arm0"/></g></g>
+    <g data-part="devices"><text class="sm" x="52" y="66" text-anchor="middle">${ar('تشغيل S1')}</text><g class="b1"><path class="wire" d="M20 96H34M70 96H128"/><path class="wire arm1"/></g><text class="sm" x="52" y="176" text-anchor="middle">${ar('إيقاف S0')}</text><g class="b0"><path class="wire" d="M20 206H34M70 206H128"/><path class="wire arm0"/></g></g>
     <rect class="gap" x="128" y="30" width="392" height="296" rx="10"/>
     <g data-part="inputs" class="ph0"><rect class="hl0" x="136" y="38" width="102" height="280" rx="6"/><text class="sm" x="187" y="62" text-anchor="middle">المداخل</text>${cell(144, 80, 'I0.0', 'i0')}${cell(144, 190, 'I0.1', 'i1')}</g>
     <g data-part="program" class="ph1"><rect class="hl1" x="244" y="38" width="160" height="280" rx="6"/><text class="sm" x="324" y="62" text-anchor="middle">البرنامج</text><path class="wire" d="M252 84V300M396 84V300" style="stroke-width:2"/>${ct(284, 130, 'I0.0', 'r0')}${ct(284, 216, 'Q0.0', 'r2')}${ct(334, 130, 'I0.1', 'r1')}<path class="rung" d="M252 130H260M308 130H310M358 130H364M252 216H260M308 216V130"/><path class="rung r3" d="M372 116q-10 14 0 28M388 116q10 14 0 28"/><text class="sm" x="376" y="174" text-anchor="middle">Q0.0</text></g>

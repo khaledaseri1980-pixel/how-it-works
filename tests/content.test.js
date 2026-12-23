@@ -12,7 +12,7 @@ for (const t of index.sections.flatMap(s => s.topics).filter(t => t.added)) test
   const d = JSON.parse(read(`content/topics/${t.id}.json`)), file = `js/visuals/${name}.js`;
   for (const k of ['intro', 'definition', 'principle', 'parts', 'steps', 'equations', 'uses', 'faults', 'safety', 'summary']) assert.ok(d[k]?.length, k);
   assert.ok(existsSync(url(file)), file);
-  const keys = circuit ? new Set(lib[circuit].parts.map(p => p.id)) : new Set([...read(file).matchAll(/data-part="([^"]+)"/g)].flatMap(m => m[1].split(' ')));
+  const keys = circuit ? new Set(lib[circuit].parts.map(p => p.id)) : new Set([...read(file).matchAll(/data-part="([^"$]+)"|'([a-z0-9]+)'/g)].flatMap(m => (m[1] || m[2]).split(' ')));
   for (const p of d.parts) assert.ok(keys.has(p.key), 'جزء غير مرسوم: ' + p.key);
   for (const s of d.steps) assert.ok(!s.hl || keys.has(s.hl), 'إبراز غير مرسوم: ' + s.hl);
   for (const c of d.circuits || []) assert.ok(lib[c], 'دائرة ' + c);
