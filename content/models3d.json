@@ -3395,7 +3395,8 @@
 "insulation-tester",
 "harmonics",
 "hv-insulation",
-"comm-cables"
+"comm-cables",
+"hv-cables"
 ],
 "desc": "ثلاثة موصلات بطبقاتها، من النحاس إلى الغلاف الخارجي.",
 "parts": {
@@ -3623,7 +3624,8 @@
 "rectifiers",
 "single-phase-motor",
 "resonance-filters",
-"electric-field"
+"electric-field",
+"nature-electricity"
 ],
 "desc": "مكثف ألمنيوم أسطواني كما في مزودات الطاقة.",
 "parts": {
@@ -5976,7 +5978,8 @@
 "wireless",
 "home-network",
 "comm-cables",
-"antennas-radar"
+"antennas-radar",
+"smart-home"
 ],
 "desc": "صندوق صغير فيه معالج ودائرتا راديو ومنافذ.",
 "parts": {

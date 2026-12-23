@@ -148,4 +148,7 @@ export const REAL_AT = {
   '#topic-electrochemistry': ['m-hydro', 'أنبوب مدفون وسفينة وقطع زنك'],
   '#topic-fast-charging': ['m-fast', 'سيارتان عند شاحن بطيء وسريع'],
   '#topic-antennas-radar': ['m-radar', 'رادار مطار وقمر وهاتف'],
+  '#topic-smart-home': ['m-smart', 'ممر بيت يضيء وحده'],
+  '#topic-nature-electricity': ['m-storm', 'عاصفة وبيت وشجرة'],
+  '#topic-hv-cables': ['m-trench', 'خندق كابلات تحت الشارع'],
 };
