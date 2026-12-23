@@ -1676,7 +1676,8 @@
 "group": "الإضاءة والطاقة",
 "topics": [
 "power-energy",
-"solar"
+"solar",
+"energy-storage"
 ],
 "desc": "شرائح ملفوفة داخل علبة، تنتقل بينها أيونات الليثيوم.",
 "parts": {
@@ -1891,7 +1892,8 @@
 "smps",
 "transistor",
 "solar",
-"ups"
+"ups",
+"hvdc"
 ],
 "desc": "يحول تيار الألواح المستمر إلى متردد يطابق الشبكة.",
 "parts": {
@@ -3730,7 +3732,9 @@
 "group": "القطع",
 "topics": [
 "electromagnetism",
-"inductors"
+"inductors",
+"superconductors",
+"medical-devices"
 ],
 "desc": "مغناطيس الرفع في ساحات الخردة: يمسك الحديد بالتيار ويتركه بقطعه.",
 "parts": {
@@ -4891,7 +4895,8 @@
 "em-induction",
 "three-phase",
 "power-grid",
-"standby-power"
+"standby-power",
+"power-sources"
 ],
 "desc": "مولد ثلاثي الطور بأقطاب دوارة.",
 "parts": {

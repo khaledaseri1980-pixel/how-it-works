@@ -109,4 +109,9 @@ export const REAL_AT = {
   '#topic-cpu-memory': ['m-cpu', 'داخل صندوق الحاسوب'],
   '#topic-datasheet': ['m-dsheet', 'منظم جهد وورقته ومشتته'],
   '#topic-pcb-design': ['m-pcb', 'طبقات اللوحة منفصلة'],
+  '#topic-power-sources': ['m-sources', 'ريح وسد ومفاعل على خريطة واحدة'],
+  '#topic-energy-storage': ['m-storage', 'ثلاثة مخازن لمدينة واحدة'],
+  '#topic-hvdc': ['m-hvdc', 'كابل تحت البحر بين مدينتين'],
+  '#topic-medical-devices': ['m-medical', 'غرفة التخطيط وغرفة الرنين'],
+  '#topic-superconductors': ['m-super', 'قطار يطفو على مجال'],
 };
