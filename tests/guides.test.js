@@ -41,3 +41,12 @@ test('هل يعمل جهازي في السعودية؟', () => {
 test('المفتاح الذكي: المكثف أو التعادل يطفئ اللمبة تمامًا', () => {
   assert.ok(state({ way: 'x', on: false, w: 7 }).lamp > 0); for (const way of ['n', 'b']) { const s = state({ way, on: false, w: 7 }); assert.ok(s.alive && s.lamp === 0); }
 });
+test('بطاقة المشاركة: الأسطر لا تتجاوز العرض، والارتفاع يتسع للمحتوى', async () => {
+  const { wrap, height } = await import('../js/card.js'), w = t => t.length;
+  const l = wrap('الأكثر استهلاكًا مكيف سبليت وهو أكثر من النصف', 16, w); assert.ok(l.every(x => x.length <= 16) && l.join(' ').split(' ').length === 8);
+  assert.ok(height({ big: [1, 2], rows: [1, 2, 3], note: 'x' }, 2) > height({ big: [1], rows: [1] }));
+});
+test('صفحة الأدوات تعرض كل أداة مرة واحدة', async () => {
+  const { KINDS } = await import('../js/pages/tools.js'), { TOOLS } = await import('../js/nav.js');
+  assert.deepEqual(KINDS.flatMap(k => k[1]).sort(), TOOLS.map(t => t.id).sort());
+});

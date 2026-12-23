@@ -6,6 +6,7 @@ import { n } from '../lab/examples.js';
 import { FORMULAS, Q, U, best, defaults, factor, solve } from '../lab/formulas.js';
 import { OPS, UNITS, combine, others } from '../lab/units.js';
 import { converter, number } from './convert.js';
+import { cardButton } from '../card.js';
 
 export const num = x => {
   const a = Math.abs(x); if (!isFinite(x)) return '—'; if (a && a < 1e-3) return n(x);
@@ -46,6 +47,7 @@ function lawTab(start) {
       const baseOf = t => U[t].find(a => a[1] === 1)[0], show = i => num(v[i]);
       out.innerHTML = `<p class="big"><span>${esc(x.name)}</span> <b dir="ltr">${num(r / u[1])} ${esc(u[0])}</b></p>${alt.length ? `<p class="alt">أو ${alt.map(a => `<bdi dir="ltr">${num(r / a[1])} ${esc(a[0])}</bdi>`).join('، ')}</p>` : ''}
         <details class="cwork" open><summary>طريقة الحساب</summary>${conv.length ? `<p dir="ltr">${conv.map(i => `${symbol(f.vars[i].sym)} = ${num(v[i] / factor(f.vars[i].type, unit[i]))} ${esc(unit[i])} = ${num(v[i])} ${esc(baseOf(f.vars[i].type) === 'من 1' ? '' : baseOf(f.vars[i].type))}`).join('<br>')}</p>` : ''}<span class="eq" dir="ltr">${symbol(x.sym)} = ${html(parse(f.eq[k]), show, v, '×')}</span><span class="eq" dir="ltr">= ${num(r)} ${esc(baseOf(x.type) === 'من 1' ? '' : baseOf(x.type))}</span></details>`;
+      out.append(cardButton(() => ({ title: f.name, big: [[x.name, `${num(r / u[1])} ${u[0]}`]], rows: Object.keys(f.vars).filter(i => i !== k && v[i] !== undefined).map(i => [f.vars[i].name, `${num(v[i] / factor(f.vars[i].type, unit[i]))} ${unit[i]}`]) })));
     };
     draw();
   };
@@ -77,6 +79,7 @@ function unitTab() {
     const step = [[a, A], [b, B]].filter(([, x]) => x.k !== 1).map(([v, x]) => `${num(v)} ${esc(x.sym)} = ${num(v * x.k)} ${esc(base(x).sym)}`);
     out.innerHTML = `<p class="big"><span>${esc(r.what || 'الناتج')}</span> <b dir="ltr">${num(r.value)} ${esc(r.sym)}</b></p>${alt.length ? `<p class="alt">أو ${alt.map(u => `<bdi dir="ltr">${num(r.value / u.k)} ${esc(u.sym)}</bdi>`).join('، ')}</p>` : ''}
       <p>${op === '×' || op === '÷' ? `${esc(base(A).unit)} ${op} ${esc(base(B).unit)} = <b>${esc(r.unit || r.sym)}</b>${r.unit ? '' : '. ليس لهذا الناتج اسم خاص.'}` : 'جُمعا بعد توحيد الوحدة.'.replace('جُمعا', op === '+' ? 'جُمعا' : 'طُرحا')}</p>${step.length ? `<p class="hint">بعد التحويل: ${step.map(s => `<bdi dir="ltr">${s}</bdi>`).join('، ')}</p>` : ''}${others(r.d).length ? '<button type="button" class="btn quiet nx">أكمل الحساب بالناتج</button>' : ''}`;
+    out.append(cardButton(() => ({ title: r.what || 'حساب بالوحدات', big: [['الناتج', `${num(r.value)} ${r.sym}`]], rows: [['الأول', `${num(a)} ${A.sym}`], ['العملية', op], ['الثاني', `${num(b)} ${B.sym}`]] })));
     $('.nx', out)?.addEventListener('click', () => { g('u-a').value = +last.value.toPrecision(6); g('s-a').value = UNITS.indexOf(others(last.d).find(u => u.k === 1)); run(); g('u-b').focus(); g('u-b').select(); });
   };
   const ch = choice('العملية', OPS.map(o => [o, o]), op, v => { op = v; run(); }); $('.opx', el).append(ch);

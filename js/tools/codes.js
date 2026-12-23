@@ -9,11 +9,11 @@ export const norm = s => String(s).toUpperCase().replace(/[٠-٩]/g, d => '٠١�
 /** المطابق تمامًا أولًا، ثم ما يبدأ به المكتوب. */
 export function find(brands, q) {
   const k = norm(q); if (!k) return [];
-  const all = brands.flatMap((b, i) => b.codes.map(c => ({ b, i, c, all: c[0].split(' / ').map(norm) }))), exact = all.filter(x => x.all.includes(k));
+  const all = brands.flatMap((b, i) => b.codes.map(c => ({ b, i, c, all: c[0].split(' / ').map(norm) }))), exact = all.filter(x => x.all.includes(k)).map(x => ({ ...x, at: x.all.indexOf(k) }));
   return exact.length ? exact : all.filter(x => x.all.some(a => a.startsWith(k)));
 }
 const T = 'رموز الأعطال', KIND = { مكيف: ['المكيفات', 14], غسالة: ['الغسالات', 8] };
-const row = (D, c, who) => `<details><summary><bdi class="code" dir="ltr">${esc(c[0].split(' / ')[0])}</bdi><span><b>${esc(c[1])}</b>${who ? `<small>${esc(who)}</small>` : ''}</span></summary>${c[0].includes(' / ') ? `<p class="hint">يظهر أيضًا هكذا: <bdi dir="ltr">${esc(c[0].split(' / ').slice(1).join('  ,  '))}</bdi></p>` : ''}<p>${rich(D.acts[c[2]])}</p></details>`;
+const row = (D, c, who, at = 0) => { const names = c[0].split(' / '), [main] = names.splice(at, 1); return `<details><summary><bdi class="code" dir="ltr">${esc(main)}</bdi><span><b>${esc(c[1])}</b>${who ? `<small>${esc(who)}</small>` : ''}</span></summary>${names.length ? `<p class="hint">يظهر أيضًا هكذا: <bdi dir="ltr">${esc(names.join('  ,  '))}</bdi></p>` : ''}<p>${rich(D.acts[c[2]])}</p></details>`; };
 
 export default async function (at) {
   const D = await loadCodes(), path = [['#tools', 'الأدوات']], b = at != null && D.brands[at];
@@ -27,7 +27,7 @@ export default async function (at) {
   $('input', el).addEventListener('input', e => {
     const q = e.target.value, out = $('.found', el), r = find(b ? [b] : D.brands, q);
     out.hidden = !norm(q); $('.base', el).hidden = !out.hidden;
-    out.innerHTML = r.slice(0, 20).map(x => row(D, x.c, b ? '' : `${x.b.t} ${x.b.n}`)).join('') || '<p class="none">ليس في الجداول. ابحث عنه في دليل الجهاز، أو افصل الكهرباء خمس دقائق وجرّب.</p>';
+    out.innerHTML = r.slice(0, 20).map(x => row(D, x.c, b ? '' : `${x.b.t} ${x.b.n}`, x.at)).join('') || '<p class="none">ليس في الجداول. ابحث عنه في دليل الجهاز، أو افصل الكهرباء خمس دقائق وجرّب.</p>';
   });
   return { el, title: b ? `${T}: ${name}` : T };
 }

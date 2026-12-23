@@ -38,5 +38,5 @@ test('قارئ الألوان', () => {
 });
 test('لكل جهاز ومكوّن رمز', () => {
   for (const k of ['devices', 'parts']) { assert.equal(COUNT[k], lib(k).length); const all = lib(k).map((_, i) => glyph(k, i)); all.forEach(g => assert.doesNotMatch(g, BAD)); }
-  assert.equal(new Set(lib('devices').map((_, i) => glyph('devices', i))).size, 43);
+  assert.equal(new Set(lib('devices').map((_, i) => glyph('devices', i))).size, lib('devices').length);
 });

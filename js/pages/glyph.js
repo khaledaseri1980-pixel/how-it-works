@@ -79,6 +79,13 @@ const DEVICE = [
   '<path d="M9 35c5-4 4-9 4-15a11 11 0 0 1 22 0c0 6-1 11 4 15zM20 39a4 4 0 0 0 8 0M24 9V5"/><path class="hot" d="M5 12q-2 5 0 10M43 12q2 5 0 10"/>',
   '<path d="M9 21h30v22H9zM15 21v-6a9 9 0 0 1 18 0v6"/><path class="hot" d="M25 25l-5 7h8l-4 7"/>',
   '<path d="M6 18h8l12-10v32L14 30H6z"/><path class="hot" d="M31 18q4 6 0 12M36 13q8 11 0 22"/>',
+  '<path d="M4 8h40v27H4zM14 42h20M24 35v7M19 12l-8 8"/><path class="hot" d="M20 16l10 5.500-10 5.500z"/>',
+  '<path d="M5 27h38v12H5zM11 27V9M37 27V9M11 33h.1M17 33h.1M23 33h.1M32 33h6"/><path class="cold" d="M17 14q7-6 14 0M20 19q4-3 8 0M24 23v.1"/>',
+  '<path d="M12 18V5h24v13M5 18h38v17h-7M12 35H5V18M12 28h24v15H12zM37 23h.1"/><path class="hot" d="M17 33h14M17 38h9"/>',
+  '<path d="M10 15a14 11 0 0 1 28 0v26H10zM10 24h28M20 31h8v5h-8zM20 36v7M28 36v7"/><path class="hot" d="M17 18q3.500-4 7 0t7 0"/>',
+  '<path d="M8 5h32v10H8zM8 15v28h32M8 43V5M19 15v5h13v-5M32 18h10M20 31h11v6a4 4 0 0 1-4 4h-3a4 4 0 0 1-4-4z"/><path class="hot" d="M23.500 23v4M27.500 23v4"/>',
+  '<path d="M5 8h10v24H5zM19 8h10v24H19zM7 5h6v3H7zM21 5h6v3h-6zM15 12h4M29 12h5q6 0 6 7v4h-4"/><path class="cold" d="M38 28q-6 8 0 11 6-3 0-11M8 16h4M8 21h4M8 26h4M22 16h4M22 21h4M22 26h4"/>',
+  '<path d="M4 14l30-7 4 14-30 7zM38 11l5-1 2 9-5 1M16 26l3 8H8M8 27v16"/><circle cx="31" cy="15.500" r="3.500"/><path class="hot" d="M30 28q5 2 5 8M35 25q7 3 7 11"/>',
 ];
 // المكونات بترتيب content/library/parts.json: اسم رمز قياسي، أو رسم خاص على 120×84
 const own = b => ({ b }), chip = t => own(`<path d="M-34 -18H-24M-34 0H-24M-34 18H-24M24 -18H34M24 0H34M24 18H34"/><rect x="-24" y="-28" width="48" height="56" rx="3"/><text class="in" y="6">${t}</text>`);
