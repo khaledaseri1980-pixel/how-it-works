@@ -1680,7 +1680,8 @@
 "power-energy",
 "solar",
 "energy-storage",
-"battery-systems"
+"battery-systems",
+"fast-charging"
 ],
 "desc": "شرائح ملفوفة داخل علبة، تنتقل بينها أيونات الليثيوم.",
 "parts": {
@@ -2058,7 +2059,8 @@
 "topics": [
 "power-energy",
 "contactor",
-"smart-grid"
+"smart-grid",
+"fast-charging"
 ],
 "desc": "في الشاحن المنزلي مفتاح ذكي وحماية. أما التحويل إلى مستمر فداخل السيارة.",
 "parts": {
@@ -3017,7 +3019,8 @@
 "topics": [
 "ohms-law",
 "power-energy",
-"bioelectricity"
+"bioelectricity",
+"electrochemistry"
 ],
 "desc": "خلية 1.5V. كيمياء جافة تفصل الشحنات حتى تنفد موادها.",
 "parts": {
@@ -5972,7 +5975,8 @@
 "smps",
 "wireless",
 "home-network",
-"comm-cables"
+"comm-cables",
+"antennas-radar"
 ],
 "desc": "صندوق صغير فيه معالج ودائرتا راديو ومنافذ.",
 "parts": {

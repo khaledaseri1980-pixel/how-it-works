@@ -145,4 +145,7 @@ export const REAL_AT = {
   '#topic-elevators': ['m-lift', 'مصعد وثقله المقابل'],
   '#topic-central-cooling': ['m-hvac', 'مبنى يبرد بالماء'],
   '#topic-bioelectricity': ['m-heart', 'إنسان وأجهزة تقرأ كهرباء جسمه'],
+  '#topic-electrochemistry': ['m-hydro', 'أنبوب مدفون وسفينة وقطع زنك'],
+  '#topic-fast-charging': ['m-fast', 'سيارتان عند شاحن بطيء وسريع'],
+  '#topic-antennas-radar': ['m-radar', 'رادار مطار وقمر وهاتف'],
 };
