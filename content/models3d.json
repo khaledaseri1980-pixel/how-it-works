@@ -1606,7 +1606,8 @@
 "group": "الإضاءة والطاقة",
 "topics": [
 "power-energy",
-"ups"
+"ups",
+"car-electrics"
 ],
 "desc": "ست خلايا على التوالي، كل واحدة نحو 2V. يظهر هنا نصفها للتوضيح.",
 "parts": {
@@ -3123,7 +3124,9 @@
 "group": "الدائرة البسيطة",
 "topics": [
 "earthing",
-"distribution-boards"
+"distribution-boards",
+"home-circuits",
+"arc-fault"
 ],
 "desc": "فكوك نحاس تمسك أسنان القابس، وغطاء داخلي يحجب الفتحات عن الأطفال.",
 "parts": {
@@ -4146,7 +4149,9 @@
 "topics": [
 "breakers-fuses",
 "distribution-boards",
-"protection"
+"protection",
+"arc-fault",
+"lockout"
 ],
 "desc": "قاطع سكة DIN مفتوح يظهر نظامي الفصل.",
 "parts": {
@@ -4469,7 +4474,8 @@
 "start-stop",
 "motor-starters",
 "control-circuits",
-"panel-drawings"
+"panel-drawings",
+"standby-power"
 ],
 "desc": "كونتاكتور ثلاثي الأقطاب مع تماس مساعد.",
 "parts": {
@@ -4798,7 +4804,8 @@
 "topics": [
 "induction-motor",
 "transistor",
-"dc-motor"
+"dc-motor",
+"car-electrics"
 ],
 "desc": "محرك بمغناطيس دائم وفُرش.",
 "parts": {
@@ -4872,7 +4879,8 @@
 "generators",
 "em-induction",
 "three-phase",
-"power-grid"
+"power-grid",
+"standby-power"
 ],
 "desc": "مولد ثلاثي الطور بأقطاب دوارة.",
 "parts": {
@@ -5656,7 +5664,8 @@
 "topics": [
 "distribution-boards",
 "protection",
-"commissioning"
+"commissioning",
+"home-circuits"
 ],
 "desc": "لوحة منزلية بصفين.",
 "parts": {

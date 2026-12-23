@@ -89,4 +89,9 @@ export const REAL_AT = {
   '#topic-sensor-types': ['m-belt', 'محطة فحص على سير'],
   '#topic-limit-devices': ['m-guard', 'رافعة وخزان وزر أحمر'],
   '#topic-special-relays': ['m-prelay', 'مصعد يحرسه مرحل'],
+  '#topic-standby-power': ['m-ats', 'بيت ومولد خارجه'],
+  '#topic-home-circuits': ['m-plan', 'بيت مفتوح السقف'],
+  '#topic-arc-fault': ['m-arc', 'مقبس خلفه وصلة رخوة'],
+  '#topic-car-electrics': ['m-car12', 'تحت غطاء السيارة'],
+  '#topic-lockout': ['m-loto', 'قفل على باب اللوحة'],
 };
