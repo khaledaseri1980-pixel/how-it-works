@@ -6,7 +6,7 @@ import { outletFigure } from './outlet-home.js';
 
 const LOOP = 'M50 72V40H300V84M300 156V200H50V168', SHORT = 'M50 72V40H220V200H50V168';
 const sym = (t, x, y, r, on) => `<g class="zsym" transform="translate(${x} ${y}) rotate(${r})">${SYMBOLS[t].draw({}, on, 0).replace(/<circle class="glow"[^>]*>/, '')}</g>`;
-const BATT = '<rect class="zbat" x="28" y="80" width="44" height="88" rx="5"/><rect class="zcap" x="40" y="72" width="20" height="8"/><path class="ztop" d="M28 85a5 5 0 0 1 5-5h34a5 5 0 0 1 5 5v21H28z"/><text x="50" y="99">+</text><text class="inv" x="50" y="158">−</text>';
+const BATT = '<rect class="zbat" x="28" y="80" width="44" height="88" rx="5"/><rect class="zcap" x="40" y="72" width="20" height="8"/><path class="ztop" d="M28 85a5 5 0 0 1 5-5h34a5 5 0 0 1 5 5v21H28z"/><text x="50" y="99">+</text><text class="inv" style="fill:light-dark(#10233f,#fff)" x="50" y="158">−</text>';
 const WALL = '<rect class="zbox" x="22" y="80" width="56" height="88" rx="8"/><path class="zhole" d="M46 94h8v18h-8zM32 128h14v7H32zM54 128h14v7H54z"/>';
 const BULB = '<circle class="zglow" cx="300" cy="112" r="46"/><circle class="zbulb" cx="300" cy="112" r="27"/><path class="zfil" d="M290 136V114l5 -9l5 9l5 -9l5 9V136"/><path class="zcap" d="M288 137h24v19h-24z"/>';
 const FAN = '<circle class="zbulb" cx="300" cy="120" r="35"/><g class="zfan"><path d="M300 120C286 104 292 90 300 90S314 104 300 120ZM300 120C321 116 330 128 326 135S307 138 300 120ZM300 120C293 140 278 141 274 135S279 116 300 120Z"/></g>';

@@ -39,7 +39,7 @@ export const REAL_AT = {
   '#topic-start-stop': ['c-startstop', 'زران ومحرك'],
   '#topic-control-circuits': ['c-control', 'دائرتان: أمر وتنفيذ'],
   '#topic-hand-auto': ['c-handauto', 'مقبض يدوي وآلي'],
-  '#topic-relay-logic': ['c-logic', 'باب المايكرويف وزره'],
+  '#topic-relay-logic': ['c-logic', 'باب الميكروويف وزره'],
   '#topic-timers': ['c-timer', 'إنارة درج بمؤقت'],
   '#topic-induction-motor': ['c-motor', 'محرك تراه من الداخل'],
   '#topic-motor-starters': ['c-starters', 'بدء مباشر وبدء ناعم'],
