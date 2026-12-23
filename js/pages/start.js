@@ -3,8 +3,21 @@ import { $, $$, esc, fmt, make, rich, slider } from '../ui.js';
 import { loadStart, topicMeta } from '../content.js';
 import { ADDONS, clean, grow } from '../engine/grow.js';
 import { CircuitView, NAMES, ROLE } from '../engine/view.js';
+import { SYMBOLS } from '../engine/symbols.js';
 import { scope } from '../engine/scope.js';
 import { pageHead, stages } from './parts.js';
+
+const NAME = Object.fromEntries(ADDONS);
+/** الإضافات في مجموعات، من الأبسط إلى الأعقد. */
+export const GROUPS = [['الأحمال والمصدر', ['ser', 'par', 'motor', 'ac']], ['التحكم', ['sw', 'sw2', 'relay']], ['القياس والحماية', ['amp', 'volt', 'fuse', 'short']], ['عناصر الدائرة', ['res', 'diode', 'cap']]];
+const at = (t, x, y, k = 1) => `<g transform="translate(${x} ${y}) scale(${k})">${SYMBOLS[t].draw({}, false, 0).replace(/<circle class="glow"[^>]*>/, '')}</g>`;
+const one = t => `<path d="M-34 0H${-SYMBOLS[t].h}M${SYMBOLS[t].h} 0H34"/>${at(t, 0, 0)}`;
+const twin = (t, h) => `<path d="M-34 0H-24V-13H${-h}M${h} -13H24V13H${h}M${-h} 13H-24V0M24 0H34"/>${at(t, 0, -13, 0.7)}${at(t, 0, 13, 0.7)}`;
+const ICON = {
+  ser: `<path d="M-34 0H-27M-5 0H5M27 0H34"/>${at('lamp', -16, 0, 0.73)}${at('lamp', 16, 0, 0.73)}`, par: twin('lamp', 10.5), sw2: twin('switch', 11.2),
+  relay: `<path d="M-20 -26V-14M-20 14V26"/><path stroke-dasharray="3 3" d="M-10 0H20"/>${at('coil', -20, 0, 0.7)}<path d="M13 -26V-16M13 16V26"/><g transform="translate(13 0) rotate(90)">${SYMBOLS.contact.draw({}, false, 0)}</g>`,
+  sw: one('switch'), motor: one('motor'), ac: one('ac'), amp: one('ammeter'), volt: one('voltmeter'), fuse: one('fuse'), short: one('button'), res: one('resistor'), diode: one('diode'), cap: one('capacitor'),
+};
 
 /** اللوحة الحية: الدائرة ومنزلقاتها وجدول «قبل والآن». set تغيّر الإضافات. */
 export function lampBoard(first = []) {
@@ -46,7 +59,7 @@ export default async function (n) {
     <section><div class="wrap lampy"><div class="live"></div><div class="tell">
       <label class="pickstep">الخطوة<select>${steps.map((s, i) => `<option value="${i}">${i + 1}. ${esc(s.t)}</option>`).join('')}</select></label>
       <div class="say2" aria-live="polite"></div><div class="nav"><button class="btn quiet prev" type="button">السابقة</button><button class="btn hot next" type="button"></button></div></div>
-      <fieldset class="addons"><legend>أضف إلى الدائرة أو احذف منها</legend><div>${ADDONS.map(([k, t]) => `<button type="button" data-a="${k}" aria-pressed="false">${t}</button>`).join('')}</div><p class="hint" role="status"></p></fieldset></div></section>
+      <fieldset class="addons"><legend>أضف إلى الدائرة أو احذف منها</legend>${GROUPS.map(([g, ks]) => `<div role="group" aria-label="${g}"><h3>${g}</h3>${ks.map(k => `<button type="button" data-a="${k}" aria-pressed="false"><svg viewBox="-36 -28 72 56" class="circuit" aria-hidden="true"><g class="sym">${ICON[k]}</g></svg><span>${NAME[k]}</span></button>`).join('')}</div>`).join('')}<p class="hint" role="status"></p></fieldset></div></section>
     <section class="tint"><div class="wrap"><h2>بعد اللمبة: ثماني مراحل</h2>${stages(true)}</div></section></div>`);
   const board = lampBoard(steps[at].set), chips = $$('.addons button', el), sel = $('select', el), hint = $('.addons .hint', el);
   $('.live', el).append(board.el);
@@ -62,7 +75,7 @@ export default async function (n) {
   $('.prev', el).addEventListener('click', () => { go(at - 1); top(); });
   $('.next', el).addEventListener('click', () => { if (at + 1 < steps.length) { go(at + 1); top(); } else location.hash = '#topic-ohms-law'; });
   chips.forEach(b => b.addEventListener('click', () => {
-    const k = b.dataset.a, on = board.set.includes(k), name = b.textContent;
+    const k = b.dataset.a, on = board.set.includes(k), name = NAME[k];
     board.change(on ? board.set.filter(x => x !== k) : [...board.set, k]); paint();
     hint.textContent = `${on ? 'حذفت' : 'أضفت'}: ${name}. قارن «قبل» و«الآن» في الجدول.`;
   }));

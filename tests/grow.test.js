@@ -22,3 +22,8 @@ test('خطوات المسار', () => {
   assert.ok(i(['sw'], { off: true }) < 1e-3); assert.ok(i(['relay'], { off: true }) < 1e-3 && i(['relay']) > 0.4);
   const c = run(['sw', 'fuse', 'short'], 0.5); c.part('S9').s.pressed = true; c.run(0.5); assert.ok(c.part('F1').s.blown);
 });
+test('كل إضافة في مجموعة واحدة', async () => {
+  const src = (await import('node:fs')).readFileSync(new URL('../js/pages/start.js', import.meta.url), 'utf8');
+  const g = src.match(/GROUPS = (.*);/)[1], keys = [...g.matchAll(/'([a-z0-9]+)'/g)].map(m => m[1]);
+  assert.deepEqual(keys.sort(), ADDONS.map(a => a[0]).sort());
+});

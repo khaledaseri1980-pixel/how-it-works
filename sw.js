@@ -52,7 +52,7 @@ const FILES = {
  "content/topics/transformers.json": "3a1d0b7b4c",
  "content/topics/transistor.json": "45abaabe5c",
  "content/topics/vfd.json": "6d4ed28f97",
- "css/app.css": "ad8abf6170",
+ "css/app.css": "ec7d6ac081",
  "css/figures.css": "f6f070674c",
  "css/fonts.css": "a8f01111c5",
  "fonts/alexandria-arabic-500.woff2": "376f66859e",
@@ -137,7 +137,7 @@ const FILES = {
  "js/pages/parts.js": "f84d533e11",
  "js/pages/preferences.js": "2aef93e405",
  "js/pages/section.js": "50b788a18d",
- "js/pages/start.js": "c4564e63a9",
+ "js/pages/start.js": "39a649e6e0",
  "js/pages/topic-tabs.js": "dfd1f0b0cb",
  "js/pages/topic.js": "8953e4823a",
  "js/pwa.js": "b3ba254115",
@@ -180,7 +180,7 @@ const FILES = {
  "manifest.json": "d6c9b939cb",
  "vendor/three.module.min.js": "3e690ac7d1"
 };
-const VERSION = 'cc85ebaea1';
+const VERSION = 'a6ab351165';
 const PREFIX = 'hiw-', CACHE = PREFIX + VERSION, META = '__files';
 const at = path => new URL(path, self.registration.scope).href;
 
