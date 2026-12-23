@@ -4,11 +4,12 @@ import { HOME } from './real-home.js';
 import { PARTS } from './real-parts.js';
 import { CONTROL } from './real-control.js';
 import { HOUSE } from './real-house.js';
+import { MORE_KIT, MORE_SCENES } from './real-more.js';
 export { apart } from './real-apart.js';
 export { about, act, actOf } from './real-info.js';
 export { T } from '../lab/models3d/kit.js';
 const tag = (o, p) => Object.fromEntries(Object.entries(o).map(([k, f]) => [p + k, f]));
-export const SCENES = { ...ZERO, ...tag(HOME, 'h-'), ...tag(PARTS, 'p-'), ...tag(CONTROL, 'c-'), ...tag(HOUSE, 'w-') };
+export const SCENES = { ...ZERO, ...tag(HOME, 'h-'), ...tag(PARTS, 'p-'), ...tag(CONTROL, 'c-'), ...tag(HOUSE, 'w-'), ...MORE_SCENES };
 
 // ما يمكن تفكيكه في كل مشهد، زيادة على الأجهزة الجاهزة الموضوعة فيه
 const T3 = ['battery', 'bulb', 'switch'], MORE = {
@@ -18,4 +19,4 @@ const T3 = ['battery', 'bulb', 'switch'], MORE = {
   'c-relay': ['relay', 'bulb'], 'c-startstop': ['button', 'contactor'], 'c-control': ['button'], 'c-handauto': ['button'], 'c-logic': ['relay'], 'c-timer': ['switch', 'bulb'], 'c-sensor': ['prox'], 'c-conveyor': ['conveyor', 'prox'], 'c-plc': ['button', 'bulb'],
   'w-single': ['switch', 'bulb', 'board'], 'w-stairs': ['twoway', 'bulb', 'board'], 'w-corridor': ['twoway', 'inter', 'bulb'], 'w-bell': ['bell', 'transformer', 'button'], 'w-fan': ['fan', 'capacitor'], 'w-pir': ['relay', 'bulb'], 'w-heater': ['switch', 'board'], 'w-double': ['switch', 'bulb', 'board'], 'w-sockets': ['outlet', 'plug', 'breaker'], 'w-photo': ['relay', 'bulb'], 'w-timer': ['button', 'relay', 'bulb'],
 };
-export const partsOf = (id, g) => { const s = new Set(MORE[id]); g.traverse(o => { if (o.userData.prop) s.add(o.userData.prop); }); return [...s].slice(0, 6); };
+export const partsOf = (id, g) => { const s = new Set(MORE[id] || MORE_KIT[id]); g.traverse(o => { if (o.userData.prop) s.add(o.userData.prop); }); return [...s].slice(0, 6); };

@@ -28,3 +28,8 @@ test('كلمة العنوان لا تصل إلى خصائص موروثة، وم�
   for (const [f, t] of [['meter.js', 'THINGS'], ['calc.js', 'Q'], ['relations.js', 'Q'], ['safety.js', 'TABS']]) assert.match(src(f), new RegExp(`Object\\.hasOwn\\(${t}, `), f);
   assert.match(src('bill.js'), /value="\$\{esc\(price\)\}"/);
 });
+test('حجم الموقع بعيد عن حد الاستضافة المجانية (1 غيغابايت)', async () => {
+  const { readdirSync, statSync } = await import('node:fs'), root = new URL('../', import.meta.url); let n = 0;
+  for (const d of ['css', 'js', 'content', 'fonts', 'icons', 'img', 'vendor']) for (const f of readdirSync(new URL(d, root), { recursive: true })) { const s = statSync(new URL(`${d}/${f}`, root)); if (s.isFile()) n += s.size; }
+  assert.ok(n < 50e6, `${(n / 1e6).toFixed(1)} MB`);
+});

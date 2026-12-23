@@ -1330,7 +1330,8 @@
 "group": "التبريد والتهوية",
 "topics": [
 "induction-motor",
-"capacitors"
+"capacitors",
+"single-phase-motor"
 ],
 "desc": "محرك بمكثف يدير ريشًا مائلًا وآلية تتأرجح.",
 "parts": {
@@ -1600,7 +1601,8 @@
 "title": "بطارية الرصاص",
 "group": "الإضاءة والطاقة",
 "topics": [
-"power-energy"
+"power-energy",
+"ups"
 ],
 "desc": "ست خلايا على التوالي، كل واحدة نحو 2V. يظهر هنا نصفها للتوضيح.",
 "parts": {
@@ -1667,7 +1669,8 @@
 "title": "بطارية الليثيوم",
 "group": "الإضاءة والطاقة",
 "topics": [
-"power-energy"
+"power-energy",
+"solar"
 ],
 "desc": "شرائح ملفوفة داخل علبة، تنتقل بينها أيونات الليثيوم.",
 "parts": {
@@ -1735,7 +1738,8 @@
 "group": "الإضاءة والطاقة",
 "topics": [
 "smps",
-"transformers"
+"transformers",
+"ups"
 ],
 "desc": "بطارية وعاكس يتوليان الحمل خلال أجزاء من الثانية.",
 "parts": {
@@ -1810,7 +1814,8 @@
 "title": "اللوح الشمسي",
 "group": "الإضاءة والطاقة",
 "topics": [
-"diode"
+"diode",
+"solar"
 ],
 "desc": "خلايا سيليكون بين الزجاج والغلاف الخلفي، كل واحدة نحو نصف فولت.",
 "parts": {
@@ -1878,7 +1883,9 @@
 "group": "الإضاءة والطاقة",
 "topics": [
 "smps",
-"transistor"
+"transistor",
+"solar",
+"ups"
 ],
 "desc": "يحول تيار الألواح المستمر إلى متردد يطابق الشبكة.",
 "parts": {
@@ -3571,7 +3578,8 @@
 "topics": [
 "capacitors",
 "smps",
-"rectifiers"
+"rectifiers",
+"single-phase-motor"
 ],
 "desc": "مكثف ألمنيوم أسطواني كما في مزودات الطاقة.",
 "parts": {
@@ -4603,7 +4611,8 @@
 "group": "الآلات",
 "topics": [
 "transformers",
-"em-induction"
+"em-induction",
+"power-grid"
 ],
 "desc": "محوّل صغير أحادي الطور بقلب E وI.",
 "parts": {
@@ -4672,7 +4681,8 @@
 "topics": [
 "induction-motor",
 "motor-starters",
-"vfd"
+"vfd",
+"three-phase"
 ],
 "desc": "محرك ثلاثي الطور بعضو دوار قفصي، مفكك حتى الكرات والبراغي.",
 "parts": {
@@ -4760,7 +4770,8 @@
 "group": "الآلات",
 "topics": [
 "induction-motor",
-"transistor"
+"transistor",
+"dc-motor"
 ],
 "desc": "محرك بمغناطيس دائم وفُرش.",
 "parts": {
@@ -4832,7 +4843,9 @@
 "group": "الآلات",
 "topics": [
 "generators",
-"em-induction"
+"em-induction",
+"three-phase",
+"power-grid"
 ],
 "desc": "مولد ثلاثي الطور بأقطاب دوارة.",
 "parts": {
@@ -5940,7 +5953,8 @@
 "title": "طابعة الليزر",
 "group": "أجهزة أخرى",
 "topics": [
-"power-energy"
+"power-energy",
+"static"
 ],
 "desc": "مسار الورقة من الدرج إلى المصهر.",
 "parts": {

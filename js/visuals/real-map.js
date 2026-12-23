@@ -60,4 +60,11 @@ export const REAL_AT = {
   '#topic-generators': ['p-generator', 'أدر المولد بيدك'],
   '#topic-refrigeration': ['p-fridge', 'أين تذهب حرارة الثلاجة؟'],
   '#topic-electric-car': ['p-car', 'سيارة كهربائية شفافة'],
+  '#topic-three-phase': ['m-phase3', 'ثلاث لمبات تتناوب'],
+  '#topic-power-grid': ['m-grid', 'من المحطة إلى بيتك'],
+  '#topic-solar': ['m-solar', 'بيت يعمل بالشمس'],
+  '#topic-ups': ['m-ups', 'حاسوب لا ينطفئ'],
+  '#topic-dc-motor': ['m-dcmotor', 'سيارة لعبة من الداخل'],
+  '#topic-single-phase-motor': ['m-mono', 'مروحة ومكثفها'],
+  '#topic-static': ['m-static', 'صاعقة ومانعة صواعق'],
 };

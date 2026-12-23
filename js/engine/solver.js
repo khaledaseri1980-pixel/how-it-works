@@ -8,7 +8,7 @@ const GMIN = 1e-9;
 export const DEFAULTS = {
   wire: {},
   battery: { v: 12, rint: 0.01 },
-  ac: { v: 12, f: 60, rint: 0.2 },             // v قيمة فعّالة RMS
+  ac: { v: 12, f: 60, rint: 0.2 },             // v قيمة فعّالة RMS، وph تأخر الطور بالدرجات
   resistor: { r: 100 },
   lamp: { v: 12, pw: 5 },                        // القيم الاسمية
   capacitor: { c: 1e-3 },
@@ -118,7 +118,7 @@ export class Circuit {
     if (!this.closed(p)) return null;
     switch (p.t) {
       case 'battery': return [1 / p.rint, -p.v / p.rint];
-      case 'ac': return [1 / p.rint, -p.v * Math.SQRT2 * Math.sin(2 * Math.PI * p.f * this.t) / p.rint];
+      case 'ac': return [1 / p.rint, -p.v * Math.SQRT2 * Math.sin(2 * Math.PI * p.f * this.t - (p.ph || 0) * Math.PI / 180) / p.rint];
       case 'resistor': return [1 / Math.max(p.r, 1e-3), 0];
       case 'lamp': return [p.pw / p.v ** 2, 0];
       case 'coil': return [1 / p.r, 0];
