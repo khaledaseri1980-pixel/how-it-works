@@ -47,11 +47,16 @@ export default async function (kind, target) {
   // العرض مجموعات مطوية مرقّمة من الأبسط إلى الأعقد، والبحث يفتح ما فيه نتيجة. الرقم في الرابط يبقى موضع العنصر في الملف.
   const art = (x, i) => `<article data-i="${i}">${CARD[kind](x, i)}</article>`;
   const groups = folds(cats.map(c => { const l = items.filter(x => x.cat === c); return [c, l.slice(0, 3).map(x => x.name).join('، ') + (l.length > 3 ? '…' : ''), l.length, `<div class="lib ${kind}">${items.map((x, i) => x.cat === c ? art(x, i) : '').join('')}</div>`]; }));
+  const order = kind === 'laws' ? cats.flatMap(c => items.flatMap((x, i) => x.cat === c ? [i] : [])) : [];
   const first = x => norm(x.name.replace(/^ال/, ''))[0], abc = kind === 'terms' ? [...new Set(items.map(first))].filter(c => /[ء-ي]/.test(c)).sort((a, b) => a.localeCompare(b, 'ar')) : [];
   const el = make(`<div>${pageHead({ path: [['#library', 'المكتبة']], title: meta.title, desc: meta.desc })}
     ${split(subnav('أقسام المكتبة', LIBRARY, kind), `<form class="filters" role="search"><label class="grow">بحث في هذا القسم<input type="search" placeholder="بالعربية أو الإنجليزية" autocomplete="off"></label></form>${abc.length ? `<div class="abc" role="group" aria-label="بأول حرف">${abc.map(c => `<button type="button" aria-pressed="false">${c}</button>`).join('')}</div>` : ''}<p class="count" role="status"></p>
     ${NOTE[kind] ? `<p class="hint">${NOTE[kind]}</p>` : ''}${kind === 'units' ? '<div class="conv"></div>' : ''}${items.some(x => x.x) ? '<button class="btn quiet openall" type="button" aria-pressed="false">افتح كل الشروح</button>' : ''}${groups}`)}</div>`);
   const arts = $$('.lib article', el).sort((a, b) => a.dataset.i - b.dataset.i), all = $('.openall', el), input = $('.filters input', el), grps = $$('.grp', el), was = keepOpen(el, 'library-' + kind);
+  order.forEach((i, n) => {
+    const to = (j, t) => j == null ? '<span></span>' : `<a href="#library-laws-${j}">${t}: ${esc(items[j].name)}</a>`;
+    $('.more .txt', arts[i])?.append(make(`<nav class="lawnav" aria-label="بين القوانين"><p class="where"><progress max="${order.length}" value="${n + 1}"></progress><span>القانون ${n + 1} من ${order.length}</span></p>${to(order[n - 1], 'السابق')}${to(order[n + 1], 'التالي')}</nav>`));
+  });
   let letter = '', wide = false;
   const paint = () => {
     const text = x => `${x.name} ${x.en} ${x.d} ${x.q || ''} ${x.sym || ''} ${x.code || ''} ${x.by || ''} ${x.x || ''} ${x.g || ''}`, hit = forgiving(input.value, items.map(text)); let n = 0;

@@ -1,7 +1,7 @@
 // ترتيب صفحة الموضوع على الشاشات الضيقة: الرسم والخطوات أولًا، ثم قسم واحد ظاهر في كل مرة خلف تبويبات.
 import { $, $$, esc, make } from '../ui.js';
 
-const TABS = [['colors', 'جدول الألوان'], ['principle', 'المبدأ'], ['parts', 'الأجزاء'], ['circuit', 'المخطط'], ['equations', 'المعادلات'], ['uses', 'التطبيقات'], ['faults', 'الأعطال'], ['summary', 'الخلاصة']];
+const TABS = [['colors', 'جدول الألوان'], ['principle', 'كيف يعمل'], ['parts', 'الأجزاء'], ['circuit', 'المخطط'], ['equations', 'المعادلات'], ['uses', 'التطبيقات'], ['faults', 'الأعطال'], ['summary', 'الخلاصة']];
 export const narrow = matchMedia('(max-width:999px)');
 
 export function tabbed(el, related) {

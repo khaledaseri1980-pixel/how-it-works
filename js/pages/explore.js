@@ -8,7 +8,7 @@ export default async function () {
   const soon = sections.flatMap(s => s.topics.filter(t => !t.added).map(t => ({ ...t, section: s })));
   const el = make(`<div>${pageHead({ title: 'استكشف', desc: 'كل الشروح مرتبة من الأبسط إلى الأعقد. إن كنت تعرف ما تريد فانتقل إلى التصنيفات أو ابحث بالاسم.' })}
     <section><div class="wrap"><h2>حسب المرحلة</h2>${folds(path.map(p => [p.t, p.d, p.topics.length, `<ul class="slist">${p.topics.map(id => `<li><a href="#topic-${id}"${store.seen(id) ? ' data-seen' : ''}>${esc(topicMeta(id).title)}</a></li>`).join('')}</ul>`]))}</div></section>
-    <section class="tint"><div class="wrap"><h2>حسب التصنيف</h2><ul class="chipsrow">${sections.map(s => `<li><a href="#section-${s.id}">${icon(s.id)}<span>${esc(s.title)}</span></a></li>`).join('')}</ul></div></section>
+    <section class="tint"><div class="wrap"><h2>حسب التصنيف</h2><ul class="chipsrow">${sections.map(s => `<li><a href="#section-${s.id}" data-cat="${s.id}">${icon(s.id)}<span>${esc(s.title)}</span></a></li>`).join('')}</ul></div></section>
     <section class="shelf"><div class="wrap"><h2>مختارات</h2></div></section>
     <section><div class="wrap"><details class="pstage grp" data-k="all"><summary><span><b role="heading" aria-level="2">كل المواضيع</b><small>بطاقات مصوّرة، مع تصفية بالاسم والمستوى</small></span><i class="cnt">${topics.length}</i></summary><div class="gbody all"></div></details></div></section></div>`);
   // البطاقات المصوّرة ثقيلة، فلا تُبنى إلا عند فتحها

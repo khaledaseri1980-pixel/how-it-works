@@ -22,6 +22,6 @@ export default async function () {
   return { title: 'تقدمي', el: make(`<div>${pageHead({ title: 'تقدمي', desc: 'محفوظ على هذا الجهاز فقط، ولا يراه أحد غيرك.' })}<section><div class="wrap prog">
     <div class="two2">${last ? card('history', '#topic-' + last.id, 'آخر موضوع فتحته', last.title) : ''}${nx ? card('start', nx.href, nx.why, nx.t) : ''}</div>
     <div><h2>المسارات</h2>${goalCards(goals)}</div>
-    <div><h2>المواضيع</h2><p class="pline"><b>فتحت ${n} من ${topics.length}</b>${bar(n, topics.length)}</p><ul class="psec">${rows.map(([s, a, b]) => `<li><a href="#section-${s.id}">${icon(s.id)}<span>${esc(s.title)}${bar(a, b)}</span><small>${a} من ${b}</small></a></li>`).join('')}</ul></div>
+    <div><h2>المواضيع</h2><p class="pline"><b>فتحت ${n} من ${topics.length}</b>${bar(n, topics.length)}</p><ul class="psec">${rows.map(([s, a, b]) => `<li><a href="#section-${s.id}" data-cat="${s.id}">${icon(s.id)}<span>${esc(s.title)}${bar(a, b)}</span><small>${a} من ${b}</small></a></li>`).join('')}</ul></div>
     <p class="lk"><a href="#history">سجل المشاهدة</a><a href="#favorites">المفضلة</a></p></div></section></div>`) };
 }

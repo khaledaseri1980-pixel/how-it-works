@@ -4,7 +4,7 @@ import { loadExplain } from './content.js';
 import { pattern } from './spell-words.js';
 
 const SKIP = 'a,button,summary,h1,h2,h3,h4,label,svg,math,input,select,textarea,.eq,.now3,.mono,[dir=ltr],[contenteditable],.gl';
-const OFF = /^(privacy|preferences|favorites|history|path|zero|start|home|$)/;
+const OFF = /^(level|cards|progress|privacy|preferences|favorites|history|path|zero|start|home|$)/;
 let ready;
 const load = () => ready ||= loadExplain().then(d => ({ words: d.words, ...pattern(d.words) }));
 

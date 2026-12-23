@@ -30,3 +30,13 @@ test('الشريط السفلي وأعراض الصيانة', async () => {
 test('كل مصطلح مشروح له اسم إنجليزي أو لا يظهر فراغ', () => {
   for (const w of JSON.parse(read('content/explain.json')).words) assert.ok(w.length === 4 && /[A-Za-z]/.test(w[3]), w[0]);
 });
+test('تحديد المستوى: أسئلته من المسار، ونقطة البداية موجودة في كل مسار', async () => {
+  const src = read('js/pages/level.js'), Q = JSON.parse(read('content/quiz.json')), { goals } = JSON.parse(read('content/path.json'));
+  const TIERS = new Function('return ' + src.match(/TIERS = (.*);/)[1])(), startAt = new Function('return ' + src.match(/startAt = (.*);/)[1])();
+  for (const h of TIERS.flat()) assert.ok(Q[h]?.length >= 10, h);
+  assert.deepEqual([[0, 0], [1, 3], [2, 0], [3, 1], [2, 2], [3, 3]].map(startAt), [0, 0, 1, 1, 2, 2]);
+  for (const g of goals) for (const n of [0, 1, 2]) assert.ok(g.stages[n].s.length, g.id);
+});
+test('الاختبارات وبطاقات المراجعة لا تظهر خارج المسار التعليمي', () => {
+  for (const f of ['topic.js', 'home.js', 'library.js', 'rate.js', 'explore.js']) assert.doesNotMatch(read('js/pages/' + f), /quiz|#level|#cards/, f);
+});

@@ -20,7 +20,7 @@ export function favButton(id, withText) {
 /** البطاقة تعرض الرسم الفعلي للموضوع، لا صورة عامة. */
 export function topicCard(t) {
   const el = make(`<article class="card"><a href="#topic-${t.id}"><div class="art sheet"></div><h3>${esc(t.title)}</h3><p>${esc(t.desc)}</p>
-    <small>${esc(t.section.title)}، ${t.mins} دقيقة، ${esc(t.level)}</small></a></article>`);
+    <small data-cat="${t.section.id}">${icon(t.section.id)}${esc(t.section.title)}، ${t.mins} دقيقة، ${esc(t.level)}</small></a></article>`);
   el.append(favButton(t.id));
   visual(t.visual, { isStatic: true }).then(v => { v.el.setAttribute('aria-hidden', 'true'); $('.art', el).append(v.el); });
   return el;
@@ -88,8 +88,27 @@ export function topicRow(t, note) {
   return `<li><a href="#topic-${t.id}"><b>${esc(t.title)}</b><small>${esc(note)}</small></a></li>`;
 }
 
+const Speech = globalThis.SpeechRecognition || globalThis.webkitSpeechRecognition;
+/** زر الميكروفون، ويظهر حيث يدعمه المتصفح فقط. المتصفح هو من يحول الصوت إلى كتابة. */
+function voice(el, input) {
+  if (!Speech) return;
+  const b = make(`<button type="button" class="mic" aria-label="ابحث بصوتك" aria-pressed="false">${icon('mic')}</button>`), say = $('.vsay', el);
+  let on = null;
+  const tell = t => { say.textContent = t; say.hidden = !t; };
+  b.addEventListener('click', () => {
+    if (on) return on.stop();
+    on = new Speech(); on.lang = 'ar-SA'; on.interimResults = true;
+    let bad = '';
+    on.onresult = e => { input.value = [...e.results].map(r => r[0].transcript).join('').replace(/[.،؟!]+$/, ''); input.dispatchEvent(new Event('input', { bubbles: true })); };
+    on.onerror = e => { bad = { 'not-allowed': 'اسمح للموقع باستعمال الميكروفون من إعدادات المتصفح.', 'no-speech': 'لم نسمع شيئًا. اضغط وحاول مرة أخرى.', network: 'البحث بالصوت يحتاج اتصالًا بالإنترنت.', aborted: '' }[e.error] ?? 'تعذّر البحث بالصوت الآن. اكتب كلمتك.'; };
+    on.onend = () => { on = null; b.setAttribute('aria-pressed', 'false'); tell(bad); if (!bad) input.focus(); };
+    try { on.start(); b.setAttribute('aria-pressed', 'true'); tell('تكلّم الآن… متصفحك يحوّل صوتك إلى كتابة، وقد يرسله إلى شركته.'); } catch { on = null; tell('تعذّر البحث بالصوت الآن. اكتب كلمتك.'); }
+  });
+  $('label', el).append(b);
+}
+
 export function searchBox() {
-  const el = make(`<form class="search" role="search"><label><span class="vh">ابحث عن جهاز أو قانون أو مصطلح</span>${icon('search')}<input type="search" placeholder="ابحث عن جهاز أو قانون أو مصطلح" autocomplete="off"></label><ul class="results" hidden></ul></form>`);
+  const el = make(`<form class="search" role="search"><label><span class="vh">ابحث عن جهاز أو قانون أو مصطلح</span>${icon('search')}<input type="search" placeholder="ابحث عن جهاز أو قانون أو مصطلح" autocomplete="off"></label><p class="vsay" role="status" hidden></p><ul class="results" hidden></ul></form>`);
   const input = $('input', el), list = $('ul', el);
   input.addEventListener('input', () => {
     const q = input.value.trim(), all = search(q), found = all.slice(0, 8), note = found.length && all.fixed ? `<li class="fixed">هل تقصد «${esc(all.fixed)}»؟</li>` : '';
@@ -97,6 +116,7 @@ export function searchBox() {
     list.innerHTML = note + found.map(t => `<li><a href="${t.href}"${t.soon ? ' class="soon"' : ''}><b>${esc(t.title)}</b><small>${esc(t.where)}</small></a></li>`).join('')
       || `<li class="none">لا نتائج لـ«${esc(q)}». جرّب كلمة أعمّ، أو افتح:</li>` + [['#explore', 'كل الشروح'], ['#fix', 'فيه مشكلة؟'], ['#library-terms', 'قاموس المصطلحات'], ['#faq', 'أسئلة شائعة']].map(([h, t]) => `<li><a href="${h}"><b>${t}</b></a></li>`).join('');
   });
+  voice(el, input);
   el.addEventListener('submit', e => { e.preventDefault(); const a = $('a', list); if (a) location.hash = a.getAttribute('href'); });
   el.addEventListener('keydown', e => { if (e.key === 'Escape' && input.value) { e.stopPropagation(); input.value = ''; list.hidden = true; } });
   el.addEventListener('focusout', e => { if (!el.contains(e.relatedTarget)) setTimeout(() => { list.hidden = true; }, 150); });

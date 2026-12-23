@@ -5,7 +5,7 @@ import { store } from '../store.js';
 import { afterStep, nameOf, nextOf, quizKey, stations } from '../step.js';
 import { pageHead } from './parts.js';
 
-const mix = a => { const b = [...a]; for (let i = b.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [b[i], b[j]] = [b[j], b[i]]; } return b; };
+export const mix = a => { const b = [...a]; for (let i = b.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [b[i], b[j]] = [b[j], b[i]]; } return b; };
 /** يُجتاز بثلثي الأسئلة. */
 export const passed = (n, all) => n * 3 >= all * 2;
 /** أسئلة النهائي: من كل درس بالتساوي، وإن قلّت أسئلة الوحدة أُكملت بمراجعة من الوحدات التي قبلها. */
@@ -17,6 +17,17 @@ export function pickFinal(g, k, Q, n = 40) {
   }
   return mix(out);
 }
+/** سؤال واحد وخياراته وشرح جوابه. judge(صحيح؟) عند الاختيار، وnext عند المتابعة. */
+export function askOne(box, [q, o, why], at, all, judge, next) {
+  const opts = mix(o);
+  box.innerHTML = `<span>السؤال ${at + 1} من ${all}</span><span class="pbar"><i style="width:${at / all * 100}%"></i></span><h2>${rich(q)}</h2><div class="qopts">${opts.map(t => `<button type="button"><span>${rich(t)}</span></button>`).join('')}</div><div role="status"></div>`;
+  $$('.qopts button', box).forEach((b, i) => b.addEventListener('click', () => {
+    const ok = opts[i] === o[0]; judge(ok);
+    $$('.qopts button', box).forEach((c, j) => { c.disabled = true; if (opts[j] === o[0]) { c.className = 'ok'; c.insertAdjacentHTML('beforeend', icon('check')); } else if (j === i) { c.className = 'bad'; c.insertAdjacentHTML('beforeend', icon('x')); } });
+    $('[role=status]', box).innerHTML = `<div class="qwhy"><p><b>${ok ? 'صحيح.' : 'ليس هذا.'}</b> ${rich(why)}</p><button type="button" class="btn hot">${at + 1 < all ? 'السؤال التالي' : 'النتيجة'}</button></div>`;
+    const n = $('.qwhy .btn', box); n.addEventListener('click', next); n.focus({ preventScroll: true }); n.scrollIntoView({ block: 'nearest' });
+  }));
+}
 /** ما بدأه الزائر ولم يكمله، حتى يتابعه إن خرج ورجع. */
 const left = {};
 export default async function (id, k, j) {
@@ -27,16 +38,7 @@ export default async function (id, k, j) {
   const el = make(`<div>${pageHead({ path: [['#path', 'المسار التعليمي'], ['#path-' + id, g.t]], title })}<section><div class="wrap quizx" tabindex="-1"></div></section></div>`), box = $('.quizx', el);
   let { qs, at, wrong } = left[title + id] || fresh();
   const keep = () => { left[title + id] = { qs, at, wrong }; };
-  const ask = () => {
-    const [x, [q, o, why]] = qs[at], opts = mix(o);
-    box.innerHTML = `<span>السؤال ${at + 1} من ${qs.length}</span><span class="pbar"><i style="width:${at / qs.length * 100}%"></i></span><h2>${rich(q)}</h2><div class="qopts">${opts.map(t => `<button type="button"><span>${rich(t)}</span></button>`).join('')}</div><div role="status"></div>`;
-    $$('.qopts button', box).forEach((b, i) => b.addEventListener('click', () => {
-      const ok = opts[i] === o[0]; if (!ok) wrong.push(x);
-      $$('.qopts button', box).forEach((c, j) => { c.disabled = true; if (opts[j] === o[0]) { c.className = 'ok'; c.insertAdjacentHTML('beforeend', icon('check')); } else if (j === i) { c.className = 'bad'; c.insertAdjacentHTML('beforeend', icon('x')); } });
-      $('[role=status]', box).innerHTML = `<div class="qwhy"><p><b>${ok ? 'صحيح.' : 'ليس هذا.'}</b> ${rich(why)}</p><button type="button" class="btn hot">${at + 1 < qs.length ? 'السؤال التالي' : 'النتيجة'}</button></div>`;
-      const n = $('.qwhy .btn', box); n.addEventListener('click', () => { at++; keep(); at < qs.length ? ask() : end(); box.focus({ preventScroll: true }); }); n.focus({ preventScroll: true }); n.scrollIntoView({ block: 'nearest' });
-    }));
-  };
+  const ask = () => askOne(box, qs[at][1], at, qs.length, ok => { if (!ok) wrong.push(qs[at][0]); }, () => { at++; keep(); at < qs.length ? ask() : end(); box.focus({ preventScroll: true }); });
   const end = () => {
     const n = qs.length - wrong.length, ok = passed(n, qs.length), back = [...new Set(wrong)]; delete left[title + id]; store.setGoal(id); if (ok) { store.setDone(here, true); if (st) store.setDone(st[0], true); }
     const nx = st ? afterStep(g, store.isDone, st[0]) : nextOf(stations(g), store.isDone, s.s.at(-1)[0]), last = nx?.startsWith('#path-'), to = nx && g.stages.flatMap(q => q.s).find(q => q[0] === nx);

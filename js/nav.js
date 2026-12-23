@@ -48,7 +48,7 @@ export const MORE = link('#', [
 export const SITE = [
   { id: 'home', title: 'الرئيسية', link: true, match: /^(home)?$/ },
   { id: 'start', title: 'ابدأ من هنا', link: true, match: /^start/ },
-  { id: 'path', title: 'المسار التعليمي', link: true, match: /^(path|zero)/ },
+  { id: 'path', title: 'المسار التعليمي', link: true, match: /^(path|zero|level|cards)/ },
   { id: 'explore', title: 'استكشف', all: 'كل الشروح', mega: true, match: /^(explore|sections|section-|topic-)/ },
   { id: 'lab', title: 'المختبر', all: 'عن المختبر', pages: LAB, match: /^lab/ },
   { id: 'tools', title: 'الأدوات', all: 'كل الأدوات', pages: TOOLS, match: /^(tools|fix|calc|relations|house|read|plate|safety|load|bill|meter|wiring|solar|buy|codes|smart|saudi)/ },
@@ -61,5 +61,5 @@ export const DOCK = [
   { id: 'explore', title: 'استكشف', match: /^(explore|sections|section-|topic-)/ },
   { id: 'lab', title: 'المختبر', match: /^(lab|start)/ },
   { id: 'fix', title: 'الصيانة', match: /^(fix|codes)/ },
-  { id: 'progress', title: 'تقدمي', match: /^(progress|path|zero|history|favorites)/ },
+  { id: 'progress', title: 'تقدمي', match: /^(progress|path|zero|level|cards|history|favorites)/ },
 ];
