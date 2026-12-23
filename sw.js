@@ -2,9 +2,12 @@
 // الملف sw.js مُولَّد: عدّل tools/sw-template.js ثم شغّل npm run build:sw بعد أي تعديل في الموقع.
 const FILES = {
  "content/ads.json": "bcedc7da27",
+ "content/buy.json": "7ab7a50f5c",
  "content/circuits.json": "e2632b6373",
+ "content/codes.json": "94050d4a9b",
  "content/compare.json": "351077452a",
  "content/experiments.json": "0b1f93540d",
+ "content/faq.json": "e75afc5489",
  "content/faults.json": "26109e27b7",
  "content/index.json": "a160d4fd0c",
  "content/library/devices.json": "99ee440d84",
@@ -61,7 +64,7 @@ const FILES = {
  "content/topics/transformers.json": "558cd5e3af",
  "content/topics/transistor.json": "9d41d2a2ed",
  "content/topics/vfd.json": "d3a5a9e257",
- "css/app.css": "580689be1f",
+ "css/app.css": "abf0f8da8e",
  "css/figures.css": "3715b0d835",
  "css/fonts.css": "a8f01111c5",
  "fonts/alexandria-arabic-500.woff2": "376f66859e",
@@ -156,8 +159,8 @@ const FILES = {
  "img/apart.webp": "59df4fe959",
  "index.html": "42ac2cd4da",
  "js/ads.js": "83077f3b04",
- "js/app.js": "46eab32867",
- "js/content.js": "3a446ea949",
+ "js/app.js": "a51e1db619",
+ "js/content.js": "92799d818b",
  "js/count.js": "6c4305f588",
  "js/engine/grow.js": "441b284f13",
  "js/engine/scope.js": "e046a419be",
@@ -184,10 +187,11 @@ const FILES = {
  "js/lab/three-d.js": "e5c7386c66",
  "js/lab/units.js": "063b82f525",
  "js/lab/values.js": "edec324f00",
- "js/nav.js": "e39b537524",
+ "js/nav.js": "10d5bf924a",
  "js/pages/colors.js": "ea7a35a043",
  "js/pages/compare.js": "fd3ef04bda",
  "js/pages/explore.js": "f36e3c685e",
+ "js/pages/faq.js": "e3e9c3b20b",
  "js/pages/favorites.js": "6ba454187b",
  "js/pages/glyph.js": "cb402c888e",
  "js/pages/history.js": "040cd8313e",
@@ -210,7 +214,9 @@ const FILES = {
  "js/site.js": "010c3c379f",
  "js/store.js": "73c8089369",
  "js/tools/bill.js": "ed9fa5eec7",
+ "js/tools/buy.js": "5fd4f4b74d",
  "js/tools/calc.js": "d96eef4c21",
+ "js/tools/codes.js": "2320163641",
  "js/tools/convert.js": "651cc2de97",
  "js/tools/fix.js": "def3196c3b",
  "js/tools/house.js": "4ae1a5fbdf",
@@ -222,9 +228,11 @@ const FILES = {
  "js/tools/read.js": "3cbbaf879d",
  "js/tools/relations.js": "066815c41c",
  "js/tools/safety.js": "90745454ed",
+ "js/tools/saudi.js": "c3c793f547",
+ "js/tools/smart.js": "3fedc07de9",
  "js/tools/solar.js": "399c7bee28",
  "js/tools/wiring.js": "888bad3ad1",
- "js/ui.js": "ffc9409788",
+ "js/ui.js": "c9a401c474",
  "js/visuals/acdc.js": "e43f177c50",
  "js/visuals/battery.js": "7e6045b9a9",
  "js/visuals/board.js": "2281dfe298",
@@ -268,7 +276,7 @@ const FILES = {
  "manifest.json": "d6c9b939cb",
  "vendor/three.module.min.js": "3e690ac7d1"
 };
-const VERSION = '61549a0e7a';
+const VERSION = '9eb071bd9b';
 const PREFIX = 'hiw-', CACHE = PREFIX + VERSION, META = '__files';
 const at = path => new URL(path, self.registration.scope).href;
 

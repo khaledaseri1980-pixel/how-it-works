@@ -20,6 +20,8 @@ export const LIBRARY = link('#library-', [
 ]);
 export const TOOLS = link('#', [
   { id: 'fix', title: 'فيه مشكلة؟', desc: 'اختر الجهاز وما يحدث له، وافحص الأسباب بالترتيب.', kw: 'عطل أعطال إصلاح صيانة لا يعمل يفصل خراب مشكلة' },
+  { id: 'codes', title: 'رموز الأعطال', desc: 'اكتب الرمز الظاهر على المكيف أو الغسالة واعرف معناه.', kw: 'كود خطأ رمز عطل E1 CH05 OE مكيف غسالة شاشة error code إل جي سامسونج جري ميديا بوش هاير دايكن' },
+  { id: 'buy', title: 'قبل أن تشتري', desc: 'ثلاثة أرقام تنظر إليها في كل جهاز، وخطأ واحد تتجنبه.', kw: 'شراء دليل اختيار أفضل مكيف سخان ثلاجة أفوميتر باور بانك مشترك متجر' },
   { id: 'calc', title: 'الحاسبة', desc: 'احسب أي متغير في أي قانون، أو اضرب الوحدات واقسمها.', kw: 'حساب جهد أمبير واط تكلفة فاتورة وحدات تحويل calculator' },
   { id: 'relations', title: 'العلاقات', desc: 'ما علاقة هذا بهذا؟ وأيهما يزيد الآخر أو ينقصه.', kw: 'علاقة طردية عكسية تأثير' },
   { id: 'house', title: 'كهرباء بيتك', desc: 'شغّل أجهزة البيت وتتبع التيار من الشارع إليها.', kw: 'منزل لوحة قواطع تمديدات غرفة عداد' },
@@ -29,10 +31,13 @@ export const TOOLS = link('#', [
   { id: 'bill', title: 'فاتورة بيتك', desc: 'أي جهاز يستهلك أكثر، وكم توفر لو قللته.', kw: 'فاتورة استهلاك كيلوواط توفير تكلفة كهرباء' },
   { id: 'meter', title: 'كيف تقيس', desc: 'ملتيميتر تفاعلي: اختر الوضع والمنفذ وشاهد القراءة أو نتيجة الخطأ.', kw: 'ملتيميتر قياس جهد فيوز بطارية مقبس multimeter أفوميتر' },
   { id: 'wiring', title: 'مخططات التوصيل', desc: 'لمبة الدرج والجرس والمروحة وغيرها: اضغط المفتاح وتتبع التيار.', kw: 'توصيل مفتاحين درج جرس مروحة سقف حساس حركة لمبة سخان wiring' },
+  { id: 'smart', title: 'البيت الذكي', desc: 'المفتاح والمقبس والحساسات، وهل تحتاج سلك التعادل.', kw: 'ذكي سمارت واي فاي زيجبي مفتاح مقبس حساس تعادل smart home matter zigbee' },
+  { id: 'saudi', title: 'الكهرباء في السعودية', desc: 'الجهد والمقابس و60 هرتز، وهل يعمل جهازك المستورد.', kw: '110 127 220 230 فولت 60 هرتز قابس محول مستورد أمريكي ياباني المملكة' },
   { id: 'solar', title: 'الطاقة الشمسية', desc: 'كم لوحًا وبطارية وأي عاكس يحتاج بيتك، مع الحساب.', kw: 'ألواح شمسية بطارية عاكس انفرتر solar طاقة شمسية' },
   { id: 'safety', title: 'السلامة', desc: 'ماذا تفعل عند الصعق، ولماذا يؤذي، وما التوصيلات الخطرة.', kw: 'صعق إسعاف تأريض خطر حريق أمان' },
 ]);
 export const MORE = link('#', [
+  { id: 'faq', title: 'أسئلة شائعة', desc: 'جواب من سطرين لما يسأله الناس عن كهرباء البيت.', kw: 'سؤال جواب شاحن يستهلك قاطع يفصل ليلا فاتورة' },
   { id: 'compare', title: 'المقارنات', desc: 'جهازان متشابهان جنبًا إلى جنب: الفرق ومتى تختار كلًا منهما.', kw: 'فرق مقارنة' },
   { id: 'favorites', title: 'المفضلة', desc: 'المواضيع التي حفظتها للرجوع إليها.', kw: 'محفوظات' },
   { id: 'history', title: 'سجل المشاهدة', desc: 'المواضيع التي فتحتها، من الأحدث إلى الأقدم.', kw: 'سجل زيارات' },
@@ -44,7 +49,7 @@ export const SITE = [
   { id: 'start', title: 'ابدأ من هنا', link: true, match: /^start/ },
   { id: 'explore', title: 'استكشف', all: 'كل الشروح', mega: true, match: /^(explore|sections|section-|topic-)/ },
   { id: 'lab', title: 'المختبر', all: 'عن المختبر', pages: LAB, match: /^lab/ },
-  { id: 'tools', title: 'الأدوات', all: 'كل الأدوات', pages: TOOLS, match: /^(tools|fix|calc|relations|house|read|plate|safety|load|bill|meter|wiring|solar)/ },
+  { id: 'tools', title: 'الأدوات', all: 'كل الأدوات', pages: TOOLS, match: /^(tools|fix|calc|relations|house|read|plate|safety|load|bill|meter|wiring|solar|buy|codes|smart|saudi)/ },
   { id: 'library', title: 'المكتبة', all: 'صفحة المكتبة', mega: true, pages: LIBRARY, match: /^library/ },
-  { id: 'more', title: 'المزيد', all: 'كل الصفحات', pages: MORE, match: /^(more|compare|favorites|history|preferences|privacy)/ },
+  { id: 'more', title: 'المزيد', all: 'كل الصفحات', pages: MORE, match: /^(more|faq|compare|favorites|history|preferences|privacy)/ },
 ];
