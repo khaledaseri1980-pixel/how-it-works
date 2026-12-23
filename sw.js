@@ -257,7 +257,7 @@ const FILES = {
  "js/ads.js": "83077f3b04",
  "js/app.js": "27bc13ccf6",
  "js/card.js": "498d30eb4c",
- "js/content.js": "921be6f995",
+ "js/content.js": "8fb75f3b30",
  "js/count.js": "6c4305f588",
  "js/engine/grow.js": "1a565beb60",
  "js/engine/scope.js": "e046a419be",
@@ -393,7 +393,7 @@ const FILES = {
  "manifest.json": "d6c9b939cb",
  "vendor/three.module.min.js": "3e690ac7d1"
 };
-const VERSION = 'f21e572ab9';
+const VERSION = '2150efada5';
 const PREFIX = 'hiw-', CACHE = PREFIX + VERSION, META = '__files';
 const at = path => new URL(path, self.registration.scope).href;
 

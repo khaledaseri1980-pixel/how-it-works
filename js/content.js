@@ -64,13 +64,16 @@ export function matcher(q) {
 export function search(q) {
   const hit = matcher(q);
   if (hit.empty) return [];
+  // «قاطع» تطابق بداية كلمة قبل أن تطابق وسطها، فلا تسبق «المقاطع» القواطعَ
+  const words = norm(q).split(' ').filter(Boolean), starts = text => { const l = norm(text).split(' '); return words.every(w => l.some(x => x.startsWith(w))); };
+  const near = (title, all) => (starts(title) ? 4 : 0) - (starts(all) ? 0 : 4);
   const out = [];
   for (const s of sections) for (const t of s.topics) {
     if (!hit(`${t.title} ${t.en || ''} ${t.kw || ''} ${t.desc || ''} ${s.title}`)) continue;
     out.push({ title: t.title, href: t.added ? `#topic-${t.id}` : `#section-${s.id}`, where: t.added ? s.title : `${s.title}، قيد الإعداد`, soon: !t.added,
-      rank: (t.added ? 4 : 0) + (hit(`${t.title} ${t.en || ''}`) ? 2 : 0) });
+      rank: (t.added ? 4 : 0) + (hit(`${t.title} ${t.en || ''}`) ? 2 : 0) + (starts(t.kw || '') ? 3 : 0) + near(`${t.title} ${t.en || ''}`, `${t.title} ${t.en || ''} ${t.kw || ''} ${t.desc || ''}`) });
   }
-  for (const x of places) if (hit(`${x.title} ${x.kw}`)) out.push({ ...x, rank: 5 });
-  for (const x of entries) if (hit(`${x.title} ${x.en || ''}`)) out.push({ ...x, rank: 3 });
+  for (const x of places) if (hit(`${x.title} ${x.kw}`)) out.push({ ...x, rank: 5 + near(x.title, `${x.title} ${x.kw}`) });
+  for (const x of entries) if (hit(`${x.title} ${x.en || ''}`)) out.push({ ...x, rank: 3 + near(`${x.title} ${x.en || ''}`, `${x.title} ${x.en || ''}`) });
   return out.sort((a, b) => b.rank - a.rank);
 }
