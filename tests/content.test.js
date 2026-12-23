@@ -10,8 +10,9 @@ for (const t of index.sections.flatMap(s => s.topics).filter(t => t.added)) test
   assert.match(t.id, /^[a-z0-9-]+$/);
   const [name, circuit] = t.visual.split(':');
   const d = JSON.parse(read(`content/topics/${t.id}.json`)), file = `js/visuals/${name}.js`;
-  for (const k of ['intro', 'definition', 'principle', 'parts', 'steps', 'equations', 'uses', 'faults', 'safety', 'summary']) assert.ok(d[k]?.length, k);
+  for (const k of ['intro', 'definition', 'principle', 'deep', 'parts', 'steps', 'equations', 'uses', 'faults', 'safety', 'summary']) assert.ok(d[k]?.length, k);
   assert.ok(existsSync(url(file)), file);
+  assert.ok(d.deep.length >= 3 && d.deep.every(x => x.q && [x.a].flat().join('').length > 90), 'الشرح الأعمق');
   const keys = circuit ? new Set(lib[circuit].parts.map(p => p.id)) : new Set([...read(file).matchAll(/data-part="([^"$]+)"|'([a-z0-9]+)'/g)].flatMap(m => (m[1] || m[2]).split(' ')));
   for (const p of d.parts) assert.ok(keys.has(p.key), 'جزء غير مرسوم: ' + p.key);
   for (const s of d.steps) assert.ok(!s.hl || keys.has(s.hl), 'إبراز غير مرسوم: ' + s.hl);

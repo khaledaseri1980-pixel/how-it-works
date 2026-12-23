@@ -1,4 +1,5 @@
-import { $, $$, eq, esc, make, rich } from '../ui.js';
+import { PLATE_OF } from '../tools/plates.js';
+import { $, $$, eq, esc, icon, make, rich } from '../ui.js';
 import { loadLibrary, matcher, topicMeta } from '../content.js';
 import { LIBRARY } from '../nav.js';
 import { glyph, symbol } from './glyph.js';
@@ -18,7 +19,8 @@ const more = (x, i, { deep, ex } = {}) => {
   return `<details class="more"><summary>الشرح${x.pic ? ' بالصورة' : ''}${ex ? ' والمثال' : ''}</summary><div class="body${x.pic ? ' has-pic' : ''}">${x.pic ? `<div class="pic" data-pic="${esc(x.pic)}"></div>` : ''}<div class="txt">${txt}</div></div></details>`;
 };
 const head = x => `<h3>${esc(x.name)} <span dir="ltr">${esc(x.en)}</span></h3>`;
-const thing = kind => (x, i) => `<div class="gcard"><span class="gic">${glyph(kind, i)}</span><div>${head(x)}<p>${rich(x.d)}</p>${x.m3 ? `<a class="btn quiet m3" href="#lab-3d-${x.m3}">فكّكه ثلاثي الأبعاد</a>` : ''}${kind === 'devices' ? `<a class="btn quiet m3" href="#fix-${i}">فيه مشكلة؟</a>` : ''}</div></div>${more(x, i)}`;
+const acts = l => l.length ? `<div class="acts">${l.map(([h, ic, t]) => `<a class="btn quiet" href="${h}">${icon(ic)}${t}</a>`).join('')}</div>` : '';
+const thing = kind => (x, i) => `<div class="gcard"><span class="gic">${glyph(kind, i)}</span><div>${head(x)}<p>${rich(x.d)}</p>${acts([x.m3 && ['#lab-3d-' + x.m3, '3d', 'فكّكه 3D'], kind === 'devices' && ['#fix-' + i, 'fix', 'فيه مشكلة؟'], kind === 'devices' && PLATE_OF[i] && ['#plate-' + PLATE_OF[i], 'plate', 'لوحة بياناته']].filter(Boolean))}</div></div>${more(x, i)}`;
 const CARD = {
   devices: thing('devices'), parts: thing('parts'),
   laws: (x, i) => `${head(x)}${eq(x.eq)}<p>${rich(x.g)}</p><div class="row"><a class="btn quiet" href="#calc-${i}">احسب به</a>${x.lab ? `<a class="btn quiet" href="#lab-values-${x.lab}">تأثير القيم</a>` : ''}</div>${more(x, i, { deep: x.d, ex: `<div class="exm-host" data-ex="${i}"></div>` })}`,
