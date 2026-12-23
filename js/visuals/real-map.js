@@ -130,4 +130,7 @@ export const REAL_AT = {
   '#topic-comm-cables': ['m-comm', 'غرفة اتصالات وثلاثة كابلات'],
   '#topic-lighting-systems': ['m-lights', 'ممر مبنى لحظة انقطاع الكهرباء'],
   '#topic-battery-systems': ['m-bess', 'حاوية بطاريات بجانب محطة شمسية'],
+  '#topic-standards': ['m-std', 'اختبار مصباح خارجي بالماء'],
+  '#topic-arc-flash': ['m-arc', 'لوحة مفتوحة وحد القوس على الأرض'],
+  '#topic-encoders': ['m-enc', 'ذراع على محورها قرص ترميز وميزان'],
 };

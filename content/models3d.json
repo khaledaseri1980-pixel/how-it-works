@@ -2260,7 +2260,8 @@
 "topics": [
 "plc",
 "special-motors",
-"industrial-robot"
+"industrial-robot",
+"encoders"
 ],
 "desc": "محرك وتروس وحساس موضع في علبة واحدة تذهب إلى الزاوية المطلوبة.",
 "parts": {
@@ -4171,7 +4172,8 @@
 "protective-relays",
 "fault-current",
 "protection-coordination",
-"switchgear"
+"switchgear",
+"arc-flash"
 ],
 "desc": "قاطع سكة DIN مفتوح يظهر نظامي الفصل.",
 "parts": {
