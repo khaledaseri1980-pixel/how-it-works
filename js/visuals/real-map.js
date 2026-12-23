@@ -72,4 +72,11 @@ export const REAL_AT = {
   '#topic-opamp': ['m-opamp', 'ميكروفون ومكبر وسماعة'],
   '#topic-logic-gates': ['m-gates', 'مكبس لا يعمل إلا باليدين'],
   '#topic-microcontroller': ['m-mcu', 'نبتة تسقي نفسها'],
+  '#topic-lighting': ['m-lux', 'غرفة تختار إضاءتها'],
+  '#topic-travel-voltage': ['m-travel', 'مجفف شعر في بلد آخر'],
+  '#topic-harmonics': ['m-harm', 'سلك تعادل يسخن'],
+  '#topic-commissioning': ['m-verify', 'فحص قبل أول تشغيل'],
+  '#topic-fire-alarm': ['m-fire', 'دخان في الممر'],
+  '#topic-panel-drawings': ['m-panel', 'المخطط واللوحة جنبًا إلى جنب'],
+  '#topic-modbus-scada': ['m-bus', 'ثلاثة أجهزة على سلك واحد'],
 };

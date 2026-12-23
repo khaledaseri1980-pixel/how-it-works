@@ -957,7 +957,8 @@
 "title": "مجفف الشعر",
 "group": "التنظيف والعناية",
 "topics": [
-"power-energy"
+"power-energy",
+"travel-voltage"
 ],
 "desc": "مروحة تدفع الهواء على أسلاك ساخنة مع حمايتين حراريتين.",
 "parts": {
@@ -1400,7 +1401,8 @@
 "topics": [
 "diode",
 "smps",
-"thyristor"
+"thyristor",
+"lighting"
 ],
 "desc": "مشغل صغير يحول تيار الشبكة إلى تيار ثابت لحبات الضوء.",
 "parts": {
@@ -1463,7 +1465,8 @@
 "title": "لمبة الفلورسنت",
 "group": "الإضاءة والطاقة",
 "topics": [
-"inductors"
+"inductors",
+"lighting"
 ],
 "desc": "بخار زئبق يصدر أشعة يحولها الطلاء إلى ضوء مرئي.",
 "parts": {
@@ -2549,7 +2552,8 @@
 "title": "عداد الكهرباء",
 "group": "أجهزة أخرى",
 "topics": [
-"power-energy"
+"power-energy",
+"modbus-scada"
 ],
 "desc": "يضرب الجهد في التيار آلاف المرات في الثانية ويجمع الناتج. فتحه مخالفة وخطر.",
 "parts": {
@@ -2632,7 +2636,8 @@
 "title": "كاشف الدخان",
 "group": "أجهزة أخرى",
 "topics": [
-"switches-sensors"
+"switches-sensors",
+"fire-alarm"
 ],
 "desc": "ضوء لا يصل إلى الحساس إلا إذا عكسه الدخان.",
 "parts": {
@@ -2704,7 +2709,8 @@
 "group": "أجهزة أخرى",
 "topics": [
 "relay",
-"electromagnetism"
+"electromagnetism",
+"fire-alarm"
 ],
 "desc": "ملف يجذب مكبسًا فيضرب لوحًا، ثم يعيده النابض ليضرب الآخر.",
 "parts": {
@@ -3173,7 +3179,8 @@
 "group": "الدائرة البسيطة",
 "topics": [
 "earthing",
-"breakers-fuses"
+"breakers-fuses",
+"travel-voltage"
 ],
 "desc": "ثلاثة أسنان وفيوز صغير ومشبك يمسك الكابل.",
 "parts": {
@@ -3362,7 +3369,8 @@
 "topics": [
 "distribution-boards",
 "reading-results",
-"insulation-tester"
+"insulation-tester",
+"harmonics"
 ],
 "desc": "ثلاثة موصلات بطبقاتها، من النحاس إلى الغلاف الخارجي.",
 "parts": {
@@ -4218,7 +4226,8 @@
 "topics": [
 "breakers-fuses",
 "distribution-boards",
-"protection"
+"protection",
+"commissioning"
 ],
 "desc": "قاطع تسرب بقطبين.",
 "parts": {
@@ -4450,7 +4459,8 @@
 "contactor",
 "start-stop",
 "motor-starters",
-"control-circuits"
+"control-circuits",
+"panel-drawings"
 ],
 "desc": "كونتاكتور ثلاثي الأقطاب مع تماس مساعد.",
 "parts": {
@@ -4541,7 +4551,8 @@
 "timers",
 "sensing",
 "logic-gates",
-"microcontroller"
+"microcontroller",
+"modbus-scada"
 ],
 "desc": "وحدة مدمجة على سكة DIN.",
 "parts": {
@@ -4618,7 +4629,8 @@
 "topics": [
 "transformers",
 "em-induction",
-"power-grid"
+"power-grid",
+"travel-voltage"
 ],
 "desc": "محوّل صغير أحادي الطور بقلب E وI.",
 "parts": {
@@ -5284,7 +5296,8 @@
 "title": "فاحص العزل",
 "group": "أجهزة القياس",
 "topics": [
-"insulation-tester"
+"insulation-tester",
+"commissioning"
 ],
 "desc": "جهاز يولّد جهدًا عاليًا مستمرًا ويقيس التسرب.",
 "parts": {
@@ -5548,7 +5561,8 @@
 "title": "مغيّر التردد",
 "group": "الأنظمة",
 "topics": [
-"vfd"
+"vfd",
+"modbus-scada"
 ],
 "desc": "جهاز ثلاثي الطور من الأمام إلى المبدد.",
 "parts": {
@@ -5632,7 +5646,8 @@
 "group": "الأنظمة",
 "topics": [
 "distribution-boards",
-"protection"
+"protection",
+"commissioning"
 ],
 "desc": "لوحة منزلية بصفين.",
 "parts": {
