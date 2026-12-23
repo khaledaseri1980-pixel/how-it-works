@@ -12,7 +12,7 @@ export function clean(list) {
 }
 export function grow(list, { v = 12, r = 30, off } = {}) {
   const o = new Set(clean(list)), ac = o.has('ac'), parts = [], wires = [];
-  parts.push(ac ? { id: 'V1', t: 'ac', p: [0, 0, 0, 4], v, f: 50, rint: 0.3 } : { id: 'V1', t: 'battery', p: [0, 0, 0, 4], v, rint: 0.3 });
+  parts.push(ac ? { id: 'V1', t: 'ac', p: [0, 0, 0, 4], v, f: 60, rint: 0.3 } : { id: 'V1', t: 'battery', p: [0, 0, 0, 4], v, rint: 0.3 });
   const line = [];
   if (o.has('relay')) line.push({ id: 'K1.1', t: 'contact', coil: 'K1' }); else if (o.has('sw')) line.push({ id: 'S1', t: 'switch', on: !off });
   if (o.has('fuse')) line.push({ id: 'F1', t: 'fuse', in: o.has('cap') ? 10 : 3 });

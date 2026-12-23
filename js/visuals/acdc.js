@@ -5,7 +5,7 @@ import { TAU, ar, curve, put, sin, text } from './kit.js';
 const G = { x: 70, y: 300, w: 520, h: 90 }, WIN = 0.06, SLOW = 100, VM = 340;
 
 export default function () {
-  const s = { mode: 'ac', v: 230, f: 50 };
+  const s = { mode: 'ac', v: 230, f: 60 };
   let t = 0;
   const dots = Array.from({ length: 30 }, (_, i) => ({ x: (i * 97) % 520, y: 62 + (i * 37) % 76 }));
   const el = make(`<svg class="visual" viewBox="0 0 640 440" role="img" aria-label="موصل تتحرك فيه الإلكترونات وتحته منحنى الجهد مع الزمن">
@@ -18,7 +18,7 @@ export default function () {
     <g data-part="wave"><text class="sm per" x="590" y="430" text-anchor="end"></text></g></svg>`);
   const cm = choice('نوع التيار', [['ac', 'متردد AC'], ['dc', 'مستمر DC']], s.mode, v => { s.mode = v; });
   const sv = slider({ label: 'الجهد (الفعّال للمتردد)', min: 12, max: 240, step: 1, value: s.v, unit: 'V' }, v => { s.v = v; });
-  const sf = slider({ label: 'التردد', min: 10, max: 100, step: 5, value: s.f, unit: 'Hz' }, v => { s.f = v; });
+  const sf = slider({ label: 'التردد', min: 10, max: 120, step: 5, value: s.f, unit: 'Hz' }, v => { s.f = v; });
   const es = $$('.el circle', el);
   return {
     el, controls: [cm, sv, sf],
@@ -29,7 +29,7 @@ export default function () {
       // إزاحة الإلكترونات في المتردد حول موضعها، وفي المستمر انجراف دائم
       dots.forEach((d, k) => {
         if (!ac) d.x = (d.x - dt * s.v * 0.35 + 520) % 520;
-        const x = 60 + (d.x + (ac ? 24 * s.v / 230 * (50 / s.f) * Math.cos(w * t) : 0) + 520) % 520;
+        const x = 60 + (d.x + (ac ? 24 * s.v / 230 * (60 / s.f) * Math.cos(w * t) : 0) + 520) % 520;
         es[k].setAttribute('cx', Math.max(68, Math.min(572, x)).toFixed(1)); es[k].setAttribute('cy', d.y);
       });
       const pos = v >= 0; $('.a', el).setAttribute('class', 'a ' + (pos ? 'or' : 'nv')); $('.b', el).setAttribute('class', 'b ' + (pos ? 'nv' : 'or'));

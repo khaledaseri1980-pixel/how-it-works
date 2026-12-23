@@ -1,11 +1,11 @@
-// مغيّر تردد: جسر تقويم، ناقل مستمر 565V، ثم تعديل عرض النبضة PWM. نسبة V/f ثابتة حتى 50Hz.
+// مغيّر تردد: جسر تقويم، ناقل مستمر 565V، ثم تعديل عرض النبضة PWM. نسبة V/f ثابتة حتى 60Hz.
 import { make, slider } from '../ui.js';
 import { TAU, ar, curve, put, sin, text } from './kit.js';
 
 const G = { x: 20, w: 400, y1: 236, y2: 372 }, WIN = 0.05, N = 40;
 
 export default function () {
-  const s = { f: 25, load: 50 };
+  const s = { f: 30, load: 50 };
   let t = 0, rot = 0;
   const blk = (x, k, n) => `<g data-part="${k}"><rect class="gap" x="${x}" y="24" width="120" height="66" rx="8"/><text x="${x + 60}" y="64" text-anchor="middle">${n}</text></g>`;
   const el = make(`<svg class="visual" viewBox="0 0 640 440" role="img" aria-label="مراحل مغيّر التردد وجهد PWM والتيار الناتج">
@@ -15,13 +15,13 @@ export default function () {
     <g data-part="pwm" class="graph"><text class="sm" x="${G.x}" y="156">${ar('جهد PWM بين طورين')}</text><path class="ax" d="M${G.x} ${G.y1}H${G.x + G.w}"/><path class="pw" fill="none" stroke="var(--blue)" stroke-width="1.500"/></g>
     <g data-part="current" class="graph"><text class="sm" x="${G.x}" y="316">تيار المحرك</text><path class="ax" d="M${G.x} ${G.y2}H${G.x + G.w}"/><path class="crv"/></g>
     <g data-part="ratio"><text class="mid ff" x="456" y="262"></text><text class="mid vv" x="456" y="296"></text><text class="mid rr" x="456" y="330"></text><text class="mid tt" x="456" y="364"></text></g></svg>`);
-  const sf = slider({ label: 'التردد', min: 5, max: 80, step: 1, value: s.f, unit: 'Hz' }, v => { s.f = v; });
+  const sf = slider({ label: 'التردد', min: 5, max: 90, step: 1, value: s.f, unit: 'Hz' }, v => { s.f = v; });
   const sl = slider({ label: 'الحمل', min: 0, max: 100, step: 5, value: s.load, format: v => v + ' %' }, v => { s.load = v; });
   return {
     el, controls: [sf, sl],
     set(o) { Object.assign(s, o); sf.set(s.f); sl.set(s.load); },
     frame(dt) {
-      t += dt * 0.012; const V = Math.min(400, 400 * s.f / 50), m = V / 400, w = TAU * s.f, sync = 60 * s.f / 2, slip = 60 * 50 / 2 * 0.03 * s.load / 100, n = Math.max(0, sync - slip), T = s.f > 50 ? 100 * (50 / s.f) ** 2 : 100;
+      t += dt * 0.012; const V = Math.min(400, 400 * s.f / 60), m = V / 400, w = TAU * s.f, sync = 60 * s.f / 2, slip = 60 * 60 / 2 * 0.03 * s.load / 100, n = Math.max(0, sync - slip), T = s.f > 60 ? 100 * (60 / s.f) ** 2 : 100;
       rot = (rot + n * dt * 0.5) % 360; put(el, '.rt', { transform: `rotate(${rot.toFixed(1)} 556 86)` });
       let d = `M${G.x} ${G.y1}`; const cell = G.w / N;
       for (let i = 0; i < N; i++) { const v = m * sin(w * (t + (i + 0.5) / N * WIN)), h = 52 * Math.sign(v), b = cell * Math.abs(v), x = G.x + i * cell + (cell - b) / 2; if (b > 0.4) d += `H${x.toFixed(1)}V${G.y1 - h}H${(x + b).toFixed(1)}V${G.y1}`; }

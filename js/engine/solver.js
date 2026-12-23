@@ -8,7 +8,7 @@ const GMIN = 1e-9;
 export const DEFAULTS = {
   wire: {},
   battery: { v: 12, rint: 0.01 },
-  ac: { v: 12, f: 50, rint: 0.2 },             // v قيمة فعّالة RMS
+  ac: { v: 12, f: 60, rint: 0.2 },             // v قيمة فعّالة RMS
   resistor: { r: 100 },
   lamp: { v: 12, pw: 5 },                        // القيم الاسمية
   capacitor: { c: 1e-3 },

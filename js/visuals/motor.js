@@ -6,7 +6,7 @@ const at = (r, deg) => [CX + r * Math.cos(deg * RAD), CY - r * Math.sin(deg * RA
 const PH = [['U', 0], ['V', 120], ['W', 240]];
 
 export default function () {
-  const s = { f: 50, load: 60, dir: 1 };
+  const s = { f: 60, load: 60, dir: 1 };
   let wt = 40 * RAD, rot = 0;
   const slots = PH.flatMap(([, ax], k) => [1, -1].flatMap(side => [-15, 15].map(o => ({ k, side, a: ax + side * 90 + o }))));
   const fins = Array.from({ length: 36 }, (_, i) => { const [x, y] = at(182, i * 10), [u, v] = at(197, i * 10); return i > 24 && i < 30 ? '' : `M${x} ${y}L${u} ${v}`; }).join('') /* القاعدة تغطي الأسفل */;

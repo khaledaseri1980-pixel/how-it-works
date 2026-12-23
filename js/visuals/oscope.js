@@ -1,9 +1,9 @@
-// شاشة راسم إشارة 10×8 مربعات. الإشارة جيبية 230V/50Hz مخفضة عبر مجس ×100 أو إشارة منطقية.
+// شاشة راسم إشارة 10×8 مربعات. الإشارة جيبية 230V/60Hz مخفضة عبر مجس ×100 أو إشارة منطقية.
 import { $, choice, fmt, make, slider } from '../ui.js';
 import { TAU, put, sin, text } from './kit.js';
 
 const X = 24, Y = 24, D = 44, VD = [0.5, 1, 2, 5], TD = [0.001, 0.002, 0.005, 0.01];
-const SIG = { sin: { f: 50, vpp: 8, y: p => sin(TAU * p) }, sq: { f: 100, vpp: 5, y: p => ((p % 1) + 1) % 1 < 0.5 ? 1 : -1 }, rip: { f: 100, vpp: 1.2, y: p => { const q = ((p % 1) + 1) % 1; return q < 0.2 ? -1 + q * 10 : 1 - (q - 0.2) * 2.5; } } };
+const SIG = { sin: { f: 60, vpp: 8, y: p => sin(TAU * p) }, sq: { f: 100, vpp: 5, y: p => ((p % 1) + 1) % 1 < 0.5 ? 1 : -1 }, rip: { f: 120, vpp: 1.2, y: p => { const q = ((p % 1) + 1) % 1; return q < 0.2 ? -1 + q * 10 : 1 - (q - 0.2) * 2.5; } } };
 
 export default function () {
   const s = { sig: 'sin', vd: 1, td: 2, trig: true };
