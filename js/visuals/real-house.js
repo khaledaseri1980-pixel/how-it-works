@@ -37,6 +37,8 @@ function house({ devs, front = [], wires, path, ctl, init, set, say, names, wn =
   const skin = box(wall[0], wall[1], 0.08, mat(0xe9dfcc), [0, wall[1] / 2, -0.06]), back = box(wall[0], wall[1], 0.05, mat(0xd8ccb4), [0, wall[1] / 2, -0.72]);
   const P3 = {}; for (const [k, [c, pts, dz = 0]] of Object.entries(wires)) { P3[k] = pts.map(([x, y]) => [x, y, Z + dz]); W[k] = c === 'E' ? earth(P3[k], 0.05) : run(P3[k], 0.055, COL[c]); }
   const g = new T.Group(), flows = {}, holes = one(skin); g.add(back, holes, ...all, ...front, ...Object.values(W), ground(wall[0], 4, 0xc9b79a)); let on = [], mode = '', k = 0, turning = false;
+  B.userData.tag = 'لوحة القواطع'; const far = (d, [x, y]) => Math.hypot(d.position.x - x, d.position.y - y);
+  for (const d of devs) d.userData.tag = [...names].sort((a, b) => far(d, a[1]) - far(d, b[1]))[0][0]; // لمس الجسم كلمس اسمه
   const chain = l => l.flatMap(n => n[0] === '-' ? [...P3[n.slice(1)]].reverse() : P3[n]);
   const o = {
     g, view: [0.18, 0.1], c: [0, wall[1] / 2 - 0.1, 0], R: 5.5, ctl: [...ctl, VIEW], init: { ...init, in: '' },

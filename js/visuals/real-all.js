@@ -5,6 +5,7 @@ import { PARTS } from './real-parts.js';
 import { CONTROL } from './real-control.js';
 import { HOUSE } from './real-house.js';
 export { apart } from './real-apart.js';
+export { about, act, actOf } from './real-info.js';
 export { T } from '../lab/models3d/kit.js';
 const tag = (o, p) => Object.fromEntries(Object.entries(o).map(([k, f]) => [p + k, f]));
 export const SCENES = { ...ZERO, ...tag(HOME, 'h-'), ...tag(PARTS, 'p-'), ...tag(CONTROL, 'c-'), ...tag(HOUSE, 'w-') };

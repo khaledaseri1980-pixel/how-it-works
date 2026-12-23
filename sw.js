@@ -68,7 +68,7 @@ const FILES = {
  "content/topics/transistor.json": "9d41d2a2ed",
  "content/topics/vfd.json": "a9d11a0507",
  "content/zero.json": "b67549872b",
- "css/app.css": "7d78880f7b",
+ "css/app.css": "ff0d30f4e2",
  "css/figures.css": "3715b0d835",
  "css/fonts.css": "a8f01111c5",
  "fonts/alexandria-arabic-500.woff2": "376f66859e",
@@ -368,16 +368,17 @@ const FILES = {
  "js/visuals/pf.js": "c13cb2b17f",
  "js/visuals/plc.js": "94a6638a61",
  "js/visuals/power.js": "9336ed40b7",
- "js/visuals/real-all.js": "e1e2dbfb12",
- "js/visuals/real-apart.js": "b7e8c18d6d",
+ "js/visuals/real-all.js": "b221865de5",
+ "js/visuals/real-apart.js": "fef886a735",
  "js/visuals/real-control.js": "789ff1b5f8",
  "js/visuals/real-home.js": "5ade2472a0",
- "js/visuals/real-house.js": "91fdecae27",
+ "js/visuals/real-house.js": "39fbbdd9dc",
+ "js/visuals/real-info.js": "167bde74cd",
  "js/visuals/real-kit.js": "f62c1d1f62",
  "js/visuals/real-map.js": "b89362e209",
  "js/visuals/real-parts.js": "bd70370a99",
  "js/visuals/real-scenes.js": "a56555779c",
- "js/visuals/real.js": "eb37b06a25",
+ "js/visuals/real.js": "27b2a7258f",
  "js/visuals/relay.js": "0398110c26",
  "js/visuals/resistor.js": "78b64089e1",
  "js/visuals/sensor.js": "bc4aa366a7",
@@ -392,7 +393,7 @@ const FILES = {
  "manifest.json": "d6c9b939cb",
  "vendor/three.module.min.js": "3e690ac7d1"
 };
-const VERSION = '2eadee2b7f';
+const VERSION = 'd2961244ee';
 const PREFIX = 'hiw-', CACHE = PREFIX + VERSION, META = '__files';
 const at = path => new URL(path, self.registration.scope).href;
 
