@@ -79,4 +79,11 @@ export const REAL_AT = {
   '#topic-fire-alarm': ['m-fire', 'دخان في الممر'],
   '#topic-panel-drawings': ['m-panel', 'المخطط واللوحة جنبًا إلى جنب'],
   '#topic-modbus-scada': ['m-bus', 'ثلاثة أجهزة على سلك واحد'],
+  '#topic-circuit-theorems': ['m-black', 'الصندوق الأسود'],
+  '#topic-resonance-filters': ['m-reson', 'أرجوحة لها إيقاع'],
+  '#topic-special-motors': ['m-precise', 'ذراع وطابعة وطائرة'],
+  '#topic-soldering-pcb': ['m-solder', 'نقطة لحام على لوحة'],
+  '#topic-sound': ['m-sound', 'سماعة تهز الهواء'],
+  '#topic-wireless': ['m-wifi', 'الراوتر والجدار'],
+  '#topic-displays': ['m-pixel', 'بكسل بحجم يدك'],
 };

@@ -26,7 +26,7 @@ test('الاختبار في المسار وحده: عشرة أسئلة لكل د
 });
 test('السير في كل مسار يمر بكل محطة وكل اختبار مرة واحدة ثم ينتهي', () => {
   for (const g of goals) { const done = new Set(), is = h => done.has(h), seen = []; let at = stations(g)[0];
-    while (at && seen.length < 99) { seen.push(at); done.add(at); const m = at.match(/^#path-\w+-(\d+)$/); at = m ? nextOf(stations(g), is, g.stages[m[1]].s.at(-1)[0]) : afterStep(g, is, at); }
+    while (at && seen.length < 400) { seen.push(at); done.add(at); const m = at.match(/^#path-\w+-(\d+)$/); at = m ? nextOf(stations(g), is, g.stages[m[1]].s.at(-1)[0]) : afterStep(g, is, at); }
     assert.equal(seen.length, stations(g).length + g.stages.length, g.id); assert.equal(new Set(seen).size, seen.length); }
 });
 test('شرح مبسط لكل محطة، ولكل درس من الصفر رسمه وكل أقسامه', async () => {

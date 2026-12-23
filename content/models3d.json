@@ -2127,7 +2127,8 @@
 "title": "المحرك بلا فرش",
 "group": "المحركات الخاصة",
 "topics": [
-"vfd"
+"vfd",
+"special-motors"
 ],
 "desc": "المغانط تدور والملفات ثابتة، والإلكترونيات تحل محل الفرش.",
 "parts": {
@@ -2186,7 +2187,8 @@
 "title": "المحرك الخطوي",
 "group": "المحركات الخاصة",
 "topics": [
-"plc"
+"plc",
+"special-motors"
 ],
 "desc": "يتحرك بخطوات ثابتة، 200 خطوة في اللفة غالبًا. الأسنان هنا أقل من الحقيقي للوضوح.",
 "parts": {
@@ -2249,7 +2251,8 @@
 "title": "محرك السيرفو",
 "group": "المحركات الخاصة",
 "topics": [
-"plc"
+"plc",
+"special-motors"
 ],
 "desc": "محرك وتروس وحساس موضع في علبة واحدة تذهب إلى الزاوية المطلوبة.",
 "parts": {
@@ -2866,7 +2869,8 @@
 "topics": [
 "inductors",
 "electromagnetism",
-"opamp"
+"opamp",
+"sound"
 ],
 "desc": "ملف في مجال مغناطيس يحرك مخروطًا فيهتز الهواء.",
 "parts": {
@@ -3427,7 +3431,8 @@
 "topics": [
 "diode",
 "resistors",
-"microcontroller"
+"microcontroller",
+"displays"
 ],
 "desc": "LED قطره 5 مم، مكبّر كثيرًا.",
 "parts": {
@@ -3478,7 +3483,8 @@
 "title": "المقاومة",
 "group": "القطع",
 "topics": [
-"resistors"
+"resistors",
+"circuit-theorems"
 ],
 "desc": "مقاومة غشاء كربوني أو معدني بأطراف محورية.",
 "parts": {
@@ -3591,7 +3597,8 @@
 "capacitors",
 "smps",
 "rectifiers",
-"single-phase-motor"
+"single-phase-motor",
+"resonance-filters"
 ],
 "desc": "مكثف ألمنيوم أسطواني كما في مزودات الطاقة.",
 "parts": {
@@ -3650,7 +3657,8 @@
 "title": "الملف بقلب حديدي",
 "group": "القطع",
 "topics": [
-"inductors"
+"inductors",
+"resonance-filters"
 ],
 "desc": "خانق على قلب من الرقائق، وفيه فجوة هوائية مقصودة.",
 "parts": {
@@ -5825,7 +5833,8 @@
 "title": "التلفاز",
 "group": "أجهزة أخرى",
 "topics": [
-"smps"
+"smps",
+"displays"
 ],
 "desc": "شاشة LED من لوحها الأمامي إلى لوحاتها الخلفية.",
 "parts": {
@@ -5900,7 +5909,8 @@
 "title": "الراوتر",
 "group": "أجهزة أخرى",
 "topics": [
-"smps"
+"smps",
+"wireless"
 ],
 "desc": "صندوق صغير فيه معالج ودائرتا راديو ومنافذ.",
 "parts": {

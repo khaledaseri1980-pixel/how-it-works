@@ -117,7 +117,7 @@ export class Circuit {
     const p = el.part, dt = this.dt;
     if (!this.closed(p)) return null;
     switch (p.t) {
-      case 'battery': return [1 / p.rint, -p.v / p.rint];
+      case 'battery': return [1 / p.rint, p.duty && this.t * p.f % 1 >= p.duty ? 0 : -p.v / p.rint]; // duty: مصدر نبضات
       case 'ac': return [1 / p.rint, -p.v * Math.SQRT2 * Math.sin(2 * Math.PI * p.f * this.t - (p.ph || 0) * Math.PI / 180) / p.rint];
       case 'resistor': return [1 / Math.max(p.r, 1e-3), 0];
       case 'lamp': return [p.pw / p.v ** 2, 0];
