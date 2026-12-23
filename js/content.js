@@ -30,6 +30,7 @@ export const loadExperiments = () => json('experiments.json');
 export const loadStart = () => json('start.json');
 export const loadCompare = () => json('compare.json');
 export const loadRelations = () => json('relations.json');
+export const loadAds = () => json('ads.json');
 export const loadFaults = () => json('faults.json');
 export const loadModels3d = () => json('models3d.json');
 export const loadLibrary = kind => json(`library/${kind}.json`);

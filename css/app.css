@@ -311,3 +311,6 @@ footer{background:var(--navy);color:#cfdaeb;font-size:.9375rem;padding-block:36p
 @media(max-width:599px){.fsize span:last-child:not(:empty){font-size:.9375rem}}
 .scard summary b{justify-self:start;color:var(--ortext)}.opts [aria-pressed=true] small{color:inherit}@media(max-width:599px){.opts:not(.md)>:last-child:nth-child(odd):not(:first-child){grid-column:1/-1}}
 .dq{margin-top:12px;border:1px solid var(--rule);border-radius:var(--r);padding:0 12px;background:var(--bg)}.dq summary{min-height:48px;padding-block:10px;cursor:pointer;color:var(--ortext)}
+
+/* إعلان متجر: يشبه بطاقات الموقع لكن بإطار متقطع وكلمة «إعلان» حتى لا يُظن جزءًا من الشرح */
+.ad{margin-block:16px;max-width:720px}.ad>a{display:flex;align-items:center;gap:14px;padding:12px 14px;border:1px dashed var(--soft);border-radius:var(--r);text-decoration:none;line-height:1.55}.ad>a>span{flex:1;display:grid}.ad img{width:72px;height:72px;object-fit:contain;border-radius:var(--r);background:#fff}.ad i{font-style:normal;font-weight:600;padding:1px 8px;margin-inline-end:4px;border:1px solid var(--rule);border-radius:var(--r);background:var(--tint);color:var(--ink)}.ad>a>span>span{font-size:.9375rem;color:var(--soft)}.lib article>.ad{grid-column:1/-1}

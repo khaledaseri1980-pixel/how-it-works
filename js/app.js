@@ -5,6 +5,7 @@ import { buildSite, fillLibraryMenu } from './site.js';
 import { startPwa } from './pwa.js';
 import { startPull } from './pull.js';
 import { searchBox } from './pages/parts.js';
+import { placeAd } from './ads.js';
 
 const main = $('#main'), finder = $('#finder');
 const ROUTES = [
@@ -60,6 +61,7 @@ async function route() {
   try {
     if (!page) throw new Error('هذه الصفحة غير موجودة.');
     const view = await (await page()).default(...args);
+    await placeAd(view.el, hash);
     if (me !== turn) return;
     main.replaceChildren(view.el);
     const tab = $('.tabs3 [aria-current]', main); if (tab) { const a = tab.getBoundingClientRect(), b = tab.parentElement.getBoundingClientRect(); tab.parentElement.scrollLeft += a.left + a.width / 2 - b.left - b.width / 2; }

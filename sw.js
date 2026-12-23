@@ -1,6 +1,7 @@
 // عامل الخدمة: يحفظ الموقع كاملًا على الجهاز ليفتح بسرعة ودون اتصال.
 // الملف sw.js مُولَّد: عدّل tools/sw-template.js ثم شغّل npm run build:sw بعد أي تعديل في الموقع.
 const FILES = {
+ "content/ads.json": "bcedc7da27",
  "content/circuits.json": "e2632b6373",
  "content/compare.json": "351077452a",
  "content/experiments.json": "0b1f93540d",
@@ -60,7 +61,7 @@ const FILES = {
  "content/topics/transformers.json": "558cd5e3af",
  "content/topics/transistor.json": "9d41d2a2ed",
  "content/topics/vfd.json": "d3a5a9e257",
- "css/app.css": "b9fc1f3ba2",
+ "css/app.css": "580689be1f",
  "css/figures.css": "3715b0d835",
  "css/fonts.css": "a8f01111c5",
  "fonts/alexandria-arabic-500.woff2": "376f66859e",
@@ -154,8 +155,9 @@ const FILES = {
  "img/3d/welder.webp": "4a880bc0a5",
  "img/apart.webp": "59df4fe959",
  "index.html": "2505943c69",
- "js/app.js": "16841d2a26",
- "js/content.js": "956ab7cf12",
+ "js/ads.js": "c407972b57",
+ "js/app.js": "8c5fa362ef",
+ "js/content.js": "3a446ea949",
  "js/engine/grow.js": "441b284f13",
  "js/engine/scope.js": "e046a419be",
  "js/engine/solver.js": "a5313813b7",
@@ -264,7 +266,7 @@ const FILES = {
  "manifest.json": "d6c9b939cb",
  "vendor/three.module.min.js": "3e690ac7d1"
 };
-const VERSION = '04823cef48';
+const VERSION = 'a1737516b5';
 const PREFIX = 'hiw-', CACHE = PREFIX + VERSION, META = '__files';
 const at = path => new URL(path, self.registration.scope).href;
 
