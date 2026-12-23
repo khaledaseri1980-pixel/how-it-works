@@ -8,7 +8,7 @@ const FILES = {
  "content/library/devices.json": "dee5086bc0",
  "content/library/laws.json": "c399f80e25",
  "content/library/parts.json": "3a8f857e4f",
- "content/library/sources.json": "5bbcaa52b2",
+ "content/library/sources.json": "4232bfdc70",
  "content/library/symbols.json": "f02c2ed483",
  "content/library/terms.json": "7dd9234ade",
  "content/library/units.json": "d1e7820973",
@@ -146,15 +146,15 @@ const FILES = {
  "img/3d/vfd.webp": "40cb4abf8d",
  "img/3d/washer.webp": "09ca959762",
  "img/3d/welder.webp": "4a880bc0a5",
- "index.html": "8241fc2bad",
- "js/app.js": "9427ff21b7",
+ "index.html": "2505943c69",
+ "js/app.js": "dc49c03b31",
  "js/content.js": "a7880f6f03",
  "js/engine/grow.js": "441b284f13",
  "js/engine/scope.js": "e046a419be",
  "js/engine/solver.js": "a5313813b7",
  "js/engine/symbols.js": "388623dd71",
  "js/engine/view.js": "4805314132",
- "js/lab/builder.js": "1b8dc20568",
+ "js/lab/builder.js": "135323f492",
  "js/lab/examples.js": "834e998e8e",
  "js/lab/experiments.js": "74193257e6",
  "js/lab/models.js": "5f96a90744",
@@ -180,7 +180,7 @@ const FILES = {
  "js/pages/history.js": "7fdd92b77c",
  "js/pages/home.js": "e885d1b901",
  "js/pages/lab.js": "aa43ea6c8d",
- "js/pages/library.js": "c36d3c277b",
+ "js/pages/library.js": "cca6857281",
  "js/pages/more.js": "3ffc0821a2",
  "js/pages/parts.js": "f84d533e11",
  "js/pages/pic.js": "e114e05670",
@@ -192,7 +192,7 @@ const FILES = {
  "js/pull.js": "f08f8d701d",
  "js/pwa.js": "2f36e0d043",
  "js/site.js": "5495efae30",
- "js/store.js": "ef54f5b4cc",
+ "js/store.js": "bbbc1fd7d4",
  "js/ui.js": "3e3b137f4e",
  "js/visuals/acdc.js": "e43f177c50",
  "js/visuals/board.js": "2281dfe298",
@@ -233,7 +233,7 @@ const FILES = {
  "manifest.json": "d6c9b939cb",
  "vendor/three.module.min.js": "3e690ac7d1"
 };
-const VERSION = 'c26177104d';
+const VERSION = '5fec990f16';
 const PREFIX = 'hiw-', CACHE = PREFIX + VERSION, META = '__files';
 const at = path => new URL(path, self.registration.scope).href;
 
@@ -276,6 +276,6 @@ self.addEventListener('fetch', e => {
   const { request } = e, url = new URL(request.url);
   if (request.method !== 'GET' || url.origin !== location.origin) return;
   const path = url.pathname.slice(new URL(self.registration.scope).pathname.length) || 'index.html';
-  if (!(path in FILES)) return;
+  if (!Object.hasOwn(FILES, path)) return;
   e.respondWith((async () => (await (await caches.open(CACHE)).match(at(path))) || fetch(request))());
 });

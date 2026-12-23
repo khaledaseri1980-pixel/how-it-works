@@ -6,7 +6,14 @@ let state = load();
 
 function load() {
   // quiz وexp بقايا إصدار سابق كان فيه اختبارات
-  try { const { quiz, exp, ...old } = JSON.parse(localStorage.getItem(KEY)) || {}; return { ...blank(), ...old }; } catch { return blank(); }
+  try { const { quiz, exp, ...old } = JSON.parse(localStorage.getItem(KEY)) || {}; return clean(old); } catch { return blank(); }
+}
+/** لا يُقبل من المحفوظ إلا ما كان بالنوع الصحيح، فالبيانات التالفة أو المعدّلة لا تعطل الموقع. */
+function clean(old) {
+  const obj = o => o && typeof o === 'object' && !Array.isArray(o) ? Object.fromEntries(Object.entries(o).filter(([, v]) => Number.isFinite(v))) : {};
+  const pick = (v, ok) => ok.includes(v) ? v : null;
+  return { ...blank(), fav: Array.isArray(old.fav) ? old.fav.filter(x => typeof x === 'string') : [], views: obj(old.views), seen: obj(old.seen),
+    last: typeof old.last === 'string' ? old.last : null, theme: pick(old.theme, ['light', 'dark']), motion: pick(old.motion, ['on', 'off']), text: pick(old.text, ['lg', 'xl']), lab: Array.isArray(old.lab) && old.lab.every(p => p && typeof p === 'object') ? old.lab : null };
 }
 function save() { try { localStorage.setItem(KEY, JSON.stringify(state)); } catch { /* التخزين غير متاح */ } }
 

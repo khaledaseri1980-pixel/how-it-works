@@ -33,9 +33,10 @@ let timer = 0, moving = false;
 addEventListener('scroll', () => { if (moving) return; clearTimeout(timer); timer = setTimeout(() => { try { history.replaceState({ y: scrollY }, ''); } catch { /* إطار مقيّد */ } }, 120); }, { passive: true });
 
 let turn = 0, mark = () => {};
+const readHash = () => { const h = location.hash.slice(1); try { return decodeURIComponent(h); } catch { return h; } };   // رابط مشوّه مثل #% يصل إلى صفحة «غير موجودة»
 async function route() {
   clearTimeout(timer);
-  const hash = decodeURIComponent(location.hash.slice(1)), back = history.state?.y || 0;
+  const hash = readHash(), back = history.state?.y || 0;
   if (hash === 'main') return main.focus();
   const me = ++turn;
   if (finder.open) finder.close();

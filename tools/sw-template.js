@@ -44,6 +44,6 @@ self.addEventListener('fetch', e => {
   const { request } = e, url = new URL(request.url);
   if (request.method !== 'GET' || url.origin !== location.origin) return;
   const path = url.pathname.slice(new URL(self.registration.scope).pathname.length) || 'index.html';
-  if (!(path in FILES)) return;
+  if (!Object.hasOwn(FILES, path)) return;
   e.respondWith((async () => (await (await caches.open(CACHE)).match(at(path))) || fetch(request))());
 });

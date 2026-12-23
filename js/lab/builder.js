@@ -203,7 +203,7 @@ export default async function () {
   }
 
   const saved = store.lab();
-  parts = Array.isArray(saved) && saved.length && saved.every(p => DEFAULTS[p.t] && Array.isArray(p.p) && p.p.every(Number.isFinite)) ? saved : strip(lib.ohm);
+  parts = Array.isArray(saved) && saved.length && saved.every(p => Object.hasOwn(DEFAULTS, p.t) && Array.isArray(p.p) && p.p.every(Number.isFinite)) ? saved : strip(lib.ohm);
   rebuild(false); setTool('select'); buttons();
   return { el, title: 'محاكاة الدوائر' };
 }

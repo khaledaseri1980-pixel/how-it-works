@@ -60,7 +60,7 @@ export default async function (kind, target) {
   mountLive(el);
   const mark = target != null && arts[target];
   if (mark) { mark.dataset.target = ''; mark.tabIndex = -1; $('.more', mark)?.setAttribute('open', ''); }
-  return { el, title: meta.title, after: () => { if (mark) { mark.scrollIntoView({ block: 'center' }); mark.focus({ preventScroll: true }); } } };
+  return { el, title: meta.title, after: () => { if (mark) { mark.scrollIntoView({ block: mark.offsetHeight > innerHeight * 0.7 ? 'start' : 'center' }); mark.focus({ preventScroll: true }); } } };
 }
 
 /** محوّل الوحدات: كمية، ومن، وإلى، وسطر يبين الحساب. */
