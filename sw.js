@@ -9,16 +9,16 @@ const FILES = {
  "content/experiments.json": "18258dc888",
  "content/explain.json": "eeec46109b",
  "content/faq.json": "bcb26f5f0e",
- "content/faults.json": "b12393ecde",
+ "content/faults.json": "c4e701641b",
  "content/index.json": "4efa5b6ba8",
- "content/library/devices.json": "caddc5222f",
+ "content/library/devices.json": "81657bed8e",
  "content/library/laws.json": "6fc2035181",
  "content/library/parts.json": "60bb7ddc46",
- "content/library/sources.json": "557e7fc436",
+ "content/library/sources.json": "2aa8d0c377",
  "content/library/symbols.json": "633243cc70",
  "content/library/terms.json": "94555e42e5",
  "content/library/units.json": "ad9291ee50",
- "content/models3d.json": "9d1e66a7d3",
+ "content/models3d.json": "84d3a8eb75",
  "content/path.json": "d19d579823",
  "content/quiz.json": "6eb03f538d",
  "content/relations.json": "1b7ef79cbc",
@@ -406,7 +406,7 @@ const FILES = {
  "manifest.json": "d6c9b939cb",
  "vendor/three.module.min.js": "3e690ac7d1"
 };
-const VERSION = 'b40f671cf8';
+const VERSION = '88f1f416c4';
 const PREFIX = 'hiw-', CACHE = PREFIX + VERSION, META = '__files';
 const at = path => new URL(path, self.registration.scope).href;
 
