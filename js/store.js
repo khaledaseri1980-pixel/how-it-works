@@ -1,7 +1,7 @@
 // المفضلة والسجل والإعدادات. كل الواجهة تمر من هنا، فاستبدال التخزين المحلي
 // بـ Firestore لاحقًا يعني تعديل load/save فقط. المفاتيح القديمة تبقى مقروءة.
 const KEY = 'hiw.v1';
-const blank = () => ({ fav: [], views: {}, seen: {}, last: null, theme: null, motion: null, text: null, nocount: null, lab: null, toured: false });
+const blank = () => ({ fav: [], views: {}, seen: {}, last: null, theme: null, motion: null, text: null, nocount: null, lab: null, toured: false, goal: null, done: [] });
 let state = load();
 
 function load() {
@@ -12,7 +12,7 @@ function load() {
 function clean(old) {
   const obj = o => o && typeof o === 'object' && !Array.isArray(o) ? Object.fromEntries(Object.entries(o).filter(([, v]) => Number.isFinite(v))) : {};
   const pick = (v, ok) => ok.includes(v) ? v : null;
-  return { ...blank(), fav: Array.isArray(old.fav) ? old.fav.filter(x => typeof x === 'string') : [], views: obj(old.views), seen: obj(old.seen),
+  return { ...blank(), fav: Array.isArray(old.fav) ? old.fav.filter(x => typeof x === 'string') : [], goal: pick(old.goal, ['home', 'elec', 'tech', 'all']), done: Array.isArray(old.done) ? old.done.filter(x => typeof x === 'string') : [], views: obj(old.views), seen: obj(old.seen),
     last: typeof old.last === 'string' ? old.last : null, theme: pick(old.theme, ['light', 'dark']), motion: pick(old.motion, ['on', 'off']), text: pick(old.text, ['lg', 'xl']), nocount: pick(old.nocount, ['on']), lab: Array.isArray(old.lab) && old.lab.every(p => p && typeof p === 'object') ? old.lab : null, toured: old.toured === true };
 }
 function save() { try { localStorage.setItem(KEY, JSON.stringify(state)); } catch { /* التخزين غير متاح */ } }
@@ -36,6 +36,12 @@ export const store = {
   /** [id, وقت آخر زيارة] من الأحدث؛ زيارات الإصدار الأول بلا وقت. */
   history: () => Object.keys(state.views).map(id => [id, state.seen[id] || 0]).sort((a, b) => b[1] - a[1]),
   clearHistory() { state.views = {}; state.seen = {}; state.last = null; save(); },
+  /** المسار: ما اختاره الزائر، والمحطات التي أنهاها. المحطة المنتهية تُحسب في كل المسارات. */
+  goal: () => state.goal,
+  setGoal(id) { state.goal = id; save(); },
+  isDone: h => state.done.includes(h),
+  setDone(h, on) { state.done = on ? [...new Set([...state.done, h])] : state.done.filter(x => x !== h); save(); },
+  clearPath() { state.goal = null; state.done = []; save(); },
   setting: k => state[k],
   set(k, v) { state[k] = v || null; save(); apply(); },
   toured: () => state.toured,

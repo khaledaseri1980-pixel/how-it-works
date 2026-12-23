@@ -1,14 +1,15 @@
 // الرئيسية: سؤال واحد وأربعة أبواب تُفتح في مكانها. بقية العرض في «استكشف».
 import { $, $$, esc, icon, make, reduced } from '../ui.js';
-import { loadLibrary, loadModels3d, path, topicMeta, topics } from '../content.js';
+import { loadLibrary, loadModels3d, loadPath, topicMeta, topics } from '../content.js';
 import { store } from '../store.js';
 import { chips, glyph } from './glyph.js';
 import { searchBox } from './parts.js';
+import { goalCards } from './path.js';
 import { tour } from './tour.js';
 
 const DOORS = [
   ['device', 'أفهم جهازًا', 'أو أصلح مشكلة فيه', '<img src="img/3d/washer.webp" alt="">'],
-  ['learn', 'أتعلم من الصفر', 'تبدأ بلمبة ومفتاح', '<img src="img/3d/bulb.webp" alt="">'],
+  ['learn', 'أتعلم من الصفر', 'مسار من البداية إلى النهاية', '<img src="img/3d/bulb.webp" alt="">'],
   ['ref', 'أبحث عن معلومة', 'قانون، رمز، وحدة…', '<span class="law" dir="ltr">V = I × R</span>'],
   ['play', 'أجرّب وأفكك', 'مجسمات ودوائر حية', '<img src="img/apart.webp" alt="">'],
 ];
@@ -22,9 +23,7 @@ const PANEL = {
     el.append(chips('فئات الأجهزة', cats, 'ggrid', ([x, i]) => `<a href="#library-devices-${i}"><span class="gic">${glyph('devices', i)}</span><b>${esc(x.name)}</b></a>`, 'home'));
     return el;
   },
-  learn: () => make(`<div><div class="gtop"><h2>ثماني مراحل بالترتيب</h2></div><a class="btn hot" href="#start">ابدأ من دائرة اللمبة</a><ol class="steps8">${path.map((p, i) => {
-    const done = p.topics.filter(store.seen).length, next = p.topics.find(t => !store.seen(t)) || p.topics[0];
-    return `<li><a href="#topic-${next}"><b class="num">${i + 1}</b><span><b>${esc(p.t)}</b><small>${done ? `فتحت ${done} من ${p.topics.length}` : esc(p.d)}</small></span>${icon('go')}</a></li>`; }).join('')}</ol></div>`),
+  learn: async () => { const { goals } = await loadPath(); return make(`<div><div class="gtop"><h2>ما هدفك من التعلّم؟</h2></div>${goalCards(goals)}</div>`); },
   ref: async () => make(`<div><div class="gtop"><h2>ما الذي تبحث عنه؟</h2></div><ul class="ways">${[
     ['laws', '#library-laws', 'قانون أو معادلة', `${await count('laws')} قانونًا، لكل واحد مثال محلول`], ['terms', '#library-terms', 'معنى مصطلح', `${await count('terms')} مصطلحًا بالعربية والإنجليزية`],
     ['symbols', '#library-symbols', 'رمز في مخطط', 'شكل الرمز وحرفه ووظيفته'], ['units', '#library-units', 'وحدة أو تحويل', `${await count('units')} وحدة ومحوّل يعرض طريقة الحساب`],
@@ -47,7 +46,7 @@ export default async function () {
       : store.toured() ? '' : `<div class="cont first"><button type="button" class="go">${icon('start')}<span><b>أول مرة هنا؟</b><small>جولة من ثلاث بطاقات</small></span>${icon('go')}</button><button type="button" class="no" aria-label="إخفاء الجولة">${icon('x')}</button></div>`}
     <div class="doors">${DOORS.map(([k, t, d, pic]) => `<button type="button" id="door-${k}" data-k="${k}" aria-expanded="false" aria-controls="doorbody"><span class="art">${pic}</span><b>${t}</b><small>${d}</small></button>`).join('')}</div>
     <div id="doorbody" hidden></div>
-    <p class="allof">لا تدري من أين تبدأ؟ <a href="#explore">تصفح كل المواضيع (${topics.length})</a></p>
+    <p class="allof"><a href="#path">لا تدري من أين تبدأ؟</a> أو <a href="#explore">تصفح كل المواضيع (${topics.length})</a></p>
   </div></section></div>`);
   const box = searchBox(), body = $('#doorbody', el), doors = $$('.doors button', el);
   $('.s', el).append(box);

@@ -6,6 +6,8 @@ import { startPwa } from './pwa.js';
 import { startPull } from './pull.js';
 import { searchBox } from './pages/parts.js';
 import { placeAd } from './ads.js';
+import { store } from './store.js';
+import { placeStep } from './step.js';
 import { countPage } from './count.js';
 
 const main = $('#main'), finder = $('#finder');
@@ -20,6 +22,7 @@ const ROUTES = [
   [/^lab-models(?:-(.+))?$/, () => import('./lab/models.js')],
   [/^lab-3d(?:-(.+))?$/, () => import('./lab/three-d.js')],
   [/^start(?:-(\d+))?$/, () => import('./pages/start.js')],
+  [/^path(?:-(\w+))?$/, () => import('./pages/path.js')],
   [/^library(?:-([a-z]+))?(?:-(\d+))?$/, () => import('./pages/library.js')],
   [/^tools$/, () => import('./pages/tools.js')],
   [/^fix(?:-(h|\d+))?(?:-(\d+))?$/, () => import('./tools/fix.js')],
@@ -69,6 +72,7 @@ async function route() {
     if (!page) throw new Error('هذه الصفحة غير موجودة.');
     const view = await (await page()).default(...args);
     await placeAd(view.el, hash);
+    if (store.goal()) await placeStep(view.el, hash);
     if (me !== turn) return;
     main.replaceChildren(view.el);
     const tab = $('.tabs3 [aria-current]', main); if (tab) { const a = tab.getBoundingClientRect(), b = tab.parentElement.getBoundingClientRect(); tab.parentElement.scrollLeft += a.left + a.width / 2 - b.left - b.width / 2; }
