@@ -311,7 +311,8 @@
 "topics": [
 "transformers",
 "transistor",
-"em-induction"
+"em-induction",
+"elevators"
 ],
 "desc": "ملف يسخن قاع القدر نفسه بالمجال المغناطيسي.",
 "parts": {
@@ -3015,7 +3016,8 @@
 "group": "الدائرة البسيطة",
 "topics": [
 "ohms-law",
-"power-energy"
+"power-energy",
+"bioelectricity"
 ],
 "desc": "خلية 1.5V. كيمياء جافة تفصل الشحنات حتى تنفد موادها.",
 "parts": {
@@ -5002,7 +5004,8 @@
 "title": "ضاغط التبريد المغلق",
 "group": "الآلات",
 "topics": [
-"refrigeration"
+"refrigeration",
+"central-cooling"
 ],
 "desc": "ضاغط ترددي كما في الثلاجة: محرك ومضخة داخل غلاف ملحوم.",
 "parts": {

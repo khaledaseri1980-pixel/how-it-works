@@ -142,4 +142,7 @@ export const REAL_AT = {
   '#topic-magnetic-materials': ['m-core', 'قلب محول مصمت وآخر من شرائح'],
   '#topic-smart-grid': ['m-city', 'حي يوزع استهلاكه على اليوم'],
   '#topic-signals': ['m-prism', 'مكبر صوت وأعمدة ترددات'],
+  '#topic-elevators': ['m-lift', 'مصعد وثقله المقابل'],
+  '#topic-central-cooling': ['m-hvac', 'مبنى يبرد بالماء'],
+  '#topic-bioelectricity': ['m-heart', 'إنسان وأجهزة تقرأ كهرباء جسمه'],
 };
