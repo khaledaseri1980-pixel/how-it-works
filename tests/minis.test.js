@@ -5,6 +5,7 @@ import { existsSync, readFileSync } from 'node:fs';
 import { MINIS } from '../js/visuals/minis.js';
 import { KINDS, LAW_EX, UNIT_EX, convert } from '../js/lab/examples.js';
 import { ADDONS } from '../js/engine/grow.js';
+import { COUNT, glyph } from '../js/pages/glyph.js';
 import { read } from '../js/pages/colors.js';
 const url = p => new URL('../' + p, import.meta.url), json = p => JSON.parse(readFileSync(url(p), 'utf8')), lib = k => json(`content/library/${k}.json`).items;
 const BAD = /NaN|undefined|Infinity|∞/;
@@ -34,4 +35,8 @@ test('المحوّل', () => {
 });
 test('قارئ الألوان', () => {
   assert.equal(read([4, 7, 2, 10]).value, 4700); assert.equal(read([4, 7, 0, 1, 1]).value, 4700); assert.equal(read([1, 0, 0, 10]).tol, 5); assert.ok(Math.abs(read([2, 2, 11, 10]).value - 0.22) < 1e-9);
+});
+test('لكل جهاز ومكوّن رمز', () => {
+  for (const k of ['devices', 'parts']) { assert.equal(COUNT[k], lib(k).length); const all = lib(k).map((_, i) => glyph(k, i)); all.forEach(g => assert.doesNotMatch(g, BAD)); }
+  assert.equal(new Set(lib('devices').map((_, i) => glyph('devices', i))).size, 43);
 });

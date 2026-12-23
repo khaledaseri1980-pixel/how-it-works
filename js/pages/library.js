@@ -1,42 +1,10 @@
 import { $, $$, eq, esc, make, rich } from '../ui.js';
 import { loadLibrary, matcher, topicMeta } from '../content.js';
 import { LIBRARY } from '../nav.js';
-import { SYMBOLS } from '../engine/symbols.js';
+import { glyph, symbol } from './glyph.js';
 import { UNIT_EX, KINDS, convert } from '../lab/examples.js';
 import { mountLive } from './pic.js';
 import { directory, pageHead, split, subnav } from './parts.js';
-
-// رموز للعرض فقط لا يملكها المحاكي
-const EXTRA = {
-  earth: '<path d="M0 -24V0M-18 0H18M-11 7H11M-4 14H4"/>',
-  pot: '<path d="M-50 0H-22M22 0H50M-16 22L18 -20m-10 1l10 -1l-1 10"/><rect x="-22" y="-8" width="44" height="16"/>',
-  zener: '<path d="M-50 0H50M9 -11V11M9 -11h-6M9 11h6"/><path class="fill" d="M-9 -11L9 0L-9 11z"/>',
-  npn: '<circle r="24"/><path d="M-50 0H-9M-9 -13V13M-9 -6L10 -18V-36M-9 6L10 18V36M1 15l8 2l-3 -8"/>',
-  generator: '<path d="M-50 0H-18M18 0H50"/><circle r="18"/><text class="in" y="5">G</text>',
-  chassis: '<path d="M0 -26V0M-20 0H20M-16 0l-7 12M0 0l-7 12M16 0l-7 12"/>',
-  junction: '<path d="M-50 0H50M0 -34V34"/><circle class="fill" r="4.500"/>',
-  crossing: '<path d="M-50 0H50M0 -34V34"/>',
-  ntc: '<path d="M-50 0H-22M22 0H50M-26 20h9L18 -20"/><rect x="-22" y="-8" width="44" height="16"/><text class="in" x="32" y="-14">−t°</text>',
-  ldr: '<path d="M-50 0H-22M22 0H50M-22 -34l12 18m-7 -3l7 3l0 -7M-6 -34l12 18m-7 -3l7 3l0 -7"/><rect x="-22" y="-8" width="44" height="16"/>',
-  thyristor: '<path d="M-50 0H50M9 -11V11M9 4L24 18V34"/><path class="fill" d="M-9 -11L9 0L-9 11z"/>',
-  bridge: '<path d="M0 -30L30 0L0 30L-30 0zM-50 0H-30M30 0H50M0 -40V-30M0 30V40M-18 0H18M7 -8V8"/><path class="fill" d="M-7 -8L7 0L-7 8z"/>',
-  opto: '<rect x="-36" y="-30" width="72" height="60"/><path d="M-50 -20H-22V-7M-22 7V20H-50M-31 7H-13M-8 -4l12 0m-5 -3l5 3l-5 3M-8 5l12 0m-5 -3l5 3l-5 3M12 -13V13M12 -6L24 -14V-20H50M12 6L24 14V20H50M16 14l8 0l-3 -7"/><path class="fill" d="M-31 -7H-13L-22 7z"/>',
-  'contactor-main': '<path d="M-50 0H-16M16 0H50M-16 0L14 -14M16 0a6 6 0 0 0 -12 0"/>',
-  isolator: '<path d="M-50 0H-16M16 0H50M-16 0L14 -14M16 -7V7"/>',
-  prox: '<path d="M-50 0H-16M16 0H50M-16 0L14 -14M0 -16V-7M0 -36L10 -26L0 -16L-10 -26z"/>',
-  rcd: '<path d="M-50 0H-16M16 0H50M-16 0L14 -14M12 -4l8 8M12 4l8 -8M32 12V28H0"/><path stroke-dasharray="3 3" d="M0 28V-7"/><ellipse cx="32" rx="5" ry="12"/><text class="in" x="-16" y="32">IΔ</text>',
-  ct: '<path d="M-50 0H50M-7 12V34M7 12V34"/><circle r="12"/>',
-  transformer: '<path d="M-50 -24H-13a8 8 0 0 1 0 16a8 8 0 0 1 0 16a8 8 0 0 1 0 16H-50M50 -24H13a8 8 0 0 0 0 16a8 8 0 0 0 0 16a8 8 0 0 0 0 16H50M-2 -26V26M2 -26V26"/>',
-};
-const REAL = { 'button-no': ['button'], 'button-nc': ['button', { nc: true }, true], 'contact-no': ['contact'], 'contact-nc': ['contact', { nc: true }, true], timer: ['coil', { delay: 1 }] };
-function symbol(id) {
-  let body = EXTRA[id];
-  if (!body) {
-    const [t, p = {}, closed = false] = REAL[id] || [id], { h, draw } = SYMBOLS[t];
-    body = `<path d="M-50 0H${-h}M${h} 0H50"/>${draw(p, closed, 0)}`;
-  }
-  return `<svg class="circuit symsvg" viewBox="-60 -42 120 84" aria-hidden="true"><g class="sym">${body}</g></svg>`;
-}
 
 // الشرح مطوي تحت التعريف، فتبقى الصفحة قصيرة ويفتحه من يريده. الترتيب: أمثلة، ثم تخيّل، ثم التفاصيل.
 const block = (t, h, cls = '') => h ? `<h4>${t}</h4><div${cls && ` class="${cls}"`}>${h}</div>` : '';
@@ -49,9 +17,9 @@ const more = (x, i, { deep, ex } = {}) => {
   return `<details class="more"><summary>الشرح${x.pic ? ' بالصورة' : ''}${ex ? ' والمثال' : ''}</summary><div class="body${x.pic ? ' has-pic' : ''}">${x.pic ? `<div class="pic" data-pic="${esc(x.pic)}"></div>` : ''}<div class="txt">${txt}</div></div></details>`;
 };
 const head = x => `<h3>${esc(x.name)} <span dir="ltr">${esc(x.en)}</span></h3>`;
-const thing = (x, i) => `${head(x)}<p>${rich(x.d)}</p>${more(x, i)}`;
+const thing = kind => (x, i) => `<div class="ghead"><span class="gic">${glyph(kind, i)}</span><div>${head(x)}<p>${rich(x.d)}</p></div></div>${more(x, i)}`;
 const CARD = {
-  devices: thing, parts: thing,
+  devices: thing('devices'), parts: thing('parts'),
   laws: (x, i) => `${head(x)}${eq(x.eq)}<p>${rich(x.g)}</p>${x.lab ? `<a href="#lab-values-${x.lab}">جرّب تأثير القيم</a>` : ''}${more(x, i, { deep: x.d, ex: `<div class="exm-host" data-ex="${i}"></div>` })}`,
   terms: (x, i) => `${head(x)}<p>${rich(x.g)}</p>${more(x, i, { deep: x.d })}`,
   symbols: (x, i) => `<div class="sheet">${symbol(x.sym)}</div>${head(x)}<p>${esc(x.d)}</p>${more(x, i)}`,
