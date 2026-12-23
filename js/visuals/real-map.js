@@ -104,4 +104,9 @@ export const REAL_AT = {
   '#topic-industrial-robot': ['m-robot', 'خلية روبوت خلف سياج'],
   '#topic-building-automation': ['m-bms', 'مكتب تديره ضغطة واحدة'],
   '#topic-emc': ['m-emc', 'مجرى كابلات في مصنع'],
+  '#topic-adc-dac': ['m-adc', 'صوتك يصير أرقامًا'],
+  '#topic-serial-buses': ['m-serial', 'متحكم وثلاثة أجهزة على طاولة'],
+  '#topic-cpu-memory': ['m-cpu', 'داخل صندوق الحاسوب'],
+  '#topic-datasheet': ['m-dsheet', 'منظم جهد وورقته ومشتته'],
+  '#topic-pcb-design': ['m-pcb', 'طبقات اللوحة منفصلة'],
 };

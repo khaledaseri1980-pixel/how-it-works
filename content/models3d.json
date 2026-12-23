@@ -3437,7 +3437,9 @@
 "diode",
 "resistors",
 "microcontroller",
-"displays"
+"displays",
+"datasheet",
+"pcb-design"
 ],
 "desc": "LED قطره 5 مم، مكبّر كثيرًا.",
 "parts": {
@@ -3489,7 +3491,8 @@
 "group": "القطع",
 "topics": [
 "resistors",
-"circuit-theorems"
+"circuit-theorems",
+"pcb-design"
 ],
 "desc": "مقاومة غشاء كربوني أو معدني بأطراف محورية.",
 "parts": {
@@ -3887,7 +3890,8 @@
 "group": "القطع",
 "topics": [
 "transistor",
-"smps"
+"smps",
+"datasheet"
 ],
 "desc": "عبوة TO-220 مفتوحة ومعها طقم التثبيت.",
 "parts": {
@@ -5405,7 +5409,8 @@
 "title": "راسم الإشارة",
 "group": "أجهزة القياس",
 "topics": [
-"oscilloscope"
+"oscilloscope",
+"adc-dac"
 ],
 "desc": "راسم رقمي بقناتين مع مجس.",
 "parts": {
