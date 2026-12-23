@@ -19,7 +19,7 @@ const FILES = {
  "content/library/units.json": "ad9291ee50",
  "content/models3d.json": "23655dc011",
  "content/path.json": "d19d579823",
- "content/quiz.json": "a597014611",
+ "content/quiz.json": "f077780b09",
  "content/relations.json": "43b55a1dc8",
  "content/simple.json": "aac53fabeb",
  "content/start.json": "782c5ffad6",
@@ -393,7 +393,7 @@ const FILES = {
  "manifest.json": "d6c9b939cb",
  "vendor/three.module.min.js": "3e690ac7d1"
 };
-const VERSION = 'c88b8998fd';
+const VERSION = 'ac921b1ab8';
 const PREFIX = 'hiw-', CACHE = PREFIX + VERSION, META = '__files';
 const at = path => new URL(path, self.registration.scope).href;
 
