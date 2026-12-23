@@ -1,18 +1,18 @@
 // يربط الصفحات بالمسار الذي اختاره الزائر: في آخر كل محطة زر واحد ينقله إلى التالية.
 import { $, esc, make } from './ui.js';
-import { loadPath, topicMeta } from './content.js';
+import { loadPath, loadSimple, topicMeta } from './content.js';
 import { store } from './store.js';
 
 export const stations = g => g.stages.flatMap(s => s.s.map(x => x[0]));
 export const nameOf = x => x[1] || topicMeta(x[0].slice(7)).title;
-export const minsOf = x => x[0].startsWith('#topic-') ? topicMeta(x[0].slice(7)).mins : 5;
+export const minsOf = x => x[0].startsWith('#topic-') ? topicMeta(x[0].slice(7)).mins : x[0].startsWith('#zero-') ? 2 : 5;
 /** المحطة التي تنتمي إليها الصفحة: المطابقة تمامًا، ثم الأطول بداية (‏start-3 من start). */
 export const stationOf = (list, hash) => { const h = '#' + hash; return list.includes(h) ? h : list.filter(s => h.startsWith(s + '-')).sort((a, b) => b.length - a.length)[0]; };
 /** أول محطة لم تنتهِ بعد هذه، ثم أول ما فات قبلها، أو لا شيء إن اكتمل المسار. */
 export function nextOf(list, done, from) { const i = list.indexOf(from), o = [...list.slice(i + 1), ...list.slice(0, i + 1)]; return o.find(h => h !== from && !done(h)); }
 /** بعد آخر محطة في المرحلة يأتي اختبارها إن لم يُجتز، ثم المحطة التالية. */
 export function afterStep(g, done, at) {
-  const i = g.stages.findIndex(s => s.s.some(x => x[0] === at)), quiz = `#path-${g.id}-${i + 1}`;
+  const i = g.stages.findIndex(s => s.s.some(x => x[0] === at)), quiz = `#path-${g.id}-${i}`;
   return i >= 0 && !done(quiz) && g.stages[i].s.every(x => x[0] === at || done(x[0])) ? quiz : nextOf(stations(g), done, at);
 }
 export async function placeStep(el, hash) {
@@ -21,5 +21,7 @@ export async function placeStep(el, hash) {
   const nx = afterStep(g, store.isDone, at), quiz = nx?.startsWith('#path-'), all = g.stages.flatMap(s => s.s), n = list.indexOf(at) + 1;
   const box = make(`<section class="pstep"><div class="wrap"><p><span>${esc(g.t)}: المحطة ${n} من ${list.length}</span><a href="#path-${g.id}">المسار كله</a></p><span class="pbar"><i style="width:${n / list.length * 100}%"></i></span><a class="btn hot" href="${nx || '#path-' + g.id}">${quiz ? 'فهمتها، اختبر فهمك للمرحلة' : nx ? `فهمتها، التالي: ${esc(nameOf(all.find(x => x[0] === nx)))}` : 'فهمتها، أنهِ المسار'}</a></div></section>`);
   $('.btn', box).addEventListener('click', () => store.setDone(at, true));
+  const plain = (await loadSimple().catch(() => ({})))[at], head = $('.phead', el);
+  if (plain && head) head.after(make(`<aside class="simple"><div class="wrap"><p><b>ببساطة:</b> ${esc(plain)} <a href="#zero">راجع الأساسيات</a></p></div></aside>`));
   const old = $('.after', el); old ? old.replaceWith(box) : el.append(box);
 }

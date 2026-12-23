@@ -24,6 +24,12 @@ test('الاختبار في المسار وحده: لكل مرحلة أسئلة�
 });
 test('السير في كل مسار يمر بكل محطة وكل اختبار مرة واحدة ثم ينتهي', () => {
   for (const g of goals) { const done = new Set(), is = h => done.has(h), seen = []; let at = stations(g)[0];
-    while (at && seen.length < 99) { seen.push(at); done.add(at); const m = at.match(/^#path-\w+-(\d+)$/); at = m ? nextOf(stations(g), is, g.stages[m[1] - 1].s.at(-1)[0]) : afterStep(g, is, at); }
+    while (at && seen.length < 99) { seen.push(at); done.add(at); const m = at.match(/^#path-\w+-(\d+)$/); at = m ? nextOf(stations(g), is, g.stages[m[1]].s.at(-1)[0]) : afterStep(g, is, at); }
     assert.equal(seen.length, stations(g).length + g.stages.length, g.id); assert.equal(new Set(seen).size, seen.length); }
+});
+test('شرح مبسط لكل محطة، ولكل درس من الصفر رسمه وكل أقسامه', async () => {
+  const I = JSON.parse(text('content/simple.json')), Z = JSON.parse(text('content/zero.json')).items, fig = text('js/visuals/zero.js');
+  for (const h of new Set(goals.flatMap(stations))) assert.ok(h.startsWith('#zero-') ? Z.some(z => '#zero-' + z.id === h) : I[h], h);
+  for (const z of Z) { for (const k of ['t', 'sub', 'd', 'life', 'img', 'fix']) assert.ok(z[k], z.id + k); assert.ok(z.more.length && (z.id === 'socket' || fig.includes(`  ${z.id}: { s:`)), z.id); }
+  for (const g of goals) assert.equal(g.stages[0].t, 'من الصفر');
 });

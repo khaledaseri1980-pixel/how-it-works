@@ -9,10 +9,10 @@ const mix = a => { const b = [...a]; for (let i = b.length - 1; i > 0; i--) { co
 /** يُجتاز بثلثي الأسئلة. */
 export const passed = (n, all) => n * 3 >= all * 2;
 export default async function (id, k) {
-  const [{ goals }, Q] = await Promise.all([loadPath(), loadQuiz()]), g = goals.find(x => x.id === id), s = g?.stages[k - 1];
+  const [{ goals }, Q] = await Promise.all([loadPath(), loadQuiz()]), g = goals.find(x => x.id === id), s = g?.stages[k];
   if (!s) throw new Error('هذا الاختبار غير موجود.');
   const here = `#path-${id}-${k}`, qs = s.s.filter(x => Q[x[0]]), title = `اختبر فهمك: ${s.t}`;
-  const el = make(`<div>${pageHead({ path: [['#path', 'مسار التعلّم'], ['#path-' + id, g.t]], title })}<section><div class="wrap quizx" tabindex="-1"></div></section></div>`), box = $('.quizx', el);
+  const el = make(`<div>${pageHead({ path: [['#path', 'المسار التعليمي'], ['#path-' + id, g.t]], title })}<section><div class="wrap quizx" tabindex="-1"></div></section></div>`), box = $('.quizx', el);
   let at = 0, wrong = [];
   const ask = () => {
     const x = qs[at], [q, o, why] = Q[x[0]], opts = mix(o);

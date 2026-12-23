@@ -31,6 +31,8 @@ export const loadStart = () => json('start.json');
 export const loadCompare = () => json('compare.json');
 export const loadRelations = () => json('relations.json');
 export const loadAds = () => json('ads.json');
+export const loadZero = () => json('zero.json');
+export const loadSimple = () => json('simple.json');
 export const loadPath = () => json('path.json');
 export const loadQuiz = () => json('quiz.json');
 export const loadBuy = () => json('buy.json');
@@ -40,7 +42,7 @@ export const loadFaults = () => json('faults.json');
 export const loadModels3d = () => json('models3d.json');
 export const loadLibrary = kind => json(`library/${kind}.json`);
 
-const places = [{ id: 'path', href: '#path', title: 'مسار التعلّم', desc: 'من أين تبدأ، وما بعده، وأين تنتهي.', kw: 'ابدأ تعلم مبتدئ خطة ترتيب من الصفر', where: 'ابدأ من هنا' }, ...LAB.map(x => ({ ...x, where: 'المختبر' })), ...TOOLS.map(x => ({ ...x, where: 'الأدوات' })), ...LIBRARY.map(x => ({ ...x, where: 'المكتبة' })), ...MORE.map(x => ({ ...x, where: 'المزيد' }))];
+const places = [{ id: 'path', href: '#path', title: 'المسار التعليمي', desc: 'من أين تبدأ، وما بعده، وأين تنتهي.', kw: 'ابدأ تعلم مبتدئ خطة ترتيب من الصفر', where: 'المسار التعليمي' }, { id: 'zero', href: '#zero', title: 'الكهرباء من الصفر', desc: 'ما الكهرباء؟ وما الدائرة والمفتاح والجهد؟ لمن لا يعرف شيئًا عنها.', kw: 'مبتدئ معنى الدائرة المفتاح الحمل المصدر القصر أبسط', where: 'المسار التعليمي' }, ...LAB.map(x => ({ ...x, where: 'المختبر' })), ...TOOLS.map(x => ({ ...x, where: 'الأدوات' })), ...LIBRARY.map(x => ({ ...x, where: 'المكتبة' })), ...MORE.map(x => ({ ...x, where: 'المزيد' }))];
 let entries = [];
 /** يضيف محتوى المكتبة إلى البحث العام. */
 export async function loadLibraryIndex() {
