@@ -45,6 +45,7 @@ const ROUTES = [
   [/^solar$/, () => import('./tools/solar.js')],
   [/^meter(?:-(\w+))?$/, () => import('./tools/meter.js')],
   [/^wiring(?:-(\d+))?$/, () => import('./tools/wiring.js')],
+  [/^control(?:-(\w+))?$/, () => import('./lab/control.js')],
   [/^projects(?:-(\d+))?$/, () => import('./lab/projects.js')],
   [/^timeline(?:-(\w+))?$/, () => import('./pages/timeline.js')],
   [/^web(?:-(.+))?$/, () => import('./pages/web.js')],

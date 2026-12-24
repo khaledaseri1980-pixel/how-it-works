@@ -3,6 +3,7 @@ const link = (base, list) => list.map(x => ({ ...x, href: x.href || base + x.id 
 export const LAB = link('#lab-', [
   { id: 'start', href: '#start', title: 'دائرة اللمبة', desc: 'ابدأ بمصدر ولمبة، ثم أضف ما تشاء وشاهد ما يتغير.', kw: 'ابدأ مبتدئ أول دائرة بسيطة لمبة مسار من الصفر' },
   { id: 'projects', href: '#projects', title: 'مشاريع بالبطارية', desc: 'ستة مشاريع تبنيها بيدك ببطاريات AA: أدواتها وخطواتها ودائرتها.', kw: 'مشروع مشاريع تجربة منزلية أطفال مدرسة مغناطيس مصباح إنذار بطارية project diy' },
+  { id: 'control', href: '#control', title: 'مشاريع التحكم', desc: 'تتابع محركات وقفل متبادل ومؤقتات وحساسات ونهايات مشوار: مخطط حي وآلة ثري دي.', kw: 'مشروع مشاريع كونتاكتور ريليه مرحل مؤقت تايمر ليمت سويتش نهاية مشوار حساس تتابع محرك محركين تحكم كلاسيك بوابة سير خزان interlock sequence limit switch timer contactor' },
   { id: 'experiments', title: 'التجارب التفاعلية', desc: 'دوائر جاهزة تغيّر قيمها بنفسك، ومعها خطوات التجربة وتفسير ما يحدث.', kw: 'تجربة experiment' },
   { id: 'values', title: 'تأثير القيم', desc: 'غيّر متغيرًا في القانون وشاهد المنحنى والنتيجة يتحركان معه.', kw: 'حاسبة منحنى calculator' },
   { id: 'models', title: 'المقاطع المتحركة', desc: 'مقاطع لأجهزة تعمل أمامك وتتحكم في ظروفها.', kw: 'رسوم متحركة نماذج تفاعلية model' },
@@ -54,7 +55,7 @@ export const SITE = [
   { id: 'start', title: 'ابدأ من هنا', link: true, match: /^start/ },
   { id: 'path', title: 'المسار التعليمي', link: true, match: /^(path|zero|level|cards)/ },
   { id: 'explore', title: 'استكشف', all: 'كل الشروح', mega: true, match: /^(explore|sections|section-|topic-)/ },
-  { id: 'lab', title: 'المختبر', all: 'عن المختبر', pages: LAB, match: /^(lab|projects)/ },
+  { id: 'lab', title: 'المختبر', all: 'عن المختبر', pages: LAB, match: /^(lab|projects|control)/ },
   { id: 'tools', title: 'الأدوات', all: 'كل الأدوات', pages: TOOLS, match: /^(tools|web|fix|calc|relations|house|read|plate|safety|load|bill|meter|wiring|solar|buy|codes|smart|saudi)/ },
   { id: 'library', title: 'المكتبة', all: 'صفحة المكتبة', mega: true, pages: LIBRARY, match: /^library/ },
   { id: 'more', title: 'المزيد', all: 'كل الصفحات', pages: MORE, match: /^(more|about|updates|faq|compare|timeline|favorites|history|preferences|privacy)/ },
@@ -63,7 +64,7 @@ export const SITE = [
 export const DOCK = [
   { id: 'home', title: 'الرئيسية', match: /^(home)?$/ },
   { id: 'explore', title: 'استكشف', match: /^(explore|sections|section-|topic-)/ },
-  { id: 'lab', title: 'المختبر', match: /^(lab|start|projects)/ },
+  { id: 'lab', title: 'المختبر', match: /^(lab|start|projects|control)/ },
   { id: 'fix', title: 'الصيانة', match: /^(fix|codes)/ },
   { id: 'more', title: 'المزيد', match: /^(more|about|updates|faq|compare|timeline|favorites|history|preferences|privacy)/ },
 ];

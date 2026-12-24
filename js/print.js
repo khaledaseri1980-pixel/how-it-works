@@ -87,6 +87,7 @@ export function printPage(main) {
       const vp = $('.vpanel', view), steps = vp?.stepList, box = $('.vpanel .steps', copy);
       if (vp?.ref && steps) $('.vpanel .sheet', copy).replaceWith(await figures(vp.ref, steps));
       if (steps && box) box.replaceWith(make(`<div><h3>خطوة بخطوة</h3><ol class="psteps">${steps.map(s => `<li><b>${esc(s.t)}:</b> ${rich(s.d)}</li>`).join('')}</ol></div>`));
+      view.forPrint?.(copy);
       sheet(title, [copy]);
     }
   });

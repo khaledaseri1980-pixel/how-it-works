@@ -51,7 +51,7 @@ function open(el, id, { SCENES, about, act, actOf, apart, partsOf, T }, items) {
   // لمس الرقم أو الاسم أو القطعة نفسها يعرض بياناتها، ويشغّل ما يُشغَّل منها
   const near = () => { const r = say.getBoundingClientRect(); if (r.bottom > innerHeight || r.top > innerHeight) scrollBy({ top: r.bottom - innerHeight + 12, behavior: reduced() ? 'auto' : 'smooth' }); };
   const choose = k => { s.k = s.k === k ? '' : k; s.tag = s.k && '1'; turn = null; controls(); set(true); near(); };
-  const touch = (n, left) => { side = names.filter(a => a[0] === n).length < 2 || left; const did = act(id, n, m, s, left); on = !did && on === n ? '' : n; sway = false; if (did) { controls(); set(true); } else tell(); near(); };
+  const touch = (n, left) => { if (m.hit?.(n)) { on = ''; sway = false; return tell(); } side = names.filter(a => a[0] === n).length < 2 || left; const did = act(id, n, m, s, left); on = !did && on === n ? '' : n; sway = false; if (did) { controls(); set(true); } else tell(); near(); };
   tags.addEventListener('click', e => { const b = e.target.closest('[data-i]'); if (!b) return; const [n, , k] = names[b.dataset.i], r = b.getBoundingClientRect(), x = r.left + r.width / 2, w = box.getBoundingClientRect(); if (k) choose(k); else touch(n, names.filter(a => a[0] === n).length > 1 ? x < w.left + w.width / 2 : e.clientX < x); });
   const ray = new T.Raycaster(), seenBy = o => { if (o.material.opacity < 0.3) return false; for (; o; o = o.parent) if (!o.visible) return false; return true; };
   const tap = e => {
