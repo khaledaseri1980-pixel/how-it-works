@@ -53,7 +53,7 @@ export default async function (id) {
   if (id === 'resistors') $('[data-sec=equations]', el).before(colorTable());
   mountLive(el);
   $('.circs', el)?.append(...d.circuits.map(c => circuitPanel(lib[c])));
-  $('.wrap', after).append(make(`<p class="alsox"><a href="#web-${id}">خريطة هذا الموضوع</a><a href="r/${id}/">نسخة خفيفة للطباعة وPDF</a></p>`), rateBox(t)); el.append(after);
+  after.classList.add('afterx'); $('.wrap', after).append(make(`<p class="alsox"><a href="#web-${id}">خريطة هذا الموضوع</a><a href="r/${id}/">نسخة خفيفة للطباعة وPDF</a></p>`), rateBox(t)); el.append(after);
   // تدوير الجهاز أو تغيير عرض النافذة ينقل الصفحة بين الترتيبين
   const turn = () => { narrow.removeEventListener('change', turn); if (el.isConnected) dispatchEvent(new HashChangeEvent('hashchange')); };
   narrow.addEventListener('change', turn); onLeave(() => narrow.removeEventListener('change', turn));

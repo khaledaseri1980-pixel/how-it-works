@@ -176,6 +176,7 @@ export function visualPanel(v, steps) {
   const el = make(`<div class="vpanel"><div class="sheet"><button class="btn icon play" type="button"></button></div><div class="ctrls"></div>
     ${steps ? `<div class="steps"><ol>${steps.map((s, i) => `<li><button type="button" aria-label="الخطوة ${i + 1}: ${esc(s.t)}">${i + 1}</button></li>`).join('')}</ol>
     <div class="step" aria-live="polite"><h3></h3><p></p></div><div class="nav"><button class="btn quiet prev" type="button">السابق</button><button class="btn next" type="button">الخطوة التالية</button></div></div>` : ''}</div>`);
+  el.stepList = steps;   // للطباعة
   $('.sheet', el).prepend(v.el);
   $('.ctrls', el).append(...v.controls);
   const play = $('.play', el);

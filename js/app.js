@@ -50,12 +50,11 @@ const ROUTES = [
   [/^web(?:-(.+))?$/, () => import('./pages/web.js')],
   [/^about$/, () => import('./pages/about.js')],
   [/^updates$/, () => import('./pages/updates.js')],
-  [/^more$/, () => import('./pages/more.js')],
+  [/^(?:more|progress)$/, () => import('./pages/more.js')],   // progress رابط قديم
   [/^compare(?:-(.+))?$/, () => import('./pages/compare.js')],
   [/^favorites$/, () => import('./pages/favorites.js')],
   [/^level$/, () => import('./pages/level.js')],
   [/^cards$/, () => import('./pages/cards.js')],
-  [/^progress$/, () => import('./pages/progress.js')],
   [/^history$/, () => import('./pages/history.js')],
   [/^preferences$/, () => import('./pages/preferences.js')],
   [/^privacy$/, () => import('./pages/privacy.js')],
@@ -132,6 +131,7 @@ main.addEventListener('click', async e => {
     store.set('text', next); b.textContent = { lg: 'كبير', xl: 'أكبر' }[next] || 'عادي';
     clearTimeout(z.tm); z.tm = setTimeout(() => { b.textContent = 'الخط'; }, 1800); return;
   }
+  if (e.target.closest('.printb')) return (await import('./print.js')).printPage(main);
   const b = e.target.closest('.share'); if (!b) return;
   const url = location.href, say = t => { b.lastElementChild.textContent = t; setTimeout(() => { b.lastElementChild.textContent = 'مشاركة'; }, 2200); };
   if (navigator.share) { try { await navigator.share({ title: document.title, url }); return; } catch (x) { if (x.name === 'AbortError') return; } }

@@ -23,7 +23,7 @@ test('الشريط السفلي وأعراض الصيانة', async () => {
   const { DOCK, SITE } = await import('../js/nav.js'), ui = read('js/ui.js'), app = read('js/app.js');
   assert.equal(DOCK.length, 5);
   for (const x of DOCK) { assert.match(ui, new RegExp(`  '?${x.id}'?: '<`)); assert.ok(x.id === 'home' || app.includes(`${x.id}`), x.id); assert.match(x.id, x.match); }
-  assert.ok(SITE.some(s => s.match.test('progress')));
+  assert.ok(SITE.some(s => s.match.test('favorites')));
   const F = JSON.parse(read('content/faults.json')), all = [...F.home, ...Object.values(F.devices).flatMap(d => d.s)].map(s => s.t), code = read('js/tools/fix.js').match(/SIGNS = (.*);/)[1];
   for (const [t, re] of new Function('return ' + code)()) assert.ok(all.filter(x => re.test(x)).length >= 4, t);
 });

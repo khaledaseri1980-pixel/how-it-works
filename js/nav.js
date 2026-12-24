@@ -44,7 +44,6 @@ export const MORE = link('#', [
   { id: 'faq', title: 'أسئلة شائعة', desc: 'ما يسأله الناس عن كهرباء البيت: الجواب، والسبب، وماذا تفعل.', kw: 'سؤال جواب شاحن يستهلك قاطع يفصل ليلا فاتورة' },
   { id: 'compare', title: 'المقارنات', desc: 'جهازان متشابهان جنبًا إلى جنب: الفرق ومتى تختار كلًا منهما.', kw: 'فرق مقارنة' },
   { id: 'timeline', title: 'من اكتشف ماذا', desc: 'من الكهرمان إلى الشريحة: من اكتشفها، ومتى، وأين تراها اليوم.', kw: 'تاريخ الكهرباء مخترع مكتشف اختراع تسلا إديسون فاراداي فولتا أوم history timeline' },
-  { id: 'progress', title: 'تقدمي', desc: 'ما أنهيته في المسارات، وآخر موضوع، وما التالي.', kw: 'تقدم إنجاز نسبة إكمال progress' },
   { id: 'favorites', title: 'المفضلة', desc: 'المواضيع التي حفظتها للرجوع إليها.', kw: 'محفوظات' },
   { id: 'history', title: 'سجل المشاهدة', desc: 'المواضيع التي فتحتها، من الأحدث إلى الأقدم.', kw: 'سجل زيارات' },
   { id: 'preferences', title: 'الإعدادات', desc: 'المظهر وحجم النص والحركة وبياناتك المحفوظة.', kw: 'خط ليلي نهاري settings' },
@@ -58,7 +57,7 @@ export const SITE = [
   { id: 'lab', title: 'المختبر', all: 'عن المختبر', pages: LAB, match: /^(lab|projects)/ },
   { id: 'tools', title: 'الأدوات', all: 'كل الأدوات', pages: TOOLS, match: /^(tools|web|fix|calc|relations|house|read|plate|safety|load|bill|meter|wiring|solar|buy|codes|smart|saudi)/ },
   { id: 'library', title: 'المكتبة', all: 'صفحة المكتبة', mega: true, pages: LIBRARY, match: /^library/ },
-  { id: 'more', title: 'المزيد', all: 'كل الصفحات', pages: MORE, match: /^(more|about|updates|faq|compare|timeline|progress|favorites|history|preferences|privacy)/ },
+  { id: 'more', title: 'المزيد', all: 'كل الصفحات', pages: MORE, match: /^(more|about|updates|faq|compare|timeline|favorites|history|preferences|privacy)/ },
 ];
 // شريط الجوال السفلي: الأكثر استعمالًا، وبقية الصفحات في القائمة
 export const DOCK = [
@@ -66,5 +65,5 @@ export const DOCK = [
   { id: 'explore', title: 'استكشف', match: /^(explore|sections|section-|topic-)/ },
   { id: 'lab', title: 'المختبر', match: /^(lab|start|projects)/ },
   { id: 'fix', title: 'الصيانة', match: /^(fix|codes)/ },
-  { id: 'progress', title: 'تقدمي', match: /^(progress|path|zero|level|cards|history|favorites)/ },
+  { id: 'more', title: 'المزيد', match: /^(more|about|updates|faq|compare|timeline|favorites|history|preferences|privacy)/ },
 ];
