@@ -4616,7 +4616,8 @@
 "modbus-scada",
 "pid-control",
 "industrial-networks",
-"advanced-control"
+"advanced-control",
+"control-security"
 ],
 "desc": "وحدة مدمجة على سكة DIN.",
 "parts": {
@@ -5653,7 +5654,8 @@
 "vfd",
 "modbus-scada",
 "emc",
-"port-power"
+"port-power",
+"energy-management"
 ],
 "desc": "جهاز ثلاثي الطور من الأمام إلى المبدد.",
 "parts": {

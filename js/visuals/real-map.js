@@ -172,4 +172,6 @@ export const REAL_AT = {
   '#topic-oil-gas-power': ['m-well', 'بئر وضاغط ومشعل'],
   '#topic-port-power': ['m-quay', 'رافعة وسفينة'],
   '#topic-future-grid': ['m-lab', 'مختبر الغد'],
+  '#topic-energy-management': ['m-v2h', 'سيارة تضيء البيت'],
+  '#topic-control-security': ['m-zones', 'مكتب وجدار ومصنع'],
 };
