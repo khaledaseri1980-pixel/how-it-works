@@ -34,6 +34,7 @@ export const TOOLS = link('#', [
   { id: 'bill', title: 'فاتورة بيتك', desc: 'أي جهاز يستهلك أكثر، وكم توفر لو قللته.', kw: 'فاتورة استهلاك كيلوواط توفير تكلفة كهرباء' },
   { id: 'meter', title: 'كيف تقيس', desc: 'ملتيميتر تفاعلي: اختر الوضع والمنفذ وشاهد القراءة أو نتيجة الخطأ.', kw: 'ملتيميتر قياس جهد فيوز بطارية مقبس multimeter أفوميتر' },
   { id: 'wiring', title: 'مخططات التوصيل', desc: 'طرف سلم ووسط سلم وجرس ومقابس وغيرها، رسمًا وثري دي.', kw: 'طرف سلم وسط سلم مقبس مقابس مزدوج خلية ضوئية مؤقت توصيل مفتاحين درج جرس مروحة سقف حساس حركة لمبة سخان wiring' },
+  { id: 'cables', title: 'دليل الكابلات', desc: 'أنواع الكابلات ثري دي، وطرق تمديدها، ومعنى رموزها، وتصنيفها، وخصائص عزلها.', kw: 'كابل كيبل كابلات كيابل اسلاك تمديد ترميز رمز تصنيف عزل عازل مسلح ماسورة دفن حامل ألوان مقاس cable tray conduit XLPE PVC SWA LSZH NYY N2XY H07V H07RN AWG' },
   { id: 'smart', title: 'البيت الذكي', desc: 'المفتاح والمقبس والحساسات، وهل تحتاج سلك التعادل.', kw: 'ذكي سمارت واي فاي زيجبي مفتاح مقبس حساس تعادل smart home matter zigbee' },
   { id: 'saudi', title: 'الكهرباء في السعودية', desc: 'الجهد والمقابس و60 هرتز، وهل يعمل جهازك المستورد.', kw: '110 127 220 230 فولت 60 هرتز قابس محول مستورد أمريكي ياباني المملكة' },
   { id: 'solar', title: 'الطاقة الشمسية', desc: 'كم لوحًا وبطارية وأي عاكس يحتاج بيتك، مع الحساب.', kw: 'ألواح شمسية بطارية عاكس انفرتر solar طاقة شمسية' },
@@ -56,7 +57,7 @@ export const SITE = [
   { id: 'path', title: 'المسار التعليمي', link: true, match: /^(path|zero|level|cards)/ },
   { id: 'explore', title: 'استكشف', all: 'كل الشروح', mega: true, match: /^(explore|sections|section-|topic-)/ },
   { id: 'lab', title: 'المختبر', all: 'عن المختبر', pages: LAB, match: /^(lab|projects|control)/ },
-  { id: 'tools', title: 'الأدوات', all: 'كل الأدوات', pages: TOOLS, match: /^(tools|web|fix|calc|relations|house|read|plate|safety|load|bill|meter|wiring|solar|buy|codes|smart|saudi)/ },
+  { id: 'tools', title: 'الأدوات', all: 'كل الأدوات', pages: TOOLS, match: /^(tools|web|fix|calc|relations|house|read|plate|safety|load|bill|meter|wiring|solar|cables|buy|codes|smart|saudi)/ },
   { id: 'library', title: 'المكتبة', all: 'صفحة المكتبة', mega: true, pages: LIBRARY, match: /^library/ },
   { id: 'more', title: 'المزيد', all: 'كل الصفحات', pages: MORE, match: /^(more|about|updates|faq|compare|timeline|favorites|history|preferences|privacy)/ },
 ];
