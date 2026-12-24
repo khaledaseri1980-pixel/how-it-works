@@ -446,3 +446,16 @@ body{padding-bottom:calc(57px + env(safe-area-inset-bottom))}.toast{bottom:calc(
 @media(min-width:1000px){.safe .host:has(.tline),.tline.three{max-width:none}.tline{grid-template-columns:1fr 1fr;gap:14px;align-items:start}.tline li:has(.life[open]){grid-column:1/-1}}
 @media print{.paper.full .lscroll.sheet{break-inside:auto}.paper.full section>h2+.lead{break-after:avoid}}
 @media print{.paper .tabbox,.paper #tabbody{margin-inline:0!important;padding-inline:0!important;width:auto}}
+/* الشكل العام: زوايا ألين، وعمق خفيف، ولون لكل مجموعة، ورأس صفحة بورق المخططات. الهوية كما هي */
+@media screen{:root{--r:10px;--sh:0 1px 2px light-dark(#10233f14,#0006),0 4px 14px light-dark(#10233f0d,#0004)}
+.phead{background:linear-gradient(transparent 30%,var(--bg)),linear-gradient(var(--grid) 1px,transparent 1px) 0 0/20px 20px,linear-gradient(90deg,var(--grid) 1px,transparent 1px) 0 0/20px 20px,var(--sheet)}
+.phead h1::after{content:"";display:block;width:56px;height:4px;margin-top:8px;border-radius:2px;background:var(--or)}.thead h1::after{margin-top:4px}
+.toolx h2,.sug h2,.gtop h2,.flow section>h2,.tabh{padding-inline-start:12px;border-inline-start:4px solid var(--or)}
+.ggrid a,.doors button,.dir>div,.ctl,.tline li,.tlist a,.cont{box-shadow:var(--sh)}
+.ggrid a,.doors button,.ctl,.card{transition:transform .15s,border-color .15s,box-shadow .15s}
+.ggrid .gic{--g:light-dark(#1d5fc2,#82b4ff);border-radius:50%;background:color-mix(in srgb,var(--g) 13%,transparent)}.ggrid .gic>.ic{color:var(--g);stroke:var(--g)}
+.quick .gic{--g:var(--ortext)}.toolx>.ggrid:nth-of-type(3) .gic{--g:light-dark(#0f766e,#5ad1c4)}.toolx>.ggrid:nth-of-type(4) .gic{--g:light-dark(#7a3fb5,#c79bf5)}
+.card{border:1px solid var(--rule);border-radius:var(--r);background:var(--bg);box-shadow:var(--sh);overflow:hidden}.card a{padding:0 14px 12px}.card .art{margin:0 -14px 10px;border-width:0 0 1px;border-radius:0}.card .fav{bottom:0;inset-inline-end:2px}
+.home2 .s form,.home2 .s .search{box-shadow:var(--sh)}}
+@media screen and (hover:hover){.ggrid a:hover,.doors button:hover,.ctl:hover,.card:hover{transform:translateY(-2px);box-shadow:0 2px 4px light-dark(#10233f1a,#0008),0 10px 24px light-dark(#10233f1f,#0008)}}
+@media screen{.card .art{width:calc(100% + 28px)}}@media(min-width:1000px){.tline{align-items:stretch}.tline li{grid-template-rows:1fr auto}}
