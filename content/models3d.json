@@ -1737,7 +1737,8 @@
 "battery-systems",
 "fast-charging",
 "battery-recycling",
-"hydrogen-cells"
+"hydrogen-cells",
+"microgrid"
 ],
 "desc": "شرائح ملفوفة داخل علبة، تنتقل بينها أيونات الليثيوم.",
 "parts": {
@@ -1889,7 +1890,8 @@
 "diode",
 "solar",
 "satellites",
-"farm-power"
+"farm-power",
+"microgrid"
 ],
 "desc": "خلايا سيليكون بين الزجاج والغلاف الخلفي، كل واحدة نحو نصف فولت.",
 "parts": {
@@ -1962,7 +1964,8 @@
 "transistor",
 "solar",
 "ups",
-"hvdc"
+"hvdc",
+"microgrid"
 ],
 "desc": "يحول تيار الألواح المستمر إلى متردد يطابق الشبكة.",
 "parts": {
@@ -2048,7 +2051,8 @@
 "group": "الإضاءة والطاقة",
 "topics": [
 "transformers",
-"voltage-quality"
+"voltage-quality",
+"autotransformer"
 ],
 "desc": "محرك يحرك فرشاة على ملف فيصحح الجهد باستمرار.",
 "parts": {
@@ -2128,7 +2132,8 @@
 "power-energy",
 "contactor",
 "smart-grid",
-"fast-charging"
+"fast-charging",
+"microgrid"
 ],
 "desc": "في الشاحن المنزلي مفتاح ذكي وحماية. أما التحويل إلى مستمر فداخل السيارة.",
 "parts": {
@@ -2654,7 +2659,8 @@
 "topics": [
 "power-energy",
 "modbus-scada",
-"smart-meter"
+"smart-meter",
+"electricity-market"
 ],
 "desc": "يضرب الجهد في التيار آلاف المرات في الثانية ويجمع الناتج. فتحه مخالفة وخطر.",
 "parts": {
@@ -4850,7 +4856,8 @@
 "load-design",
 "transformer-testing",
 "magnetic-materials",
-"how-its-made"
+"how-its-made",
+"autotransformer"
 ],
 "desc": "محوّل صغير أحادي الطور بقلب E وI.",
 "parts": {
@@ -4924,7 +4931,8 @@
 "vfd",
 "three-phase",
 "sync-machines",
-"oil-gas-power"
+"oil-gas-power",
+"sequence-perunit"
 ],
 "desc": "محرك ثلاثي الطور بعضو دوار قفصي، مفكك حتى الكرات والبراغي.",
 "parts": {
@@ -5102,7 +5110,8 @@
 "sea-earth-power",
 "nuclear-plant",
 "hydro-plant",
-"gas-steam"
+"gas-steam",
+"electricity-market"
 ],
 "desc": "مولد ثلاثي الطور بأقطاب دوارة.",
 "parts": {
@@ -6972,7 +6981,8 @@
 "topics": [
 "special-relays",
 "three-phase",
-"protection"
+"protection",
+"sequence-perunit"
 ],
 "desc": "يفحص الأطوار الثلاثة ويمنع المحرك عند الخلل.",
 "parts": {

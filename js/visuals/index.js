@@ -172,6 +172,10 @@ const REG = {
   damv: () => import('./damv.js'),
   gturbv: () => import('./gturbv.js'),
   hydrov: () => import('./hydrov.js'),
+  mgridv: () => import('./mgridv.js'),
+  mktv: () => import('./mktv.js'),
+  autov: () => import('./autov.js'),
+  seqv: () => import('./seqv.js'),
 };
 
 export async function visual(ref, { isStatic } = {}) {

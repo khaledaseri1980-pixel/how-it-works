@@ -192,4 +192,8 @@ export const REAL_AT = {
   '#topic-hydro-plant': ['m-dam', 'سد وتوربين وبحيرتان'],
   '#topic-gas-steam': ['m-gturb', 'توربين غاز مفتوح من جنبه'],
   '#topic-hydrogen-cells': ['m-h2cell', 'محلل وخزان وسيارة'],
+  '#topic-microgrid': ['m-mgrid', 'حي صغير له قاطع وبطارية وسيارة'],
+  '#topic-electricity-market': ['m-mkt', 'أعمدة المحطات وخط الطلب'],
+  '#topic-autotransformer': ['m-auto', 'ملف واحد حول قلب وله فرع'],
+  '#topic-sequence-perunit': ['m-seq', 'أسهم الأطوار الثلاثة تدور'],
 };
