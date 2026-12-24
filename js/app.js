@@ -1,6 +1,6 @@
 // الموجّه: كل عنوان #اسم يقابله ملف صفحة يُحمَّل عند الحاجة.
 import { $, icon, takeLeave } from './ui.js';
-import { init, loadLibraryIndex } from './content.js';
+import { init, loadLibraryIndex, topicMeta } from './content.js';
 import { buildSite, fillLibraryMenu } from './site.js';
 import { startPwa } from './pwa.js';
 import { startPull } from './pull.js';
@@ -71,6 +71,9 @@ let timer = 0, moving = false;
 addEventListener('scroll', () => { if (moving) return; clearTimeout(timer); timer = setTimeout(() => { try { history.replaceState({ y: scrollY }, ''); } catch { /* إطار مقيّد */ } }, 120); }, { passive: true });
 
 const gone = [], leave = () => gone.splice(0).forEach(f => f());   // إيقاف رسوم الصفحة السابقة قبل إزالتها، وإلا بقيت مراقباتها في الذاكرة
+/** لون الصفحة: لون قسم الموضوع، أو لون الباب الذي تتبعه. */
+const accent = h => h.startsWith('topic-') ? topicMeta(h.slice(6))?.section.id || '' : h.startsWith('section-') ? h.slice(8)
+  : /^(explore|start|zero|path)/.test(h) ? 'components' : /^(lab|projects|control|trace)/.test(h) ? 'circuits' : /^(library|compare)/.test(h) ? 'measure' : '';
 let turn = 0, mark = () => {};
 const readHash = () => { const h = location.hash.slice(1); try { return decodeURIComponent(h); } catch { return h; } };   // رابط مشوّه مثل #% يصل إلى صفحة «غير موجودة»
 async function route() {
@@ -91,7 +94,7 @@ async function route() {
     await placeStep(view.el, hash);
     await gloss(view.el, hash).catch(() => {});   // الشرح إضافة، فلا يعطل الصفحة إن غاب
     if (me !== turn) return;
-    leave(); main.replaceChildren(view.el);
+    leave(); main.dataset.acc = accent(hash); main.replaceChildren(view.el);
     const tab = $('.tabs3 [aria-current]', main); if (tab) { const a = tab.getBoundingClientRect(), b = tab.parentElement.getBoundingClientRect(); tab.parentElement.scrollLeft += a.left + a.width / 2 - b.left - b.width / 2; }
     view.after?.(back ? '' : sec); edges();
     document.title = view.title ? `${view.title} | كهربيديا` : 'كهربيديا | موسوعة الكهرباء التفاعلية';

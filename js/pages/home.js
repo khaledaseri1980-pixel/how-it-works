@@ -7,6 +7,7 @@ import { searchBox } from './parts.js';
 import { nameOf, nextOf, stations } from '../step.js';
 import { goalCards } from './path.js';
 import { tour } from './tour.js';
+import { scene } from './scene.js';
 
 const DOORS = [
   ['device', 'أفهم جهازًا', 'أو أصلح مشكلة فيه', '<img src="img/3d/washer.webp" alt="">'],
@@ -59,6 +60,7 @@ export default async function () {
     <div class="sug"><h2>مقترح لك</h2><div class="two2">${sug.map(([ic, h, s, b]) => `<a class="cont" href="${h}">${icon(ic)}<span><small>${esc(s)}</small><b>${esc(b)}</b></span>${icon('go')}</a>`).join('')}</div></div>
     <p class="allof"><a href="#path">لا تدري من أين تبدأ؟</a> أو <a href="#explore">تصفح كل المواضيع (${topics.length})</a></p>
   </div></section></div>`);
+  $('.ask', el).before(scene());
   const box = searchBox(), body = $('#doorbody', el), doors = $$('.doors button', el);
   $('.s', el).append(box);
   $$('.try button', el).forEach(b => b.addEventListener('click', () => { const i = $('input', box); i.value = b.textContent; i.focus(); i.dispatchEvent(new Event('input', { bubbles: true })); }));

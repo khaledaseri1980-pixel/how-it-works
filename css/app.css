@@ -459,3 +459,34 @@ body{padding-bottom:calc(57px + env(safe-area-inset-bottom))}.toast{bottom:calc(
 .home2 .s form,.home2 .s .search{box-shadow:var(--sh)}}
 @media screen and (hover:hover){.ggrid a:hover,.doors button:hover,.ctl:hover,.card:hover{transform:translateY(-2px);box-shadow:0 2px 4px light-dark(#10233f1a,#0008),0 10px 24px light-dark(#10233f1f,#0008)}}
 @media screen{.card .art{width:calc(100% + 28px)}}@media(min-width:1000px){.tline{align-items:stretch}.tline li{grid-template-rows:1fr auto}}
+/* لون لكل قسم: يظهر في رأس الصفحة وعلاماتها */
+main{--acc:var(--or)}main[data-acc=basics]{--acc:light-dark(#d97706,#fbab5c)}main[data-acc=components]{--acc:light-dark(#1d5fc2,#82b4ff)}main[data-acc=circuits]{--acc:light-dark(#7a3fb5,#c79bf5)}main[data-acc=measure]{--acc:light-dark(#0f766e,#5ad1c4)}main[data-acc=control]{--acc:light-dark(#b42352,#ff8fb0)}main[data-acc=devices]{--acc:light-dark(#2f7a32,#83d487)}main[data-acc=industry]{--acc:light-dark(#56657d,#aebdd4)}
+@media screen{.phead{background:linear-gradient(transparent 20%,var(--page)),linear-gradient(var(--grid) 1px,transparent 1px) 0 0/20px 20px,linear-gradient(90deg,var(--grid) 1px,transparent 1px) 0 0/20px 20px,color-mix(in srgb,var(--acc) 7%,var(--page))}
+.phead h1::after{background:var(--acc)}.toolx h2,.sug h2,.gtop h2,.flow section>h2,.tabh{border-color:var(--acc)}.readbar{background:var(--or)}.dir>div{border-top-color:var(--acc)}.dir h3 .ic{color:var(--acc)}main[data-acc=circuits] .ggrid .gic,main[data-acc=measure] .ggrid .gic{--g:var(--acc)}}
+/* الوضع الليلي: الصفحة أغمق من البطاقات */
+:root{--page:light-dark(#fff,#070d18);--bg:light-dark(#fff,#0f1b2e);--tint:light-dark(#f3f5f9,#17263d);--sheet:light-dark(#fff,#0c1627);--rule:light-dark(#d3dbe7,#2c4060)}
+body{background:var(--page)}@media screen{.ladder .lamp.lit,.ladder .box.lit{filter:drop-shadow(0 0 light-dark(0px,5px) #ff8a3c)}}
+/* رأس الدرس */
+.facts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:14px 0 0}.facts div{padding:8px 12px;border:1px solid var(--rule);border-inline-start:4px solid var(--acc);border-radius:var(--r);background:var(--bg)}.facts dt{font-size:.8125rem;color:var(--soft);line-height:1.5}.facts dd{margin:0;font-weight:600;line-height:1.5}
+.topic .rcard .ropen img{width:min(36vw,230px);height:auto}.topic .rcard .ropen>span b{font-size:1.0625rem}
+@media(min-width:760px){.facts{grid-template-columns:repeat(4,minmax(0,1fr));max-width:860px}.topic .rcard .rstage{max-width:860px}.topic .rcard .ropen{padding:14px 20px;gap:24px}.topic .rcard .ropen>span b{font-size:1.25rem}}
+/* صناديق موحدة: تعريف، مثال، تخيّل، تجربة، تحذير */
+.bx{--b:var(--blue);margin:14px 0;padding:12px 16px;border:1px solid color-mix(in srgb,var(--b) 35%,var(--rule));border-inline-start:5px solid var(--b);border-radius:var(--r);background:color-mix(in srgb,var(--b) 7%,var(--bg))}.bx>h3,.bx>h4{display:flex;align-items:center;gap:8px;margin:0 0 4px!important}.bx>h3 .ic,.bx>h4 .ic{flex:none;width:22px;height:22px;color:var(--b)}.bx p{margin:0}.bx .imagine{padding:0;background:none}
+.bx.try{--b:var(--or)}.bx.ex{--b:var(--ok)}.bx.img{--b:light-dark(#7a3fb5,#c79bf5)}.bx.bad{--b:var(--bad)}.qa .bx{padding-block:0}.qa .bx>p{padding-bottom:12px}
+/* صور المكتبة والمقارنات */
+.lib .thumb{float:inline-end;width:112px;height:72px;margin:0 0 8px;margin-inline-start:12px;padding:4px;display:grid;place-items:center;overflow:hidden;pointer-events:none}.thumb svg{display:block;width:100%;height:100%;max-height:100%}.lib .more{clear:both}
+.cmpics{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-top:16px;max-width:620px}.cmpics a{display:grid;border:1px solid var(--rule);border-radius:var(--r);overflow:hidden;text-decoration:none;background:var(--bg);box-shadow:var(--sh)}.cmpics img{width:100%;height:auto;background:var(--sheet)}.cmpics b{padding:8px 12px 10px;border-top:1px solid var(--rule)}
+/* رسوم العلماء وخط الزمن */
+.lart{display:block;width:72px;height:56px;margin-bottom:2px}.lart *{fill:none;stroke:var(--ink);stroke-width:2;stroke-linecap:round;stroke-linejoin:round}.lart .o{stroke:var(--or)}.lart .f{fill:var(--or);stroke:var(--ortext)}
+.tline li{position:relative}.tline>li:not(:last-child)::after{content:"";position:absolute;inset-inline-start:56px;bottom:-12px;width:4px;height:12px;background:var(--or)}@media(min-width:1000px){.tline>li:not(:last-child)::after{display:none}.tline>li:nth-child(odd):not(:last-child)::after{display:block;inset-inline-start:auto;inset-inline-end:-16px;bottom:50%;width:16px;height:4px}}
+/* رحلة الكهرباء */
+.jour{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));padding:10px max(8px,calc(50% - 440px)) 0;border-bottom:1px solid var(--rule);background:linear-gradient(light-dark(#dcebff,#0a1830),var(--page))}.jour a{display:grid;padding-bottom:6px;color:var(--ink);text-align:center;text-decoration:none;font-size:.875rem}.jour a:hover b{color:var(--ortext);text-decoration:underline}.jour svg{display:block;width:100%;overflow:hidden}
+.jour path,.jour rect{fill:none;stroke:var(--draw);stroke-width:3;stroke-linejoin:round;stroke-linecap:round}.jour .ju{fill:light-dark(#fff,#1b2c47)}.jour .js{fill:light-dark(#fff,#2a3c58);stroke:var(--steel)}.jour .jr{fill:light-dark(#e58a4a,#a4552a)}.jour .jl{fill:#ffd24a;stroke-width:2}.jour .jg{fill:#ffd24a;stroke:none}.jour .gr{stroke:var(--steel);stroke-linecap:butt}.jour .jw{stroke:var(--or);stroke-dasharray:7 7;stroke-linecap:butt;animation:jrun .8s linear infinite}.jour .jg{opacity:.22;animation:jglow 3s ease-in-out infinite}@keyframes jrun{to{stroke-dashoffset:-14}}@keyframes jglow{50%{opacity:.42}}
+/* ظهور هادئ */
+@media screen{main>*{animation:pin .28s ease-out}@keyframes pin{from{opacity:.2;transform:translateY(8px)}}}
+@media(prefers-reduced-motion:reduce){:root:not([data-motion=on]) :is(main>*,.jw,.jg){animation:none}}
+@media print{.facts{display:none}.bx{break-inside:avoid;padding:6px 10px;margin:6px 0}.cmpics{grid-template-columns:repeat(4,1fr)}}
+.toc,.tabbox{background:var(--page)}.lampy .lampbox{box-shadow:0 -8px 0 var(--page),0 8px 0 var(--page)}
+@media screen{.tabh{padding-inline-start:0;border-inline-start:0}}.topic .rcard .wrap .rstage{margin-inline:0 auto}@media(min-width:760px){.topic .rcard>.wrap{max-width:1360px}}@media(max-width:599px){.topic .rcard .ropen img{width:30vw}.topic .rcard .ropen{gap:8px}}
+@media screen{.topic .real.rcard{max-width:none}.topic .rcard>.wrap,.topic .rcard .rstage{width:100%}.toc *{background-color:transparent}}
+@media screen{.phead .en{color:light-dark(#a04500,#ffab66)}}

@@ -3,7 +3,7 @@ import { $, $$, esc, icon, make, rich } from './ui.js';
 import { example } from './pages/pic.js';
 import { figures, miniFigures } from './figures.js';
 
-const JUNK = '.to3d,nav,button,input,select,textarea,form,label,canvas,dialog,video,audio,progress,.crumb,.phead,.tabbar,.acts,.applyb,.abc,.count,.conv,.ctrls,.tline li>div>a,.apply,.upbtn,.readbar,.ad,.pagead,.readout,.scope,a.btn,.lk,.rel,.afterx,.rate,[hidden],[data-pic]:empty,script';
+const JUNK = '.thumb,.to3d,nav,button,input,select,textarea,form,label,canvas,dialog,video,audio,progress,.crumb,.phead,.tabbar,.acts,.applyb,.abc,.count,.conv,.ctrls,.tline li>div>a,.apply,.upbtn,.readbar,.ad,.pagead,.readout,.scope,a.btn,.lk,.rel,.afterx,.rate,[hidden],[data-pic]:empty,script';
 const FOLD = 'details:not(.grp)', CARD = '.lib article,.tline li,.scard';
 
 /** ما فتحه القارئ بنفسه: بطاقته كاملة إن كانت في قائمة، وإلا القسم المفتوح نفسه. */

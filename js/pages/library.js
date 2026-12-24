@@ -10,7 +10,10 @@ import { mountLive } from './pic.js';
 import { directory, folds, keepOpen, pageHead, split, subnav } from './parts.js';
 
 // الشرح مطوي تحت التعريف، فتبقى الصفحة قصيرة ويفتحه من يريده. الترتيب: أمثلة، ثم تخيّل، ثم التفاصيل.
-const block = (t, h, cls = '') => h ? `<h4>${t}</h4><div${cls && ` class="${cls}"`}>${h}</div>` : '';
+const BX = { 'في حياتك': ['ex', 'home'], 'تخيّل': ['img', 'start'], 'أعطال شائعة': ['bad', 'warn'] };
+const block = (t, h, cls = '') => { const b = BX[t], s = h && `<h4>${b ? icon(b[1]) : ''}${t}</h4><div${cls && ` class="${cls}"`}>${h}</div>`; return h ? b ? `<div class="bx ${b[0]}">${s}</div>` : s : ''; };
+/** صورة ثابتة صغيرة بجانب الاسم، تُرسم حين تقترب من الشاشة. */
+const thumb = x => { const v = /^[mv]:/.test(x.pic || '') ? x.pic : topicMeta(x.topic)?.visual ? 'v:' + topicMeta(x.topic).visual : ''; return v ? `<span class="thumb sheet" data-still="${esc(v)}" aria-hidden="true"></span>` : ''; };
 const p = s => s ? `<p>${rich(s)}</p>` : '';
 let zero;   // الشرح من الصفر، يُحمَّل مع الصفحة
 const more = (x, i, { deep, ex, story } = {}) => {
@@ -27,8 +30,8 @@ const acts = l => l.length ? `<div class="acts">${l.map(([h, ic, t]) => `<a clas
 const thing = kind => (x, i) => `<div class="gcard"><span class="gic">${glyph(kind, i)}</span><div>${head(x)}<p>${rich(x.d)}</p>${duty(x)}${acts([x.m3 && ['#lab-3d-' + x.m3, '3d', 'فكّكه 3D'], kind === 'devices' && ['#fix-' + i, 'fix', 'فيه مشكلة؟'], kind === 'devices' && PLATE_OF[i] && ['#plate-' + PLATE_OF[i], 'plate', 'لوحة بياناته']].filter(Boolean))}</div></div>${more(x, i, { story: kind === 'devices' ? zero.models[x.m3] : { steps: zero.parts[i] } })}`;
 const CARD = {
   devices: thing('devices'), parts: thing('parts'),
-  laws: (x, i) => `${head(x)}${eq(x.eq)}<p>${rich(x.g)}</p><div class="row"><a class="btn quiet" href="#calc-${i}">احسب به</a>${x.lab ? `<a class="btn quiet" href="#lab-values-${x.lab}">تأثير القيم</a>` : ''}</div>${more(x, i, { story: { steps: zero.laws[i] }, deep: x.d, ex: `<div class="exm-host" data-ex="${i}"></div>` })}`,
-  terms: (x, i) => `${head(x)}<p>${rich(x.g)}</p>${more(x, i, { story: { steps: zero.terms[i] }, deep: x.d })}`,
+  laws: (x, i) => `${thumb(x)}${head(x)}${eq(x.eq)}<p>${rich(x.g)}</p><div class="row"><a class="btn quiet" href="#calc-${i}">احسب به</a>${x.lab ? `<a class="btn quiet" href="#lab-values-${x.lab}">تأثير القيم</a>` : ''}</div>${more(x, i, { story: { steps: zero.laws[i] }, deep: x.d, ex: `<div class="exm-host" data-ex="${i}"></div>` })}`,
+  terms: (x, i) => `${thumb(x)}${head(x)}<p>${rich(x.g)}</p>${more(x, i, { story: { steps: zero.terms[i] }, deep: x.d })}`,
   symbols: (x, i) => `<div class="sheet">${symbol(x.sym)}</div>${head(x)}<p>${esc(x.d)}</p>${duty(x)}${more(x, i, { story: { steps: zero.symbols[i] } })}`,
   units: (x, i) => `<b class="usym" dir="ltr">${esc(x.sym)}</b><div>${head(x)}<p>${rich(x.g)}</p>${x.m ? `<p class="hint">يُقاس بـ: ${esc(x.m)}</p>` : ''}${more(x, i, { story: { steps: zero.units[i] }, deep: `${x.q}. ${x.d}`, ex: block('أمثلة تحويل محلولة', `<ol class="work" dir="ltr">${UNIT_EX[i].map(e => `<li>${esc(e)}</li>`).join('')}</ol>`) })}</div>`,
 };

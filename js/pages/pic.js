@@ -4,7 +4,7 @@ import { loadCircuits } from '../content.js';
 import { circuitPanel } from '../engine/view.js';
 import { grow } from '../engine/grow.js';
 import { visual, visualPanel } from '../visuals/index.js';
-import { mini } from '../visuals/minis.js';
+import { mini, still } from '../visuals/minis.js';
 import { LAW_EX, n } from '../lab/examples.js';
 
 async function picture(ref) {
@@ -33,5 +33,10 @@ export function mountLive(root) {
     try { t.replaceChildren(t.dataset.pic ? await picture(t.dataset.pic) : example(+t.dataset.ex)); t.classList.add('ready'); } catch (e) { console.error(e); t.remove(); }
   }), { rootMargin: '250px' });
   onLeave(() => io.disconnect());
+  const st = new IntersectionObserver(l => l.forEach(async ({ isIntersecting, target: t }) => {
+    if (!isIntersecting) return; st.unobserve(t); const [, k, n] = t.dataset.still.match(/^(\w):([^#]+)/);
+    try { t.replaceChildren(k === 'm' ? still(n) : (await visual(n, { isStatic: true })).el); } catch { t.remove(); }
+  }), { rootMargin: '250px' });
+  onLeave(() => st.disconnect()); $$('[data-still]', root).forEach(t => st.observe(t));
   $$('[data-pic],[data-ex]', root).forEach(t => io.observe(t));
 }

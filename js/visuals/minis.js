@@ -231,6 +231,11 @@ export const MINIS = {
 function ghost(s) { const x = 1 / (TAU * 60 * s.l * 100e-12), r = s.m === 'hi' ? 1e7 : 3000; return 115 * r / hypot(r, x); }
 function pidRun(s) { let y = 0, v = 0, a = 0, I = 0; const out = [0]; for (let k = 1; k <= 200; k++) { for (let j = 0; j < 20; j++) { const h = 0.005, e = 1 - y; I += e * h; const u = s.p * e + s.i * I - s.d * v; a = (u - y - 1.4 * v) / 0.6; v += a * h; y += v * h; } out.push(y); } return out; }
 
+/** لقطة ثابتة بقيمها الأولى، بلا أزرار ولا حركة. */
+export function still(id) {
+  const m = MINIS[id], s = {}; for (const [k, v] of Object.entries(m.vars)) s[k] = v.o ? v.v : (Array.isArray(v) ? v[4] : v[4]);
+  const svg = make('<svg class="mini-svg" viewBox="0 0 360 200" aria-hidden="true"></svg>'); svg.innerHTML = m.draw(s, 0.4); return svg;
+}
 /** يبني الصورة الحية: رسم + جملة تتغير + تحكم. */
 export function mini(id) {
   const m = MINIS[id], s = {}, ctr = [];
