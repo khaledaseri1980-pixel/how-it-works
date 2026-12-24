@@ -6,6 +6,7 @@ import { n } from '../lab/examples.js';
 import { FORMULAS, Q, U, best, defaults, factor, solve } from '../lab/formulas.js';
 import { OPS, UNITS, combine, others } from '../lab/units.js';
 import { converter, number } from './convert.js';
+import { awg, pressure } from './gauges.js';
 import { cardButton } from '../card.js';
 
 export const num = x => {
@@ -89,11 +90,11 @@ function unitTab() {
   return el;
 }
 
-const TABS = [['', 'احسب بقانون'], ['units', 'وحدة مع وحدة'], ['convert', 'حوّل وحدة']];
+const TABS = [['', 'احسب بقانون'], ['units', 'وحدة مع وحدة'], ['convert', 'حوّل وحدة'], ['awg', 'سلك AWG'], ['bar', 'ضغط bar وpsi']];
 export default async function (arg = '') {
   const tab = TABS.some(t => t[0] === arg) ? arg : '';
   const el = make(`<div>${pageHead({ path: [['#tools', 'الأدوات']], title: 'الحاسبة', desc: 'اختر المجهول، أو اضرب وحدة في وحدة واقسمها عليها، وشاهد طريقة الحساب.' })}
     <section><div class="wrap"><nav class="tabs3" aria-label="نوع الحساب">${TABS.map(([k, t]) => `<a href="#calc${k && '-' + k}"${k === tab ? ' aria-current="page"' : ''}>${t}</a>`).join('')}</nav><div class="host"></div></div></section></div>`);
-  $('.host', el).append(tab === 'units' ? unitTab() : tab === 'convert' ? converter() : lawTab(arg));
+  $('.host', el).append(tab === 'units' ? unitTab() : tab === 'convert' ? converter() : tab === 'awg' ? awg() : tab === 'bar' ? pressure() : lawTab(arg));
   return { el, title: 'الحاسبة' };
 }

@@ -3,6 +3,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { existsSync, readFileSync } from 'node:fs';
 import { MINIS } from '../js/visuals/minis.js';
+import { PSI, area, toAwg, toMetric } from '../js/tools/gauges.js';
 import { KINDS, LAW_EX, UNIT_EX, convert } from '../js/lab/examples.js';
 import { ADDONS } from '../js/engine/grow.js';
 import { COUNT, glyph } from '../js/pages/glyph.js';
@@ -39,4 +40,9 @@ test('قارئ الألوان', () => {
 test('لكل جهاز ومكوّن رمز', () => {
   for (const k of ['devices', 'parts']) { assert.equal(COUNT[k], lib(k).length); const all = lib(k).map((_, i) => glyph(k, i)); all.forEach(g => assert.doesNotMatch(g, BAD)); }
   assert.equal(new Set(lib('devices').map((_, i) => glyph('devices', i))).size, lib('devices').length);
+});
+test('محوّل السلك والضغط', () => {
+  const near = (a, b, e) => assert.ok(Math.abs(a - b) < e, `${a} ${b}`);
+  near(area(12), 3.309, 0.002); near(area(24), 0.2047, 0.0002); near(area(-3), 107.22, 0.02);
+  assert.equal(toMetric(12), 4); assert.equal(toMetric(-3), 120); assert.equal(toAwg(4)[0], '10'); assert.equal(toAwg(95)[0], '4/0'); near(2.2 * PSI, 31.908, 0.001);
 });
