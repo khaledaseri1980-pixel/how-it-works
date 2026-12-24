@@ -3921,7 +3921,8 @@
 "smps",
 "datasheet",
 "power-converters",
-"microelectronics"
+"microelectronics",
+"future-grid"
 ],
 "desc": "عبوة TO-220 مفتوحة ومعها طقم التثبيت.",
 "parts": {
@@ -4769,7 +4770,8 @@
 "motor-starters",
 "vfd",
 "three-phase",
-"sync-machines"
+"sync-machines",
+"oil-gas-power"
 ],
 "desc": "محرك ثلاثي الطور بعضو دوار قفصي، مفكك حتى الكرات والبراغي.",
 "parts": {
@@ -5650,7 +5652,8 @@
 "topics": [
 "vfd",
 "modbus-scada",
-"emc"
+"emc",
+"port-power"
 ],
 "desc": "جهاز ثلاثي الطور من الأمام إلى المبدد.",
 "parts": {

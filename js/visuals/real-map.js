@@ -169,4 +169,7 @@ export const REAL_AT = {
   '#topic-advanced-control': ['m-boiler', 'غلاية وثلاثة حساسات'],
   '#topic-airport-power': ['m-runway', 'مدرج في الليل'],
   '#topic-how-its-made': ['m-factory', 'خط صنع الكابل'],
+  '#topic-oil-gas-power': ['m-well', 'بئر وضاغط ومشعل'],
+  '#topic-port-power': ['m-quay', 'رافعة وسفينة'],
+  '#topic-future-grid': ['m-lab', 'مختبر الغد'],
 };
