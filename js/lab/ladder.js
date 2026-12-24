@@ -2,7 +2,7 @@
 import { esc } from '../ui.js';
 import { isOut } from './relay.js';
 
-const H = 66, seg = (x1, y1, x2, y2, on, c = '') => `<path class="lw${on ? ' on' : ''}${c}" d="M${x1} ${y1}L${x2} ${y2}"/>`;
+const H = 66, seg = (x1, y1, x2, y2, on, c = '') => `<path class="lw${on ? ' on' : ''}${on === 2 ? ' fl' : ''}${c}" d="M${x1} ${y1}L${x2} ${y2}"/>`;
 const tx = (x, y, t, c = '', a = 'start') => `<text x="${x}" y="${y}" class="${c}" text-anchor="${a}">${esc(t)}</text>`;
 const wide = b => Math.max(...b.map(k => isOut(k.n) ? 46 : 78));
 
@@ -36,41 +36,42 @@ function contact(s, k, x, y, live, num) {
   const arm = k.nc ? (on ? `L${x + 9} ${y + 15}` : `L${x + 19} ${y + 24}`) : on ? `L${x} ${y + 18}` : `L${x - 14} ${y + 21}`;
   const arc = !t ? '' : `<path d="M${x - 5} ${m - 2}H${x - 20}M${x - 5} ${m + 2}H${x - 20}"/>` + (t.on ? `<path d="M${x - 17} ${m - 9}q-10 9 0 18"/>` : '') + (t.off ? `<path d="M${x - 24} ${m - 9}q10 9 0 18"/>` : '');
   return `<g class="lc${on ? ' shut' : ''}${field ? ' field' : ''}" data-d="${k.n}"${field ? ` tabindex="0" role="button" aria-label="${esc(`${k.n} ${s.def.names[k.n] || ''}`)}"` : ''}><rect class="hit" x="${x - (field ? 74 : 40)}" y="${y + 6}" width="${field ? 92 : 60}" height="54" rx="8"/>
-    ${seg(x, y, x, y + 18, live)}${seg(x, y + 46, x, y + H, live && on)}${k.nc ? `<path d="M${x} ${y + 18}H${x + 13}"/>` : ''}<path class="arm" d="M${x} ${y + 46}${arm}"/>${field ? hand(k.n, x + (k.nc ? 9 : 0), m) : arc}
+    ${seg(x, y, x, y + 18, live)}${seg(x, y + 46, x, y + H, on && live)}${k.nc ? `<path d="M${x} ${y + 18}H${x + 13}"/>` : ''}<path class="arm" d="M${x} ${y + 46}${arm}"/>${field ? hand(k.n, x + (k.nc ? 9 : 0), m) : arc}
     ${tx(x - (field ? 56 : t ? 28 : 18), m + 5, k.n, 'nm', 'end')}${tx(x + 5, y + 12, a, 'no')}${tx(x + 5, y + 60, b, 'no')}</g>`;
 }
 function coil(s, n, x, y, live) {
   const on = !!s.out[n], p = live, t = n[0] === 'T' && s.def.timers[n];
   const body = n[0] === 'H' ? `<circle class="lamp${on ? ` lit ${s.def.lamps?.[n] || 'g'}` : ''}" cx="${x}" cy="${y + 26}" r="12"/><path d="M${x - 8.5} ${y + 17.5}l17 17m0 -17l-17 17"/>`
     : `<rect class="box${p ? ' lit' : ''}" x="${x - 20}" y="${y + 14}" width="40" height="24"/>` + (t ? `<rect${t.off && !t.on ? ' class="full"' : ''} x="${x - 33}" y="${y + 14}" width="13" height="24"/>` + (t.on ? `<path d="M${x - 33} ${y + 14}l13 24m0 -24l-13 24"/>` : '') : '') + (n[0] === 'Y' ? `<path d="M${x - 20} ${y + 38}L${x + 20} ${y + 14}"/>` : '');
-  return `<g class="lo" data-d="${n}">${seg(x, y, x, y + (n[0] === 'H' ? 14 : 14), p)}<path class="nw" d="M${x} ${y + 38}V${y + 58}"/>${body}${tx(x - (t ? 38 : n[0] === 'H' ? 16 : 24), y + 25, n, 'nm', 'end')}${t ? tx(x - 38, y + 39, [t.on, t.off].filter(Boolean).join('/') + ' s', 'no', 'end') : ''}${n[0] === 'H' ? '' : tx(x + 5, y + 10, 'A1', 'no') + tx(x + 5, y + 50, 'A2', 'no')}</g>`;
+  return `<g class="lo" data-d="${n}"><rect class="hit" x="${x - 34}" y="${y + 6}" width="58" height="42" rx="8"/>${seg(x, y, x, y + (n[0] === 'H' ? 14 : 14), p)}<path class="nw" d="M${x} ${y + 38}V${y + 58}"/>${body}${tx(x - (t ? 38 : n[0] === 'H' ? 16 : 24), y + 25, n, 'nm', 'end')}${t ? tx(x - 38, y + 39, [t.on, t.off].filter(Boolean).join('/') + ' s', 'no', 'end') : ''}${n[0] === 'H' ? '' : tx(x + 5, y + 10, 'A1', 'no') + tx(x + 5, y + 50, 'A2', 'no')}</g>`;
 }
 
 export function ladder(s) {
   const num = numberer(s), rail = 26; let o = '', x = 96, y = rail;
   // العناصر المشتركة في العمود الأول
   let on = true, tapY = 0, tapOn = false;
-  s.main.forEach(([[k]], i) => { o += contact(s, k, x, y, on, num); on &&= s.closed(k); y += H; if (!i) { tapY = y; tapOn = on; } });
+  const any = s.rungs.some(r => !r.top && s.feed(r) && s.pass(r.path)); // 2 تعني تيارًا يمر فعلًا، لا جهدًا فقط
+  s.main.forEach(([[k]], i) => { o += contact(s, k, x, y, on && (any ? 2 : 1), num); on &&= s.closed(k); y += H; if (!i) { tapY = y; tapOn = on; } });
   const bus = y, rows = r => r.path.reduce((a, g) => a + Math.max(...g.map(b => b.length)), 0);
   const ends = s.rungs.map(r => (r.top ? tapY : bus) + 14 + rows(r) * H + (r.path.some(g => g.length > 1) ? 6 : 0)), base = Math.max(...ends) + 16, N = base + 58;
   const cols = []; let left = x;
   s.rungs.forEach((r, i) => {
     const first = Math.max(...r.path.map(g => wide(g[0])), r.outs[0][0] === 'T' ? 66 : 46); if (i) x = left + first + 14;
-    const feed = r.top ? tapOn : on, y0 = r.top ? tapY : bus; r.x = x; let right = x + 20, lv = feed, q = y0 + 14;
-    o += seg(x, y0, x, q, feed);
+    const feed = r.top ? tapOn : on, y0 = r.top ? tapY : bus, P = feed && s.pass(r.path) ? 2 : 1; r.x = x; let right = x + 20, lv = feed, q = y0 + 14;
+    o += seg(x, y0, x, q, feed && P);
     for (const g of r.path) {
       const h = Math.max(...g.map(b => b.length)) * H, out = g.some(b => b.every(k => s.closed(k))); let bx = x;
       g.forEach((b, j) => {
         if (j) { bx += wide(b) + 16; o += seg(bx - wide(b) - 16, q, bx, q, lv) + seg(bx - wide(b) - 16, q + h, bx, q + h, lv && out); }
-        let l = lv, by = q; for (const k of b) { o += contact(s, k, bx, by, l, num); l &&= s.closed(k); by += H; }
+        const go = P === 2 && b.every(k => s.closed(k)) ? 2 : 1; let l = lv, by = q; for (const k of b) { o += contact(s, k, bx, by, l && go, num); l &&= s.closed(k); by += H; }
         if (by < q + h) o += seg(bx, by, bx, q + h, l);
         right = Math.max(right, bx + 22);
       });
       if (g.length > 1) o += `<circle class="dot" cx="${x}" cy="${q}" r="3"/><circle class="dot" cx="${x}" cy="${q + h}" r="3"/>`;
       lv &&= out; q += h;
     }
-    o += seg(x, q, x, base, lv); let ox = x;
-    r.outs.forEach((n, j) => { if (j) { const w = n[0] === 'T' ? 92 : n[0] === 'H' ? 62 : 72; o += seg(ox, base - 8, ox + w, base - 8, lv) + seg(ox + w, base - 8, ox + w, base, lv); ox += w; } o += coil(s, n, ox, base, lv); });
+    o += seg(x, q, x, base, lv && P); let ox = x;
+    r.outs.forEach((n, j) => { if (j) { const w = n[0] === 'T' ? 92 : n[0] === 'H' ? 62 : 72; o += seg(ox, base - 8, ox + w, base - 8, lv && P) + seg(ox + w, base - 8, ox + w, base, lv && P); ox += w; } o += coil(s, n, ox, base, lv && P); });
     right = Math.max(right, ox + 26); cols.push([i ? left : 8, right + 6, r.cap]); left = right + 6;
   });
   const W = Math.max(left + 8, 330), last = s.rungs.filter(r => !r.top).at(-1), tops = s.rungs.filter(r => r.top);
@@ -118,26 +119,26 @@ export function nema(s) {
       : arm ? `<circle cx="${a}" cy="${y}" r="3.500"/><circle cx="${b}" cy="${y}" r="3.500"/><path class="arm" d="M${a + 3} ${y}L${b + 4} ${on ? y - 4 : y + (k.nc ? -13 : 12)}"/>`
         : `<path class="arm" d="M${a + 4} ${y - 11}v22M${b - 4} ${y - 11}v22${k.nc ? `M${a} ${y + 11}L${b} ${y - 11}` : ''}"/>`;
     const e = f && !btn && !arm || !f ? 4 : -3.5;
-    return `<g class="lc${on ? ' shut' : ''}${f ? ' field' : ''}" data-d="${k.n}"${f ? ` tabindex="0" role="button" aria-label="${esc(`${k.n} ${s.def.names[k.n] || ''}`)}"` : ''}><rect class="hit" x="${x + 6}" y="${y - 28}" width="${CW - 12}" height="50" rx="8"/>${seg(x, y, a + e, y, lv)}${seg(b - e, y, x + CW, y, lv && on)}${g}${tx(x + 42, y + 26, k.n + (t ? (!s.def.timers[k.n].on === k.nc ? ' TC' : ' TO') : k.n === 'F1' ? '' : k.n[0] === 'F' ? ' OL' : ''), 'nm', 'middle')}</g>`;
+    return `<g class="lc${on ? ' shut' : ''}${f ? ' field' : ''}" data-d="${k.n}"${f ? ` tabindex="0" role="button" aria-label="${esc(`${k.n} ${s.def.names[k.n] || ''}`)}"` : ''}><rect class="hit" x="${x + 6}" y="${y - 28}" width="${CW - 12}" height="50" rx="8"/>${seg(x, y, a + e, y, lv)}${seg(b - e, y, x + CW, y, on && lv)}${g}${tx(x + 42, y + 26, k.n + (t ? (!s.def.timers[k.n].on === k.nc ? ' TC' : ' TO') : k.n === 'F1' ? '' : k.n[0] === 'F' ? ' OL' : ''), 'nm', 'middle')}</g>`;
   };
   const cols = Math.max(...s.rungs.map(r => r.path.reduce((a, g) => a + Math.max(...g.map(b => b.length)), 0)), hdr.length), W = 60 + cols * CW + 130, X0 = 40, XN = W - 24;
   // الحماية المشتركة في الدرجة الأولى، وبعدها خط يغذي بقية الدرجات
-  let on = true, x = X0, tap = 0, tapOn = 0; const rails = [];
-  hdr.forEach(([[k]], i) => { o += el(k, x, y, on); on &&= s.closed(k); x += CW; if (!i) { tap = x; tapOn = on; } });
+  let on = true, x = X0, tap = 0, tapOn = 0; const rails = [], any = s.rungs.some(r => !r.top && s.feed(r) && s.pass(r.path));
+  hdr.forEach(([[k]], i) => { o += el(k, x, y, on && (any ? 2 : 1)); on &&= s.closed(k); x += CW; if (!i) { tap = x; tapOn = on; } });
   o += tx(8, y + 5, 'L1', 'nm') + tx(XN - 4, 22, 'N', 'nm');
   const yTop = y, drop = y + 34; o += seg(x, y, x, drop, on) + seg(X0, drop, x, drop, on); y = drop + 34; const tops = s.rungs.filter(r => r.top);
   for (const r of [...s.rungs.filter(r => !r.top), ...tops]) {
-    let lv = r.top ? tapOn : on, h = 1, q = X0; const y0 = y;
+    let lv = r.top ? tapOn : on, h = 1, q = X0; const y0 = y, P = lv && s.pass(r.path) ? 2 : 1;
     if (r.top && r === tops[0]) y += 6;
     rails.push([r, y]);
     for (const g of r.path) {
       const w = Math.max(...g.map(b => b.length)) * CW, out = g.some(b => b.every(k => s.closed(k))); h = Math.max(h, g.length);
-      g.forEach((b, j) => { const yy = y + j * RH; let l = lv, c = q; if (j) o += seg(q, yy - RH, q, yy, lv) + seg(q + w, yy - RH, q + w, yy, lv && out); for (const k of b) { o += el(k, c, yy, l); l &&= s.closed(k); c += CW; } if (c < q + w) o += seg(c, yy, q + w, yy, l); });
+      g.forEach((b, j) => { const yy = y + j * RH; const go = P === 2 && b.every(k => s.closed(k)) ? 2 : 1; let l = lv, c = q; if (j) o += seg(q, yy - RH, q, yy, lv) + seg(q + w, yy - RH, q + w, yy, lv && out); for (const k of b) { o += el(k, c, yy, l && go); l &&= s.closed(k); c += CW; } if (c < q + w) o += seg(c, yy, q + w, yy, l && go); });
       lv &&= out; q += w;
     }
-    const cx = XN - 62; o += seg(q, y, cx, y, lv);
+    const cx = XN - 62; o += seg(q, y, cx, y, lv && P);
     r.outs.forEach((n, j) => {
-      const yy = y + j * 46, lit = !!s.out[n]; if (j) o += seg(cx - 34, yy - 46, cx - 34, yy, lv) + seg(cx - 34, yy, cx, yy, lv);
+      const yy = y + j * 46, lit = !!s.out[n]; if (j) o += seg(cx - 34, yy - 46, cx - 34, yy, lv && P) + seg(cx - 34, yy, cx, yy, lv && P);
       o += `<g class="lo" data-d="${n}"><circle class="${n[0] === 'H' ? `lamp${lit ? ` lit ${s.def.lamps?.[n] || 'g'}` : ''}` : `box${lv ? ' lit' : ''}`}" cx="${cx + 16}" cy="${yy}" r="16"/>${n[0] === 'H' ? `<path d="M${cx + 1} ${yy - 15}l5 5M${cx + 31} ${yy - 15}l-5 5M${cx + 1} ${yy + 15}l5 -5M${cx + 31} ${yy + 15}l-5 -5"/>` : ''}<path class="nw" d="M${cx + 32} ${yy}H${XN}"/>${tx(cx + 16, yy + 5, n, 'nm', 'middle')}</g>`;
     });
     o += tx(XN + 6, y + 4, line++, 'no'); y = y0 + Math.max(h * RH, r.outs.length * 46) + 14 + (r.top && r === tops[0] ? 6 : 0);

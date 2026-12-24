@@ -35,9 +35,9 @@ export default async function (id) {
   const push = field.filter(n => /^S\d/.test(n)), keep = field.filter(n => !/^S\d/.test(n) && !auto.has(n)), nm = n => x.names[n] || (n[0] === 'F' ? 'سخونة المحرك' : '');
   const el = make(`<div>${pageHead({ path: [...path, ['#control', T]], title: x.t, desc: x.d })}<section><div class="wrap ctlp">
     <aside class="safety">${icon('safety')}<div><h3>للتعلم هنا، لا للتوصيل في البيت</h3><p>${rich(x.warn || 'هذه الدوائر تعمل بجهد 220 فولت وثلاثة أطوار. تنفيذها عمل فني مرخص، والقاطع مفصول ومقفل.')}</p></div></aside>
-    <div class="ctlstage"><div class="lscroll sheet" tabindex="0" role="region" aria-label="دائرة التحكم"></div><div class="lside"><p class="lsay" role="status"></p><div class="lbtns">${push.map(n => `<button type="button" class="pb ${stop(n) ? 'r' : 'g'}" data-hold="${n}"><b>${n}</b>${esc(nm(n))}</button>`).join('')}${x.both ? `<button type="button" class="pb b" data-both>اضغط الاثنين معًا</button>` : ''}</div>
+    <div class="ctlstage"><div class="lscroll sheet" tabindex="0" role="region" aria-label="دائرة التحكم"></div><div class="lside"><button type="button" class="btn quiet lzoom" aria-pressed="false">كبّر المخطط</button><p class="lsay" role="status"></p><p class="linfo" role="status" hidden></p><div class="lbtns">${push.map(n => `<button type="button" class="pb ${stop(n) ? 'r' : 'g'}" data-hold="${n}"><b>${n}</b>${esc(nm(n))}</button>`).join('')}${x.both ? `<button type="button" class="pb b" data-both>اضغط الاثنين معًا</button>` : ''}</div>
       <div class="ltogs">${keep.map(n => `<button type="button" data-tog="${n}">${esc(nm(n))} <b>${n}</b></button>`).join('')}${Object.entries(x.tog || {}).map(([k, t]) => `<button type="button" data-w="${k}">${esc(t)}</button>`).join('')}<button type="button" class="lreset">ابدأ من جديد</button></div>
-      <p class="hint">اضغط مطولًا مثل الزر الحقيقي، أو المس التماس في المخطط. البرتقالي سلك فيه جهد.</p></div></div>
+      <p class="hint">المس أي جزء من المخطط: الأزرار والحمايات تعمل، والبقية تعرّفك بنفسها. البرتقالي سلك فيه جهد، والمتحرك يمر فيه تيار.</p></div></div>
     <div class="lstyle"></div><div class="l3d"></div>
     <div class="ltwo"><div><h2>مخطط الزمن</h2><p class="hint">خط مرتفع يعني أن الملف يعمل. يعرض آخر 24 ثانية.</p><div class="lscroll sheet lchart"></div></div>${x.loads.length ? '<div><h2>دائرة القدرة</h2><p class="hint">يمر فيها تيار المحرك. تتحرك مع المخطط.</p><div class="lscroll sheet lpower"></div></div>' : ''}</div>
     <div class="ltwo"><div><h2>كيف تعمل</h2><ol class="why">${x.how.map(t => `<li><span>${rich(t)}</span></li>`).join('')}</ol></div><div><h2>جرّب</h2><ul class="ltry">${x.test.map(t => `<li>${rich(t)}</li>`).join('')}</ul><h2>أين تجدها</h2><p>${rich(x.use)}</p></div></div>
@@ -45,7 +45,15 @@ export default async function (id) {
       <details><summary><b>كيف أقرأ هذا المخطط؟</b></summary><ul><li>كل عمود طريق للتيار من L1 إلى N، ورقمه في الأسفل.</li><li>التماس المفتوح أصلًا 13-14 يُغلق حين يعمل ملفه، والمغلق أصلًا 21-22 ينفتح.</li><li>95-96 تماس الحماية الحرارية الذي يفصل، و97-98 الذي يضيء لمبة العطل.</li><li>التماس الذي بجانبه قوس يتأخر بحسب المؤقت.</li><li>الملف والتماس اللذان لهما الاسم نفسه جهاز واحد، ولو تباعدا في الرسم.</li><li>السلّم الأمريكي NEMA: الطرق أفقية، والتماس خطان متوازيان، والملف دائرة. TC يعني يُغلق بعد مدة، وTO ينفتح بعد مدة، وOL حماية حرارية.</li></ul></details></div>
     <p class="pnext"><a class="btn quiet" href="#control">كل المشاريع</a>${nx ? `<a class="btn" href="#control-${nx.id}">التالي: ${esc(nx.t)}</a>` : ''}</p>
     <details class="refs"><summary>المراجع</summary><ul>${SRC.map(([a, u]) => `<li><a href="${u}" target="_blank" rel="noopener"><bdi>${a}</bdi></a></li>`).join('')}</ul></details></div></section></div>`);
-  const host = $('.ctlstage .lscroll', el), say = $('.lsay', el); let sig = '', said = '', held = null;
+  const host = $('.ctlstage .lscroll', el), say = $('.lsay', el); let sig = '', said = '', held = null, sel = '';
+  // لمس أي رمز: ما هو، وحاله الآن، وأين بقية تماساته
+  const mark = () => $$('[data-d]', host).forEach(g => g.classList.toggle('sel', g.dataset.d === sel));
+  const tell = () => {
+    const box = $('.linfo', el), n = sel; box.hidden = !n; if (!n) return; mark();
+    const own = s.rungs.find(r => r.outs.includes(n)), load = x.loads.find(l => l[0].split('/').includes(n)), what = n === 'F1' ? 'قاطع دائرة التحكم' : n === 'SE' ? 'زر طوارئ' : KIND[n[0]], name = nm(n) || load?.[2] || own?.cap || '';
+    const now = n[0] === 'F' ? (s.dev[n] ? 'فصل الآن' : 'سليم') : n[0] === 'T' && s.left(n) > 0 ? 'يعد الآن' : own ? (s.out[n] ? 'يعمل الآن' : 'لا يعمل') : s.dev[n] ? 'مُفعّل الآن' : 'على وضعه الطبيعي';
+    const many = $$(`.lc[data-d="${n}"]`, host).length; box.innerHTML = `<b dir="ltr">${n}</b> ${esc(what)}${name && name !== what ? `: ${esc(name)}` : ''}. ${now}.${many > 1 || (own && many) ? ` المظلل كله جهاز واحد${own ? '، وتماساته تتحرك مع ملفه' : ''}.` : ''}`;
+  };
   const status = () => {
     const f = Object.keys(s.dev).filter(n => /^F\d/.test(n) && s.dev[n]), t = s.outs.filter(n => n[0] === 'T' && s.left(n) > 0).map(n => `${n} يعد: بقي ${Math.ceil(s.left(n))} ث`), on = x.loads.filter(l => l[0].split('/').some(k => s.out[k])).map(l => l[2]), y = s.outs.filter(n => n[0] === 'Y' && s.out[n]).map(n => n === 'Y1' ? 'صمام الملء' : 'صمام التفريغ');
     const lamps = x.lampsMain ? s.outs.filter(n => n[0] === 'H' && s.out[n]).map(n => s.rungs.find(r => r.outs.includes(n)).cap) : [];
@@ -53,7 +61,7 @@ export default async function (id) {
   };
   const paint = force => {
     const k = s.key() + style; if (force || k !== sig) {
-      sig = k; const f = host.contains(document.activeElement) && document.activeElement.dataset.d; host.innerHTML = (style === 'iec' ? ladder : nema)(s); if (f) $(`[data-d="${f}"]`, host)?.focus({ preventScroll: true });
+      sig = k; const f = host.contains(document.activeElement) && document.activeElement.dataset.d; host.innerHTML = (style === 'iec' ? ladder : nema)(s); if (f) $(`[data-d="${f}"]`, host)?.focus({ preventScroll: true }); tell();
       if ($('.lpower', el)) $('.lpower', el).innerHTML = powerMap(s);
       $$('[data-hold]', el).forEach(b => b.classList.toggle('in', !!s.dev[b.dataset.hold])); $$('[data-tog]', el).forEach(b => b.setAttribute('aria-pressed', !!s.dev[b.dataset.tog])); $$('[data-w]', el).forEach(b => b.setAttribute('aria-pressed', !!s.w[b.dataset.w]));
     }
@@ -69,7 +77,9 @@ export default async function (id) {
   el.addEventListener('contextmenu', e => { if (hit(e)) e.preventDefault(); });
   el.addEventListener('keydown', e => { if ((e.key !== ' ' && e.key !== 'Enter') || e.repeat) return; const l = hit(e), g = e.target.closest('.field'); if (l) { e.preventDefault(); down(l); } else if (g) { e.preventDefault(); flip(g.dataset.d); } });
   el.addEventListener('keyup', up);
+  $('.lzoom', el).addEventListener('click', e => { const z = host.classList.toggle('zoom'); e.target.textContent = z ? 'أظهره كاملًا' : 'كبّر المخطط'; e.target.setAttribute('aria-pressed', z); });
   el.addEventListener('click', e => {
+    const d = e.target.closest('.ctlstage [data-d]'); if (d) { sel = d.dataset.d; tell(); }
     const b = e.target.closest('[data-tog],[data-w],.lreset'), g = e.target.closest('.field');
     if (b?.dataset.tog) flip(b.dataset.tog); else if (b?.dataset.w) { s.w[b.dataset.w] = s.w[b.dataset.w] ? 0 : 1; paint(true); } else if (b) { s.reset(); begin(); paint(true); } else if (g && !/^S\d/.test(g.dataset.d)) flip(g.dataset.d);
   });

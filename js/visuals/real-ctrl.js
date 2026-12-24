@@ -74,11 +74,17 @@ const M = {
   },
 };
 
+/** لوحة اسم صغيرة مطبوعة على الصندوق تحت الزر، فلا تغطيه بطاقة طافية. */
+const plate = (t, p) => {
+  if (typeof document === 'undefined' || !document.createElement('canvas').getContext) return null;
+  const c = document.createElement('canvas'), g = c.getContext('2d'); c.width = 128; c.height = 64; g.fillStyle = '#fff'; g.fillRect(0, 0, 128, 64); g.fillStyle = '#10264a'; g.font = '700 50px sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(t, 64, 34);
+  const o = new T.Mesh(new T.PlaneGeometry(0.6, 0.3), new T.MeshBasicMaterial({ map: new T.CanvasTexture(c) })); o.position.set(...p); return o;
+};
 /** لوحة أزرار ولمبات تقابل أسماء المخطط، وتُضغط باللمس. */
 function station(def, s0) {
-  const fld = [...new Set([...s0.main, ...s0.rungs.flatMap(r => r.path)].flat(2).map(k => k.n))].filter(n => /^[SP]/.test(n)).sort((a, b) => a.localeCompare(b)), H = s0.outs.filter(n => n[0] === 'H'), red = n => /^S0|^SE|^S[34]$/.test(n), rows = Math.ceil(fld.length / 2), h = 1.15 + rows * 0.72 + (H.length ? 0.5 : 0), x = -3.1, top = 1 + h;
-  const lm = H.map((n, i) => [n, pilot(COL[def.lamps?.[n] || 'g'], [x + (i - (H.length - 1) / 2) * 0.42, top - 0.35, 0.26], 0.13)]), bt = fld.map((n, i) => { const o = cap(red(n) ? 'red' : 'green', [x + (fld.length === 1 ? 0 : i % 2 ? 0.42 : -0.42), top - (H.length ? 0.95 : 0.5) - Math.floor(i / 2) * 0.72, 0.2]); return [n, tagged(o, n), o.position]; });
-  return { items: [box(2, h, 0.4, 'grey', [x, 1 + h / 2, 0]), box(0.4, 1, 0.4, 'dark', [x, 0.5, 0]), ...lm.map(a => a[1]), ...bt.map(a => a[1])], tick(s) { lm.forEach(([n, o]) => o.on(s.out[n])); bt.forEach(([n, o]) => o.press(s.dev[n])); }, labels: () => bt.map(([n, , p]) => [n, [p.x, p.y - 0.32, 0.5]]) };
+  const fld = [...new Set([...s0.main, ...s0.rungs.flatMap(r => r.path)].flat(2).map(k => k.n))].filter(n => /^[SP]/.test(n)).sort((a, b) => a.localeCompare(b)), H = s0.outs.filter(n => n[0] === 'H'), red = n => /^S0|^SE|^S[34]$/.test(n), rows = Math.ceil(fld.length / 2), h = 1.15 + rows * 0.86 + (H.length ? 0.5 : 0), x = -3.1, top = 1 + h;
+  const lm = H.map((n, i) => [n, pilot(COL[def.lamps?.[n] || 'g'], [x + (i - (H.length - 1) / 2) * 0.42, top - 0.35, 0.26], 0.13)]), bt = fld.map((n, i) => { const o = cap(red(n) ? 'red' : 'green', [x + (fld.length === 1 ? 0 : i % 2 ? 0.42 : -0.42), top - (H.length ? 0.95 : 0.5) - Math.floor(i / 2) * 0.86, 0.2]); return [n, tagged(o, n), o.position]; });
+  return { items: [box(2, h, 0.4, 'grey', [x, 1 + h / 2, 0]), box(0.4, 1, 0.4, 'dark', [x, 0.5, 0]), ...lm.map(a => a[1]), ...bt.map(a => a[1]), ...bt.map(([n, , p]) => plate(n, [p.x, p.y - 0.43, 0.21]))].filter(Boolean), tick(s) { lm.forEach(([n, o]) => o.on(s.out[n])); bt.forEach(([n, o]) => o.press(s.dev[n])); } };
 }
 const WHAT = { S: 'ضاغط بنابض: يغير تماسه ما دمت ضاغطًا، ثم يعود.', P: 'مفتاح يثبت على وضعه: تشغيل أو إيقاف.', E: 'زر طوارئ يثبت عند الضغط ويقطع الأمر عن الجميع.' };
 const TXT = [[/^مفتاح نهاية|^نهاية/, 'تضغط الآلة ذراعه في آخر المشوار، فيغير تماسه في المخطط ويوقف الحركة.'], [/عوامة|^مستوى/, 'تطفو مع الماء. إذا بلغها تغير تماسها، وهي تضيء هنا حين يغمرها.'], [/حساس|الحساس/, 'يرى الجسم دون أن يلمسه، ويتصرف في المخطط مثل مفتاح.'], [/منظم/, 'ينفتح تماسه عند الحرارة العليا ويعود عند الأدنى، فلا يفصل ويصل كل لحظة.'], [/صمام|الصمام/, 'ملف يفتح مجرى السائل ما دام فيه تيار، ثم يغلقه نابض.'], [/سير/, 'محركه يتبع الكونتاكتور الذي يحمل اسمه في المخطط.'], [/لمبة/, 'تضيء مع ملف الإنذار وتبقى حتى تعيد الضبط.'], [/^(أحمر|أخضر|أصفر)$/, 'لمبة تتحكم فيها تماسات المؤقتات.'], [/باب الحماية/, 'له مفتاح يمنع المكبس من النزول ما دام مفتوحًا.'], [/السخان/, 'أسلاك مقاومة تحمر حين يغلق الكونتاكتور K1.'], [/البوابة|الطاولة/, 'يحركها محرك واحد في اتجاهين بكونتاكتورين.'], [/./, 'حمل يعمل حين يُغلق الكونتاكتور الخاص به.']];
@@ -86,7 +92,7 @@ const TXT = [[/^مفتاح نهاية|^نهاية/, 'تضغط الآلة ذرا�
 const make = def => () => {
   const own = new Sim(def); Object.assign(own.dev, Object.fromEntries(Object.entries(def.start || {}).map(([k, v]) => [k, !!v]))); own.step(0.02);
   const s = () => live.sim?.id === def.id ? live.sim : own; s.def = def;
-  const m = M[def.m](s), st = station(def, own), labels = () => [...m.labels(), ...st.labels()]; let sig = '';
+  const m = M[def.m](s), st = station(def, own), labels = () => m.labels(); let sig = '';
   const say = () => { const q = s(), on = def.loads.filter(l => l[0].split('/').some(k => q.out[k])).map(l => l[2]), lit = def.lampsMain ? own.rungs.filter(r => r.outs[0][0] === 'H' && q.out[r.outs[0]]).map(r => r.cap) : []; return [...on, ...lit].length ? `يعمل الآن: ${[...on, ...lit].join('، ')}. المشهد يتبع المخطط لحظة بلحظة.` : 'لا شيء يعمل. المس زرًا على اللوحة لتبدأ، وراقب المخطط.'; };
   const o = make3([ground(12, 5.5, 0xc9d2de), ...m.items, ...st.items], { c: m.c, R: m.R, view: [0.28, 0.2], ctl: [], init: {}, set() {}, labels, say, tick(dt) { const q = s(); if (q === own && def.phys) own.step(Math.min(dt, 0.05)); m.tick(dt); st.tick(q); const k = q.key(); if (k !== sig) { sig = k; o.re = true; } return true; }, hit(n) { if (!/^[SP]/.test(n) || !live.touch || live.sim?.id !== def.id) return false; live.touch(n); return true; } });
   return o;
