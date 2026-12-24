@@ -3,7 +3,7 @@ import { $, $$, esc, icon, make, rich } from './ui.js';
 import { example } from './pages/pic.js';
 import { figures, miniFigures } from './figures.js';
 
-const JUNK = 'nav,button,input,select,textarea,form,label,canvas,dialog,video,audio,progress,.crumb,.phead,.tabbar,.acts,.applyb,.abc,.count,.conv,.ctrls,.tline li>div>a,.apply,.upbtn,.readbar,.ad,.pagead,.readout,.scope,a.btn,.lk,.rel,.afterx,.rate,[hidden],[data-pic]:empty,script';
+const JUNK = '.to3d,nav,button,input,select,textarea,form,label,canvas,dialog,video,audio,progress,.crumb,.phead,.tabbar,.acts,.applyb,.abc,.count,.conv,.ctrls,.tline li>div>a,.apply,.upbtn,.readbar,.ad,.pagead,.readout,.scope,a.btn,.lk,.rel,.afterx,.rate,[hidden],[data-pic]:empty,script';
 const FOLD = 'details:not(.grp)', CARD = '.lib article,.tline li,.scard';
 
 /** ما فتحه القارئ بنفسه: بطاقته كاملة إن كانت في قائمة، وإلا القسم المفتوح نفسه. */
@@ -49,6 +49,11 @@ async function sheet(title, nodes) {
   $$(JUNK, p).forEach(x => x.remove());
   $$('details', p).forEach(x => { x.open = true; });
   $$('details', p).forEach(x => { if (!$('svg,img', x) && x.textContent.trim() === $('summary', x)?.textContent.trim()) x.remove(); });
+  // عنوان بلا محتوى بعده: كان تحته نموذج أو أزرار لا تُطبع
+  $$('.inside h2,.inside h3', p).reverse().forEach(h => {
+    let n = h.nextElementSibling; while (n && !n.textContent.trim() && !n.matches('svg,img') && !$('svg,img', n)) n = n.nextElementSibling;
+    if (n ? /^H[23]$/.test(n.tagName) && n.tagName <= h.tagName : h.parentElement.textContent.trim() === h.textContent.trim()) h.remove();
+  });
   document.body.prepend(p); document.documentElement.classList.add('papered');
   addEventListener('afterprint', () => { p.remove(); document.documentElement.classList.remove('papered'); }, { once: true });
   // مهلة قصيرة حتى تُرسم الورقة قبل فتح نافذة الطباعة

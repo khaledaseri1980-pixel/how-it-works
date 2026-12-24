@@ -85,7 +85,7 @@ export function keepOpen(el, key) {
   return d => set.has(d.dataset.k);
 }
 /** شبكة أزرار متساوية: أيقونة واسم. */
-export const iconGrid = list => `<div class="ggrid">${list.map(x => `<a href="${x.href}" title="${esc(x.desc)}"><span class="gic">${icon(x.id)}</span><b>${esc(x.title)}</b></a>`).join('')}</div>`;
+export const iconGrid = list => `<div class="ggrid" style="--c:${list.length > 9 ? 6 : list.length}">${list.map(x => `<a href="${x.href}" title="${esc(x.desc)}"><span class="gic">${icon(x.id)}</span><b>${esc(x.title)}</b></a>`).join('')}</div>`;
 
 /** مراحل التعلّم مرقّمة، ومع كل مرحلة مواضيعها. */
 export const stages = () => `<ol class="stages">${path.map((p, i) => `<li><b class="num">${i + 1}</b><div><h3>${esc(p.t)}</h3><p>${esc(p.d)}</p><ul>${p.topics.map(id => `<li><a href="#topic-${id}"${store.seen(id) ? ' data-seen' : ''}>${esc(topicMeta(id).title)}</a></li>`).join('')}</ul></div></li>`).join('')}</ol>`;

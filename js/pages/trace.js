@@ -54,6 +54,7 @@ export default async function (id) {
   });
   el.addEventListener('keydown', e => { const q = e.target.closest('[data-k]'); if (q && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); const d = q.dataset.k; pick(q); $(`[data-k="${d}"]`, host)?.focus({ preventScroll: true }); } });
   let last = 0, inDom = false; const frame = now => { if (el.isConnected) inDom = true; else if (inDom) return; requestAnimationFrame(frame); const dt = Math.min(0.1, (now - (last || now)) / 1000); last = now; for (let r = dt; r > 0.001; r -= 0.02) s.step(Math.min(r, 0.02)); paint(); };
+  el.forPrint = copy => { $('.lsay', copy)?.replaceWith(make(`<p><b>الشكوى:</b> ${esc(f.say)}</p>`)); $('.lside', copy).replaceWith(make(`<div><h2>سبب العطل</h2>${story()}</div>`)); };
   paint(true); requestAnimationFrame(frame);
   return { el, title: `العطل ${id}` };
 }

@@ -99,7 +99,9 @@ export default async function (id) {
     paint(); if (k++ % 10 === 0) $('.lchart', el).innerHTML = chart(s);
   };
   // الورقة تعرض المخطط بالأسلوبين، بلا أزرار
-  el.forPrint = copy => { const two = make('<div></div>'); for (const [t, f] of [['دائرة التحكم بأسلوب IEC', ladder], ['الدائرة نفسها بالسلّم الأمريكي', nema], ['الدائرة نفسها برنامج PLC', plc]]) two.append(make(`<div class="lscroll sheet"><h2>${t}</h2>${f(s)}</div>`)); two.append(make(`<div>${tab()}</div>`)); $('.ctlstage', copy).replaceWith(two); $('.lplc', copy)?.remove(); $$('.lstyle,.real,.ltwo .hint', copy).forEach(x => x.remove()); };
+  // ومخطط الزمن لتشغيلة كاملة، لا للحظة الطباعة
+  const demo = () => { const d = new Sim(x).begin(), st = {}, go = x.names.S1 ? 'S1' : x.names.P1 ? 'P1' : ''; d.hist = []; if (!go) return ''; const note = () => { for (const n of d.outs) if (!!d.out[n] !== !!st[n]) { st[n] = !!d.out[n]; d.hist.push([d.t, n, st[n]]); } }; for (let i = 0; i < 1200; i++) { if (i === 50) d.dev[go] = true; if (i === 65 && go === 'S1') d.dev[go] = false; d.step(0.02); note(); } return d.hist.length > 1 ? `<h2>مخطط الزمن بعد ${go === 'S1' ? 'الضغط على' : 'تشغيل'} ${go}</h2>${chart(d)}` : ''; };
+  el.forPrint = copy => { const tc = $('.lchart', copy).parentElement, dm = demo(); if (dm) tc.innerHTML = `<div class="lscroll">${dm}</div>`; const two = make('<div></div>'); for (const [t, f] of [['دائرة التحكم بأسلوب IEC', ladder], ['الدائرة نفسها بالسلّم الأمريكي', nema], ['الدائرة نفسها برنامج PLC', plc]]) two.append(make(`<div class="lscroll sheet"><h2>${t}</h2>${f(s)}</div>`)); two.append(make(`<div>${tab()}</div>`)); $$('.ladder', two).forEach(v => { const [, , w, h] = v.getAttribute('viewBox').split(' ').map(Number); if (h > w * 1.05) v.classList.add('tall'); }); $('.ctlstage', copy).replaceWith(two); $('.lplc', copy)?.remove(); $$('.lstyle,.real,.ltwo .hint', copy).forEach(x => x.remove()); };
   paint(true); $('.lchart', el).innerHTML = chart(s); requestAnimationFrame(frame);
   return { el, title: x.t };
 }
