@@ -1,6 +1,6 @@
 // السلامة الكهربائية. خطوات الإسعاف مراجعة على NHS inform وMayo Clinic وCDC، وحدود التيار على NIOSH 98-131 وIEC 60479-1، والعزل الآمن على HSE GS38.
 import { $, choice, esc, icon, make, rich, slider } from '../ui.js';
-import { pageHead } from '../pages/parts.js';
+import { pageHead, tabBody, tabNav } from '../pages/parts.js';
 
 const list = (a, cls = 'nums') => `<ol class="${cls}">${a.map(([t, d]) => `<li><div><b>${esc(t)}</b><p>${rich(d)}</p></div></li>`).join('')}</ol>`;
 // مقاومة الجسم الكلية من يد إلى يد بالأوم، الوسيط، تلامس واسع، 50/60 هرتز: IEC 60479-1 الجداول 1 و2 و3.
@@ -26,9 +26,9 @@ const TABS = {
 const SRC = [['NHS inform', 'https://www.nhsinform.scot/tests-and-treatments/first-aid/electric-shock-first-aid'], ['Mayo Clinic', 'https://www.mayoclinic.org/first-aid/first-aid-electrical-shock/basics/art-20056695'], ['CDC', 'https://www.cdc.gov/natural-disasters/response/what-to-do-protect-yourself-from-electrical-hazards.html'], ['ESFI', 'https://www.esfi.org/downed-power-lines'], ['NIOSH 98-131', 'https://stacks.cdc.gov/view/cdc/6385/cdc_6385_DS1.pdf'], ['IEC 60479-1 (شرح)', 'https://www.electrical-installation.org/enwiki/Protection_against_electric_shock'], ['IEC 60479-1 (قيم مقاومة الجسم)', 'https://commercial.nationalgrid.co.uk/downloads-view-reciteme/229429'], ['IET: اختبار قاطع التسرب', 'https://electrical.theiet.org/bs-7671-18th-edition-wiring-regulations/faqs/consumer-units-and-protective-devices-faqs'], ['HSE GS38', 'https://www.hse.gov.uk/pubns/books/gs38.htm'], ['Electrical Safety First', 'https://www.electricalsafetyfirst.org.uk/media/1p4m1emh/best_practice-guide-2_issue-43_updated.pdf']];
 
 export default async function (tab = '') {
-  if (!Object.hasOwn(TABS, tab)) tab = '';
-  const el = make(`<div>${pageHead({ path: [['#tools', 'الأدوات']], title: 'السلامة الكهربائية' })}<section><div class="wrap safe"><nav class="tabs3" aria-label="أقسام السلامة">${Object.entries(TABS).map(([k, [t]]) => `<a href="#safety${k && '-' + k}"${k === tab ? ' aria-current="page"' : ''}>${k ? '' : icon('warn')}${t}</a>`).join('')}</nav><div class="host"></div>
+  if (tab !== 'all' && !Object.hasOwn(TABS, tab)) tab = '';
+  const el = make(`<div>${pageHead({ path: [['#tools', 'الأدوات']], title: 'السلامة الكهربائية' })}<section><div class="wrap safe">${tabNav('أقسام السلامة', 'safety', Object.entries(TABS).map(([k, x]) => [k, (k ? '' : icon('warn')) + x[0]]), tab)}<div class="host"></div>
     <details class="refs"><summary>المراجع</summary><ul>${SRC.map(([n, u]) => `<li><a href="${u}" target="_blank" rel="noopener"><bdi>${n}</bdi></a></li>`).join('')}</ul><p class="hint">معلومات عامة لا تغني عن دورة إسعافات أولية ولا عن تعليمات الجهات الرسمية في بلدك.</p></details></div></section></div>`);
-  $('.host', el).append(TABS[tab][1]());
+  $('.host', el).append(...tabBody(TABS, tab));
   return { el, title: 'السلامة الكهربائية' };
 }

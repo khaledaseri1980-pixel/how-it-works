@@ -1,6 +1,6 @@
 // الكهرباء في السعودية: هل يعمل جهازك هنا؟ والجهد والمقابس والتردد. المصادر: أسئلة شركة الكهرباء، وحملة المقابس في هيئة المواصفات، وكود التوزيع.
 import { $, choice, esc, icon, make, rich } from '../ui.js';
-import { pageHead } from '../pages/parts.js';
+import { pageHead, tabBody, tabNav } from '../pages/parts.js';
 
 /** هل يعمل الجهاز؟ home: ‏new ‏(230V) أو old ‏(127/220V). v: ما على اللوحة. hz: ‏50 أو 60 أو both. kind: ‏elec إلكتروني، heat تسخين، motor محرك أو محول حديدي. */
 export function fits({ home, v, hz, kind }) {
@@ -36,9 +36,9 @@ const TABS = {
 };
 const SRC = [['الشركة السعودية للكهرباء: أسئلة تحويل الجهد', 'https://www.se.com.sa/en/Support/FAQs/FAQs/Electricity-Consumption'], ['هيئة المواصفات: حملة القوابس والمقابس', 'https://saso.gov.sa/en/consumer_awareness/awareness_campaigns/plugs_and_sockets_campaign/pages/campagine_about.aspx']];
 export default async function (tab = '') {
-  if (!Object.hasOwn(TABS, tab)) tab = '';
-  const title = 'الكهرباء في السعودية', el = make(`<div>${pageHead({ path: [['#tools', 'الأدوات']], title })}<section><div class="wrap safe saux"><nav class="tabs3" aria-label="أقسام الصفحة">${Object.entries(TABS).map(([k, [t]]) => `<a href="#saudi${k && '-' + k}"${k === tab ? ' aria-current="page"' : ''}>${t}</a>`).join('')}</nav><div class="host"></div>
+  if (tab !== 'all' && !Object.hasOwn(TABS, tab)) tab = '';
+  const title = 'الكهرباء في السعودية', el = make(`<div>${pageHead({ path: [['#tools', 'الأدوات']], title })}<section><div class="wrap safe saux">${tabNav('أقسام الصفحة', 'saudi', Object.entries(TABS).map(([k, x]) => [k, x[0]]), tab)}<div class="host"></div>
     <details class="refs"><summary>المراجع</summary><ul>${SRC.map(([n, u]) => `<li><a href="${u}" target="_blank" rel="noopener">${n}</a></li>`).join('')}</ul></details></div></section></div>`);
-  $('.host', el).append(TABS[tab][1]());
-  return { el, title: tab ? `${title}: ${TABS[tab][0]}` : title };
+  $('.host', el).append(...tabBody(TABS, tab));
+  return { el, title: tab ? `${title}: ${TABS[tab]?.[0] ?? 'الكل'}` : title };
 }

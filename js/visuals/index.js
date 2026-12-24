@@ -166,6 +166,7 @@ export async function visual(ref, { isStatic } = {}) {
     v.el.classList.toggle('focus', !!key);
     $$('[data-part]', v.el).forEach(g => g.classList.toggle('hl', g.dataset.part.split(' ').includes(key)));
   };
+  v.ref = ref;
   v.frame(0);
   if (!isStatic) { v.ctl = loop(v.el, v.frame); v.ctl.paused = reduced(); }
   return v;
@@ -176,7 +177,7 @@ export function visualPanel(v, steps) {
   const el = make(`<div class="vpanel"><div class="sheet"><button class="btn icon play" type="button"></button></div><div class="ctrls"></div>
     ${steps ? `<div class="steps"><ol>${steps.map((s, i) => `<li><button type="button" aria-label="الخطوة ${i + 1}: ${esc(s.t)}">${i + 1}</button></li>`).join('')}</ol>
     <div class="step" aria-live="polite"><h3></h3><p></p></div><div class="nav"><button class="btn quiet prev" type="button">السابق</button><button class="btn next" type="button">الخطوة التالية</button></div></div>` : ''}</div>`);
-  el.stepList = steps;   // للطباعة
+  el.stepList = steps; el.ref = v.ref;   // للطباعة
   $('.sheet', el).prepend(v.el);
   $('.ctrls', el).append(...v.controls);
   const play = $('.play', el);

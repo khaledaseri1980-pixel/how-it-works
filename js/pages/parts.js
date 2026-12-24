@@ -41,6 +41,11 @@ export const directory = list => `<div class="dir">${list.map(x => `<div><h3>${i
 /** روابط بين صفحات متجاورة: سطر روابط على الشاشات الواسعة، وقائمة تنطوي خلف زر على الضيقة. */
 export const subnav = (label, list, current) => `<nav class="subnav" aria-label="${esc(label)}"><button class="fold" type="button" aria-expanded="false"><span>${esc(label)}</span><b>${esc(list.find(x => x.id === current)?.title || '')}</b></button><ul>${list.map(x => `<li><a href="${x.href}"${x.id === current ? ' aria-current="page"' : ''}>${esc(x.title)}</a></li>`).join('')}</ul></nav>`;
 
+/** تبويبات صفحة، أولها «الكل»: كل الأقسام في صفحة واحدة. */
+export const tabNav = (label, base, tabs, cur) => `<nav class="tabs3" aria-label="${esc(label)}">${[['all', 'الكل'], ...tabs].map(([k, t]) => `<a href="#${base}${k && '-' + k}"${k === cur ? ' aria-current="page"' : ''}>${t}</a>`).join('')}</nav>`;
+/** محتوى التبويب المختار، أو كل التبويبات تحت عناوينها. */
+export const tabBody = (tabs, cur) => cur !== 'all' ? [tabs[cur][1]()] : Object.values(tabs).flatMap(([t, f]) => [make(`<h2 class="tabh">${t}</h2>`), f()]);
+
 /** صفحة بقائمة جانبية ثابتة ومحتوى. */
 export const split = (nav, body) => `<section><div class="wrap split">${nav}<div class="body">${body}</div></div></section>`;
 

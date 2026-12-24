@@ -1,8 +1,9 @@
 // الطباعة في كل الصفحات: تُنسخ الصفحة إلى ورقة نظيفة بلا أزرار، وتُحذف بعد الطباعة.
 import { $, $$, esc, icon, make, rich } from './ui.js';
 import { example } from './pages/pic.js';
+import { figures, miniFigures } from './figures.js';
 
-const JUNK = 'nav,button,input,select,textarea,form,label,canvas,dialog,video,audio,progress,.crumb,.phead,.tabbar,.acts,.applyb,.abc,.count,.conv,.ctrls,.tline li>div>a,.apply,.upbtn,.readbar,.ad,.pagead,.readout,.rel,.afterx,.rate,[hidden],[data-pic]:empty,script';
+const JUNK = 'nav,button,input,select,textarea,form,label,canvas,dialog,video,audio,progress,.crumb,.phead,.tabbar,.acts,.applyb,.abc,.count,.conv,.ctrls,.tline li>div>a,.apply,.upbtn,.readbar,.ad,.pagead,.readout,.scope,a.btn,.lk,.rel,.afterx,.rate,[hidden],[data-pic]:empty,script';
 const FOLD = 'details:not(.grp)', CARD = '.lib article,.tline li,.scard';
 
 /** ما فتحه القارئ بنفسه: بطاقته كاملة إن كانت في قائمة، وإلا القسم المفتوح نفسه. */
@@ -29,10 +30,19 @@ async function tabsOf(root) {
   return secs;
 }
 
-function sheet(title, nodes) {
+/** يضع كل أوضاع الرسم مكان الوضع الظاهر على الشاشة. */
+async function allModes(p) {
+  for (const x of $$('[data-pic]', p)) {
+    const [, kind, name] = x.dataset.pic.match(/^(\w):([^#]+)/) || []; if (!x.childElementCount) continue;
+    const f = kind === 'm' ? miniFigures(name) : kind === 'v' ? await figures(name) : null; if (f) x.replaceChildren(f);
+  }
+}
+
+async function sheet(title, nodes) {
   $('.paper')?.remove();
   const p = make(`<article class="paper full"><header><h1>${esc(title)}</h1><span>كهربيديا</span></header><div class="inside"></div><footer><span>كهربيديا، موسوعة الكهرباء التفاعلية</span><bdi dir="ltr">${esc(location.href)}</bdi></footer></article>`);
   $('.inside', p).append(...nodes);
+  await allModes(p);
   // الكلمات المشروحة والأجزاء أزرار على الشاشة، وهي في الورقة نص عادي
   $$('.gl,.partlist button', p).forEach(x => { const t = document.createElement('span'); t.className = x.matches('.gl') ? '' : 'pt-b'; t.append(...x.childNodes); x.replaceWith(t); });
   $$('[data-ex]:empty', p).forEach(x => x.append(example(+x.dataset.ex)));   // الأمثلة المحلولة تُبنى عند ظهورها فقط
@@ -74,7 +84,8 @@ export function printPage(main) {
       const secs = await tabsOf(view); await unfold(view);
       const copy = view.cloneNode(true);
       if (secs) $('#tabbody', copy).replaceChildren(...secs);
-      const steps = $('.vpanel', view)?.stepList, box = $('.vpanel .steps', copy);
+      const vp = $('.vpanel', view), steps = vp?.stepList, box = $('.vpanel .steps', copy);
+      if (vp?.ref && steps) $('.vpanel .sheet', copy).replaceWith(await figures(vp.ref, steps));
       if (steps && box) box.replaceWith(make(`<div><h3>خطوة بخطوة</h3><ol class="psteps">${steps.map(s => `<li><b>${esc(s.t)}:</b> ${rich(s.d)}</li>`).join('')}</ol></div>`));
       sheet(title, [copy]);
     }

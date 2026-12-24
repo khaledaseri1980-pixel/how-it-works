@@ -1,6 +1,6 @@
 // البيت الذكي: لماذا يحتاج المفتاح الذكي سلك تعادل (رسم تفاعلي)، ثم المقبس والحساسات والاتصال والأمان.
 import { $, choice, esc, icon, make, rich } from '../ui.js';
-import { pageHead } from '../pages/parts.js';
+import { pageHead, tabBody, tabNav } from '../pages/parts.js';
 
 /** حال اللمبة والمفتاح. way: ‏n بتعادل، x بلا تعادل، b بلا تعادل ومعه مكثف. w واط اللمبة. حد 20 واط من دليل Shelly 1L. */
 export function state({ way, on, w }) {
@@ -33,9 +33,9 @@ const TABS = {
 };
 const SRC = [['Shelly: مفاتيح بلا تعادل', 'https://www.shelly.com/pages/smart-light-switches-without-a-neutral-wire'], ['Shelly Bypass', 'https://kb.shelly.cloud/knowledge-base/shelly-bypass'], ['Homey: سلك التعادل', 'https://homey.app/en-au/wiki/do-smart-switches-need-a-neutral-wire']];
 export default async function (tab = '') {
-  if (!Object.hasOwn(TABS, tab)) tab = '';
-  const title = 'البيت الذكي', el = make(`<div>${pageHead({ path: [['#tools', 'الأدوات']], title })}<section><div class="wrap safe smartx"><nav class="tabs3" aria-label="أقسام البيت الذكي">${Object.entries(TABS).map(([k, [t]]) => `<a href="#smart${k && '-' + k}"${k === tab ? ' aria-current="page"' : ''}>${t}</a>`).join('')}</nav><div class="host"></div>
+  if (tab !== 'all' && !Object.hasOwn(TABS, tab)) tab = '';
+  const title = 'البيت الذكي', el = make(`<div>${pageHead({ path: [['#tools', 'الأدوات']], title })}<section><div class="wrap safe smartx">${tabNav('أقسام البيت الذكي', 'smart', Object.entries(TABS).map(([k, x]) => [k, x[0]]), tab)}<div class="host"></div>
     <details class="refs"><summary>المراجع</summary><ul>${SRC.map(([n, u]) => `<li><a href="${u}" target="_blank" rel="noopener"><bdi>${n}</bdi></a></li>`).join('')}</ul><p class="hint">تركيب المفاتيح داخل الجدار عمل فني مرخص.</p></details></div></section></div>`);
-  $('.host', el).append(TABS[tab][1]());
-  return { el, title: tab ? `${title}: ${TABS[tab][0]}` : title };
+  $('.host', el).append(...tabBody(TABS, tab));
+  return { el, title: tab ? `${title}: ${TABS[tab]?.[0] ?? 'الكل'}` : title };
 }
