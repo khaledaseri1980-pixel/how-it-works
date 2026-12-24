@@ -8,9 +8,9 @@ const MULT = { '-2': '÷100', '-1': '÷10', 0: '×1', 1: '×10', 2: '×100', 3: 
 const sw = i => `<i class="sw" style="background:${BANDS[i][1]}"></i>`;
 const ohm = x => x < 1 ? `${+x.toPrecision(3)} Ω` : x >= 1e9 ? `${+(x / 1e9).toPrecision(4)} GΩ` : fmt(x, 'Ω');
 
-export function colorTable() {
+export function colorTable(no = '') {
   let ids = [4, 7, 2, 10];
-  const el = make(`<section data-sec="colors" class="colors"><h2>جدول ألوان المقاومات</h2>
+  const el = make(`<section data-sec="colors" class="colors"><h2>${no}جدول ألوان المقاومات</h2>
     <p>ابدأ من الطرف الذي حلقاته متقاربة، واترك الذهبي أو الفضي إلى الآخر.</p><div class="reader"><div class="cnt"></div><svg viewBox="0 0 360 96" aria-hidden="true"></svg><div class="picks"></div><p class="res" role="status" dir="ltr"></p></div>
     <table class="ctab"><thead><tr><th>اللون</th><th>الرقم</th><th>الضارب</th><th>السماحية</th></tr></thead><tbody>${BANDS.map((b, i) => `<tr><th scope="row">${sw(i)}${b[0]}</th><td>${b[2] ?? '—'}</td><td>${MULT[b[3]]}</td><td>${b[4] ? `±${b[4]}%` : '—'}</td></tr>`).join('')}</tbody></table>
     <ul class="sum"><li>أربع حلقات: رقم، رقم، ضارب، سماحية.</li><li>خمس حلقات: رقم، رقم، رقم، ضارب، سماحية.</li><li>ست حلقات: مثل الخمس، والسادسة تغير القيمة مع الحرارة.</li><li>لا حلقة سماحية: ±20%.</li></ul></section>`);

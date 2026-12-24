@@ -3,12 +3,12 @@ import { $, $$, esc, icon, make, rich } from './ui.js';
 import { example } from './pages/pic.js';
 import { figures, miniFigures } from './figures.js';
 
-const JUNK = '.thumb,.to3d,nav,button,input,select,textarea,form,label,canvas,dialog,video,audio,progress,.crumb,.phead,.tabbar,.acts,.applyb,.abc,.count,.conv,.ctrls,.tline li>div>a,.apply,.upbtn,.readbar,.ad,.pagead,.readout,.scope,a.btn,.lk,.rel,.afterx,.rate,[hidden],[data-pic]:empty,script';
+const JUNK = '.thumb,.to3d,nav,button,input,select,textarea,form,label,canvas,dialog,video,audio,progress,.crumb,.phead,.tabbar,.acts,.tabh2,.abc,.count,.conv,.ctrls,.tline li>div>a,.apply,.upbtn,.readbar,.ad,.pagead,.readout,.scope,a.btn,.lk,.rel,.afterx,.rate,[hidden],[data-pic]:empty,script';
 const FOLD = 'details:not(.grp)', CARD = '.lib article,.tline li,.scard';
 
 /** ما فتحه القارئ بنفسه: بطاقته كاملة إن كانت في قائمة، وإلا القسم المفتوح نفسه. */
 export function opened(root) {
-  const list = $$(FOLD, root).filter(d => d.open && !d.closest('.apply') && !d.parentElement.closest(FOLD));
+  const list = $$(FOLD, root).filter(d => d.open && !d.closest('.apply,.stick') && !d.parentElement.closest(FOLD));
   return [...new Set(list.map(d => d.closest(CARD) || d))];
 }
 
@@ -68,7 +68,7 @@ const wrap = x => {
 };
 
 export function printPage(main) {
-  const view = main.firstElementChild, title = $('h1', view)?.textContent || document.title, mine = opened(view), one = $('.applyb .print', view);
+  const view = main.firstElementChild, title = $('h1', view)?.textContent || document.title, mine = opened(view), one = view.onePage;
   const parts = $$('.lib article,.tline li', view).length || $$(FOLD, view).filter(d => !d.parentElement.closest(FOLD)).length;
   const dlg = make(`<dialog class="printd" aria-label="الطباعة"><h2>ماذا تطبع؟</h2><div class="pick">
     ${mine.length ? `<button type="button" class="btn" data-k="mine">${icon('print')}<span>ما فتحته فقط (${mine.length})</span></button>` : ''}
@@ -83,12 +83,12 @@ export function printPage(main) {
   dlg.addEventListener('click', async e => {
     const b = e.target.closest('[data-k]'); if (!b && e.target !== dlg) return;
     const k = b?.dataset.k; dlg.close();
-    if (k === 'one') one.click();
+    if (k === 'one') one();
     if (k === 'mine') sheet(title, mine.map(wrap));
     if (k === 'all') {
       const secs = await tabsOf(view); await unfold(view);
       const copy = view.cloneNode(true);
-      if (secs) $('#tabbody', copy).replaceChildren(...secs);
+      if (secs) { const st = $('.stick', copy); st.hidden = false; st.classList.remove('only'); $('#tabbody', copy).replaceChildren(secs[0], st, ...secs.slice(1)); }
       const vp = $('.vpanel', view), steps = vp?.stepList, box = $('.vpanel .steps', copy);
       if (vp?.ref && steps) $('.vpanel .sheet', copy).replaceWith(await figures(vp.ref, steps));
       if (steps && box) box.replaceWith(make(`<div><h3>خطوة بخطوة</h3><ol class="psteps">${steps.map(s => `<li><b>${esc(s.t)}:</b> ${rich(s.d)}</li>`).join('')}</ol></div>`));
