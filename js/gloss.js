@@ -3,7 +3,8 @@ import { $, esc, make } from './ui.js';
 import { loadWords } from './content.js';
 import { pattern } from './spell-words.js';
 
-const SKIP = 'a,button,summary,h1,h2,h3,h4,label,svg,math,input,select,textarea,.eq,.now3,.mono,[dir=ltr],[contenteditable],.gl';
+const AR = /[\u0621-\u0652]/;
+const SKIP = '.crumb,a,button,summary,h1,h2,h3,h4,label,svg,math,input,select,textarea,.eq,.now3,.mono,[dir=ltr],[contenteditable],.gl';
 const OFF = /^(level|cards|progress|privacy|preferences|favorites|history|path|zero|start|home|$)/;
 let ready;
 const load = () => ready ||= loadWords().then(words => ({ words, ...pattern(words) }));
@@ -15,9 +16,11 @@ function mark(root, P, seen, skip) {
     const out = []; let at = 0;
     for (const m of n.data.matchAll(P.re)) {
       const i = P.find(m[1]); if (i == null || seen.has(i)) continue; seen.add(i);
-      const s = m.index + m[0].length - m[1].length, b = document.createElement('button');
-      b.type = 'button'; b.className = 'gl'; b.dataset.w = i; b.textContent = m[1];
-      out.push(n.data.slice(at, s), b); at = s + m[1].length;
+      // الحرف الملتصق بالكلمة (بالواط، والتيار) يدخل معها، وإلا انفصل عنها في الرسم
+      let s = m.index + m[0].length - m[1].length, e = s + m[1].length; while (s > at && AR.test(n.data[s - 1])) s--; while (AR.test(n.data[e] || '')) e++;
+      const b = document.createElement('button');
+      b.type = 'button'; b.className = 'gl'; b.dataset.w = i; b.textContent = n.data.slice(s, e);
+      out.push(n.data.slice(at, s), b); at = e;
     }
     if (out.length) n.replaceWith(...out, n.data.slice(at));
   }
