@@ -3,6 +3,7 @@
 import { MORE_ACT, MORE_INFO } from './real-more.js';
 import { ctrlAbout } from './real-ctrl.js';
 import { cableAbout } from './real-cable.js';
+import { starAbout } from './real-star.js';
 
 const HERE = {
   'source|مكان المصدر': 'مكان فارغ. ضع فيه بطارية أو اختر المقبس ليبدأ الدفع.', 'source|مفتاح': 'مغلق هنا دائمًا، فالطريق كامل. الذي يتغير هو المصدر.',
@@ -54,7 +55,7 @@ const RULES = [
   [/الأزرار على التوازي/, 'أي زر منها يعطي الأمر نفسه.'], [/أمر البدء/, 'سلك من الأزرار إلى مدخل المؤقت. جهده 230V.'], [/خرج المؤقت/, 'يغذي اللمبة ما دام المؤقت يعد.'], [/المؤقت|مؤقت/, 'يغلق تلامسه عند الضغط، ثم يفتحه وحده بعد الزمن المضبوط.'], [/^زر/, 'زر يرتد. ضغطة قصيرة تبدأ العد.'],
   [/ A$/, 'مقدار التيار الذي يمر هنا.'], [/ V$/, 'مقدار الجهد بين نقطتين.'], [/W$/, 'القدرة. اقسمها على 230 لتعرف التيار.'],
 ];
-export const about = (id, n) => ctrlAbout(id, n) || cableAbout(id, n) || MORE_INFO[id]?.[n] || HERE[`${id}|${n}`] || RULES.find(([r]) => r.test(n))?.[1] || '';
+export const about = (id, n) => ctrlAbout(id, n) || cableAbout(id, n) || starAbout(id, n) || MORE_INFO[id]?.[n] || HERE[`${id}|${n}`] || RULES.find(([r]) => r.test(n))?.[1] || '';
 
 /** ما يفعله لمس الاسم أو جسمه: [الاسم، زر التحكم، رقم الخيار إن كان محددًا]. '=' يعني اختياره دون العودة. */
 const ACT = {

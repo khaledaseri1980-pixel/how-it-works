@@ -23,28 +23,32 @@ export default async function (id) {
     <div class="ctlstage"><div class="lscroll sheet blind" tabindex="0" role="region" aria-label="دائرة التحكم"></div><div class="lside"><button type="button" class="btn quiet lzoom" aria-pressed="false">كبّر المخطط</button>
       <div class="ltogs">${field.map(n => `<button type="button" data-n="${n}">${esc(x.names[n] || '')} <b>${n}</b></button>`).join('')}<button type="button" class="again">ابدأ من جديد</button></div>
       <p class="hint">المس تماسًا أو ملفًا في المخطط لتقيس الجهد عنده. المخطط يرسم كل تماس كما ينبغي أن يكون، لا كما هو فعلًا. الزر هنا يبقى مضغوطًا حتى تلمسه ثانية، لتقيس وهو مضغوط.</p>
-      <div class="meas" role="status"><p>لم تقس شيئًا بعد.</p></div></div></div>
+      <div class="meas" role="status"><p>لم تقس شيئًا بعد.</p></div><button type="button" class="btn quiet tell">اشرح سبب العطل</button></div></div>
     <p class="pnext"><a class="btn quiet" href="#trace">كل الأعطال</a><a class="btn quiet" href="#control-${x.id}">الدائرة السليمة</a></p></div></section></div>`);
   const host = $('.ctlstage .lscroll', el), out = $('.meas', el); let sel = null, sig = '', won = false, tries = 0;
   const volt = v => v ? '230 فولت' : 'صفر';
+  const name = n => n[0] === 'T' ? 'المؤقت ' + n : n[0] === 'K' ? 'الكونتاكتور ' + n : n[0] === 'F' ? 'الحماية ' + n : `${x.names[n] || ''} ${n}`;
+  const story = () => `<p class="keep"><b>القطعة المعطلة:</b> ${bad.n ? `تماس ${name(bad.n)}، وهو مظلل في المخطط` : `ملف ${name(bad)}، وهو مظلل في المخطط`}.</p>${[['ما الذي ينبغي أن يحدث', f.ok], ['ما الذي يحدث هنا', f.why], ['لماذا تلفت', f.root], ['كيف تتأكد بالقياس', bad.n ? (f.v ? 'قس قبل التماس وبعده وهو يجب أن يكون مفتوحًا. إن وجدت 230 فولت في الجهتين فهو ملتصق.' : f.hold ? 'اضغط S1 ترَ كل شيء يعمل. ارفعه، فيبقى الجهد قبل تماس K1 ولا يخرج منه.' : 'شغّل الدائرة، ثم قس قبل التماس وبعده وهو يجب أن يكون مغلقًا. 230 فولت قبله وصفر بعده يعني أنه لا يلامس.') : 'اضغط الزر وقس على الملف. إن وجدت 230 فولت ولم يتحرك فالملف مقطوع.'], ['الإصلاح', f.do]].map(([h, p]) => `<h3>${h}</h3><p>${rich(p)}</p>`).join('')}${FAULTS[i + 1] ? `<a class="btn hot" href="#trace-${i + 2}">العطل التالي</a>` : ''}`;
+  const reveal = head => { won = true; sel = null; out.innerHTML = `<h2>${head}</h2>${story()}`; paint(true); $('.tell', el).hidden = true; };
   const show = () => {
     if (won || sel === null) return; const [k, a, b] = s.probe[sel], n = k.n || k;
     out.innerHTML = `<table class="cmp"><tbody>${k.n ? `<tr><th scope="row">قبل ${n}</th><td>${volt(a)}</td></tr><tr><th scope="row">بعد ${n}</th><td>${volt(b)}</td></tr>` : `<tr><th scope="row">على طرف ${n}</th><td>${volt(a)}</td></tr><tr><th scope="row">حاله</th><td>${s.out[n] ? 'يعمل' : n[0] === 'T' && s.left(n) > 0 ? 'يعد' : 'لا يعمل'}</td></tr>`}</tbody></table><button type="button" class="btn hot is">هذا هو المعطل</button><p class="no2"></p>`;
   };
   const paint = force => {
     const g = s.key(); if (!force && g === sig) return; sig = g; const c = out.querySelector('.no2')?.textContent; s.probe = []; host.innerHTML = ladder(s);
-    $$('[data-k]', host).forEach(q => { q.classList.toggle('sel', +q.dataset.k === sel); q.setAttribute('tabindex', 0); q.setAttribute('role', 'button'); q.setAttribute('aria-label', 'قس عند ' + q.dataset.d); });
+    $$('[data-k]', host).forEach(q => { const k = s.probe[+q.dataset.k][0]; q.classList.toggle('sel', +q.dataset.k === sel); q.classList.toggle('bad', won && k === bad); q.setAttribute('tabindex', 0); q.setAttribute('role', 'button'); q.setAttribute('aria-label', 'قس عند ' + q.dataset.d); });
     $$('[data-n]', el).forEach(b => b.setAttribute('aria-pressed', !!s.dev[b.dataset.n])); show(); if (c && $('.no2', out)) $('.no2', out).textContent = c;
   };
   const pick = q => { sel = +q.dataset.k; if ($('.no2', out)) $('.no2', out).textContent = ''; paint(true); };
   el.addEventListener('click', e => {
     const q = e.target.closest('[data-k]'), b = e.target.closest('button'); if (q) return pick(q); if (!b) return;
-    if (b.classList.contains('lzoom')) { const z = host.classList.toggle('zoom'); b.textContent = z ? 'أظهره كاملًا' : 'كبّر المخطط'; b.setAttribute('aria-pressed', z); }
+    if (b.classList.contains('tell')) { reveal('سبب العطل'); out.scrollIntoView({ block: 'nearest', behavior: 'smooth' }); }
+    else if (b.classList.contains('lzoom')) { const z = host.classList.toggle('zoom'); b.textContent = z ? 'أظهره كاملًا' : 'كبّر المخطط'; b.setAttribute('aria-pressed', z); }
     else if (b.classList.contains('again')) { s.reset(); s.begin(); paint(true); }
     else if (b.dataset.n) { const n = b.dataset.n; s.dev[n] = !s.dev[n]; paint(true); }
     else if (b.classList.contains('is')) {
       const k = s.probe[sel][0];
-      if (k === bad) { won = true; store.setDone(key(i), true); out.innerHTML = `<h2>وجدته</h2><p>${rich(f.why)}</p><p><b>الإصلاح:</b> ${rich(f.do)}</p>${FAULTS[i + 1] ? `<a class="btn hot" href="#trace-${i + 2}">العطل التالي</a>` : ''}`; }
+      if (k === bad) { store.setDone(key(i), true); reveal('وجدته'); }
       else { tries++; $('.no2', out).textContent = tries > 2 ? `ليس هو. تلميح: اتبع طريق ${f.dif} من الأعلى، والشكوى حاصلة أمامك.` : 'ليس هو. هذه القطعة تفعل ما ينبغي لها.'; }
     }
   });

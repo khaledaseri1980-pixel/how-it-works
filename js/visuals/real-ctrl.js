@@ -77,7 +77,7 @@ const M = {
 
 Object.assign(M, more3({ limit, water, belt, tagged, COL, BLUE }));
 /** لوحة اسم صغيرة مطبوعة على الصندوق تحت الزر، فلا تغطيه بطاقة طافية. */
-const plate = (t, p) => {
+export const plate = (t, p) => {
   if (typeof document === 'undefined' || !document.createElement('canvas').getContext) return null;
   const c = document.createElement('canvas'), g = c.getContext('2d'); c.width = 128; c.height = 64; g.fillStyle = '#fff'; g.fillRect(0, 0, 128, 64); g.fillStyle = '#10264a'; g.font = '700 50px sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(t, 64, 34);
   const o = new T.Mesh(new T.PlaneGeometry(0.6, 0.3), new T.MeshBasicMaterial({ map: new T.CanvasTexture(c) })); o.position.set(...p); return o;

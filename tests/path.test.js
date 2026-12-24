@@ -39,7 +39,7 @@ test('لكل محطة ولكل دائرة منزلية مشهد من الواق�
   const { SCENES, about, act, actOf, apart, partsOf } = await import('../js/visuals/real-all.js'), { REAL_AT } = await import('../js/visuals/real-map.js'), { WIRING } = await import('../js/tools/wiring.js'), { CONTROL } = await import('../js/lab/control-data.js'), { TYPES } = await import('../js/tools/cables-data.js');
   const models = JSON.parse(text('content/models3d.json')).items, used = new Set(), st = [...new Set(goals.flatMap(stations))];
   for (const h of st) if (!h.startsWith('#zero-')) assert.ok(REAL_AT[h]?.[1], h);
-  const ids = [...JSON.parse(text('content/zero.json')).items.map(z => z.id), ...st.flatMap(h => REAL_AT[h]?.[0] ?? []), ...WIRING.map(w => 'w-' + w.r), ...CONTROL.map(x => 'k-' + x.id), ...TYPES.map(x => 'cb-' + x.id)];
+  const ids = [...JSON.parse(text('content/zero.json')).items.map(z => z.id), ...st.flatMap(h => REAL_AT[h]?.[0] ?? []), ...WIRING.map(w => 'w-' + w.r), ...CONTROL.map(x => 'k-' + x.id), ...TYPES.map(x => 'cb-' + x.id), 'sd-box'];
   assert.deepEqual([...new Set(ids)].sort(), Object.keys(SCENES).sort());
   for (const id of ids) {
     const m = SCENES[id](); assert.ok(existsSync(new URL(`../img/real/${id}.webp`, import.meta.url)), id); assert.ok(m.view && m.c && m.R, id);

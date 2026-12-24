@@ -39,6 +39,7 @@ const ROUTES = [
   [/^buy(?:-(\d+))?$/, () => import('./tools/buy.js')],
   [/^codes(?:-(\d+))?$/, () => import('./tools/codes.js')],
   [/^saudi(?:-(\w+))?$/, () => import('./tools/saudi.js')],
+  [/^star-delta$/, () => import('./tools/star.js')],
   [/^cables(?:-(\w+))?$/, () => import('./tools/cables.js')],
   [/^smart(?:-(\w+))?$/, () => import('./tools/smart.js')],
   [/^faq$/, () => import('./pages/faq.js')],

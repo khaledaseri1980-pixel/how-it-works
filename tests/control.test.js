@@ -70,7 +70,7 @@ test('المشاريع تفعل ما يقوله شرحها', () => {
 
 test('كل عطل في «اكتشف العطل» يسبب شكواه فعلًا، ويُعرف بالقياس', () => {
   for (const f of FAULTS) {
-    const x = CONTROL.find(x => x.id === f.p), good = act(new Sim(x).begin(), f.run), s = new Sim(x), bad = plant(s, f); assert.ok(bad, f.say); s.reset(); act(s.begin(), f.run);
+    assert.ok(f.ok.length > 40 && f.root.length > 40 && f.why && f.do, f.say); const x = CONTROL.find(x => x.id === f.p), good = act(new Sim(x).begin(), f.run), s = new Sim(x), bad = plant(s, f); assert.ok(bad, f.say); s.reset(); act(s.begin(), f.run);
     assert.notEqual(!!good.out[f.dif], !!s.out[f.dif], f.say); s.blind = true; s.probe = []; ladder(s);
     assert.ok(s.probe.some(p => p[0] === bad), f.say); if (bad.n && !f.hold) assert.notEqual(s.closed(bad), s.see(bad), f.say + ': وضعه الخطأ ظاهر');
     // يصله الجهد ولا يخرج، والزر مرفوع أو وهو مضغوط
