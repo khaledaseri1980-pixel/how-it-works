@@ -196,4 +196,10 @@ export const REAL_AT = {
   '#topic-electricity-market': ['m-mkt', 'أعمدة المحطات وخط الطلب'],
   '#topic-autotransformer': ['m-auto', 'ملف واحد حول قلب وله فرع'],
   '#topic-sequence-perunit': ['m-seq', 'أسهم الأطوار الثلاثة تدور'],
+  '#topic-arc-welding': ['m-welder', 'فرن قوس يصهر خردة'],
+  '#topic-electroplating': ['m-plating', 'حوض ومفتاح يكتسي نحاسًا'],
+  '#topic-cathodic-protection': ['m-catho', 'أنبوب مكشوف في حفرة ومقوّمه'],
+  '#topic-soft-starter': ['m-softst', 'محرك وبادئ وعمودا تيار'],
+  '#topic-mine-power': ['m-minecut', 'نفق وآلة حفر وكابلها'],
+  '#topic-stage-stadium': ['m-stagel', 'منصة وكشافات ملونة'],
 };

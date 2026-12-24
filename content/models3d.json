@@ -1061,7 +1061,8 @@
 "title": "سخان الماء",
 "group": "التنظيف والعناية",
 "topics": [
-"power-energy"
+"power-energy",
+"cathodic-protection"
 ],
 "desc": "خزان معزول بسخان غاطس وصمام أمان لا يستغنى عنه.",
 "parts": {
@@ -1450,7 +1451,8 @@
 "lighting",
 "lighting-systems",
 "airport-power",
-"street-traffic"
+"street-traffic",
+"stage-stadium"
 ],
 "desc": "مشغل صغير يحول تيار الشبكة إلى تيار ثابت لحبات الضوء.",
 "parts": {
@@ -2419,7 +2421,8 @@
 "group": "المحركات الخاصة",
 "topics": [
 "motor-starters",
-"thyristor"
+"thyristor",
+"soft-starter"
 ],
 "desc": "ثايرستورات ترفع الجهد تدريجيًا فيقلع المحرك دون صدمة.",
 "parts": {
@@ -2572,7 +2575,8 @@
 "topics": [
 "transformers",
 "smps",
-"electric-making"
+"electric-making",
+"arc-welding"
 ],
 "desc": "عاكس يرفع التردد فيصغر المحول، ثم يخرج جهدًا منخفضًا وتيارًا عاليًا.",
 "parts": {
@@ -2984,7 +2988,8 @@
 "inductors",
 "electromagnetism",
 "opamp",
-"sound"
+"sound",
+"stage-stadium"
 ],
 "desc": "ملف في مجال مغناطيس يحرك مخروطًا فيهتز الهواء.",
 "parts": {
@@ -3124,7 +3129,8 @@
 "power-energy",
 "bioelectricity",
 "electrochemistry",
-"battery-recycling"
+"battery-recycling",
+"electroplating"
 ],
 "desc": "خلية 1.5V. كيمياء جافة تفصل الشحنات حتى تنفد موادها.",
 "parts": {
@@ -3517,7 +3523,9 @@
 "electrical-materials",
 "skin-effect",
 "line-reflection",
-"wire-joints"
+"wire-joints",
+"cathodic-protection",
+"mine-power"
 ],
 "desc": "ثلاثة موصلات بطبقاتها، من النحاس إلى الغلاف الخارجي.",
 "parts": {
@@ -4587,7 +4595,8 @@
 "topics": [
 "relay",
 "relay-logic",
-"electromagnetism"
+"electromagnetism",
+"mine-power"
 ],
 "desc": "ريليه كهرومغناطيسي بتماس تبديلي.",
 "parts": {
@@ -4857,7 +4866,8 @@
 "transformer-testing",
 "magnetic-materials",
 "how-its-made",
-"autotransformer"
+"autotransformer",
+"arc-welding"
 ],
 "desc": "محوّل صغير أحادي الطور بقلب E وI.",
 "parts": {
@@ -4932,7 +4942,8 @@
 "three-phase",
 "sync-machines",
 "oil-gas-power",
-"sequence-perunit"
+"sequence-perunit",
+"soft-starter"
 ],
 "desc": "محرك ثلاثي الطور بعضو دوار قفصي، مفكك حتى الكرات والبراغي.",
 "parts": {
@@ -5745,7 +5756,8 @@
 "smps",
 "rectifiers",
 "transistor",
-"voltage-regulator"
+"voltage-regulator",
+"electroplating"
 ],
 "desc": "شاحن Flyback بخرج USB.",
 "parts": {
@@ -5846,7 +5858,8 @@
 "modbus-scada",
 "emc",
 "port-power",
-"energy-management"
+"energy-management",
+"soft-starter"
 ],
 "desc": "جهاز ثلاثي الطور من الأمام إلى المبدد.",
 "parts": {
@@ -5935,7 +5948,8 @@
 "protection",
 "commissioning",
 "home-circuits",
-"single-line"
+"single-line",
+"stage-stadium"
 ],
 "desc": "لوحة منزلية بصفين.",
 "parts": {

@@ -176,6 +176,12 @@ const REG = {
   mktv: () => import('./mktv.js'),
   autov: () => import('./autov.js'),
   seqv: () => import('./seqv.js'),
+  arcweldv: () => import('./arcweldv.js'),
+  platev: () => import('./platev.js'),
+  cathv: () => import('./cathv.js'),
+  softv: () => import('./softv.js'),
+  minev: () => import('./minev.js'),
+  stagev: () => import('./stagev.js'),
 };
 
 export async function visual(ref, { isStatic } = {}) {
