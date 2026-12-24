@@ -233,7 +233,8 @@
 "topics": [
 "power-energy",
 "transformers",
-"induction-microwave"
+"induction-microwave",
+"emf-health"
 ],
 "desc": "محوّل يرفع الجهد ومغنترون يحوله إلى موجات. لا تفتحه: مكثفه يصعق حتى وهو مفصول.",
 "parts": {
@@ -399,7 +400,8 @@
 "title": "الثلاجة",
 "group": "المطبخ",
 "topics": [
-"refrigeration"
+"refrigeration",
+"emf-health"
 ],
 "desc": "دارة تبريد تنقل الحرارة من الداخل إلى الخلف.",
 "parts": {
@@ -830,7 +832,8 @@
 "title": "المكنسة الكهربائية",
 "group": "التنظيف والعناية",
 "topics": [
-"induction-motor"
+"induction-motor",
+"emf-health"
 ],
 "desc": "مروحة سريعة تصنع فرق ضغط يدفع الهواء والغبار إلى الكيس.",
 "parts": {
@@ -1446,7 +1449,8 @@
 "thyristor",
 "lighting",
 "lighting-systems",
-"airport-power"
+"airport-power",
+"street-traffic"
 ],
 "desc": "مشغل صغير يحول تيار الشبكة إلى تيار ثابت لحبات الضوء.",
 "parts": {
@@ -1657,7 +1661,8 @@
 "topics": [
 "power-energy",
 "ups",
-"car-electrics"
+"car-electrics",
+"battery-recycling"
 ],
 "desc": "ست خلايا على التوالي، كل واحدة نحو 2V. يظهر هنا نصفها للتوضيح.",
 "parts": {
@@ -1730,7 +1735,8 @@
 "solar",
 "energy-storage",
 "battery-systems",
-"fast-charging"
+"fast-charging",
+"battery-recycling"
 ],
 "desc": "شرائح ملفوفة داخل علبة، تنتقل بينها أيونات الليثيوم.",
 "parts": {
@@ -2646,7 +2652,8 @@
 "group": "أجهزة أخرى",
 "topics": [
 "power-energy",
-"modbus-scada"
+"modbus-scada",
+"smart-meter"
 ],
 "desc": "يضرب الجهد في التيار آلاف المرات في الثانية ويجمع الناتج. فتحه مخالفة وخطر.",
 "parts": {
@@ -3109,7 +3116,8 @@
 "ohms-law",
 "power-energy",
 "bioelectricity",
-"electrochemistry"
+"electrochemistry",
+"battery-recycling"
 ],
 "desc": "خلية 1.5V. كيمياء جافة تفصل الشحنات حتى تنفد موادها.",
 "parts": {
@@ -6794,7 +6802,8 @@
 "topics": [
 "sensor-types",
 "conveyors",
-"switches-sensors"
+"switches-sensors",
+"street-traffic"
 ],
 "desc": "حساس يرسل ضوءًا إلى عاكس ويكشف ما يقطعه.",
 "parts": {

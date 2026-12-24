@@ -184,4 +184,8 @@ export const REAL_AT = {
   '#topic-induction-microwave': ['m-cook', 'طباخ حثي وميكروويف'],
   '#topic-heat-pump': ['m-hpump', 'وحدة خارجية وداخلية'],
   '#topic-cctv-access': ['m-guard2', 'كاميرا وباب ببطاقة'],
+  '#topic-street-traffic': ['m-street', 'عمود إنارة وإشارة مرور'],
+  '#topic-emf-health': ['m-emf', 'جهاز قياس يبتعد عن مكنسة'],
+  '#topic-smart-meter': ['m-ami', 'عداد وبيت وسيارة تشحن'],
+  '#topic-battery-recycling': ['m-recy', 'خط يفرز بطاريات قديمة'],
 };
