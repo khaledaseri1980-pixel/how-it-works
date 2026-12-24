@@ -1827,7 +1827,8 @@
 "group": "الإضاءة والطاقة",
 "topics": [
 "diode",
-"solar"
+"solar",
+"satellites"
 ],
 "desc": "خلايا سيليكون بين الزجاج والغلاف الخلفي، كل واحدة نحو نصف فولت.",
 "parts": {
@@ -3626,7 +3627,8 @@
 "single-phase-motor",
 "resonance-filters",
 "electric-field",
-"nature-electricity"
+"nature-electricity",
+"electrostatic-industry"
 ],
 "desc": "مكثف ألمنيوم أسطواني كما في مزودات الطاقة.",
 "parts": {
@@ -4928,7 +4930,8 @@
 "power-sources",
 "sync-machines",
 "wind-power",
-"hospital-power"
+"hospital-power",
+"blackouts"
 ],
 "desc": "مولد ثلاثي الطور بأقطاب دوارة.",
 "parts": {

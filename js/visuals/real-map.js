@@ -154,4 +154,7 @@ export const REAL_AT = {
   '#topic-industrial-networks': ['m-ctrlroom', 'غرفة تحكم وخزانان'],
   '#topic-thermoelectric': ['m-thermo', 'موقد يشحن هاتفًا، وولاعة'],
   '#topic-water-stations': ['m-pumps', 'محطة ضخ وبرج ماء'],
+  '#topic-blackouts': ['m-dark', 'مدينة تظلم وتعود'],
+  '#topic-satellites': ['m-sat', 'قمر يدور حول الأرض'],
+  '#topic-electrostatic-industry': ['m-booth', 'كشك دهان المساحيق'],
 };
