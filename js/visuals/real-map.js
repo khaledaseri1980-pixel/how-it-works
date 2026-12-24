@@ -160,4 +160,7 @@ export const REAL_AT = {
   '#topic-electrical-materials': ['m-metals', 'ورشة المعادن'],
   '#topic-metrology': ['m-calib', 'طاولة معايرة'],
   '#topic-microelectronics': ['m-fab', 'غرفة نظيفة'],
+  '#topic-station-grounding': ['m-fallen', 'سلك ساقط وسيارة'],
+  '#topic-em-waves': ['m-beacon', 'برج وهاتف وجدار'],
+  '#topic-sea-earth-power': ['m-tide', 'سد المد والقمر'],
 };

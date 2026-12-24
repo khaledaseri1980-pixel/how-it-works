@@ -4933,7 +4933,8 @@
 "sync-machines",
 "wind-power",
 "hospital-power",
-"blackouts"
+"blackouts",
+"sea-earth-power"
 ],
 "desc": "مولد ثلاثي الطور بأقطاب دوارة.",
 "parts": {
@@ -5374,7 +5375,8 @@
 "insulation-tester",
 "commissioning",
 "transformer-testing",
-"maintenance"
+"maintenance",
+"station-grounding"
 ],
 "desc": "جهاز يولّد جهدًا عاليًا مستمرًا ويقيس التسرب.",
 "parts": {
@@ -5988,7 +5990,8 @@
 "home-network",
 "comm-cables",
 "antennas-radar",
-"smart-home"
+"smart-home",
+"em-waves"
 ],
 "desc": "صندوق صغير فيه معالج ودائرتا راديو ومنافذ.",
 "parts": {
