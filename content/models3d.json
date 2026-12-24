@@ -4194,7 +4194,8 @@
 "protection-coordination",
 "switchgear",
 "arc-flash",
-"load-flow"
+"load-flow",
+"project-life"
 ],
 "desc": "قاطع سكة DIN مفتوح يظهر نظامي الفصل.",
 "parts": {
@@ -5126,7 +5127,8 @@
 "vfd",
 "hazardous-areas",
 "maintenance",
-"water-stations"
+"water-stations",
+"reliability"
 ],
 "desc": "مضخة أفقية بمرحلة واحدة.",
 "parts": {

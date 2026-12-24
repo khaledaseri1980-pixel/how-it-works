@@ -174,4 +174,6 @@ export const REAL_AT = {
   '#topic-future-grid': ['m-lab', 'مختبر الغد'],
   '#topic-energy-management': ['m-v2h', 'سيارة تضيء البيت'],
   '#topic-control-security': ['m-zones', 'مكتب وجدار ومصنع'],
+  '#topic-reliability': ['m-spare', 'مضختان وخزان'],
+  '#topic-project-life': ['m-site', 'من الورق إلى المبنى'],
 };
