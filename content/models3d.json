@@ -3494,7 +3494,8 @@
 "comm-cables",
 "hv-cables",
 "electrical-materials",
-"skin-effect"
+"skin-effect",
+"line-reflection"
 ],
 "desc": "ثلاثة موصلات بطبقاتها، من النحاس إلى الغلاف الخارجي.",
 "parts": {
@@ -4032,7 +4033,8 @@
 "datasheet",
 "power-converters",
 "microelectronics",
-"future-grid"
+"future-grid",
+"device-generations"
 ],
 "desc": "عبوة TO-220 مفتوحة ومعها طقم التثبيت.",
 "parts": {
@@ -4313,7 +4315,8 @@
 "switchgear",
 "arc-flash",
 "load-flow",
-"project-life"
+"project-life",
+"blackout-lessons"
 ],
 "desc": "قاطع سكة DIN مفتوح يظهر نظامي الفصل.",
 "parts": {
@@ -5620,7 +5623,8 @@
 "topics": [
 "oscilloscope",
 "adc-dac",
-"signals"
+"signals",
+"phasors"
 ],
 "desc": "راسم رقمي بقناتين مع مجس.",
 "parts": {

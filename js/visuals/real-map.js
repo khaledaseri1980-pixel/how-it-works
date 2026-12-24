@@ -176,4 +176,8 @@ export const REAL_AT = {
   '#topic-control-security': ['m-zones', 'مكتب وجدار ومصنع'],
   '#topic-reliability': ['m-spare', 'مضختان وخزان'],
   '#topic-project-life': ['m-site', 'من الورق إلى المبنى'],
+  '#topic-phasors': ['m-phasor', 'سهم يدور وظله'],
+  '#topic-line-reflection': ['m-rope', 'حبل ترتد عنه الموجة'],
+  '#topic-device-generations': ['m-gens', 'أربعة أجيال على طاولة'],
+  '#topic-blackout-lessons': ['m-tree', 'خط وشجرة'],
 };
