@@ -163,4 +163,7 @@ export const REAL_AT = {
   '#topic-station-grounding': ['m-fallen', 'سلك ساقط وسيارة'],
   '#topic-em-waves': ['m-beacon', 'برج وهاتف وجدار'],
   '#topic-sea-earth-power': ['m-tide', 'سد المد والقمر'],
+  '#topic-farm-power': ['m-farm', 'مزرعة شمسية'],
+  '#topic-skin-effect': ['m-busbar', 'قضيب مجوف وقضيب مصمت'],
+  '#topic-load-flow': ['m-netmap', 'ثلاث مدن وثلاثة خطوط'],
 };

@@ -1828,7 +1828,8 @@
 "topics": [
 "diode",
 "solar",
-"satellites"
+"satellites",
+"farm-power"
 ],
 "desc": "خلايا سيليكون بين الزجاج والغلاف الخلفي، كل واحدة نحو نصف فولت.",
 "parts": {
@@ -3399,7 +3400,8 @@
 "hv-insulation",
 "comm-cables",
 "hv-cables",
-"electrical-materials"
+"electrical-materials",
+"skin-effect"
 ],
 "desc": "ثلاثة موصلات بطبقاتها، من النحاس إلى الغلاف الخارجي.",
 "parts": {
@@ -4189,7 +4191,8 @@
 "fault-current",
 "protection-coordination",
 "switchgear",
-"arc-flash"
+"arc-flash",
+"load-flow"
 ],
 "desc": "قاطع سكة DIN مفتوح يظهر نظامي الفصل.",
 "parts": {

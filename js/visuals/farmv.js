@@ -1,0 +1,32 @@
+// كهرباء المزرعة: مضخة شمسية، وسياج نابض، وجهد شارد عند الحوض.
+import { $, choice, slider } from '../ui.js';
+import { board, text } from './kit.js';
+
+export default function () {
+  const s = { m: 'sun', h: 10, c: '0', g: '0', n: 20 }; let t = 0, w = 30, a = 0;
+  const cow = (x, y) => `<g transform="translate(${x} ${y})"><rect x="0" y="0" width="100" height="46" rx="16" fill="#fff" stroke="var(--draw)" stroke-width="4"/><path d="M26 4Q44 18 30 32Q14 24 26 4ZM66 14Q84 14 80 36Q62 38 66 14Z" fill="#39424f"/><rect class="hd" x="-34" y="-12" width="44" height="28" rx="10" fill="#fff" stroke="var(--draw)" stroke-width="4"/><circle cx="-18" cy="-2" r="3" fill="#0e1a2e"/><path d="M16 46V82M32 46V82M70 46V82M86 46V82" stroke="var(--draw)" stroke-width="8"/></g>`;
+  const el = board('مزرعة بلا خط كهرباء قريب', `
+    <g class="v-sun"><path d="M0 170H640V260H0Z" fill="#a07a4c"/><circle data-part="sun" class="sn" r="24" fill="#ffd24a" stroke="#ff9a1f" stroke-width="4"/><g class="cl"><ellipse cx="330" cy="52" rx="60" ry="24" fill="#aab2bd"/><ellipse cx="370" cy="40" rx="38" ry="22" fill="#c3ccd6"/></g><g data-part="pv"><path d="M50 160L90 100H190L150 160Z" fill="#2f5fd0" stroke="var(--draw)" stroke-width="4"/><path d="M83 160L123 100M117 160L157 100M70 130H170" stroke="#fff" stroke-width="2"/><path d="M110 160V172" stroke="var(--draw)" stroke-width="6"/></g><path d="M170 130H262V190" fill="none" stroke="var(--draw)" stroke-width="4"/><g data-part="pump"><rect x="244" y="170" width="36" height="90" fill="#5a3f22"/><path d="M262 260V120H430" fill="none" stroke="var(--steel)" stroke-width="10"/><circle cx="262" cy="232" r="17" fill="#35c46a" stroke="var(--draw)" stroke-width="4"/><path class="im" d="M262 220V244M250 232H274" stroke="var(--draw)" stroke-width="4"/></g><g data-part="tank"><rect x="420" y="70" width="90" height="100" rx="6" fill="var(--sheet)" stroke="var(--draw)" stroke-width="5"/><rect class="tw" x="424" width="82" fill="#5cb8ff"/></g><path d="M510 160H620" stroke="var(--steel)" stroke-width="6"/>${[540, 570, 600].map(x => `<path d="M${x} 170V148M${x} 156L${x - 9} 146M${x} 156L${x + 9} 146" stroke="#35a45a" stroke-width="5"/><circle class="dr" cx="${x}" r="3.5" fill="#5cb8ff"/>`).join('')}</g>
+    <g class="v-fen"><path d="M0 214H640V260H0Z" fill="#a07a4c"/><g data-part="enr"><rect x="30" y="90" width="96" height="70" rx="8" fill="#ffd24a" stroke="var(--draw)" stroke-width="4"/><path d="M84 98L66 126H82L70 152" fill="none" stroke="#e03a2f" stroke-width="6"/></g><path data-part="wire" class="fw" d="M126 128H620" stroke-width="6"/>${[220, 600].map(x => `<path d="M${x} 90V214" stroke="var(--draw)" stroke-width="7"/><circle cx="${x}" cy="128" r="8" fill="#e03a2f"/>`).join('')}<path data-part="rod" d="M60 160V246M60 214" stroke="#c9793f" stroke-width="8"/><g class="cw">${cow(370, 130)}</g><path class="rt" d="M396 212V240H60V160" fill="none" stroke="#ffb020" stroke-width="5" stroke-dasharray="10 7"/></g>
+    <g class="v-cow"><path d="M0 214H640V260H0Z" fill="#8b93a0"/><g data-part="trough"><rect x="170" y="140" width="100" height="74" rx="6" fill="var(--steel)" stroke="var(--draw)" stroke-width="5"/><rect x="178" y="146" width="84" height="18" fill="#5cb8ff"/></g>${cow(300, 130)}<path data-part="bond" class="bd" d="M220 214V238H420" fill="none" stroke="#35c46a" stroke-width="8"/><text class="big sv" x="540" y="120" text-anchor="middle"></text><path class="zz" d="M264 128L276 118L284 132" fill="none" stroke="#e03a2f" stroke-width="5"/></g>
+    <text class="big m1" x="320" y="306" text-anchor="middle"></text><text class="mid m2" x="320" y="346" text-anchor="middle"></text><text class="mid m3" x="320" y="382" text-anchor="middle"></text>`);
+  const go = m => { s.m = m; cm.set(m); };
+  const cm = choice('اعرض', [['sun', 'مضخة شمسية'], ['fen', 'سياج كهربائي'], ['cow', 'جهد شارد']], s.m, v => { s.m = v; }), ch = slider('الساعة', '', 5, 19, 1, s.h, v => { s.h = +v; go('sun'); }), cc = choice('السماء', [['0', 'صافية'], ['1', 'غائمة']], s.c, v => { s.c = v; go('sun'); }), cn = slider('جهد المحايد الشارد', 'V', 0, 10, 0.5, s.n / 10, v => { s.n = v * 10; go('cow'); }), cg = choice('ربط المعادن', [['0', 'لا'], ['1', 'نعم']], s.g, v => { s.g = v; go('cow'); });
+  return {
+    el, controls: [cm, ch, cc, cn, cg],
+    set(o) { Object.assign(s, o); cm.set(s.m); ch.set(s.h); cc.set(s.c); cn.set(s.n / 10); cg.set(s.g); },
+    frame(dt) {
+      t += dt; for (const k of ['sun', 'fen', 'cow']) $('.v-' + k, el).style.display = s.m === k ? '' : 'none'; $('.m1', el).style.fill = '';
+      if (s.m === 'sun') {
+        const q = (s.h - 5) / 14, P = Math.max(0, Math.sin(q * Math.PI)) * (s.c === '1' ? 0.3 : 1), run = P > 0.15; $('.sn', el).setAttribute('cx', 40 + q * 560); $('.sn', el).setAttribute('cy', 140 - 100 * Math.sin(q * Math.PI)); $('.cl', el).style.display = s.c === '1' ? '' : 'none'; a += dt * P * 500; $('.im', el).setAttribute('transform', `rotate(${a % 360} 262 232)`); w = Math.max(8, Math.min(90, w + dt * ((run ? P * 9 : 0) - 3))); $('.tw', el).setAttribute('y', 166 - w); $('.tw', el).setAttribute('height', w); el.querySelectorAll('.dr').forEach((n, i) => n.setAttribute('cy', 166 + ((t * 1.2 + i / 3) % 1) * 24));
+        text(el, { '.m1': run ? `المضخة عند ${Math.round(P * 100)}% من قدرتها` : 'لا شمس تكفي، والخزان يسقي', '.m2': 'خزان الماء هو البطارية: أرخص وأطول عمرًا', '.m3': 'والتنقيط ليلًا أو فجرًا يقلل التبخر' });
+      } else if (s.m === 'fen') {
+        const c = t % 2, p = c < 0.12, x = -40 * Math.max(0, Math.sin(Math.min(3.14, Math.max(0, c - 0.1) * 2.4))); $('.fw', el).style.stroke = p ? '#ffb020' : 'var(--draw)'; $('.rt', el).style.opacity = p ? 1 : 0; $('.cw', el).setAttribute('transform', `translate(${30 - (x ? -x : 0) * -1.6} 0)`);
+        text(el, { '.m1': p ? 'نبضة!' : 'سكون بين النبضات', '.m2': 'جهد آلاف الفولتات، لكن في أقل من جزء من ألف من الثانية', '.m3': 'تلسع ولا تقتل. والدائرة تكتمل بالأرض، فالوتد مهم' });
+      } else {
+        const V = s.g === '1' ? s.n / 10 * 0.05 : s.n / 10, bad = V > 0.5; $('.bd', el).style.opacity = s.g === '1' ? 1 : 0; $('.zz', el).style.opacity = bad && t % 0.6 < 0.3 ? 1 : 0; $('.sv', el).style.fill = bad ? 'var(--bad)' : ''; if (bad) $('.m1', el).style.fill = 'var(--bad)';
+        text(el, { '.sv': `${V.toFixed(1)} V`, '.m1': bad ? 'البقرة ترفض الشرب، ويقل حليبها' : 'تشرب مطمئنة', '.m2': 'بين الحوض والأرض المبتلة فرق صغير يمر في جسمها', '.m3': 'الحل: ربط الحوض وحديد الأرضية معًا، وإصلاح المحايد' });
+      }
+    },
+  };
+}
