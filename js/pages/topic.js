@@ -1,6 +1,6 @@
 import { $, $$, eq, esc, icon, make, onLeave, rich } from '../ui.js';
 import { storyHtml } from '../gloss.js';
-import { loadTopic, stageOf, topicMeta, topics } from '../content.js';
+import { loadTopic, topicMeta, topics } from '../content.js';
 import { store } from '../store.js';
 import { visual, visualPanel } from '../visuals/index.js';
 import { circuitPanel } from '../engine/view.js';
@@ -16,8 +16,8 @@ export default async function (id) {
   if (!t) throw new Error('هذا الموضوع غير متاح بعد.');
   const [{ d, circuits: lib, solid, refs, solved, zero, plain = t.desc, task }, v] = await Promise.all([loadTopic(id), visual(t.visual)]);
   store.visit(id);
-  const at = topics.indexOf(topics.find(x => x.id === id)), st = stageOf(id);
-  const nx = topics[at + 1], pv = topics[at - 1], [ic, href, name, note] = nx ? ['start', '#topic-' + nx.id, nx.title, `المرحلة ${stageOf(nx.id).n}: ${stageOf(nx.id).t}`] : ['3d', '#lab-3d', 'فكّك جهازًا', 'أنهيت المسار، جرّب المجسمات'];
+  const at = topics.indexOf(topics.find(x => x.id === id));
+  const nx = topics[at + 1], pv = topics[at - 1], [ic, href, name, note] = nx ? ['start', '#topic-' + nx.id, nx.title, nx.desc] : ['3d', '#lab-3d', 'فكّك جهازًا', 'أنهيت المسار، جرّب المجسمات'];
   const after = make(`<section class="after"><div class="wrap"><h2>إلى أين بعد هذا؟</h2><a class="cont" href="${href}">${icon(ic)}<span><b>${esc(name)}</b><small>${esc(note)}</small></span>${icon('go')}</a><p class="where"><progress max="${topics.length}" value="${at + 1}"></progress><span>الموضوع ${at + 1} من ${topics.length}</span></p>${pv ? `<a class="back" href="#topic-${pv.id}">السابق: ${esc(pv.title)}</a>` : ''}</div></section>`);
   const related = [...(t.related || []).map(topicMeta).filter(Boolean), ...topics.filter(x => x.section === t.section && x.id !== id && !t.related?.includes(x.id))].slice(0, 3);
   // ترتيب القراءة: ما هو، ثم رؤيته يعمل، ثم السبب، ثم التفاصيل، ثم الخلاصة
@@ -26,7 +26,7 @@ export default async function (id) {
   const img = d.deep.find(x => /^تخي/.test(x.q)), deeper = d.deep.filter(x => x !== img), say = a => Array.isArray(a) ? `<ol class="why">${a.map(l => `<li><span>${rich(l)}</span></li>`).join('')}</ol>` : `<p>${rich(a)}</p>`;
   const el = make(`<article class="topic">
     <header class="phead">${crumbs([['#explore', 'استكشف'], ['#section-' + t.section.id, t.section.title]], t.title)}<div class="wrap">
-      <div class="thead"><h1>${esc(t.title)}</h1><span class="en" dir="ltr">${esc(t.en)}</span></div><p>${esc(plain)}</p><dl class="facts"><div><dt>المدة</dt><dd>${t.mins} دقيقة</dd></div><div><dt>المستوى</dt><dd>${esc(t.level)}</dd></div><div><dt>المرحلة ${st.n}</dt><dd>${esc(st.t)}</dd></div></dl></div></header>
+      <div class="thead"><h1>${esc(t.title)}</h1><span class="en" dir="ltr">${esc(t.en)}</span></div><p>${esc(plain)}</p></div></header>
     <div class="wrap doc"><nav class="toc" aria-label="محتويات الصفحة"><button class="fold" type="button" aria-expanded="false"><span>محتويات الصفحة</span><b></b></button><h2>محتويات الصفحة</h2><ol>${toc.map(([k, n], i) => `<li><button type="button" data-to="${k}"><i class="no">${i + 1}</i>${n}</button></li>`).join('')}</ol></nav><div class="flow">
     <section data-sec="what"><h2>${no('what')}ما هو؟</h2><div class="bx def"><h3>${icon('library')}التعريف</h3><p>${rich(d.definition)}</p></div>
       <h3 class="sub">أين تجده؟</h3><dl class="uses tight">${d.uses.map(u => `<div><dt>${esc(u.t)}</dt><dd>${rich(u.d)}</dd></div>`).join('')}</dl>

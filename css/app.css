@@ -467,9 +467,8 @@ main{--acc:var(--or)}main[data-acc=basics]{--acc:light-dark(#d97706,#fbab5c)}mai
 :root{--page:light-dark(#fff,#070d18);--bg:light-dark(#fff,#0f1b2e);--tint:light-dark(#f3f5f9,#17263d);--sheet:light-dark(#fff,#0c1627);--rule:light-dark(#d3dbe7,#2c4060)}
 body{background:var(--page)}@media screen{.ladder .lamp.lit,.ladder .box.lit{filter:drop-shadow(0 0 light-dark(0px,5px) #ff8a3c)}}
 /* رأس الدرس */
-.facts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:14px 0 0}.facts div{padding:8px 12px;border:1px solid var(--rule);border-inline-start:4px solid var(--acc);border-radius:var(--r);background:var(--bg)}.facts dt{font-size:.8125rem;color:var(--soft);line-height:1.5}.facts dd{margin:0;font-weight:600;line-height:1.5}
 .topic .rcard .ropen img{width:min(36vw,230px);height:auto}.topic .rcard .ropen>span b{font-size:1.0625rem}
-@media(min-width:760px){.facts{grid-template-columns:repeat(4,minmax(0,1fr));max-width:860px}.topic .rcard .rstage{max-width:860px}.topic .rcard .ropen{padding:14px 20px;gap:24px}.topic .rcard .ropen>span b{font-size:1.25rem}}
+@media(min-width:760px){.topic .rcard .rstage{max-width:860px}.topic .rcard .ropen{padding:14px 20px;gap:24px}.topic .rcard .ropen>span b{font-size:1.25rem}}
 /* صناديق موحدة: تعريف، مثال، تخيّل، تجربة، تحذير */
 .bx{--b:var(--blue);margin:14px 0;padding:12px 16px;border:1px solid color-mix(in srgb,var(--b) 35%,var(--rule));border-inline-start:5px solid var(--b);border-radius:var(--r);background:color-mix(in srgb,var(--b) 7%,var(--bg))}.bx>h3,.bx>h4{display:flex;align-items:center;gap:8px;margin:0 0 4px!important}.bx>h3 .ic,.bx>h4 .ic{flex:none;width:22px;height:22px;color:var(--b)}.bx p{margin:0}.bx .imagine{padding:0;background:none}
 .bx.try{--b:var(--or)}.bx.ex{--b:var(--ok)}.bx.img{--b:light-dark(#7a3fb5,#c79bf5)}.bx.bad{--b:var(--bad)}.qa .bx{padding-block:0}.qa .bx>p{padding-bottom:12px}
@@ -485,7 +484,7 @@ body{background:var(--page)}@media screen{.ladder .lamp.lit,.ladder .box.lit{fil
 /* ظهور هادئ */
 @media screen{main>*{animation:pin .28s ease-out}@keyframes pin{from{opacity:.2;transform:translateY(8px)}}}
 @media(prefers-reduced-motion:reduce){:root:not([data-motion=on]) :is(main>*,.jw,.jg){animation:none}}
-@media print{.facts{display:none}.bx{break-inside:avoid;padding:6px 10px;margin:6px 0}.cmpics{grid-template-columns:repeat(4,1fr)}}
+@media print{.bx{break-inside:avoid;padding:6px 10px;margin:6px 0}.cmpics{grid-template-columns:repeat(4,1fr)}}
 .toc,.tabbox{background:var(--page)}.lampy .lampbox{box-shadow:0 -8px 0 var(--page),0 8px 0 var(--page)}
 @media screen{.tabh{padding-inline-start:0;border-inline-start:0}}.topic .rcard .wrap .rstage{margin-inline:0 auto}@media(min-width:760px){.topic .rcard>.wrap{max-width:1360px}}@media(max-width:599px){.topic .rcard .ropen img{width:30vw}.topic .rcard .ropen{gap:8px}}
 @media screen{.topic .real.rcard{max-width:none}.topic .rcard>.wrap,.topic .rcard .rstage{width:100%}.toc *{background-color:transparent}}
@@ -498,5 +497,5 @@ body{background:var(--page)}@media screen{.ladder .lamp.lit,.ladder .box.lit{fil
 .tabbar button{display:flex;align-items:center}.tabbar .no{width:22px;height:22px;font-size:.75rem;background:var(--tint);color:var(--soft)}.tabbar [aria-selected=true] .no{background:var(--or);color:#10233f}
 .tabh2{display:flex;align-items:baseline;justify-content:space-between;gap:12px}.tabh2 b{font-size:1.375rem}.tabh2 small{color:var(--soft);white-space:nowrap}
 .tabnext{display:grid;gap:10px;padding-bottom:8px}.tabnext .btn{justify-content:center;min-height:52px}.tabnext [hidden],.stick[hidden]{display:none}.compact .flow>*{margin-top:16px}.compact .flow>#tabbody{min-height:0;margin-top:12px}.compact #tabbody .bx:first-of-type{margin-top:0}
-.phead .facts{grid-template-columns:repeat(3,minmax(0,1fr))}@media(max-width:599px){.phead .facts div{padding:6px 8px}.phead .facts dd{font-size:.9375rem}}
 .stick.only .tryit,.stick.only .steps{display:none}.topic .sum+.apply{margin-top:20px}
+.topic .ml{display:none}

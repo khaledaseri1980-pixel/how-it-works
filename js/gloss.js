@@ -3,7 +3,7 @@ import { $, esc, make } from './ui.js';
 import { loadWords } from './content.js';
 import { pattern } from './spell-words.js';
 
-const SKIP = '.facts,a,button,summary,h1,h2,h3,h4,label,svg,math,input,select,textarea,.eq,.now3,.mono,[dir=ltr],[contenteditable],.gl';
+const SKIP = 'a,button,summary,h1,h2,h3,h4,label,svg,math,input,select,textarea,.eq,.now3,.mono,[dir=ltr],[contenteditable],.gl';
 const OFF = /^(level|cards|progress|privacy|preferences|favorites|history|path|zero|start|home|$)/;
 let ready;
 const load = () => ready ||= loadWords().then(words => ({ words, ...pattern(words) }));

@@ -21,7 +21,7 @@ export function favButton(id, withText) {
 /** البطاقة تعرض الرسم الفعلي للموضوع، لا صورة عامة. */
 export function topicCard(t) {
   const el = make(`<article class="card"><a href="#topic-${t.id}"><div class="art sheet"></div><h3>${esc(t.title)}</h3><p>${esc(t.desc)}</p>
-    <small data-cat="${t.section.id}">${icon(t.section.id)}${esc(t.section.title)}، ${t.mins} دقيقة، ${esc(t.level)}</small></a></article>`);
+    <small data-cat="${t.section.id}">${icon(t.section.id)}${esc(t.section.title)}<span class="ml">، ${t.mins} دقيقة، ${esc(t.level)}</span></small></a></article>`);
   el.append(favButton(t.id));
   visual(t.visual, { isStatic: true }).then(v => { v.el.setAttribute('aria-hidden', 'true'); $('.art', el).append(v.el); });
   return el;
