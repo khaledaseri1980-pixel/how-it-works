@@ -22,7 +22,7 @@ export default async function (id) {
   const model = BUILD[m.id](), axis = model.axis || 'x', parts = layout(model.parts), pcs = parts.reduce((n, p) => n + p.pieces.length, 0);
   const near = (x, l) => x ? `<a href="#lab-3d-${x.id}"><small>${l}</small><b>${esc(x.title)}</b></a>` : `<a href="#lab-3d"><small>${l}</small><b>كل المجسمات</b></a>`;
   const el = make(`<div>${pageHead({ path: [['#lab', 'المختبر'], ['#lab-3d', 'النماذج ثلاثية الأبعاد']], title: m.title, desc: '' })}
-    <section class="tell"><div class="wrap"><h2>ما هو؟</h2><p class="what">${esc(say.s)}</p>
+    <section class="tell"><div class="wrap"><h2>ما هو؟</h2><p class="what">${esc(say.s)}</p><dl class="duty"><div><dt>الوظيفة</dt><dd>${esc(m.job)}</dd></div><div><dt>الاستخدام</dt><dd>${esc(m.use)}</dd></div></dl>
       <details open><summary>كيف يعمل، خطوة بخطوة</summary>${storyHtml(say)}</details>${dev ? `<details><summary>أرقام وأعطال</summary><div class="nums">${lines(dev.x)}${dev.bad ? `<h3>أعطال شائعة</h3>${lines(dev.bad)}` : ''}<p><a href="#library-devices-${guide}">الشرح الأعمق في المكتبة</a></p></div></details>` : ''}<p class="hint">الكلمة التي تحتها خط منقّط مصطلح: اضغطها ليظهر معناها.</p></div></section>
     <section><div class="wrap cpanel d3"><div class="d3v"><div class="sheet stage3" tabindex="0" role="img" aria-label="مجسم ${esc(m.title)}. استخدم الأسهم للتدوير"></div>
       <div class="d3bar"><div class="choice" role="group" aria-label="مرحلة التفكيك">${['مجمّع', 'الأجزاء', 'كل القطع'].map((t, i) => `<button type="button" data-x="${i * 50}" aria-pressed="${!i}">${t}</button>`).join('')}</div><button class="btn quiet xray" type="button" aria-pressed="false">إخفاء الباقي</button></div>

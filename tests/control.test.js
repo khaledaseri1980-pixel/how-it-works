@@ -77,3 +77,9 @@ test('كل عطل في «اكتشف العطل» يسبب شكواه فعلًا�
     const seen = () => { s.probe = []; ladder(s); const p = s.probe.find(p => p[0] === bad); return p[1] && (!bad.n || (f.v ? p[2] : !p[2])); }, last = f.run.filter(a => /^S\d+$/.test(a)).at(-1); let ok = seen(); if (last) { s.dev[last] = true; s.run(0.1); ok ||= seen(); } assert.ok(ok, f.say + ': يظهر بالقياس');
   }
 });
+
+test('كل جهاز وقطعة ورمز ومجسم يذكر وظيفته واستخدامه', async () => {
+  const { readFileSync } = await import('node:fs'), get = f => JSON.parse(readFileSync(new URL('../content/' + f, import.meta.url))).items;
+  for (const f of ['library/devices.json', 'library/parts.json', 'models3d.json']) for (const x of get(f)) assert.ok(x.job?.length > 10 && x.use?.length > 15, f + ' ' + (x.name || x.title));
+  for (const x of get('library/symbols.json')) assert.ok(x.use?.length > 10, x.name);
+});
