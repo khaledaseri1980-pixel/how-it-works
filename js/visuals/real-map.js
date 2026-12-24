@@ -157,4 +157,7 @@ export const REAL_AT = {
   '#topic-blackouts': ['m-dark', 'مدينة تظلم وتعود'],
   '#topic-satellites': ['m-sat', 'قمر يدور حول الأرض'],
   '#topic-electrostatic-industry': ['m-booth', 'كشك دهان المساحيق'],
+  '#topic-electrical-materials': ['m-metals', 'ورشة المعادن'],
+  '#topic-metrology': ['m-calib', 'طاولة معايرة'],
+  '#topic-microelectronics': ['m-fab', 'غرفة نظيفة'],
 };

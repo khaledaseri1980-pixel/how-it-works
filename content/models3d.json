@@ -3398,7 +3398,8 @@
 "harmonics",
 "hv-insulation",
 "comm-cables",
-"hv-cables"
+"hv-cables",
+"electrical-materials"
 ],
 "desc": "ثلاثة موصلات بطبقاتها، من النحاس إلى الغلاف الخارجي.",
 "parts": {
@@ -3916,7 +3917,8 @@
 "transistor",
 "smps",
 "datasheet",
-"power-converters"
+"power-converters",
+"microelectronics"
 ],
 "desc": "عبوة TO-220 مفتوحة ومعها طقم التثبيت.",
 "parts": {
@@ -5198,7 +5200,8 @@
 "group": "أجهزة القياس",
 "topics": [
 "multimeter",
-"reading-results"
+"reading-results",
+"metrology"
 ],
 "desc": "جهاز يدوي رقمي مفتوح.",
 "parts": {
