@@ -168,6 +168,10 @@ const REG = {
   emfv: () => import('./emfv.js'),
   amiv: () => import('./amiv.js'),
   recyv: () => import('./recyv.js'),
+  nukev: () => import('./nukev.js'),
+  damv: () => import('./damv.js'),
+  gturbv: () => import('./gturbv.js'),
+  hydrov: () => import('./hydrov.js'),
 };
 
 export async function visual(ref, { isStatic } = {}) {

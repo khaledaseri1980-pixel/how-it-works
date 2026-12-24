@@ -188,4 +188,8 @@ export const REAL_AT = {
   '#topic-emf-health': ['m-emf', 'جهاز قياس يبتعد عن مكنسة'],
   '#topic-smart-meter': ['m-ami', 'عداد وبيت وسيارة تشحن'],
   '#topic-battery-recycling': ['m-recy', 'خط يفرز بطاريات قديمة'],
+  '#topic-nuclear-plant': ['m-nuke', 'مفاعل وبرج تبريد'],
+  '#topic-hydro-plant': ['m-dam', 'سد وتوربين وبحيرتان'],
+  '#topic-gas-steam': ['m-gturb', 'توربين غاز مفتوح من جنبه'],
+  '#topic-hydrogen-cells': ['m-h2cell', 'محلل وخزان وسيارة'],
 };

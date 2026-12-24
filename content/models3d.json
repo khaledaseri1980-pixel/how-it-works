@@ -1736,7 +1736,8 @@
 "energy-storage",
 "battery-systems",
 "fast-charging",
-"battery-recycling"
+"battery-recycling",
+"hydrogen-cells"
 ],
 "desc": "شرائح ملفوفة داخل علبة، تنتقل بينها أيونات الليثيوم.",
 "parts": {
@@ -5098,7 +5099,10 @@
 "wind-power",
 "hospital-power",
 "blackouts",
-"sea-earth-power"
+"sea-earth-power",
+"nuclear-plant",
+"hydro-plant",
+"gas-steam"
 ],
 "desc": "مولد ثلاثي الطور بأقطاب دوارة.",
 "parts": {
@@ -5185,7 +5189,9 @@
 "topics": [
 "refrigeration",
 "central-cooling",
-"heat-pump"
+"heat-pump",
+"gas-steam",
+"hydrogen-cells"
 ],
 "desc": "ضاغط ترددي كما في الثلاجة: محرك ومضخة داخل غلاف ملحوم.",
 "parts": {
@@ -5287,7 +5293,9 @@
 "hazardous-areas",
 "maintenance",
 "water-stations",
-"reliability"
+"reliability",
+"nuclear-plant",
+"hydro-plant"
 ],
 "desc": "مضخة أفقية بمرحلة واحدة.",
 "parts": {
