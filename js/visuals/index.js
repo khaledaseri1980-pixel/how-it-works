@@ -182,6 +182,10 @@ const REG = {
   softv: () => import('./softv.js'),
   minev: () => import('./minev.js'),
   stagev: () => import('./stagev.js'),
+  iotv: () => import('./iotv.js'),
+  laserv: () => import('./laserv.js'),
+  piezov: () => import('./piezov.js'),
+  dspv: () => import('./dspv.js'),
 };
 
 export async function visual(ref, { isStatic } = {}) {

@@ -202,4 +202,8 @@ export const REAL_AT = {
   '#topic-soft-starter': ['m-softst', 'محرك وبادئ وعمودا تيار'],
   '#topic-mine-power': ['m-minecut', 'نفق وآلة حفر وكابلها'],
   '#topic-stage-stadium': ['m-stagel', 'منصة وكشافات ملونة'],
+  '#topic-iot': ['m-iottank', 'خزان وحساس وبوابة ومضخة'],
+  '#topic-laser-fiber': ['m-fiberx', 'ليزر وليف ملفوف ومستقبل'],
+  '#topic-piezo-supercap': ['m-piezo', 'مطرقة وبلورة، ومكثف يومض'],
+  '#topic-dsp': ['m-dspbox', 'صوت وضجيج وأعمدة ترددات'],
 };

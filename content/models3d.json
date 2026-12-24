@@ -1452,7 +1452,8 @@
 "lighting-systems",
 "airport-power",
 "street-traffic",
-"stage-stadium"
+"stage-stadium",
+"laser-fiber"
 ],
 "desc": "مشغل صغير يحول تيار الشبكة إلى تيار ثابت لحبات الضوء.",
 "parts": {
@@ -1740,7 +1741,8 @@
 "fast-charging",
 "battery-recycling",
 "hydrogen-cells",
-"microgrid"
+"microgrid",
+"piezo-supercap"
 ],
 "desc": "شرائح ملفوفة داخل علبة، تنتقل بينها أيونات الليثيوم.",
 "parts": {
@@ -2989,7 +2991,8 @@
 "electromagnetism",
 "opamp",
 "sound",
-"stage-stadium"
+"stage-stadium",
+"dsp"
 ],
 "desc": "ملف في مجال مغناطيس يحرك مخروطًا فيهتز الهواء.",
 "parts": {
@@ -3763,7 +3766,8 @@
 "resonance-filters",
 "electric-field",
 "nature-electricity",
-"electrostatic-industry"
+"electrostatic-industry",
+"piezo-supercap"
 ],
 "desc": "مكثف ألمنيوم أسطواني كما في مزودات الطاقة.",
 "parts": {
@@ -5315,7 +5319,8 @@
 "water-stations",
 "reliability",
 "nuclear-plant",
-"hydro-plant"
+"hydro-plant",
+"iot"
 ],
 "desc": "مضخة أفقية بمرحلة واحدة.",
 "parts": {
@@ -5668,7 +5673,8 @@
 "oscilloscope",
 "adc-dac",
 "signals",
-"phasors"
+"phasors",
+"dsp"
 ],
 "desc": "راسم رقمي بقناتين مع مجس.",
 "parts": {
@@ -5949,7 +5955,10 @@
 "commissioning",
 "home-circuits",
 "single-line",
-"stage-stadium"
+"stage-stadium",
+"iot",
+"piezo-supercap",
+"dsp"
 ],
 "desc": "لوحة منزلية بصفين.",
 "parts": {
@@ -6216,7 +6225,9 @@
 "antennas-radar",
 "smart-home",
 "em-waves",
-"cctv-access"
+"cctv-access",
+"iot",
+"laser-fiber"
 ],
 "desc": "صندوق صغير فيه معالج ودائرتا راديو ومنافذ.",
 "parts": {
