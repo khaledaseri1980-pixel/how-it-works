@@ -232,7 +232,8 @@
 "group": "المطبخ",
 "topics": [
 "power-energy",
-"transformers"
+"transformers",
+"induction-microwave"
 ],
 "desc": "محوّل يرفع الجهد ومغنترون يحوله إلى موجات. لا تفتحه: مكثفه يصعق حتى وهو مفصول.",
 "parts": {
@@ -320,7 +321,8 @@
 "transformers",
 "transistor",
 "em-induction",
-"elevators"
+"elevators",
+"induction-microwave"
 ],
 "desc": "ملف يسخن قاع القدر نفسه بالمجال المغناطيسي.",
 "parts": {
@@ -1126,7 +1128,8 @@
 "group": "التبريد والتهوية",
 "topics": [
 "refrigeration",
-"building-automation"
+"building-automation",
+"heat-pump"
 ],
 "desc": "هواء الغرفة يمر على ملف بارد فيبرد ويجف.",
 "parts": {
@@ -1204,7 +1207,8 @@
 "group": "التبريد والتهوية",
 "topics": [
 "refrigeration",
-"vfd"
+"vfd",
+"heat-pump"
 ],
 "desc": "الضاغط والمكثف وصمام عكس يحول التبريد إلى تدفئة. هي نفسها فكرة المضخة الحرارية.",
 "parts": {
@@ -2881,7 +2885,8 @@
 "title": "قفل الباب الكهربائي",
 "group": "أجهزة أخرى",
 "topics": [
-"relay"
+"relay",
+"cctv-access"
 ],
 "desc": "ملف يسحب لسانًا فيحرر المزلاج عند إدخال الرمز الصحيح.",
 "parts": {
@@ -3230,7 +3235,8 @@
 "earthing",
 "distribution-boards",
 "home-circuits",
-"arc-fault"
+"arc-fault",
+"wire-joints"
 ],
 "desc": "فكوك نحاس تمسك أسنان القابس، وغطاء داخلي يحجب الفتحات عن الأطفال.",
 "parts": {
@@ -3495,7 +3501,8 @@
 "hv-cables",
 "electrical-materials",
 "skin-effect",
-"line-reflection"
+"line-reflection",
+"wire-joints"
 ],
 "desc": "ثلاثة موصلات بطبقاتها، من النحاس إلى الغلاف الخارجي.",
 "parts": {
@@ -5169,7 +5176,8 @@
 "group": "الآلات",
 "topics": [
 "refrigeration",
-"central-cooling"
+"central-cooling",
+"heat-pump"
 ],
 "desc": "ضاغط ترددي كما في الثلاجة: محرك ومضخة داخل غلاف ملحوم.",
 "parts": {
@@ -6168,7 +6176,8 @@
 "comm-cables",
 "antennas-radar",
 "smart-home",
-"em-waves"
+"em-waves",
+"cctv-access"
 ],
 "desc": "صندوق صغير فيه معالج ودائرتا راديو ومنافذ.",
 "parts": {
@@ -6583,7 +6592,8 @@
 "group": "أجهزة أخرى",
 "topics": [
 "switches-sensors",
-"home-network"
+"home-network",
+"cctv-access"
 ],
 "desc": "كاميرا خارجية من زجاجها إلى سلكها.",
 "parts": {

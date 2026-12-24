@@ -180,4 +180,8 @@ export const REAL_AT = {
   '#topic-line-reflection': ['m-rope', 'حبل ترتد عنه الموجة'],
   '#topic-device-generations': ['m-gens', 'أربعة أجيال على طاولة'],
   '#topic-blackout-lessons': ['m-tree', 'خط وشجرة'],
+  '#topic-wire-joints': ['m-joint', 'ثلاث وصلات والتيار نفسه'],
+  '#topic-induction-microwave': ['m-cook', 'طباخ حثي وميكروويف'],
+  '#topic-heat-pump': ['m-hpump', 'وحدة خارجية وداخلية'],
+  '#topic-cctv-access': ['m-guard2', 'كاميرا وباب ببطاقة'],
 };

@@ -160,6 +160,10 @@ const REG = {
   vfd: () => import('./vfd.js'),
   board: () => import('./board.js'),
   circuit: () => import('./circuit.js'),
+  jointv: () => import('./jointv.js'),
+  cookv: () => import('./cookv.js'),
+  hpumpv: () => import('./hpumpv.js'),
+  camv: () => import('./camv.js'),
 };
 
 export async function visual(ref, { isStatic } = {}) {
