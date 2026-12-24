@@ -25,6 +25,7 @@ const ROUTES = [
   [/^start(?:-(\d+))?$/, () => import('./pages/start.js')],
   [/^zero(?:-(\w+))?$/, () => import('./pages/zero.js')],
   [/^path-(\w+)-(\d+)(?:-(\d+))?$/, () => import('./pages/quiz.js')],
+  [/^trace(?:-(\d+))?$/, () => import('./pages/trace.js')],
   [/^path(?:-(\w+))?$/, () => import('./pages/path.js')],
   [/^library(?:-([a-z]+))?(?:-(\d+))?$/, () => import('./pages/library.js')],
   [/^tools$/, () => import('./pages/tools.js')],
