@@ -51,7 +51,10 @@ function coil(s, n, x, y, live) {
 export function ladder(s) {
   const num = numberer(s), all = s.rungs.map((r, i) => ({ r, i })), fed = all.filter(q => !q.r.top);
   if (fed.length < 6 || !(globalThis.innerWidth < 700)) return sheet(s, num, all);
-  const h = Math.ceil(fed.length / 2); return sheet(s, num, [...fed.slice(0, h), ...all.filter(q => q.r.top)], 1) + sheet(s, num, fed.slice(h), 2);
+  // على الهاتف: أوراق عرضها متقارب، حتى تُقرأ الرموز دون تكبير
+  const need = ({ r }) => 60 + Math.max(...r.path.map(g => g.reduce((a, b) => a + wide(b) + 16, 0))) + (r.outs.length - 1) * 76, top = all.filter(q => q.r.top), sum = l => l.reduce((a, q) => a + need(q), 0), n = Math.max(2, Math.ceil(sum(all) / 620)), max = sum(all) / n * 1.08;
+  const pages = [[]]; let w = sum(top); for (const q of fed) { if (pages.at(-1).length && w + need(q) > max && pages.length < n) { pages.push([]); w = 0; } pages.at(-1).push(q); w += need(q); }
+  return pages.map((l, i) => sheet(s, num, i ? l : [...l, ...top], i ? 2 : 1)).join('');
 }
 function sheet(s, num, list, part = 0) {
   const RR = list.map(q => q.r), rail = 26; let o = '', x = 96, y = rail;
@@ -82,7 +85,7 @@ function sheet(s, num, list, part = 0) {
     r.outs.forEach((n, j) => { if (j) { const w = n[0] === 'T' || n[0] === 'C' ? 92 : n[0] === 'H' ? 62 : 72; o += seg(ox, base - 8, ox + w, base - 8, lv && P) + seg(ox + w, base - 8, ox + w, base, lv && P); ox += w; } o += coil(s, n, ox, base, lv && P); });
     right = Math.max(right, ox + 26); cols.push([i ? left : 8, right + 6, r.cap]); left = right + 6;
   });
-  const W = Math.max(left + 8, 330), last = RR.filter(r => !r.top).at(-1), tops = RR.filter(r => r.top);
+  const W = Math.max(left + 8, part ? 460 : 330), last = RR.filter(r => !r.top).at(-1), tops = RR.filter(r => r.top);
   o += seg(96, bus, last.x, bus, on) + RR.slice(1).filter(r => r !== last && !r.top).map(r => `<circle class="dot" cx="${r.x}" cy="${bus}" r="3"/>`).join('');
   if (tops.length) o += seg(96, tapY, tops.at(-1).x, tapY, tapOn) + `<circle class="dot" cx="96" cy="${tapY}" r="3"/>`;
   // أسماء الأعمدة على سطرين
@@ -101,7 +104,7 @@ export function powerMap(s) {
       const c = x + d; o += `<circle class="dot" cx="${c}" cy="${20 + j * 14}" r="3"/>` + seg(c, 20 + j * 14, c, 80, true) + `<rect class="box" x="${c - 5}" y="80" width="10" height="26"/>` + seg(c, 80, c, 130, true) + pole(c, 130, a) + seg(c, 154, c, 196, a || b) + seg(c, 220, c, 252, run);
       if (k) { o += seg(c, 114 + j * 5, c + k, 114 + j * 5, true) + seg(c + k, 114 + j * 5, c + k, 130, true) + pole(c + k, 130, b) + seg(c + k, 154, c + k, 164 + (2 - j) * 7, run) + seg(c + k, 164 + (2 - j) * 7, x + P[2 - j], 164 + (2 - j) * 7, run); }
     });
-    const heat = m[0] === 'E'; if (heat) o += P.map(d => seg(x + d, 196, x + d, 220, run)).join('') + `<rect class="lamp${run ? ' lit a' : ''}" x="${x - 12}" y="252" width="56" height="40"/>`; else o += (f ? `<rect class="box" x="${x - 10}" y="196" width="52" height="24"/><path d="M${x - 2} 212h8v-8h10v8h8"/>` : P.map(d => seg(x + d, 196, x + d, 220, run)).join('')) + `<circle class="lamp${run ? ' lit g' : ''}" cx="${x + 16}" cy="274" r="24"/>` + tx(x + 16, 272, m, 'nm', 'middle') + tx(x + 16, 286, '3~', 'no', 'middle');
+    const heat = /[EC]/.test(m[0]); if (m[0] === 'C') o += P.map(d => seg(x + d, 196, x + d, 264, run) + `<path${run ? ' class="lw on"' : ''} d="M${x + d - 6} 264h12M${x + d - 6} 270h12M${x + d} 270v18"/>`).join('') + `<path d="M${x} 288h32"/>`; else if (heat) o += P.map(d => seg(x + d, 196, x + d, 220, run)).join('') + `<rect class="lamp${run ? ' lit a' : ''}" x="${x - 12}" y="252" width="56" height="40"/>`; else o += (f ? `<rect class="box" x="${x - 10}" y="196" width="52" height="24"/><path d="M${x - 2} 212h8v-8h10v8h8"/>` : P.map(d => seg(x + d, 196, x + d, 220, run)).join('')) + `<circle class="lamp${run ? ' lit g' : ''}" cx="${x + 16}" cy="274" r="24"/>` + tx(x + 16, 272, m, 'nm', 'middle') + tx(x + 16, 286, '3~', 'no', 'middle');
     o += tx(x - 12, 98, `FU${i + 1}`, 'nm', 'end') + tx(x - 16, 146, two[0], 'nm', 'end') + (k ? tx(x + k - 16, 146, two[1], 'nm', 'end') : '') + (heat ? '' : tx(x - 16, 212, f, 'nm', 'end')) + `<text class="cap" x="${x + 16}" y="318" text-anchor="middle" direction="rtl">${esc(name)}</text>`;
     x += 120 + k;
   });

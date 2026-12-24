@@ -1,15 +1,16 @@
 // مشاريع التحكم. main: العناصر المشتركة. rungs: [المسار، الملفات، اسم العمود، يتفرع بعد قاطع التحكم].
 // في المسار: المسافة توالٍ، و| توازٍ، و+ توالٍ داخل الفرع، والشرطة / بعد الاسم تعني NC.
 import { MORE, MORE_SRC } from './control-more.js';
+import { LATER, REAL, REAL_SRC } from './control-real.js';
 const lamp = (off, trip) => [[off, 'H3', 'متوقف'], [trip, 'H4', 'فصل حراري', 1]];
 const L4 = { H1: 'g', H2: 'g', H3: 'r', H4: 'a' };
 /** حركة بين نهايتين: a يحرك نحو 1 وb نحو 0، وq0 وq1 مفتاحا النهايتين. */
 const travel = (a, b, q0, q1, sec) => (s, dt) => { const w = s.w; w.p = Math.max(0, Math.min(1, w.p + ((s.out[a] ? 1 : 0) - (s.out[b] ? 1 : 0)) * dt / sec)); s.dev[q0] = w.p <= 0.001; s.dev[q1] = w.p >= 0.999; };
 const clamp = v => Math.max(0, Math.min(1, v));
 
-export const GROUPS = ['تشغيل بالتتابع', 'أحدهما يمنع الآخر', 'نهايات المشوار', 'حساسات ومستوى', 'مؤقتات', 'مشاريع مركّبة', 'تشغيل محرك واحد'];
+export const GROUPS = ['تشغيل بالتتابع', 'أحدهما يمنع الآخر', 'نهايات المشوار', 'حساسات ومستوى', 'مؤقتات', 'مشاريع مركّبة', 'تشغيل محرك واحد', 'المنزل والمبنى', 'المياه', 'المصنع', 'القدرة والمولدات', 'الطرق والنقل'];
 /** ترتيب العرض: الأساس أولًا. */
-export const ORDER = [6, 0, 1, 2, 3, 4, 5];
+export const ORDER = [6, 0, 1, 2, 3, 4, 5, 7, 8, 9, 10, 11];
 const FIRST = [
   { id: 'after', g: 0, t: 'محرك لا يعمل إلا بعد محرك', d: 'المحرك الثاني لا يستجيب لزره إلا إذا كان الأول يعمل. وإذا وقف الأول وقف الثاني معه.', m: 'motors', main: 'F1/ F3/ F4/ S0/',
     rungs: [['S1|K1', 'K1 H1', 'المحرك الأول'], ['S2|K2 K1', 'K2 H2', 'الثاني بشرط الأول'], ...lamp('K1/ K2/', 'F3|F4')], lamps: L4,
@@ -120,5 +121,5 @@ const FIRST = [
     use: 'المكابس والمقصات. الهدف أن تكون اليدان بعيدتين عن الخطر.', test: ['اضغط S1 وحده ثم حاول الثاني: لا ينزل.', 'اضغط الاثنين معًا، ثم جرّب والباب مفتوح.'], fix: [['يعمل بيد واحدة', 'أحد الزرين مربوط أو ملتصق. مهمة T1 أن تكشف ذلك.'], ['لا ينزل أبدًا', 'باب الحماية مفتوح، أو زمن T1 قصير جدًا.']],
     warn: 'هذا للفهم فقط. المكبس الحقيقي يحتاج مرحل أمان معتمدًا بقناتين، ولا يكفيه كونتاكتور عادي.' },
 ];
-export const CONTROL = ORDER.flatMap(g => [...FIRST, ...MORE].filter(x => x.g === g));
-export const SRC = [['LBCC: التحكم بالمحركات، التتابع بمؤقت الفصل', 'https://lbcc.pressbooks.pub/basicmotorcontrol/chapter/sequence-control-off-delay'], ['Rockwell: مخططات توصيل نموذجية', 'https://literature.rockwellautomation.com/idc/groups/literature/documents/wd/gi-wd005_-en-p.pdf'], ['Eaton: ثلاثة سيور متتابعة', 'https://es-assets.eaton.com/DOCUMENTATION/AWB_MANUALS/t025g.pdf'], ['NHP: دليل التحكم بالمحركات', 'https://www.nhp.com.au/public/assets/pim/Original/10027/NHP-Motor-Control-Pocket-Book.pdf'], ['Macromatic: إشارة مرور بمؤقتات', 'https://macromatic.com/support/knowledge-base-articles/time-delay-relays-cycle-traffic-signal'], ['DRG: مضختان بالتناوب', 'https://drgmotor.com/en/blog/electric-motors/duty-standby-alternating-pump-circuit'], ...MORE_SRC];
+export const CONTROL = ORDER.flatMap(g => [...FIRST, ...MORE, ...REAL.filter(x => !LATER.includes(x.id))].filter(x => x.g === g));
+export const SRC = [['LBCC: التحكم بالمحركات، التتابع بمؤقت الفصل', 'https://lbcc.pressbooks.pub/basicmotorcontrol/chapter/sequence-control-off-delay'], ['Rockwell: مخططات توصيل نموذجية', 'https://literature.rockwellautomation.com/idc/groups/literature/documents/wd/gi-wd005_-en-p.pdf'], ['Eaton: ثلاثة سيور متتابعة', 'https://es-assets.eaton.com/DOCUMENTATION/AWB_MANUALS/t025g.pdf'], ['NHP: دليل التحكم بالمحركات', 'https://www.nhp.com.au/public/assets/pim/Original/10027/NHP-Motor-Control-Pocket-Book.pdf'], ['Macromatic: إشارة مرور بمؤقتات', 'https://macromatic.com/support/knowledge-base-articles/time-delay-relays-cycle-traffic-signal'], ['DRG: مضختان بالتناوب', 'https://drgmotor.com/en/blog/electric-motors/duty-standby-alternating-pump-circuit'], ...MORE_SRC, ...REAL_SRC.filter(q => !/المعامل|الملفوف|إشارات المشاة|المغلقة|الغسيل العكسي/.test(q[0]))];

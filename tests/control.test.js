@@ -1,12 +1,13 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { CONTROL, GROUPS, SRC } from '../js/lab/control-data.js';
+import { REAL } from '../js/lab/control-real.js';
 import { Sim, isOut } from '../js/lab/relay.js';
 import { chart, ladder, nema, plc, plcTable, powerMap } from '../js/lab/ladder.js';
 import { SCENES, about } from '../js/visuals/real-all.js';
 import { FAULTS, act, plant } from '../js/lab/faults.js';
 
-const sim = id => { return new Sim(CONTROL.find(x => x.id === id)).begin(); };
+const sim = id => { return new Sim([...CONTROL, ...REAL].find(x => x.id === id)).begin(); };
 const on = (s, ...l) => l.forEach(n => assert.ok(s.out[n], `${s.id}: ${n} يجب أن يعمل`)), off = (s, ...l) => l.forEach(n => assert.ok(!s.out[n], `${s.id}: ${n} يجب أن يقف`));
 test('كل مشروع كامل، ويُرسم بالأسلوبين، وله مشهد', () => {
   assert.equal(new Set(CONTROL.map(x => x.id)).size, CONTROL.length); for (const [, u] of SRC) assert.match(u, /^https:/);
@@ -66,6 +67,32 @@ test('المشاريع تفعل ما يقوله شرحها', () => {
   s = sim('washer'); s.press('S1'); on(s, 'Y1'); s.run(3); on(s, 'K1'); s.run(2.4); on(s, 'K2'); s.run(9); on(s, 'Y2'); s.run(3); on(s, 'K3'); s.run(6); off(s, 'K3', 'K4', 'Y2');
   s = sim('cold'); on(s, 'K1', 'K2'); s.run(16.5); on(s, 'K3'); off(s, 'K1', 'K2'); s.run(5.2); off(s, 'K3');
   s = sim('drill'); s.press('S1'); on(s, 'Y1'); off(s, 'K1'); s.run(1); on(s, 'K1', 'K3'); s.run(3); off(s, 'K1'); s.run(0.8); on(s, 'K2', 'K3'); s.run(3); off(s, 'K2', 'K3', 'K4', 'Y1'); assert.ok(s.w.p > 0.99);
+});
+
+test('المشاريع الواقعية تفعل ما يقوله شرحها', () => {
+  for (const x of REAL) assert.ok(x.real?.length > 60, x.id);
+  let s = sim('gasfan'); on(s, 'Y1'); s.w.leak = 1; s.run(3); on(s, 'K1', 'K2', 'K3'); off(s, 'Y1'); s.press('S1'); off(s, 'K2'); on(s, 'H3'); s.w.leak = 0; s.run(4); on(s, 'K3'); s.press('S2'); on(s, 'Y1'); s.run(6); off(s, 'K1');
+  s = sim('slidedoor'); s.dev.B1 = true; s.run(2.5); assert.ok(s.w.p > 0.99); s.dev.B1 = false; s.run(3.5); on(s, 'K2'); s.dev.B2 = true; s.run(0.1); on(s, 'K1'); off(s, 'K2');
+  s = sim('escalator'); s.press('S1'); on(s, 'K1'); s.dev.B1 = true; s.run(0.2); on(s, 'K2'); s.dev.B1 = false; s.run(6.2); on(s, 'K1'); s.dev.Q1 = false; s.run(0.1); off(s, 'K1', 'K2', 'Y1'); on(s, 'H3');
+  s = sim('cofan'); s.w.cars = 1; s.run(12); on(s, 'K1', 'K2'); off(s, 'K4'); s = sim('cofan'); s.w.cars = 1; s.dev.F4 = true; s.run(20); on(s, 'K1', 'K4', 'H3'); off(s, 'K2');
+  s = sim('fountain'); s.press('S1'); on(s, 'K1'); off(s, 'K2'); s.run(7); on(s, 'K1', 'K2', 'K3'); s.dev.B1 = true; s.run(0.1); off(s, 'K3'); s.run(5); off(s, 'K1', 'K2'); s.run(2); on(s, 'K1');
+  s = sim('wells'); const first = []; for (let i = 0; i < 4500; i++) { s.step(0.02); const k = ['K1', 'K2', 'K3'].find(n => s.out[n]); if (k && first.at(-1) !== k) first.push(k); } assert.deepEqual(first.slice(0, 4), ['K1', 'K2', 'K3', 'K1']); s.w.rain = 1; let all = 0; for (let i = 0; i < 1500; i++) { s.step(0.02); if (s.out.K1 && s.out.K2 && s.out.K3) all++; } assert.ok(all > 50, 'الثلاث معًا');
+  s = sim('dryrun'); s.run(5); on(s, 'K1'); s.w.dry = 1; s.run(50); off(s, 'K1'); on(s, 'H2'); s.w.dry = 0; s.run(8); off(s, 'K1'); s.press('S1'); on(s, 'K1');
+  s = sim('backwash'); on(s, 'Y1', 'Y2'); s.press('S1'); on(s, 'Y3', 'Y4'); off(s, 'Y1', 'Y2'); s.run(5.2); on(s, 'Y1', 'Y5'); off(s, 'Y3', 'Y4', 'Y2'); s.run(3.2); on(s, 'Y1', 'Y2'); off(s, 'Y5');
+  s = sim('compactor'); s.press('S1'); s.run(6); off(s, 'K1', 'K2', 'K4'); s.w.jam = 1; s.press('S1'); s.run(12); on(s, 'H3'); off(s, 'K1', 'K2'); s.press('S1'); off(s, 'K1'); s.w.jam = 0; s.press('S2'); s.press('S1'); on(s, 'K1');
+  s = sim('bagging'); s.press('S1'); on(s, 'Y1', 'K1'); s.run(3.5); on(s, 'K2'); off(s, 'K1'); s.run(12); assert.ok(s.w.n >= 1);
+  s = sim('sealer'); s.press('S1'); off(s, 'K4'); s.run(6); s.press('S1'); on(s, 'Y1'); s.run(2.2); on(s, 'Y1', 'Y2'); s.run(1.6); off(s, 'Y1', 'Y2');
+  s = sim('colors'); s.press('S1'); s.run(21); assert.ok(s.w.n.every(n => n > 0) && s.w.n[0] >= 2, s.w.n + '');
+  s = sim('pickplace'); s.press('S1'); s.run(16); assert.ok(s.w.n >= 2); s.press('S0'); s.press('S1'); s.run(12); assert.ok(s.w.n >= 3, 'يكمل بعد الإيقاف');
+  s = sim('oven'); s.press('S1'); on(s, 'K1'); off(s, 'K2', 'K3'); s.run(9); on(s, 'K1', 'K2', 'K3'); s.press('S0'); off(s, 'K1', 'K2', 'K3'); on(s, 'K4', 'Y1'); s.run(7); off(s, 'K4', 'Y1');
+  s = sim('dipline'); s.press('S1'); let dips = 0; for (let i = 0; i < 1200; i++) { const p = s.dev.Q2; s.step(0.02); if (s.dev.Q2 && !p) dips++; } assert.equal(dips, 3); off(s, 'K5', 'K3', 'K4');
+  s = sim('gensets'); s.dev.P1 = true; s.run(3); on(s, 'K6'); off(s, 'K7'); s.w.heavy = 1; s.run(6); on(s, 'K6', 'K7'); s.w.heavy = 0; s.run(7); on(s, 'K6'); off(s, 'K7'); s.dev.P1 = false; s.run(3); s.dev.P1 = true; s.run(3); on(s, 'K7'); off(s, 'K6'); s.dev.F4 = true; s.run(3); on(s, 'K6'); off(s, 'K7');
+  s = sim('shedding'); on(s, 'K1', 'K2', 'K3'); s.w.gen = 1; s.run(3); off(s, 'K3'); on(s, 'K2'); s.w.big = 1; s.run(6); off(s, 'K2', 'K3'); on(s, 'K1'); s.w.gen = s.w.big = 0; s.run(6); on(s, 'K2'); off(s, 'K3'); s.run(6); on(s, 'K3');
+  s = sim('pfcbank'); s.w.m1 = s.w.m2 = 1; assert.ok(s.run(0.1).w.pf < 0.75); s.run(6); on(s, 'K1', 'K2'); off(s, 'K3'); assert.ok(s.w.pf > 0.95); s.w.m1 = s.w.m2 = 0; s.run(6); off(s, 'K1', 'K2');
+  s = sim('slipring'); s.press('S1'); on(s, 'K1'); off(s, 'K2'); s.run(9.5); on(s, 'K2', 'K3', 'K4');
+  s = sim('crossing'); off(s, 'K1', 'K2', 'K3'); s.w.train = 1; s.run(1); on(s, 'K3', 'K4'); off(s, 'K2'); s.run(5); assert.ok(s.w.p < 0.01); on(s, 'H3'); assert.ok(s.w.x < 0.6, 'ينزل قبل وصول القطار'); s.run(9); assert.ok(s.w.p > 0.99);
+  s = sim('walk'); on(s, 'H2', 'H5'); s.press('S1'); for (let i = 0; i < 1000; i++) { s.step(0.02); assert.ok(!(s.out.H6 && (s.out.H2 || s.out.H3)), 'أخضران معًا'); assert.equal(['H1', 'H2', 'H3'].filter(n => s.out[n]).length, 1); } on(s, 'H2'); off(s, 'K4');
+  s = sim('carwash'); s.press('S1'); s.run(2); on(s, 'Y1'); s.run(3); on(s, 'K2'); s.run(8); on(s, 'K3'); off(s, 'K1'); s.run(7); off(s, 'K4'); on(s, 'H2'); assert.equal(s.w.n, 1);
 });
 
 test('كل عطل في «اكتشف العطل» يسبب شكواه فعلًا، ويُعرف بالقياس', () => {

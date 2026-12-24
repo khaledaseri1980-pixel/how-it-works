@@ -9,7 +9,7 @@ import { Sim, isOut, live } from './relay.js';
 
 const T = 'مشاريع التحكم', path = [['#lab', 'المختبر']];
 const KIND = { K: 'كونتاكتور أو مرحل', T: 'مؤقت', C: 'عدّاد', S: 'ضاغط', Q: 'مفتاح نهاية مشوار', B: 'حساس', L: 'عوامة', P: 'مفتاح يثبت على وضعه', H: 'لمبة بيان', Y: 'صمام كهربائي', F: 'حماية حرارية', M: 'محرك' };
-const MANY = { K: 'كونتاكتورات ومرحلات', T: 'مؤقتات', S: 'ضواغط', Q: 'مفاتيح نهاية مشوار', B: 'حساسات', L: 'عوامات', P: 'مفاتيح', H: 'لمبات بيان', Y: 'صمامات كهربائية', F: 'حمايات حرارية', M: 'محركات' };
+const MANY = { K: 'كونتاكتورات ومرحلات', C: 'عدّادات', T: 'مؤقتات', S: 'ضواغط', Q: 'مفاتيح نهاية مشوار', B: 'حساسات', L: 'عوامات', P: 'مفاتيح', H: 'لمبات بيان', Y: 'صمامات كهربائية', F: 'حمايات حرارية', M: 'محركات' };
 /** وظيفة كل نوع واستخدامه، تحت قائمة القطع. */
 const JOB = { K: 'يصل التيار الكبير أو يفصله حين يعمل ملفه، ولا يمر تيار المحرك في الزر.', T: 'يؤخر التشغيل أو الفصل مدة تضبطها.', C: 'يعد النبضات ويأمر عند الرقم المطلوب.', S: 'أمر من يدك: تشغيل أو إيقاف.', Q: 'تضغطه الآلة حين تصل إلى آخر حركتها فتقف.', B: 'يخبر الدائرة بشيء حدث: علبة وصلت، أو حرارة ارتفعت.', L: 'تعرف مستوى الماء.', P: 'يبقى على وضعه بعد أن ترفع يدك.', H: 'تخبرك بحال الآلة من بعيد.', Y: 'يفتح طريق الماء أو الهواء بإشارة.', F: 'تفصل المحرك قبل أن يحترق.', M: 'يحول الكهرباء إلى حركة.' };
 let style = 'iec';
@@ -19,7 +19,7 @@ export function parts(def) {
   const s = new Sim(def), names = new Set([...s.main, ...s.rungs.flatMap(r => r.path)].flat(2).map(k => k.n).concat(s.outs)), by = {};
   for (const n of names) { const k = n === 'F1' ? '' : n === 'SE' ? 'E' : n[0]; if (k) (by[k] ??= []).push(n); }
   def.loads.forEach(l => { if (l[1][0] === 'M' && !by.M?.includes(l[1])) (by.M ??= []).push(l[1]); });
-  const two = { K: 'كونتاكتوران أو مرحلان', T: 'مؤقتان', S: 'ضاغطان', Q: 'مفتاحا نهاية مشوار', B: 'حساسان', L: 'عوامتان', H: 'لمبتا بيان', Y: 'صمامان كهربائيان', F: 'حمايتان حراريتان', M: 'محركان' };
+  const two = { K: 'كونتاكتوران أو مرحلان', T: 'مؤقتان', C: 'عدّادان', S: 'ضاغطان', Q: 'مفتاحا نهاية مشوار', B: 'حساسان', L: 'عوامتان', H: 'لمبتا بيان', Y: 'صمامان كهربائيان', F: 'حمايتان حراريتان', M: 'محركان' };
   return ['قاطع لدائرة التحكم (F1): يفصلها عند القصر.', ...(by.E ? ['زر طوارئ يثبت عند الضغط (SE): يوقف كل شيء في لحظة.'] : []), ...Object.keys(KIND).filter(k => by[k]).map(k => `${by[k].length === 1 ? KIND[k] : by[k].length === 2 && two[k] ? two[k] : `${by[k].length} ${MANY[k]}`} (${by[k].sort().join('، ')}): ${JOB[k]}`)];
 }
 const card = (x, i) => `<a class="ctl" href="#control-${x.id}"><img src="img/real/k-${x.id}.webp" alt="" width="320" height="220" loading="lazy"><b>${esc(x.t)}</b><small>${esc(x.d)}</small></a>`;
@@ -42,9 +42,9 @@ export default async function (id) {
       <p class="hint">المس أي جزء من المخطط: الأزرار والحمايات تعمل، والبقية تعرّفك بنفسها. البرتقالي سلك فيه جهد، والمتحرك يمر فيه تيار.</p></div></div>
     <div class="lstyle"></div><div class="lplc" hidden></div><div class="l3d"></div>
     <div class="ltwo"><div><h2>مخطط الزمن</h2><p class="hint">خط مرتفع يعني أن الملف يعمل. يعرض آخر 24 ثانية.</p><div class="lscroll sheet lchart"></div></div>${x.loads.some(l => l[1]) || x.power ? '<div><h2>دائرة القدرة</h2><p class="hint">يمر فيها تيار المحرك. تتحرك مع المخطط.</p><div class="lscroll sheet lpower"></div></div>' : ''}</div>
-    <div class="ltwo"><div><h2>كيف تعمل</h2><ol class="why">${x.how.map(t => `<li><span>${rich(t)}</span></li>`).join('')}</ol></div><div><h2>جرّب</h2><ul class="ltry">${x.test.map(t => `<li>${rich(t)}</li>`).join('')}</ul><h2>أين تجدها</h2><p>${rich(x.use)}</p></div></div>
+    <div class="ltwo"><div><h2>كيف تعمل</h2><ol class="why">${x.how.map(t => `<li><span>${rich(t)}</span></li>`).join('')}</ol></div><div><h2>جرّب</h2><ul class="ltry">${x.test.map(t => `<li>${rich(t)}</li>`).join('')}</ul><h2>أين تجدها</h2><p>${rich(x.use)}</p>${x.real ? `<h2>في الواقع</h2><p>${rich(x.real)}</p>` : ''}</div></div>
     <div class="qa"><details><summary><b>القطع المطلوبة</b></summary><ul>${parts(x).map(p => `<li>${rich(p)}</li>`).join('')}</ul></details>${x.fix.map(([q, a]) => `<details><summary><b>${esc(q)}؟</b></summary><p>${rich(a)}</p></details>`).join('')}
-      <details><summary><b>كيف أقرأ هذا المخطط؟</b></summary><ul><li>كل عمود طريق للتيار من L1 إلى N، ورقمه في الأسفل.</li><li>المخطط الطويل ينقسم على الجوال ورقتين. الخط A في الثانية هو نفسه A في الأولى.</li><li>التماس المفتوح أصلًا 13-14 يُغلق حين يعمل ملفه، والمغلق أصلًا 21-22 ينفتح.</li><li>95-96 تماس الحماية الحرارية الذي يفصل، و97-98 الذي يضيء لمبة العطل.</li><li>التماس الذي بجانبه قوس يتأخر بحسب المؤقت.</li><li>الملف والتماس اللذان لهما الاسم نفسه جهاز واحد، ولو تباعدا في الرسم.</li><li>السلّم الأمريكي NEMA: الطرق أفقية، والتماس خطان متوازيان، والملف دائرة. TC يعني يُغلق بعد مدة، وTO ينفتح بعد مدة، وOL حماية حرارية.</li></ul></details></div>
+      <details><summary><b>كيف أقرأ هذا المخطط؟</b></summary><ul><li>كل عمود طريق للتيار من L1 إلى N، ورقمه في الأسفل.</li><li>المخطط الطويل ينقسم على الجوال أوراقًا. الخط A في كل ورقة هو نفسه A في الأولى.</li><li>التماس المفتوح أصلًا 13-14 يُغلق حين يعمل ملفه، والمغلق أصلًا 21-22 ينفتح.</li><li>95-96 تماس الحماية الحرارية الذي يفصل، و97-98 الذي يضيء لمبة العطل.</li><li>التماس الذي بجانبه قوس يتأخر بحسب المؤقت.</li><li>الملف والتماس اللذان لهما الاسم نفسه جهاز واحد، ولو تباعدا في الرسم.</li><li>السلّم الأمريكي NEMA: الطرق أفقية، والتماس خطان متوازيان، والملف دائرة. TC يعني يُغلق بعد مدة، وTO ينفتح بعد مدة، وOL حماية حرارية.</li></ul></details></div>
     <p class="pnext">${x.id === 'stardelta' ? '<a class="btn quiet" href="#star-delta">توصيل علبة المحرك</a>' : ''}<a class="btn quiet" href="#control">كل المشاريع</a>${nx ? `<a class="btn" href="#control-${nx.id}">التالي: ${esc(nx.t)}</a>` : ''}</p>
     <details class="refs"><summary>المراجع</summary><ul>${SRC.map(([a, u]) => `<li><a href="${u}" target="_blank" rel="noopener"><bdi>${a}</bdi></a></li>`).join('')}</ul></details></div></section></div>`);
   const host = $('.ctlstage .lscroll', el), say = $('.lsay', el); let sig = '', said = '', held = null, sel = '';
@@ -57,9 +57,10 @@ export default async function (id) {
     const many = $$(`.lc[data-d="${n}"]`, host).length; box.innerHTML = `<b dir="ltr">${n}</b> ${esc(what)}${name && name !== what ? `: ${esc(name)}` : ''}. ${now}.${many > 1 || (own && many) ? ` المظلل كله جهاز واحد${own ? '، وتماساته تتحرك مع ملفه' : ''}.` : ''}`;
   };
   const status = () => {
-    const f = Object.keys(s.dev).filter(n => /^F\d/.test(n) && s.dev[n]), t = s.outs.filter(n => n[0] === 'T' && s.left(n) > 0).map(n => `${n} يعد: بقي ${Math.ceil(s.left(n))} ث`), on = x.loads.filter(l => l[0].split('/').some(k => s.out[k])).map(l => l[2]), y = s.outs.filter(n => n[0] === 'Y' && s.out[n]).map(n => x.names[n] || (n === 'Y1' ? 'صمام الملء' : 'صمام التفريغ')).concat(s.outs.filter(n => n[0] === 'C').map(n => `العدّاد ${s.cnt[n] || 0} من ${x.counters[n]}`));
+    const f = Object.keys(s.dev).filter(n => /^F\d/.test(n) && s.dev[n]), t = s.outs.filter(n => n[0] === 'T' && s.left(n) > 0).map(n => `${n} يعد: بقي ${Math.ceil(s.left(n))} ث`), on = x.loads.filter(l => l[0].split('/').some(k => s.out[k])).map(l => l[2]), y = s.outs.filter(n => n[0] === 'Y' && s.out[n]).map(n => x.names[n] || (n === 'Y1' ? 'صمام الملء' : 'صمام التفريغ'));
+    const top = s.outs.filter(n => n[0] === 'C').sort((a, b) => x.counters[b] - x.counters[a])[0], count = top ? `. العدّاد ${s.cnt[top] || 0} من ${x.counters[top]}` : '';   // العدّادات المتتابعة رقمها واحد
     const lamps = x.lampsMain ? s.outs.filter(n => n[0] === 'H' && s.out[n]).map(n => s.rungs.find(r => r.outs.includes(n)).cap) : [];
-    return `${f.length ? `فصلت الحماية ${f.join(' و')}. أعد ضبطها لتكمل. ` : ''}${s.dev.SE ? 'زر الطوارئ مضغوط. ' : ''}${[...on, ...y, ...lamps].length ? 'يعمل الآن: ' + [...on, ...y, ...lamps].join('، ') : 'لا شيء يعمل'}${t.length ? '. ' + t.join('، ') : ''}`;
+    return `${f.length ? `فصلت الحماية ${f.join(' و')}. أعد ضبطها لتكمل. ` : ''}${s.dev.SE ? 'زر الطوارئ مضغوط. ' : ''}${[...on, ...y, ...lamps].length ? 'يعمل الآن: ' + [...on, ...y, ...lamps].join('، ') : 'لا شيء يعمل'}${count}${t.length ? '. ' + t.join('، ') : ''}`;
   };
   const paint = force => {
     const k = s.key() + style; if (force || k !== sig) {
