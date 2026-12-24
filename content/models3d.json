@@ -1405,7 +1405,8 @@
 "smps",
 "thyristor",
 "lighting",
-"lighting-systems"
+"lighting-systems",
+"airport-power"
 ],
 "desc": "مشغل صغير يحول تيار الشبكة إلى تيار ثابت لحبات الضوء.",
 "parts": {
@@ -4613,7 +4614,8 @@
 "microcontroller",
 "modbus-scada",
 "pid-control",
-"industrial-networks"
+"industrial-networks",
+"advanced-control"
 ],
 "desc": "وحدة مدمجة على سكة DIN.",
 "parts": {
@@ -4695,7 +4697,8 @@
 "substation",
 "load-design",
 "transformer-testing",
-"magnetic-materials"
+"magnetic-materials",
+"how-its-made"
 ],
 "desc": "محوّل صغير أحادي الطور بقلب E وI.",
 "parts": {

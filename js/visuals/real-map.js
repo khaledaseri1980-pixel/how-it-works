@@ -166,4 +166,7 @@ export const REAL_AT = {
   '#topic-farm-power': ['m-farm', 'مزرعة شمسية'],
   '#topic-skin-effect': ['m-busbar', 'قضيب مجوف وقضيب مصمت'],
   '#topic-load-flow': ['m-netmap', 'ثلاث مدن وثلاثة خطوط'],
+  '#topic-advanced-control': ['m-boiler', 'غلاية وثلاثة حساسات'],
+  '#topic-airport-power': ['m-runway', 'مدرج في الليل'],
+  '#topic-how-its-made': ['m-factory', 'خط صنع الكابل'],
 };
