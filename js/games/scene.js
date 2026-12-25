@@ -143,10 +143,21 @@ export function backbox(w, h, d, x = 0, y = 0) {
   g.add(slab(w + 0.28, h + 0.28, 0.07, 0.3, M.box(), [0, 0, 0], [[0, 0, w, h, 0.12]], 0.02)); for (const k of [-1, 1]) g.add(rod(0.2, 0.3, M.box(), [k * (w / 2 - 0.2), 0, -0.2]), rod(0.09, 0.02, M.dark(), [k * (w / 2 - 0.2), 0, -0.04]));
   g.add(rod(0.62, 0.12, M.dark(), [0, h * 0.18, -d + 0.05])); g.position.set(x, y, 0); return g;
 }
-/** لوحة قواطع صغيرة: اللسان البرتقالي هو قاطع هذه الدائرة. */
-export function panel(x, y) {
-  const g = group(slab(5.4, 4.4, 0.5, 0.35, M.white()), slab(4.6, 2.5, 0.1, 0.12, M.dark(), [0, 0, 0.5], [], 0.03)), levers = [];
-  for (let i = 0; i < 4; i++) { const q = -1.65 + i * 1.1; g.add(slab(1.02, 2.3, 0.5, 0.08, M.white(), [q, 0, 0.55]), slab(0.5, 1, 0.03, 0.06, M.dark(), [q, 0, 1.04], [], 0.01)); const l = group(slab(0.42, 0.34, 0.5, 0.08, i === 1 ? M.orange() : M.navy(), [0, 0.12, 0])); l.position.set(q, 0, 1); l.rotation.x = -0.75; g.add(l); levers.push(l); }
-  const led = M.std(0x1c2a1f); g.add(rod(0.1, 0.06, led, [-0.55, 0.85, 1.06])); g.position.set(x, y, 0); g.spot = v3(x - 0.55, y, 1.3);
-  g.set = on => { levers[1].rotation.x = on ? -0.75 : 0.75; levers[1].children[0].position.y = on ? 0.12 : -0.12; led.emissive.set(on ? 0x2fe06a : 0xd92b2b); led.emissiveIntensity = 1.6; }; g.set(true); return g;
+/** كتابة عربية على سطح: w عرضها، وcw عرض اللوحة بالنقاط. */
+const words = (text, w, p, color = '#1d3a63', cw = 256) => { const t = paint(cw, 64, k => { k.fillStyle = color; k.font = '700 44px system-ui,sans-serif'; k.textAlign = 'center'; k.textBaseline = 'middle'; k.fillText(text, cw / 2, 34, cw - 4); }), m = new T.Mesh(new T.PlaneGeometry(w, w * 64 / cw), new T.MeshBasicMaterial({ map: t, transparent: true, toneMapped: false })); m.position.set(...p); return m; };
+const FEEDS = ['إنارة', 'مقابس', 'مطبخ', 'مكيّف', 'سخّان', 'احتياط'];
+/** الطبلون: باب مفتوح، وقاطع رئيسي مزدوج فوق، وستة قواطع فرعية. own: رقم قاطع هذه الدائرة، ولسانه برتقالي. */
+export function panel(x, y, own = 0) {
+  const g = group(slab(7.4, 9.2, 1.1, 0.25, M.white(), [0, 0, 0], [[0, 0, 6.7, 8.5, 0.12]], 0.06), slab(6.8, 8.6, 0.3, 0.1, M.std(0xd5dae0, { roughness: 0.5 }), [0, 0, 0.1], [], 0.03)), levers = [];
+  const door = group(slab(7.4, 9.2, 0.22, 0.25, M.white(), [3.7, 0, -0.22]), slab(0.3, 1.1, 0.12, 0.08, M.dark(), [6.9, 0, 0])); door.position.set(-3.75, 0, 1.15); door.rotation.y = -1.92; g.add(door);
+  const lever = (q, r, w, h, z, mt) => { g.add(slab(w * 1.15, h * 2.9, 0.03, 0.06, M.dark(), [q, r, z], [], 0.01)); const o = group(slab(w, h, 0.5, 0.08, mt, [0, 0.12, 0])); o.position.set(q, r, z - 0.04); o.rotation.x = -0.75; g.add(o); return o; };
+  // الرئيسي
+  g.add(slab(2.3, 2.5, 0.55, 0.1, M.white(), [0, 2.45, 0.4]), slab(0.04, 2.3, 0.02, 0.01, M.std(0xb9bec6), [0, 2.45, 0.95], [], 0.005)); lever(0, 2.45, 1.3, 0.42, 0.95, M.std(0xc23b2e, { roughness: 0.4 })); g.add(words('القاطع الرئيسي', 2.4, [0, 0.78, 0.42]));
+  // الفرعية على سكة واحدة
+  g.add(slab(6.3, 2.6, 0.12, 0.08, M.dark(), [0, -1, 0.38], [], 0.03));
+  FEEDS.forEach((n, i) => { const q = -2.575 + i * 1.03; g.add(slab(0.97, 2.4, 0.5, 0.08, M.white(), [q, -1, 0.45])); levers.push(lever(q, -1, 0.42, 0.34, 0.94, i === own ? M.orange() : M.navy())); g.add(words(n, 0.98, [q, -2.5, 0.42], i === own ? '#b24e00' : '#1d3a63', 128)); });
+  // قضيبا المحايد والأرضي
+  [['N', -3.1], ['EARTH', -3.75]].forEach(([n, r]) => { g.add(slab(5.2, 0.32, 0.16, 0.03, M.brass(), [0.35, r, 0.4], [], 0.02), mark(n, 0.45, [-2.75, r, 0.42], '#1d3a63')); for (let i = 0; i < 8; i++) g.add(rod(0.1, 0.05, M.steel(), [-1.85 + i * 0.63, r, 0.58], 'z', 0.1, 12)); });
+  const led = M.std(0x1c2a1f), X = -2.575 + own * 1.03; g.add(rod(0.1, 0.06, led, [X, -0.05, 0.96])); g.position.set(x, y, 0); g.spot = v3(x + X, y - 1, 1.2); g.feed = FEEDS[own];
+  g.set = on => { levers[own].rotation.x = on ? -0.75 : 0.75; levers[own].children[0].position.y = on ? 0.12 : -0.12; led.emissive.set(on ? 0x2fe06a : 0xd92b2b); led.emissiveIntensity = 1.6; }; g.set(true); return g;
 }

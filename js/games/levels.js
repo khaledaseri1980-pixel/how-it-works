@@ -24,8 +24,8 @@ function safety(g, w, box, cords, P, back) {
   const shock = () => { const c = cords[0]; g.sound('zap'); g.flash(); w.spark(c.tip, 'arc', c.tip.clone().add(v3(0, -1.6, 0.6))); g.fail({ kind: 'bad', title: 'صعقة!', text: 'لمست السلك والقاطع يعمل. في الواقع قد تكون قاتلة. افصل القاطع وافحص الجهد قبل أي لمس.' }, back); };
   return [
     { name: 'الأمان', enter() {
-      live = true; g.reset(); w.lights(1); box.set(true); w.view(...P, 7, 7, g.first);
-      g.say('افصل القاطع البرتقالي قبل أن تلمس أي سلك.', ['ابدأ دون فصله', () => { w.view(...g.home); g.say('القاطع ما زال يعمل. جرّب أن تمسك سلكًا.'); g.targets(cords.map(c => ({ id: c.id, label: NAMES[c.id], at: () => c.tip, tap: shock, down: shock }))); }]);
+      live = true; g.reset(); w.lights(1); box.set(true); w.view(...P, 8.4, 10, g.first);
+      g.say(`افصل القاطع البرتقالي (${box.feed}) قبل أن تلمس أي سلك.`, ['ابدأ دون فصله', () => { w.view(...g.home); g.say('القاطع ما زال يعمل. جرّب أن تمسك سلكًا.'); g.targets(cords.map(c => ({ id: c.id, label: NAMES[c.id], at: () => c.tip, tap: shock, down: shock }))); }]);
       g.targets([{ id: 'breaker', label: 'القاطع', at: () => box.spot, tap() { live = false; g.sound('breaker'); box.set(false); g.targets([]); w.wait(0.7, g.next); } }]);
     } },
     { name: 'فحص الجهد', enter() {
@@ -70,7 +70,7 @@ const cover = (g, w, name, text, o, from, to, view) => ({ name, enter() {
   const snap = () => { g.targets([]); const p = o.position.clone(), r = o.rotation.z; o.seat?.(); w.anim(0.3, k => { o.position.lerpVectors(p, b, k); o.position.z += Math.sin(k * Math.PI) * 0.5; o.rotation.z = r * (1 - k); }, () => { g.sound('snap'); w.wait(0.5, g.next); }); };
   g.say(text); g.targets([{ id: 'cover', label: 'الغطاء', big: true, at: () => o.position.clone(), tap: snap, z: 1.6, drag(p) { o.position.lerp(p, 0.6); o.rotation.z = 0.28 * Math.min(1, o.position.distanceTo(b) / 4); }, drop() { if (o.position.clone().setZ(0).distanceTo(b.clone().setZ(0)) < 1.5) snap(); else { const p = o.position.clone(); w.anim(0.3, k => { o.position.lerpVectors(p, a, k); o.rotation.z = 0.28; }); } } }]);
 } });
-const power = (g, w, box, end, P) => ({ name: 'التشغيل', enter() { w.view(...P, 7, 7); g.say('كل شيء مغلق. شغّل القاطع.'); g.targets([{ id: 'breaker', label: 'القاطع', at: () => box.spot, tap() { g.targets([]); g.sound('breaker'); box.set(true); w.wait(0.7, end); } }]); } });
+const power = (g, w, box, end, P) => ({ name: 'التشغيل', enter() { w.view(...P, 8.4, 10); g.say(`كل شيء مغلق. شغّل قاطع ال${box.feed}.`); g.targets([{ id: 'breaker', label: 'القاطع', at: () => box.spot, tap() { g.targets([]); g.sound('breaker'); box.set(true); w.wait(0.7, end); } }]); } });
 /** كتلة أطراف: أسماؤها ومواضعها، والثقوب من فوق. */
 function block(names, step, y, z, skin = M.navy()) {
   const g = group(), holes = [], screws = [];
@@ -92,7 +92,11 @@ function room(w, o, k, has = {}) {
   const R = group(), add = (...x) => R.add(...x); R.scale.setScalar(k); R.position.set(-o[0] * k, -o[1] * k, 0); w.S.add(R);
   const flat = (a, b, mt, pos, rx) => { const m = new T.Mesh(new T.PlaneGeometry(a, b), mt); m.position.set(...pos); m.rotation.x = rx; m.receiveShadow = true; return m; }, wood = M.std(0x9a7350, { roughness: 0.6 }), roof = M.std(0xefece4, { roughness: 0.95, emissive: 0xefece4, emissiveIntensity: 0.35 }); w.glassy.push(roof);
   add(flat(160, 60, roof, [0, CY, 30], Math.PI / 2), flat(160, 60, M.std(0x8d8478, { emissive: 0x8d8478, emissiveIntensity: 0.4 }), [0, CY + 2.6, 27], Math.PI / 2), flat(160, 60, M.std(0xb08d68, { roughness: 0.7 }), [0, FY, 30], -Math.PI / 2), flat(160, 60, M.std(0xa8927b, { roughness: 1 }), [0, 0, -2.8], 0), slab(160, 1.4, 0.3, 0.05, M.white(), [0, FY + 0.7, 0]));
-  add(slab(14.6, 26, 0.5, 0.1, M.white(), [-10.6, FY + 13, 0]), slab(12.6, 25, 0.35, 0.05, wood, [-10.6, FY + 12.5, 0.3], [[0, 6, 8.6, 9.5, 0.2], [0, -6.4, 8.6, 9.5, 0.2]], 0.12), slab(8.7, 9.6, 0.26, 0.2, wood, [-10.6, FY + 18.5, 0.3]), slab(8.7, 9.6, 0.26, 0.2, wood, [-10.6, FY + 6.1, 0.3]), slab(0.9, 2.6, 0.12, 0.3, M.steel(), [-5.2, -1.6, 0.65]), rod(0.16, 0.8, M.steel(), [-5.2, -1.1, 1]), rod(0.17, 2, M.steel(), [-6, -1.1, 1.35], 'x'));
+  const door = (x, t = 1) => add(slab(14.6 * t, 26, 0.5, 0.1, M.white(), [x, FY + 13, 0]), slab(14.6 * t - 2, 25, 0.35, 0.05, wood, [x, FY + 12.5, 0.3], [[0, 6, 14.6 * t - 6, 9.5, 0.2], [0, -6.4, 14.6 * t - 6, 9.5, 0.2]], 0.12), slab(14.6 * t - 5.9, 9.6, 0.26, 0.2, wood, [x, FY + 18.5, 0.3]), slab(14.6 * t - 5.9, 9.6, 0.26, 0.2, wood, [x, FY + 6.1, 0.3]), slab(0.9, 2.6, 0.12, 0.3, M.steel(), [x + 7.3 * t - 1.9, -1.6, 0.65]), rod(0.16, 0.8, M.steel(), [x + 7.3 * t - 1.9, -1.1, 1]), rod(0.17, 2, M.steel(), [x + 7.3 * t - 2.7, -1.1, 1.35], 'x'));
+  door(-10.6);
+  // السيب: ممر بلون آخر وبساط وباب، يفصله جدار عن الغرفة. فيه الطبلون
+  const hall = M.std(0xb9c6c2, { roughness: 0.95 }), cut = M.std(0xf4f2ec, { roughness: 0.9 }); w.glassy.push(hall);
+  add(flat(44, CY - FY, hall, [-42.6, (CY + FY) / 2, 0.02], 0), slab(1.2, CY - FY, 13, 0.02, cut, [-20, (CY + FY) / 2, 0.03]), slab(1.2, CY - FY, 13, 0.02, cut, [-65, (CY + FY) / 2, 0.03]), flat(42, 7, M.std(0x7a2f35, { roughness: 1 }), [-42.6, FY + 0.03, 6.5], -Math.PI / 2), flat(42, 5.8, M.std(0xa8574f, { roughness: 1 }), [-42.6, FY + 0.05, 6.5], -Math.PI / 2)); door(-30.5, 0.9);
   // مصباح أرضي يعمل بالفيش
   const shade = M.std(0xf1e3c4, { side: T.DoubleSide, roughness: 0.9, emissive: 0xffc36a, emissiveIntensity: 0 }), glow = new T.PointLight(0xffc98a, 0, 60 * k, 1.4), F = [15.2, 3.2]; glow.position.set(F[0], FY + 11.5, F[1] + 2.5);
   add(rod(1.7, 0.4, M.dark(), [F[0], FY + 0.2, F[1]], 'y'), rod(0.14, 11, M.brass(), [F[0], FY + 5.5, F[1]], 'y'), (() => { const m = new T.Mesh(new T.CylinderGeometry(1.4, 2.4, 3, 32, 1, true), shade); m.position.set(F[0], FY + 11.6, F[1]); m.castShadow = true; return m; })(), glow);
@@ -102,6 +106,8 @@ function room(w, o, k, has = {}) {
   run(0.55, pipe(), from(-0.55, -0.6, 14.6, -1.75)); run(0.55, pipe(), to(0.6, CY + 1.5, 0, -1.75).slice(0, 3)); run(0.7, pipe(), from(1.6, SOCK[0], 12.4, -2.1, sy));
   run(0.2, M.std(HUES.L), from(-0.8, -0.85, 14.85)); run(0.2, M.std(HUES.N), from(-0.3, -0.35, 14.35)); run(0.2, M.std(HUES.K), to(0.35, CY + 1.2, -0.3)); run(0.2, M.std(HUES.N), to(0.85, CY + 0.7, 0.3));
   ['L', 'N', 'E'].forEach((h, i) => run(0.2, M.std(HUES[h]), from(1.15 + i * 0.45, SOCK[0] - 0.45 + i * 0.45, 12.85 - i * 0.45, -1.3, sy)));
+  // تغذية الطبلون من العداد
+  [['L', -2.6], ['N', -2]].forEach(([h, d]) => run(0.28, M.std(HUES[h]), [[P0[0] + d, 0, -0.8], [P0[0] + d, CY + 2, -0.8]]));
   // ما رُكّب في المراحل السابقة
   let lamp = () => {};
   if (has.lamp) { const L = bulbOf(), t = group(rod(1.4, 1.5, M.white(), [0, 0.75, 0.4], 'y', 1.25), L.g), light = new T.PointLight(0xffd08a, 0, 90 * k, 1.4); L.g.scale.setScalar(1.6); L.g.position.set(0, 0.15, -0.72); t.position.set(LX, CY - 1.52, LZ); light.position.set(LX, 12.5, LZ + 3); add(t, light, slab(2.9, 3.2, 0.95, 0.3, M.white(), [0, 0, 0], [], 0.1), slab(1.35, 1.2, 0.2, 0.1, M.white(), [0, -0.55, 0.92]), slab(0.5, 0.08, 0.02, 0.03, M.orange(), [0, -0.2, 1.12], [], 0.005)); lamp = n => { L.lit(n); light.intensity = n ? 420 * k : 0; }; }
@@ -112,7 +118,7 @@ function room(w, o, k, has = {}) {
   stream('lamp', 0x8fe3ff, [...from(-0.3, -0.35, 14.35, -0.4), [0.85, 1.25, -0.4], ...to(0.85, CY + 0.7, 0.3, -0.4), [LX + 0.3, 13.5, LZ + 1.6]], true);
   stream('socket', 0xffd23f, from(1.15, SOCK[0] - 0.45, 12.85, -0.9, sy)); stream('socket', 0x8fe3ff, from(1.6, SOCK[0], 12.4, -0.9, sy), true);
   w.tick = t => flows.forEach(f => f.dots.forEach((d, i) => { d.visible = f.on; if (!f.on) return; let q = ((i / f.dots.length + (w.still ? 0 : t * 5 / f.sum)) % 1) * f.sum, n = 1; while (n < f.way.length - 1 && q > f.len[n]) q -= f.len[n++]; d.position.lerpVectors(f.way[n - 1], f.way[n], Math.min(1, q / f.len[n])); }));
-  const at = (x, y, z = 0) => v3((x - o[0]) * k, (y - o[1]) * k, z * k), frame = ([x, y, a, b]) => [(x - o[0]) * k, (y - o[1]) * k, a * k, b * k], P = frame([...P0, 1, 1]).slice(0, 2), box = panel(...P); w.S.add(box);
+  const at = (x, y, z = 0) => v3((x - o[0]) * k, (y - o[1]) * k, z * k), frame = ([x, y, a, b]) => [(x - o[0]) * k, (y - o[1]) * k, a * k, b * k], P = frame([...P0, 1, 1]).slice(0, 2), box = panel(...P, has.feed || 0); w.S.add(box);
   return { at, frame, P, box, lamp, view: (...n) => w.view(...frame(ROOM), ...n), glow(n) { shade.emissiveIntensity = n ? 1.1 : 0; glow.intensity = n ? 160 * k : 0; }, flow(name, n) { flows.forEach(f => { f.on = n && f.name === name; }); }, foot: at(F[0], FY + 0.3, F[1]) };
 }
 
@@ -165,7 +171,7 @@ function plugGame(g, w) {
 
 /* ================= المقبس ================= */
 function socketGame(g, w) {
-  const S = w.S, R = room(w, SOCK, 1.6, { lamp: true }), { P, box } = R; S.add(backbox(3.5, 3.5, 1.7)); w.probe = probe(); S.add(w.probe);
+  const S = w.S, R = room(w, SOCK, 1.6, { lamp: true, feed: 1 }), { P, box } = R; S.add(backbox(3.5, 3.5, 1.7)); w.probe = probe(); S.add(w.probe);
   const cords = [['L', [-0.35, 0.65, -1.6], [-1.75, -1.35, 1]], ['E', [0, 0.6, -1.6], [0.1, -1.65, 1.25]], ['N', [0.35, 0.65, -1.6], [1.85, -1.3, 0.95]]].map(([id, root, home], i) => Object.assign(cord(S, { root, home, hue: id, lead: [(i - 1) * 0.35, 0.25, 1] }), { id }));
   // المقبس من النوع G. من الأمام: الأرضي فوق، والمحايد يسار، والطور يمين. ومن الخلف حيث تدخل الأسلاك: L يسار وN يمين.
   const b = block(['L', 'EARTH', 'N'], 0.98, 0.95, 0.55), slots = [[0, 0.32, 0.26, 0.5], [-0.62, -0.42, 0.5, 0.24], [0.62, -0.42, 0.5, 0.24]], fix = [screw([-1.98, 0, 0.13], 0.22, 0.3), screw([1.98, 0, 0.13], 0.22, 0.3)];
@@ -192,8 +198,8 @@ function socketGame(g, w) {
     });
   };
   const intro = { name: 'المصدر', enter() {
-    w.lights(1); g.reset(); box.set(true); w.xray(1); R.lamp(true); R.flow('socket', true); R.view(g.first); g.notes(['من المصدر', () => R.at(-4.6, 10.8), 'src'], ['المقبس هنا', () => R.at(SOCK[0], SOCK[1] - 3.2)]);
-    g.say('اللمبة جاهزة، والآن المقبس. من لوحة القواطع تصله ثلاثة أسلاك: البني طور ذاهب، والأزرق محايد راجع، والأخضر والأصفر أرضي للحماية لا يحمل تيارًا إلا عند العطل.', ['ابدأ', () => { R.flow('socket', false); g.next(); }]);
+    w.lights(1); g.reset(); box.set(true); w.xray(1); R.lamp(true); R.flow('socket', true); R.view(g.first); g.notes(['من الطبلون', () => R.at(-4.6, 10.8), 'src'], ['المقبس هنا', () => R.at(SOCK[0], SOCK[1] - 3.2)]);
+    g.say('اللمبة جاهزة، والآن المقبس. من الطبلون في السيب تصله ثلاثة أسلاك: البني طور ذاهب، والأزرق محايد راجع، والأخضر والأصفر أرضي للحماية لا يحمل تيارًا إلا عند العطل.', ['ابدأ', () => { R.flow('socket', false); g.next(); }]);
   } };
   const stages = [intro, ...safety(g, w, box, cords, P, 1),
     wiring(g, w, cords, [['TL', 'الطرف L'], ['TE', 'طرف الأرضي'], ['TN', 'الطرف N']].map(([id, label], i) => ({ id, label, at: () => at(i) })), x => { const v = socket({ L: x.TL, E: x.TE, N: x.TN }); if (v.kind === 'ok') { g.sound('ok'); w.wait(0.4, g.next); } else bad(v); }),
@@ -247,14 +253,14 @@ function switchGame(g, w) {
   wireA.enter = () => { inA(); g.notes(['البني: قادم من القاطع\nالبرتقالي: ذاهب إلى اللمبة\nالأزرق: راجع إلى القاطع', () => v3(0.1, 1.75, 0.2), 'src'], ['ظهر المفتاح\nCOM: مدخل الطور\nL1: مخرج إلى اللمبة', () => v3(-0.35, -5.55, 0.8)], ['وصلة المحايد\nإلى اللمبة', () => v3(2.35, -3.75, 0.8)]); };
   const wireB = wiring(g, w, high, holes([[a, 0, 'A', 'طرف اللمبة L'], [a, 1, 'B', 'طرف اللمبة N']]), x => { const net = nets(x), v = lampVerdict(net); if (v.kind === 'ok') { g.sound('ok'); w.wait(0.4, g.next); } else bad(v, net); }, { name: 'أسلاك اللمبة', view: () => TOP, reset() {} }), inB = wireB.enter;
   wireB.enter = () => { inB(); g.notes(['البرتقالي: قادم من المفتاح\nالأزرق: يعود إلى المصدر', () => v3(LX, 16.3, LZ + 0.2), 'src'], ['L طور\nN محايد', () => v3(LX + 2.6, 12.8, LZ)]); };
-  const walls = (t, k) => { w.xray(k); g.say(t, [k ? 'أخفِ أسلاك الجدار' : 'اكشف أسلاك الجدار', () => walls(t, k ? 0 : 1)]); }, SRC = ['من المصدر', () => v3(-4.6, 12.6, 0), 'src'], WAY = [SRC, ['المفتاح', () => v3(4.6, 0, 0)], ['إلى اللمبة ثم العودة', () => v3(6.4, 14.6, 0), 'org'], ['اللمبة', () => v3(LX, 7, LZ)]];
+  const walls = (t, k) => { w.xray(k); g.say(t, [k ? 'أخفِ أسلاك الجدار' : 'اكشف أسلاك الجدار', () => walls(t, k ? 0 : 1)]); }, SRC = ['من الطبلون', () => v3(-4.6, 12.6, 0), 'src'], WAY = [SRC, ['المفتاح', () => v3(4.6, 0, 0)], ['إلى اللمبة ثم العودة', () => v3(6.4, 14.6, 0), 'org'], ['اللمبة', () => v3(LX, 7, LZ)]];
   const lidIn = cover(g, w, 'الغطاء', 'اسحب الغطاء إلى المفتاح.', lid, [1.9, -4.4, 1.6], [0, 0, 0.12], () => g.home).enter;
   const step = (say, label, view, notes, then) => { view(); g.notes(...notes); g.say(say, [label, then]); };
   const intro = { name: 'المصدر', enter() {
     w.lights(1); g.reset(); box.set(true); w.xray(1);
-    step('تأتي الكهرباء من محطة التوليد عبر الشبكة إلى عداد بيتك، ثم إلى لوحة القواطع هذه. وكل قاطع يغذي جزءًا من البيت.', 'التالي', () => w.view(P[0], 0.4, 7.4, 8, g.first), [['لوحة القواطع', () => v3(P[0], 2.9, 0.5)], ['قاطع هذه الدائرة', () => v3(P[0] - 0.55, -1.8, 1.2), 'org']], () => {
-      R.flow('lamp', true); step('من القاطع يخرج البني، وهو الطور الذي يحمل الكهرباء. والأزرق هو المحايد الذي يعيدها. وبلا طريق عودة لا يمر تيار.', 'اتبع الأسلاك', () => w.view(P[0] + 4, 7.4, 17, 19, false, 2.5), [['البني: ذاهب\nالأزرق: راجع', () => v3(P[0] + 5.5, 11.6, 0), 'src']], () => {
-        step('يصل الطور إلى المفتاح قرب الباب، ومنه إلى اللمبة، ثم يعود التيار بالمحايد إلى المصدر. هذه هي الدائرة الكاملة، وستوصّلها الآن.', 'ابدأ', () => R.view(false, 1.3), WAY, () => { R.flow('lamp', false); g.next(); }); }); });
+    step('تأتي الكهرباء من محطة التوليد عبر الشبكة إلى عداد بيتك، ثم إلى الطبلون. ومكانه عادة في السيب، لا داخل الغرف.', 'التالي', () => w.view(P[0] + 7.5, 1.6, 25, 32, g.first), [['من العداد', () => v3(P[0] - 0.6, 11, 0), 'src'], ['الطبلون', () => v3(P[0], -6, 0.5)], ['السيب', () => v3(P[0] + 5.5, -11, 3)]], () => step('يدخل التيار القاطع الرئيسي أولًا، وهو يفصل البيت كله. ثم يتوزع على القواطع الفرعية، ولكل دائرة قاطعها. ودائرتنا على قاطع الإنارة البرتقالي.', 'التالي', () => w.view(...P, 8.4, 10), [], () => {
+      R.flow('lamp', true); step('من قاطع الإنارة يخرج البني، وهو الطور الذي يحمل الكهرباء. والأزرق هو المحايد الذي يعيدها. وبلا طريق عودة لا يمر تيار.', 'اتبع الأسلاك', () => w.view(P[0] + 3.5, 6, 18, 23, false, 2.5), [['البني: ذاهب\nالأزرق: راجع', () => v3(P[0] + 6.5, 10.6, 0), 'src']], () => {
+        step('تعبر الأسلاك من السيب إلى الغرفة. يصل الطور إلى المفتاح قرب الباب، ومنه إلى اللمبة، ثم يعود التيار بالمحايد إلى المصدر. هذه هي الدائرة الكاملة، وستوصّلها الآن.', 'ابدأ', () => R.view(false, 1.3), WAY, () => { R.flow('lamp', false); g.next(); }); }); }));
   } };
   return [intro, ...safety(g, w, box, near, P, 1),
     wireA, wireB,
