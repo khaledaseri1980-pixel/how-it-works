@@ -58,7 +58,7 @@ export function cord(scene, { root, home, hue, lead = [0, 0, 1], free = [0, -1, 
 export function world(canvas, { still, holes }) {
   const R = new T.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' });
   R.setPixelRatio(Math.min(devicePixelRatio, 2)); R.shadowMap.enabled = true; R.shadowMap.type = T.PCFSoftShadowMap; R.toneMapping = T.ACESFilmicToneMapping; R.toneMappingExposure = 1;
-  const S = new T.Scene(), cam = new T.PerspectiveCamera(36, 1, 0.5, 80); S.background = new T.Color(0x0b1018);
+  const S = new T.Scene(), cam = new T.PerspectiveCamera(36, 1, 0.5, 320); S.background = new T.Color(0x0b1018);
   // محيط بسيط تنعكس منه المعادن
   const E = new T.Scene(), glow = (c, p, s) => { const m = new T.Mesh(new T.BoxGeometry(...s), new T.MeshBasicMaterial({ color: c })); m.position.set(...p); E.add(m); };
   E.background = new T.Color(0x59606b); glow(0xffffff, [-6, 7, 5], [6, 1, 6]); glow(0xfff0d8, [8, 2, 5], [1, 6, 5]); glow(0x222831, [0, -8, 0], [20, 1, 20]);
@@ -69,7 +69,7 @@ export function world(canvas, { still, holes }) {
   // جدار بلياسة خشنة وفتحات العلب
   const N = 256, rough = paint(N, N, c => { const im = c.createImageData(N, N); for (let i = 0; i < N * N; i++) { const n = 128 + (Math.random() - 0.5) * 46 + 14 * Math.sin(i % N / 9) * Math.cos(Math.floor(i / N) / 11); im.data.set([n, n, n, 255], i * 4); } c.putImageData(im, 0, 0); c.filter = 'blur(1.2px)'; c.drawImage(c.canvas, 0, 0); });
   rough.wrapS = rough.wrapT = T.RepeatWrapping; rough.repeat.set(0.22, 0.22); rough.colorSpace = T.NoColorSpace;
-  const ws = shapeOf(70, 50, 0.01); ws.holes = holes.map(hole);
+  const ws = shapeOf(260, 100, 0.01); ws.holes = holes.map(hole);
   const wall = new T.Mesh(new T.ShapeGeometry(ws), std(0xd9d3c7, { roughness: 0.95, bumpMap: rough, bumpScale: 1.6 })); wall.receiveShadow = true; S.add(wall);
 
   const sparks = Array.from({ length: 70 }, (_, i) => { const b = new T.Mesh(new T.SphereGeometry(0.035 + (i % 4) * 0.012, 6, 5), new T.MeshBasicMaterial({ color: [0xffe9a8, 0xffb347, 0xff7a1a, 0xbfe3ff][i % 4], toneMapped: false })); b.visible = false; b.v = v3(); S.add(b); return b; });
@@ -80,11 +80,13 @@ export function world(canvas, { still, holes }) {
   // المفك: رأسه عند الأصل ومقبضه نحو اللاعب
   const driver = group(rod(0.07, 1.9, M.steel(), [0, 0, 0.95]), rod(0.3, 1.9, M.orange(), [0, 0, 2.8], 'z', 0.3, 8), rod(0.2, 0.3, M.navy(), [0, 0, 1.85], 'z', 0.3), rod(0.31, 0.25, M.navy(), [0, 0, 3.8], 'z', 0.27, 8)), hand = group(driver); hand.rotation.set(0.42, 0.62, 0); hand.visible = false; S.add(hand);
 
-  const look = v3(), want = v3(), span = { w: 7, h: 10, W: 7, H: 10 }, tasks = []; let W = 1, H = 1, pad = 0, shake = 0, dark = 0, darkTo = 0, t = 0, burst = 0, puff = 0, arc = null, sun0 = 2.6;
+  const look = v3(), want = v3(), span = { w: 7, h: 10, W: 7, H: 10 }, tasks = []; let W = 1, H = 1, pad = 0, shake = 0, dark = 0, darkTo = 0, t = 0, burst = 0, puff = 0, arc = null, sun0 = 2.6, pace = 4, clear = 0, clearTo = 0, reach = 9; const glassy = [wall.material];
   const api = {
     S, R, cam, sun, still, get dark() { return darkTo; },
     /** إطار الكاميرا: مركز على الجدار وعرض وارتفاع يجب أن يظهرا. */
-    view(x, y, w, h, now) { want.set(x, y, 0); span.W = w; span.H = h; if (now) { look.copy(want); span.w = w; span.h = h; } },
+    view(x, y, w, h, now, p = 4) { pace = p; want.set(x, y, 0); span.W = w; span.H = h; if (now) { look.copy(want); span.w = w; span.h = h; } },
+    /** يشفّ الجدار (k = 1) لتظهر الأسلاك خلفه. glassy: خامات ما يشفّ. */
+    glassy, xray(k) { clearTo = k; },
     lights(k) { darkTo = k ? 0 : 1; }, dimTo(k) { darkTo = k; },
     /** حركة مدتها s ثانية، f تأخذ 0..1. */
     anim(s, f, end) { tasks.push({ s: still ? 0.01 : s, k: 0, f, end }); },
@@ -107,10 +109,10 @@ export function world(canvas, { still, holes }) {
     frame(dt, bottom) {
       const w = canvas.clientWidth, h = canvas.clientHeight; if (w && (w !== W || h !== H)) { W = w; H = h; R.setSize(w, h, false); cam.aspect = w / h; }
       t += dt; for (const j of [...tasks]) { j.k = Math.min(1, j.k + dt / j.s); j.f(ease(j.k)); if (j.k === 1) { tasks.splice(tasks.indexOf(j), 1); j.end?.(); } }
-      const q = 1 - Math.exp(-dt * (still ? 50 : 4)); look.lerp(want, q); span.w += (span.W - span.w) * q; span.h += (span.H - span.h) * q; pad += (bottom - pad) * q;
+      const q = 1 - Math.exp(-dt * (still ? 50 : pace)); look.lerp(want, q); span.w += (span.W - span.w) * q; span.h += (span.H - span.h) * q; pad += (bottom - pad) * q;
       const free = Math.max(0.3, (H - pad - 60) / H), tan = Math.tan(cam.fov * Math.PI / 360), D = Math.max(span.h / free / 2 / tan, span.w / 2 / tan / cam.aspect), shift = D * tan * (pad - 60) / H;
       cam.position.set(look.x + D * 0.09 + (Math.random() - 0.5) * shake, look.y - shift + D * 0.05 + (Math.random() - 0.5) * shake, D); cam.lookAt(look.x, look.y - shift, 0); cam.updateProjectionMatrix(); cam.updateMatrixWorld();
-      sun.position.set(look.x - 6, look.y + 9, 13); sun.target.position.copy(look); shake = shake < 0.004 ? 0 : shake * Math.exp(-dt * 5);
+      sun.position.set(look.x - 6, look.y + 9, 13).sub(look).multiplyScalar(reach / 9).add(look); sun.target.position.copy(look); shake = shake < 0.004 ? 0 : shake * Math.exp(-dt * 5);
       dark += (darkTo - dark) * (1 - Math.exp(-dt * 9)); sun.intensity = sun0 * (1 - 0.96 * dark); fill.intensity = 0.35 * (1 - 0.8 * dark); S.environmentIntensity = 0.55 * (1 - 0.86 * dark);
       burst = Math.max(0, burst - dt * 0.75); puff = Math.max(0, puff - dt * 0.35);
       for (const s of sparks) { s.visible = burst > 0.04; if (!s.visible) continue; s.v.y -= dt * 11; s.position.addScaledVector(s.v, dt); if (s.position.z < 0.05) { s.position.z = 0.05; s.v.z *= -0.4; } s.scale.setScalar(burst); }
@@ -122,6 +124,10 @@ export function world(canvas, { still, holes }) {
       }
       if (!arc) for (const b of arcs) b.visible = false;
       blast.intensity = burst > 0.6 ? 260 * (burst - 0.6) : arc ? 30 + Math.random() * 40 : 0;
+      clear += (clearTo - clear) * (1 - Math.exp(-dt * (still ? 50 : 5))); const thin = clear > 0.02;
+      for (const m of glassy) { if (m.transparent !== thin) { m.transparent = thin; m.depthWrite = !thin; m.needsUpdate = true; } m.opacity = thin ? 1 - 0.72 * clear : 1; }
+      const far = Math.max(9, span.W * 0.8); if (far !== reach) { reach = far; Object.assign(sun.shadow.camera, { left: -far, right: far, top: far, bottom: -far, far: 40 + far * 3 }).updateProjectionMatrix(); sun.shadow.normalBias = 0.07 * reach / 9; wall.material.bumpScale = reach > 12 ? 0 : 1.6; }
+      api.tick?.(t);
       R.render(S, cam);
     },
     dispose() { S.traverse(o => { o.geometry?.dispose(); if (o.material) { o.material.map?.dispose(); o.material.dispose(); } }); env.dispose(); R.dispose(); },
