@@ -28,6 +28,7 @@ const ROUTES = [
   [/^trace(?:-(\d+))?$/, () => import('./pages/trace.js')],
   [/^path(?:-(\w+))?$/, () => import('./pages/path.js')],
   [/^library(?:-([a-z]+))?(?:-(\d+))?$/, () => import('./pages/library.js')],
+  [/^games(?:-(socket|switch))?$/, () => import('./pages/games.js')],
   [/^tools$/, () => import('./pages/tools.js')],
   [/^fix(?:-(h|\d+))?(?:-(\d+|all))?$/, () => import('./tools/fix.js')],
   [/^calc(?:-(\w+))?$/, () => import('./tools/calc.js')],
@@ -73,7 +74,7 @@ addEventListener('scroll', () => { if (moving) return; clearTimeout(timer); time
 const gone = [], leave = () => gone.splice(0).forEach(f => f());   // إيقاف رسوم الصفحة السابقة قبل إزالتها، وإلا بقيت مراقباتها في الذاكرة
 /** لون الصفحة: لون قسم الموضوع، أو لون الباب الذي تتبعه. */
 const accent = h => h.startsWith('topic-') ? topicMeta(h.slice(6))?.section.id || '' : h.startsWith('section-') ? h.slice(8)
-  : /^(explore|start|zero|path)/.test(h) ? 'components' : /^(lab|projects|control|trace)/.test(h) ? 'circuits' : /^(library|compare)/.test(h) ? 'measure' : '';
+  : /^(explore|start|zero|path)/.test(h) ? 'components' : /^(lab|projects|control|trace|games)/.test(h) ? 'circuits' : /^(library|compare)/.test(h) ? 'measure' : '';
 let turn = 0, mark = () => {};
 const readHash = () => { const h = location.hash.slice(1); try { return decodeURIComponent(h); } catch { return h; } };   // رابط مشوّه مثل #% يصل إلى صفحة «غير موجودة»
 async function route() {

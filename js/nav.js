@@ -57,6 +57,7 @@ export const SITE = [
   { id: 'start', title: 'ابدأ من هنا', link: true, match: /^start/ },
   { id: 'path', title: 'المسار التعليمي', link: true, match: /^(path|zero|level|cards|trace)/ },
   { id: 'explore', title: 'استكشف', all: 'كل الشروح', mega: true, match: /^(explore|sections|section-|topic-)/ },
+  { id: 'games', title: 'العب وتعلّم', link: true, match: /^games/ },
   { id: 'lab', title: 'المختبر', all: 'عن المختبر', pages: LAB, match: /^(lab|projects|control)/ },
   { id: 'tools', title: 'الأدوات', all: 'كل الأدوات', pages: TOOLS, match: /^(tools|web|fix|calc|relations|house|read|plate|safety|load|bill|meter|wiring|solar|cables|star-delta|buy|codes|smart|voltage|saudi)/ },
   { id: 'library', title: 'المكتبة', all: 'صفحة المكتبة', mega: true, pages: LIBRARY, match: /^library/ },

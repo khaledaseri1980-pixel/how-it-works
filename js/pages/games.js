@@ -1,0 +1,55 @@
+// العب وتعلّم: لعبتا توصيل بعين اللاعب. المراحل في games/levels.js، والأحكام في games/rules.js.
+import { $, esc, icon, loop, make, onLeave } from '../ui.js';
+import { pageHead } from './parts.js';
+import { mute, play } from '../games/sound.js';
+
+const GAMES = [['socket', 'ركّب المقبس', 'وصّل ثلاثة أسلاك، وشدّ البراغي، واضبط الميزان، ثم شغّله.', 'house'], ['switch', 'المفتاح واللمبة', 'وصّل المفتاح واللمبة حتى تضيء وتنطفئ بأمان.', 'mcb']];
+
+export default async function (id = '') {
+  const game = GAMES.find(x => x[0] === id);
+  if (!game) {
+    const el = make(`<div>${pageHead({ title: 'العب وتعلّم', desc: 'وصّل بيدك، وشاهد ماذا يحدث إن أخطأت، دون أي خطر.' })}<section><div class="wrap"><div class="gcards">${GAMES.map(([k, t, d, i]) => `<a href="#games-${k}">${icon(i)}<b>${t}</b><span>${d}</span></a>`).join('')}</div><p class="hint">للتعلّم فقط. التمديدات الحقيقية يعملها فني مرخص. ألوان الأسلاك هنا: البني للطور، والأزرق للمحايد، والأخضر مع الأصفر للأرضي، وقد تختلف في بلدك.</p></div></section></div>`);
+    return { el, title: 'العب وتعلّم' };
+  }
+  const other = GAMES.find(x => x !== game), still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const el = make(`<div class="gplay"><h1 class="sr">${game[1]}</h1><canvas aria-hidden="true"></canvas><div class="gpt"></div><div class="gpflash" aria-hidden="true"></div>
+    <div class="gptop"><a class="gpb" href="#games" aria-label="رجوع">${icon('x')}</a><p class="gpstage"><b></b><i><span></span></i></p><button type="button" class="gpb gpsnd" aria-pressed="false">الصوت</button></div>
+    <div class="gpmeter" hidden></div><div class="gpdock"><p role="status"></p><div class="gpact"></div></div></div>`);
+  let mod; try { mod = await Promise.all([import('../games/scene.js'), import('../games/levels.js')]); } catch { mod = null; }
+  const box = $('.gpt', el), dock = $('.gpdock', el), text = $('p', dock), act = $('.gpact', dock), meter = $('.gpmeter', el), btn = (t, f, hot) => { const b = make(`<button type="button" class="btn ${hot ? 'hot' : 'quiet'}">${esc(t)}</button>`); b.addEventListener('click', f); return b; };
+  let w, stages, now = 0, over = false, list = [];
+  try { const L = mod[1].LEVELS[id]; w = mod[0].world($('canvas', el), { still, holes: L.holes }); } catch { text.textContent = 'متصفحك لا يعرض الرسوم ثلاثية الأبعاد، فلا تعمل اللعبة عليه.'; act.append(make('<a class="btn" href="#games">رجوع</a>')); return { el, title: game[1] }; }
+  const g = {
+    first: true, sound: play,
+    say(t, ...acts) { dock.className = 'gpdock'; text.textContent = t; act.replaceChildren(...acts.filter(Boolean).map(([l, f]) => btn(l, f))); },
+    flash() { if (still) return; const f = $('.gpflash', el); f.classList.remove('go'); void f.offsetWidth; f.classList.add('go'); },
+    meter(v, t, ok, tilt) { meter.hidden = v === undefined; if (v !== undefined) meter.innerHTML = `${tilt === undefined ? '' : `<span class="gpvial"><i style="left:${50 + Math.max(-42, Math.min(42, tilt * 180))}%"></i></span>`}<b dir="ltr">${v}</b><span class="${ok ? 'good' : ''}">${t}</span>`; },
+    next() { go(now + 1); },
+    fail(v, back) {
+      over = true; g.targets([]); g.meter(); navigator.vibrate?.(200);
+      w.wait(still ? 0.1 : 1.1, () => { dock.className = `gpdock end ${v.kind === 'warn' ? 'mid' : 'bad'}`; text.innerHTML = `<b>${esc(v.title)}</b>${esc(v.text)}`; act.replaceChildren(btn('حاول من جديد', () => go(back), true)); });
+    },
+    win(v) { over = true; g.targets([]); g.sound('ok'); dock.className = 'gpdock end ok'; text.innerHTML = `<b>${esc(v.title)}</b>${esc(v.text)}`; act.replaceChildren(make(`<a class="btn hot" href="#games-${other[0]}">${other[1]}</a>`), btn('العب مرة أخرى', () => go(0))); },
+    /** أهداف اللمس: {id, label, at(), tap, drag(p), drop, down, z}. */
+    targets(l) {
+      const key = document.activeElement?.dataset?.k; box.replaceChildren(); list = l;
+      for (const x of l) {
+        const b = x.el = make(`<button type="button" class="gtg ${x.cls || ''}${x.big ? ' big' : ''}" data-k="${x.id}" aria-label="${esc(x.label)}"${x.on ? ' aria-pressed="true"' : ''}></button>`); let s = null, moved = false;
+        b.addEventListener('pointerdown', e => { s = [e.clientX, e.clientY]; moved = false; b.setPointerCapture(e.pointerId); x.down?.(); });
+        b.addEventListener('pointermove', e => { if (!s || !x.drag || (!moved && Math.hypot(e.clientX - s[0], e.clientY - s[1]) < 7)) return; if (!moved) { moved = true; b.classList.add('drag'); if (x.cls !== 'grab') play('pick'); } const r = el.getBoundingClientRect(); x.drag(w.ray(e.clientX - r.left, e.clientY - r.top, x.z ?? 1)); });
+        const up = () => { if (!s) return; s = null; b.classList.remove('drag'); if (moved) x.drop?.(); };
+        b.addEventListener('pointerup', up); b.addEventListener('pointercancel', up);
+        b.addEventListener('click', () => { if (moved) { moved = false; return; } x.tap?.(); });
+        box.append(b); if (key === x.id) b.focus({ preventScroll: true });
+      }
+    },
+  };
+  function go(n) { now = n; over = false; w.clear(); g.meter(); g.targets([]); $('.gpstage b', el).textContent = `${n + 1} من ${stages.length} · ${stages[n].name}`; $('.gpstage span', el).style.width = `${(n + 1) / stages.length * 100}%`; stages[n].enter(); g.first = false; }
+  try { stages = mod[1].LEVELS[id].build(g, w); go(0); } catch (e) { w.dispose(); throw e; }
+  $('.gpsnd', el).addEventListener('click', e => { const b = e.currentTarget, m = b.getAttribute('aria-pressed') !== 'true'; mute(m); b.setAttribute('aria-pressed', m); });
+  const place = () => { for (const x of list) if (x.el) { const [a, b] = w.screen(x.at()); x.el.style.transform = `translate(${a.toFixed(1)}px,${b.toFixed(1)}px)`; } };
+  loop(el, dt => { w.frame(dt, dock.offsetHeight + 24); place(); });
+  document.documentElement.classList.add('playing');
+  onLeave(() => { document.documentElement.classList.remove('playing'); w.dispose(); });
+  return { el, title: game[1] };
+}

@@ -1,0 +1,37 @@
+// مؤثرات مولّدة في المتصفح: لا ملفات ولا موسيقى.
+let ac, out, muted = false;
+export const mute = v => { muted = v; if (out) out.gain.value = v ? 0 : 0.8; };
+function ctx() {
+  if (!ac) { const C = window.AudioContext || window.webkitAudioContext; if (!C) return null; ac = new C(); out = ac.createGain(); out.gain.value = muted ? 0 : 0.8; out.connect(ac.destination); }
+  if (ac.state === 'suspended') ac.resume();
+  return ac;
+}
+function tone(f, at, len, { type = 'sine', vol = 0.3, to = f } = {}) {
+  const t = ac.currentTime + at, o = ac.createOscillator(), g = ac.createGain();
+  o.type = type; o.frequency.setValueAtTime(f, t); o.frequency.exponentialRampToValueAtTime(to, t + len);
+  g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(0.001, t + len);
+  o.connect(g).connect(out); o.start(t); o.stop(t + len);
+}
+function noise(at, len, vol, freq, type = 'highpass') {
+  const t = ac.currentTime + at, b = ac.createBuffer(1, Math.ceil(ac.sampleRate * len), ac.sampleRate), d = b.getChannelData(0);
+  for (let i = 0; i < d.length; i++) d[i] = (Math.random() * 2 - 1) * (1 - i / d.length);
+  const s = ac.createBufferSource(), f = ac.createBiquadFilter(), g = ac.createGain();
+  s.buffer = b; f.type = type; f.frequency.value = freq; g.gain.value = vol; s.connect(f).connect(g).connect(out); s.start(t);
+}
+const FX = {
+  pick: () => tone(900, 0, 0.05, { type: 'triangle', vol: 0.2 }),
+  connect: () => { noise(0, 0.04, 0.6, 2500); tone(220, 0.02, 0.09, { type: 'square', vol: 0.15, to: 160 }); noise(0.11, 0.03, 0.4, 3500); },
+  turn: () => { noise(0, 0.03, 0.35, 3200); tone(340 + Math.random() * 60, 0, 0.035, { type: 'square', vol: 0.05 }); },
+  tight: () => { tone(180, 0, 0.1, { type: 'square', vol: 0.12, to: 120 }); noise(0, 0.05, 0.5, 1500); },
+  snap: () => { noise(0, 0.05, 0.9, 1400); tone(150, 0, 0.1, { vol: 0.5, to: 80 }); noise(0.07, 0.03, 0.5, 2600); },
+  level: () => { tone(1320, 0, 0.18, { vol: 0.18 }); tone(1760, 0.09, 0.25, { vol: 0.16 }); },
+  rocker: () => { noise(0, 0.025, 0.9, 1800); tone(260, 0, 0.05, { type: 'square', vol: 0.14, to: 140 }); },
+  breaker: () => { noise(0, 0.07, 0.9, 900, 'lowpass'); tone(120, 0, 0.14, { vol: 0.5, to: 60 }); },
+  beep: () => tone(2000, 0, 0.12, { type: 'square', vol: 0.08 }),
+  ok: () => [523, 659, 784, 1047].forEach((f, i) => tone(f, i * 0.09, 0.3, { vol: 0.22 })),
+  warn: () => [440, 330].forEach((f, i) => tone(f, i * 0.2, 0.22, { type: 'triangle', vol: 0.3 })),
+  dead: () => tone(160, 0, 0.3, { type: 'triangle', vol: 0.25, to: 90 }),
+  zap: () => { for (let i = 0; i < 9; i++) noise(i * 0.07 + Math.random() * 0.03, 0.05, 0.9, 1800); tone(100, 0, 0.65, { type: 'sawtooth', vol: 0.3 }); },
+  bang: () => { noise(0, 0.55, 1.4, 1200, 'lowpass'); tone(90, 0, 0.45, { vol: 0.7, to: 35 }); noise(0.02, 0.12, 1, 3000); tone(100, 0.3, 0.3, { type: 'sawtooth', vol: 0.12 }); },
+};
+export const play = n => { if (ctx()) FX[n](); };
