@@ -3,7 +3,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { find, norm } from '../js/tools/codes.js';
-import { fits } from '../js/tools/saudi.js';
+import { fits } from '../js/tools/voltage.js';
 import { state } from '../js/tools/smart.js';
 import { glyph } from '../js/pages/glyph.js';
 const text = p => readFileSync(new URL('../' + p, import.meta.url), 'utf8'), json = p => JSON.parse(text('content/' + p));
@@ -32,11 +32,11 @@ test('رموز الأعطال: لا رمز مكرر عند الشركة نفسه
   assert.deepEqual(find(codes.brands, 'e:36-10').map(x => x.b.n), ['Bosch']);
   assert.ok(find(codes.brands, 'E1').length >= 3); assert.ok(find(codes.brands, 'ch٠5').length === 1); assert.equal(find(codes.brands, '  ').length, 0);
 });
-test('هل يعمل جهازي في السعودية؟', () => {
-  const f = (home, v, hz = 'both', kind = 'elec') => fits({ home, v, hz, kind })[0];
-  for (const h of ['new', 'old']) assert.equal(f(h, '100-240'), 'ok');
-  assert.equal(f('new', '110-127'), 'bad'); assert.equal(f('new', '100', '60', 'heat'), 'bad'); assert.equal(f('old', '110-127'), 'mid'); assert.equal(f('old', '100'), 'mid');
-  assert.equal(f('new', '220-240', '50', 'motor'), 'mid'); assert.equal(f('new', '220-240', '50', 'heat'), 'ok');
+test('هل يعمل جهازي؟', () => {
+  const f = (home, v, hz = 'both', kind = 'elec', hf = '50') => fits({ home, hf, v, hz, kind })[0];
+  for (const h of ['230', '120', '100']) assert.equal(f(h, '100-240'), 'ok');
+  assert.equal(f('230', '110-127'), 'bad'); assert.equal(f('230', '100', '60', 'heat'), 'bad'); assert.equal(f('120', '220-240'), 'mid'); assert.equal(f('120', '100'), 'mid'); assert.equal(f('120', '110-127'), 'ok');
+  assert.equal(f('230', '220-240', '50', 'motor', '60'), 'mid'); assert.equal(f('230', '220-240', '50', 'heat', '60'), 'ok'); assert.equal(f('230', '220-240', '50', 'motor', '50'), 'ok');
 });
 test('المفتاح الذكي: المكثف أو التعادل يطفئ اللمبة تمامًا', () => {
   assert.ok(state({ way: 'x', on: false, w: 7 }).lamp > 0); for (const way of ['n', 'b']) { const s = state({ way, on: false, w: 7 }); assert.ok(s.alive && s.lamp === 0); }

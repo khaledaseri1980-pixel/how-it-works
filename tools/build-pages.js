@@ -15,7 +15,7 @@ function page({ url, up, title, desc, body, data, trail, open, type = 'article' 
 <html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'self'; img-src 'self'; font-src 'self'; base-uri 'none'; form-action 'none'">
 <title>${esc(title)} | ${NAME}</title><meta name="description" content="${esc(cut(desc))}"><link rel="canonical" href="${BASE + url}">
-<meta property="og:type" content="${type}"><meta property="og:locale" content="ar_SA"><meta property="og:site_name" content="${NAME}"><meta property="og:title" content="${esc(title)}"><meta property="og:description" content="${esc(cut(desc))}"><meta property="og:url" content="${BASE + url}"><meta property="og:image" content="${BASE}icons/share.png"><meta name="twitter:card" content="summary_large_image">
+<meta property="og:type" content="${type}"><meta property="og:locale" content="ar_AR"><meta property="og:site_name" content="${NAME}"><meta property="og:title" content="${esc(title)}"><meta property="og:description" content="${esc(cut(desc))}"><meta property="og:url" content="${BASE + url}"><meta property="og:image" content="${BASE}icons/share.png"><meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="${up}icons/icon.svg" type="image/svg+xml"><link rel="stylesheet" href="${up}css/fonts.css"><link rel="stylesheet" href="${up}css/lite.css">
 ${ld({ '@graph': [data, crumb(trail)] })}</head>
 <body><header><a class="logo" href="${up}"><svg viewBox="0 0 44 32" aria-hidden="true">${MARK}</svg><span><b>${NAME}</b><small>${TAG}</small></span></a></header>

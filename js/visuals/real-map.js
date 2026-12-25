@@ -10,7 +10,7 @@ export const REAL_AT = {
   '#house': ['h-house', 'بيت مكشوف السقف'],
   '#topic-breakers-fuses': ['h-fuses', 'فيوز وقاطع أمامك'],
   '#topic-distribution-boards': ['h-supply', 'من الشارع إلى الغرف'],
-  '#saudi': ['h-saudi', 'المقبسان في السعودية'],
+  '#voltage': ['h-saudi', 'شكلان من المقابس'],
   '#topic-multimeter': ['h-multimeter', 'ملتيميتر على الطاولة'],
   '#meter': ['h-measure', 'أين تضع المجسين؟'],
   '#fix': ['h-fix', 'من أين تبدأ الفحص؟'],

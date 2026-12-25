@@ -37,9 +37,9 @@ export const TOOLS = link('#', [
   { id: 'star-delta', title: 'توصيل ستار ودلتا', desc: 'علبة المحرك وجسورها نجمة أو دلتا، وأيهما تختار من لوحة المحرك، وأسلاك لوحة ستار دلتا.', kw: 'ستار دلتا نجمة مثلث توصيل محرك ثلاثي اطراف علبة جسور U1 V1 W1 U2 V2 W2 star delta wye terminal box' },
   { id: 'cables', title: 'دليل الكابلات', desc: 'أنواع الكابلات ثري دي، وطرق تمديدها، ومعنى رموزها، وتصنيفها، وخصائص عزلها.', kw: 'كابل كيبل كابلات كيابل اسلاك تمديد ترميز رمز تصنيف عزل عازل مسلح ماسورة دفن حامل ألوان مقاس cable tray conduit XLPE PVC SWA LSZH NYY N2XY H07V H07RN AWG' },
   { id: 'smart', title: 'البيت الذكي', desc: 'المفتاح والمقبس والحساسات، وهل تحتاج سلك التعادل.', kw: 'ذكي سمارت واي فاي زيجبي مفتاح مقبس حساس تعادل smart home matter zigbee' },
-  { id: 'saudi', title: 'الكهرباء في السعودية', desc: 'الجهد والمقابس و60 هرتز، وهل يعمل جهازك المستورد.', kw: '110 127 220 230 فولت 60 هرتز قابس محول مستورد أمريكي ياباني المملكة' },
+  { id: 'voltage', title: 'الجهد والمقابس حول العالم', desc: 'جهد البلدان وقوابسها وترددها، وهل يعمل جهازك المستورد.', kw: '100 110 120 127 220 230 240 فولت 50 60 هرتز قابس فيش محول مستورد سفر' },
   { id: 'solar', title: 'الطاقة الشمسية', desc: 'كم لوحًا وبطارية وأي عاكس يحتاج بيتك، مع الحساب.', kw: 'ألواح شمسية بطارية عاكس انفرتر solar طاقة شمسية' },
-  { id: 'safety', title: 'السلامة', desc: 'ماذا تفعل عند الصعق، ولماذا يؤذي، وما التوصيلات الخطرة.', kw: 'صعق إسعاف تأريض خطر حريق أمان' },
+  { id: 'safety', title: 'السلامة', desc: 'ماذا تفعل عند الصعق، ولماذا يؤذي، وما التوصيلات الخطرة.', kw: 'صعق إسعاف تأريض خطر حريق أمان طفاية حريق أطفال بطارية منتفخة سكوتر مولد أول أكسيد الكربون برق صاعقة استحمام فيضان ماء اللوحة رائحة احتراق بيت قديم فحص قبل الشراء فئران قوارض ألواح شمسية' },
 ]);
 export const MORE = link('#', [
   { id: 'about', title: 'عن الموسوعة', desc: 'لمن هي، وكيف نراجع المعلومات، وكيف تستشهد بها.', kw: 'من نحن كهربيديا about استشهاد' },
@@ -58,7 +58,7 @@ export const SITE = [
   { id: 'path', title: 'المسار التعليمي', link: true, match: /^(path|zero|level|cards|trace)/ },
   { id: 'explore', title: 'استكشف', all: 'كل الشروح', mega: true, match: /^(explore|sections|section-|topic-)/ },
   { id: 'lab', title: 'المختبر', all: 'عن المختبر', pages: LAB, match: /^(lab|projects|control)/ },
-  { id: 'tools', title: 'الأدوات', all: 'كل الأدوات', pages: TOOLS, match: /^(tools|web|fix|calc|relations|house|read|plate|safety|load|bill|meter|wiring|solar|cables|star-delta|buy|codes|smart|saudi)/ },
+  { id: 'tools', title: 'الأدوات', all: 'كل الأدوات', pages: TOOLS, match: /^(tools|web|fix|calc|relations|house|read|plate|safety|load|bill|meter|wiring|solar|cables|star-delta|buy|codes|smart|voltage|saudi)/ },
   { id: 'library', title: 'المكتبة', all: 'صفحة المكتبة', mega: true, pages: LIBRARY, match: /^library/ },
   { id: 'more', title: 'المزيد', all: 'كل الصفحات', pages: MORE, match: /^(more|about|updates|faq|compare|timeline|favorites|history|preferences|privacy)/ },
 ];

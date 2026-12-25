@@ -25,7 +25,7 @@ export default async function (at) {
   const el = make(`<div>${pageHead({ path: [['#tools', 'الأدوات'], ['#plate', T]], title: name, desc: 'اضغط أي خانة في الملصق.' })}<section><div class="wrap">
     <div class="platex"><div class="nplate" role="group" aria-label="ملصق ${esc(name)}">${cells.map(([v, n, , s], k) => `<button type="button" data-i="${k}" aria-pressed="false" aria-label="${esc(v || n)}">${v ? `<span dir="ltr">${esc(v)}</span>` : ''}${s ? sym(s) : ''}</button>`).join('')}</div><div class="psay" aria-live="polite"></div></div>
     <label class="psel">جهاز آخر<select>${groups.map(([c, l]) => `<optgroup label="${c}">${l.map(([x, k]) => `<option value="${k}"${k === +at ? ' selected' : ''}>${esc(x[0])}</option>`).join('')}</optgroup>`).join('')}</select></label>
-    <p class="hint">القيم مثال نموذجي. اقرأ ملصق جهازك أنت قبل أي توصيل، وتأكد أنه يذكر تردد بلدك: السعودية 60Hz.</p></div></section></div>`);
+    <p class="hint">القيم مثال نموذجي. اقرأ ملصق جهازك أنت قبل أي توصيل، وتأكد أنه يذكر تردد بلدك: 50 أو 60Hz.</p></div></section></div>`);
   $('.psel select', el).addEventListener('change', e => { location.hash = 'plate-' + e.target.value; });
   const bs = $$('.nplate button', el), show = k => { bs.forEach((b, j) => b.setAttribute('aria-pressed', j === k)); const [v, n, d, s, to] = cells[k]; $('.psay', el).innerHTML = `<h2>${esc(n)}</h2>${v ? `<p class="pv2" dir="ltr">${esc(v)}</p>` : ''}<p>${rich(d)}</p>${to ? `<p class="lk"><a href="${to[0]}">${to[1]}</a></p>` : ''}<button type="button" class="btn quiet">الخانة التالية</button>`; $('.psay button', el).onclick = () => { show((k + 1) % cells.length); $('.psay button', el).focus({ preventScroll: true }); }; };
   bs.forEach((b, k) => b.addEventListener('click', () => show(k))); show(0);
