@@ -1,4 +1,4 @@
 User-agent: *
 Allow: /
 
-Sitemap: https://khaledaseri1980-pixel.github.io/how-it-works/sitemap.xml
+Sitemap: https://kahrabidia.com/sitemap.xml
