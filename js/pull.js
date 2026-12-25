@@ -2,7 +2,7 @@
 import { icon, make } from './ui.js';
 import { applyUpdate, installed } from './pwa.js';
 
-const NEED = 84, SKIP = 'input,select,textarea,dialog,.toast,.canvas.placing,#site.open';
+const NEED = 84, SKIP = 'input,select,textarea,dialog,.toast,.gplay,.canvas.placing,#site.open';
 export function startPull() {
   if (!installed() && !location.search.includes('pull')) return;
   const el = make(`<div class="pull" role="status" aria-label="تحديث الصفحة">${icon('reset')}<span></span></div>`), say = el.lastElementChild;

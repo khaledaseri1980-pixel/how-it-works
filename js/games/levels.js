@@ -3,6 +3,8 @@ import { M, T, backbox, cord, group, mark, orb, panel, rod, screw, slab, v3 } fr
 import { lamp, lampVerdict, socket } from './rules.js';
 
 const PANEL = [14, 0], NAMES = { L: 'السلك البني', N: 'السلك الأزرق', E: 'السلك الأخضر والأصفر', K1: 'السلك البرتقالي 1', K2: 'السلك البرتقالي 2' };
+// الحرف الظاهر على كل طرف، فوق الأسلاك دائمًا
+const TAG = { TL: 'L', TE: 'EARTH', TN: 'N', S1: 'COM', S2: 'L1', A: 'L', B: 'N' };
 /** مرحلتا الأمان: فصل القاطع ثم فحص الجهد. */
 function safety(g, w, box, cords) {
   let live = true;
@@ -31,7 +33,7 @@ function wiring(g, w, cords, holes, full) {
   const list = () => {
     g.say(picked ? `أمسكت ${NAMES[picked.id]}. اختر له طرفًا.` : `${g.hint || ''}اسحب كل سلك إلى طرفه. بقي ${left()}.`, ['أعد الأسلاك', () => { cords.forEach(home); picked = null; w.wait(0.3, list); }]);
     g.targets([
-      ...holes.map(h => ({ id: h.id, label: h.label, cls: 'hole', at: h.at, tap() { if (picked) put(picked, h); else g.say('اختر سلكًا أولًا، ثم الطرف.'); } })),
+      ...holes.map(h => ({ id: h.id, label: h.label, cls: 'hole', tag: TAG[h.id], at: h.at, tap() { if (picked) put(picked, h); else g.say('اختر سلكًا أولًا، ثم الطرف.'); } })),
       ...cords.filter(c => !c.at || !left()).map(c => ({ id: c.id, label: NAMES[c.id], on: c === picked, at: () => c.tip.clone().addScaledVector(c.dir, 0.3), tap() { picked = picked === c ? null : c; g.sound('pick'); list(); },
         drag(p) { c.tip.lerp(p, 0.75); c.dir.lerp(c.free, 0.3).normalize(); c.draw(); }, z: zed,
         drop() { const near = holes.map(h => [h.at().setZ(0).distanceTo(c.tip.clone().setZ(0)), h]).sort((a, b) => a[0] - b[0])[0]; if (near[0] < 0.85) put(c, near[1]); else home(c); } })),
@@ -77,11 +79,11 @@ function plugGame(g, w) {
   const cer = M.std(0xf6f1ea, { roughness: 0.25 }), txt = mark('13A', 0.62, [0, 0, 0.345], '#a3262a'); txt.rotation.z = -Math.PI / 2; const fuse = group(rod(0.32, 2.3, cer, [0, 0, 0], 'y'), rod(0.345, 0.5, M.copper(), [0, 0.95, 0], 'y'), rod(0.345, 0.5, M.copper(), [0, -0.95, 0], 'y'), txt);
   const sheath = rod(0.46, 5.4, M.white(), [0, -4.55, 0.72], 'y'), grip = [screw([-0.95, -2.2, 1.3], 0.2, 0.22), screw([0.95, -2.2, 1.3], 0.2, 0.22)], clampBar = slab(2.6, 0.5, 0.2, 0.22, M.std(0xe4dccb), [0, -2.2, 1.12]); all.add(fuse, sheath, clampBar, ...grip);
   const seal = screw([-0.62, 0.62, 2.2], 0.3, 0.35), lid = group(slab(5, 5.6, 1, 1.05, M.white(), [0, 0, 0], [[-0.62, 0.62, 0.8, 0.8, 0.4]], 0.28), rod(0.6, 0.06, M.white(), [-0.62, 0.62, 0.25]), slab(1.9, 0.09, 0.03, 0.04, M.std(0xd9d5ca), [0.3, -1, 1], [], 0.01), slab(1.9, 0.09, 0.03, 0.04, M.std(0xd9d5ca), [0.3, -1.3, 1], [], 0.01), slab(1.9, 0.09, 0.03, 0.04, M.std(0xd9d5ca), [0.3, -1.6, 1], [], 0.01)); all.add(lid, seal);
-  const cords = [['E', [-0.05, -1.9, 0.85], [-1.7, 3.7, 1.5]], ['L', [0.18, -1.9, 0.72], [0.1, 4, 1.7]], ['N', [-0.2, -1.9, 0.72], [1.8, 3.75, 1.5]]].map(([id, root, home], i) => Object.assign(cord(all, { root, home, hue: id, lead: [(i - 1) * 0.2, 1, 0.35], free: [(i - 1) * 0.25, 1, 0.1] }), { id }));
+  const cords = [['E', [-0.05, -1.9, 0.85], [-2.5, 3.1, 1.5], [-0.5, 1, 0.1]], ['L', [0.18, -1.9, 0.72], [2.6, 3, 1.5], [0.35, 1, 0.1]], ['N', [-0.2, -1.9, 0.72], [1.9, -3.4, 1.5], [0.25, -1, 0.1]]].map(([id, root, home, free], i) => Object.assign(cord(all, { root, home, hue: id, lead: [[-0.45, 0.6, 0.25][i], 1, 0.35], free }), { id }));
   // مقبس ولمبة على الجدار للتجربة
   const X = 16, slots = [[0, 0.32, 0.4, 0.6], [-0.62, -0.42, 0.6, 0.35], [0.62, -0.42, 0.6, 0.35]], L = bulbOf(), light = new T.PointLight(0xffd08a, 0, 40, 1.5), lamp = group(slab(2.4, 1.2, 0.5, 0.25, M.white(), [0, 0.1, 0]), L.g); lamp.position.set(X, 6.6, 0); light.position.set(X, 4.6, 3);
   w.S.add(slab(6.4, 6.4, 0.6, 0.45, M.white(), [X, 0, 0], slots.map(([x, y, a, b]) => [x * 1.6, y * 1.6, a, b, 0.04]), 0.14), ...slots.map(([x, y, a, b]) => slab(a, b, 0.02, 0.01, M.dark(), [X + x * 1.6, y * 1.6, 0.2], [], 0.005)), lamp, light);
-  g.home = [0, 0.7, 6.8, 8.6]; g.hint = 'القابس من الداخل. ';
+  g.home = [0, 0, 7, 8.6]; g.hint = 'القابس من الداخل. ';
   const lit = k => { L.lit(k); light.intensity = k ? 80 : 0; };
   g.reset = () => { all.position.set(0, 0, 0); screws.concat(grip, seal).forEach(s => s.turn(0)); fuse.visible = lid.visible = seal.visible = clampBar.visible = false; grip.forEach(s => { s.visible = false; }); lit(false); cords.forEach(c => { c.show(true); c.at = ''; c.tip.copy(c.home); c.dir.copy(c.free); c.draw(); }); };
   const spot = id => { const [x, y] = T0[id], h = id === 'L' ? 0.31 : 0.39; return v3(x, y, 0.72).addScaledVector(into[id], -h - 0.03); };

@@ -324,7 +324,7 @@ const FILES = {
  "content/tasks.json": "551c41bf33",
  "content/updates.json": "061ec4faeb",
  "content/zero.json": "50521d345c",
- "css/app.css": "4f5c08d053",
+ "css/app.css": "6e2298de92",
  "css/figures.css": "77fe9bab93",
  "css/fonts.css": "a8f01111c5",
  "fonts/alexandria-arabic-500.woff2": "376f66859e",
@@ -751,7 +751,7 @@ const FILES = {
  "js/engine/symbols.js": "388623dd71",
  "js/engine/view.js": "4805314132",
  "js/figures.js": "5628ffd365",
- "js/games/levels.js": "df5ac1c795",
+ "js/games/levels.js": "2c820ca69e",
  "js/games/rules.js": "4e2637280a",
  "js/games/scene.js": "b94b57acac",
  "js/games/sound.js": "ed66bf888f",
@@ -797,7 +797,7 @@ const FILES = {
  "js/pages/explore.js": "67603ef8bb",
  "js/pages/faq.js": "43c77993c0",
  "js/pages/favorites.js": "6ba454187b",
- "js/pages/games.js": "ce805538f8",
+ "js/pages/games.js": "6132d62088",
  "js/pages/glyph.js": "f14f9a8262",
  "js/pages/history.js": "040cd8313e",
  "js/pages/home.js": "f5f23ee369",
@@ -827,7 +827,7 @@ const FILES = {
  "js/pages/web.js": "99f2369268",
  "js/pages/zero.js": "701afd88d5",
  "js/print.js": "13eb66b643",
- "js/pull.js": "f08f8d701d",
+ "js/pull.js": "7b3b8d48c5",
  "js/pwa.js": "316aa875fd",
  "js/site.js": "67a7c93a19",
  "js/spell-words.js": "d03ce6a5a3",
@@ -1072,7 +1072,7 @@ const FILES = {
  "vendor/three.module.min.js": "3e690ac7d1"
 };
 const CORE = ["index.html","manifest.json","css/fonts.css","css/app.css","css/figures.css","js/boot.js","js/app.js","js/ui.js","js/content.js","js/nav.js","js/spell.js","js/site.js","js/store.js","js/pwa.js","js/pull.js","js/pages/parts.js","js/count.js","js/visuals/index.js","js/ads.js","js/step.js","js/visuals/real-map.js","js/visuals/real.js","js/gloss.js","js/spell-words.js","js/pages/home.js","js/pages/glyph.js","js/engine/symbols.js","js/pages/path.js","js/pages/tour.js","js/pages/scene.js","content/index.json","content/path.json","content/ads.json","content/simple.json","content/gen/find.json","content/gen/words.json","fonts/alexandria-arabic-500.woff2","fonts/alexandria-arabic-700.woff2","fonts/alexandria-latin-500.woff2","fonts/alexandria-latin-700.woff2","fonts/ibm-plex-sans-arabic-arabic-400.woff2","fonts/ibm-plex-sans-arabic-arabic-500.woff2","fonts/ibm-plex-sans-arabic-arabic-600.woff2","fonts/ibm-plex-sans-arabic-latin-400.woff2","fonts/ibm-plex-sans-arabic-latin-500.woff2","fonts/ibm-plex-sans-arabic-latin-600.woff2","icons/icon.svg"];
-const VERSION = '6b149b72ad';
+const VERSION = '2575e41470';
 const PREFIX = 'hiw-', CACHE = PREFIX + VERSION, META = '__files', MAP = '__map';   // MAP بصمات الإصدار، وMETA تعني أن الحفظ اكتمل
 const at = path => new URL(path, self.registration.scope).href;
 
