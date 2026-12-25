@@ -340,6 +340,7 @@ const FILES = {
  "icons/apple-touch-icon.png": "9b1800ab58",
  "icons/icon-192.png": "a7c59c91c2",
  "icons/icon-512.png": "c4b22ef6a1",
+ "icons/icon-96.png": "9c20273270",
  "icons/icon.svg": "861590e046",
  "icons/maskable-192.png": "e6c4e45dac",
  "icons/maskable-512.png": "4295228e45",
@@ -736,7 +737,7 @@ const FILES = {
  "img/real/w-stairs.webp": "7b1f9f96e0",
  "img/real/w-timer.webp": "e4ff864cf0",
  "img/real/wire.webp": "a4994a2bf2",
- "index.html": "7c844d511d",
+ "index.html": "d91353a1c7",
  "js/ads.js": "83077f3b04",
  "js/app.js": "8b5ea0406b",
  "js/boot.js": "7f83e3deb5",
@@ -1066,7 +1067,7 @@ const FILES = {
  "vendor/three.module.min.js": "3e690ac7d1"
 };
 const CORE = ["index.html","manifest.json","css/fonts.css","css/app.css","css/figures.css","js/boot.js","js/app.js","js/ui.js","js/content.js","js/nav.js","js/spell.js","js/site.js","js/store.js","js/pwa.js","js/pull.js","js/pages/parts.js","js/count.js","js/visuals/index.js","js/ads.js","js/step.js","js/visuals/real-map.js","js/visuals/real.js","js/gloss.js","js/spell-words.js","js/pages/home.js","js/pages/glyph.js","js/engine/symbols.js","js/pages/path.js","js/pages/tour.js","js/pages/scene.js","content/index.json","content/path.json","content/ads.json","content/simple.json","content/gen/find.json","content/gen/words.json","fonts/alexandria-arabic-500.woff2","fonts/alexandria-arabic-700.woff2","fonts/alexandria-latin-500.woff2","fonts/alexandria-latin-700.woff2","fonts/ibm-plex-sans-arabic-arabic-400.woff2","fonts/ibm-plex-sans-arabic-arabic-500.woff2","fonts/ibm-plex-sans-arabic-arabic-600.woff2","fonts/ibm-plex-sans-arabic-latin-400.woff2","fonts/ibm-plex-sans-arabic-latin-500.woff2","fonts/ibm-plex-sans-arabic-latin-600.woff2","icons/icon.svg"];
-const VERSION = '7052ab8732';
+const VERSION = '65a226105d';
 const PREFIX = 'hiw-', CACHE = PREFIX + VERSION, META = '__files', MAP = '__map';   // MAP بصمات الإصدار، وMETA تعني أن الحفظ اكتمل
 const at = path => new URL(path, self.registration.scope).href;
 
