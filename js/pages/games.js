@@ -1,9 +1,9 @@
-// العب وتعلّم: لعبتا توصيل بعين اللاعب. المراحل في games/levels.js، والأحكام في games/rules.js.
+// العب وتعلّم: ألعاب توصيل بعين اللاعب. المراحل في games/levels.js، والأحكام في games/rules.js.
 import { $, esc, icon, loop, make, onLeave } from '../ui.js';
 import { pageHead } from './parts.js';
 import { mute, play } from '../games/sound.js';
 
-const GAMES = [['socket', 'ركّب المقبس', 'وصّل ثلاثة أسلاك، وشدّ البراغي، واضبط الميزان، ثم شغّله.', 'house'], ['switch', 'المفتاح واللمبة', 'وصّل المفتاح واللمبة حتى تضيء وتنطفئ بأمان.', 'mcb']];
+const GAMES = [['plug', 'ركّب الفيش', 'القابس من الداخل: وصّل أسلاكه الثلاثة، وركّب الفيوز، ثم جرّبه.', 'shock'], ['socket', 'ركّب المقبس', 'وصّل ثلاثة أسلاك، وشدّ البراغي، واضبط الميزان، ثم شغّله.', 'house'], ['switch', 'المفتاح واللمبة', 'وصّل المفتاح واللمبة حتى تضيء وتنطفئ بأمان.', 'mcb']];
 
 export default async function (id = '') {
   const game = GAMES.find(x => x[0] === id);
@@ -11,7 +11,7 @@ export default async function (id = '') {
     const el = make(`<div>${pageHead({ title: 'العب وتعلّم', desc: 'وصّل بيدك، وشاهد ماذا يحدث إن أخطأت، دون أي خطر.' })}<section><div class="wrap"><div class="gcards">${GAMES.map(([k, t, d, i]) => `<a href="#games-${k}">${icon(i)}<b>${t}</b><span>${d}</span></a>`).join('')}</div><p class="hint">للتعلّم فقط. التمديدات الحقيقية يعملها فني مرخص. ألوان الأسلاك هنا: البني للطور، والأزرق للمحايد، والأخضر مع الأصفر للأرضي، وقد تختلف في بلدك.</p></div></section></div>`);
     return { el, title: 'العب وتعلّم' };
   }
-  const other = GAMES.find(x => x !== game), still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const other = GAMES[(GAMES.indexOf(game) + 1) % GAMES.length], still = matchMedia('(prefers-reduced-motion: reduce)').matches;
   const el = make(`<div class="gplay"><h1 class="sr">${game[1]}</h1><canvas aria-hidden="true"></canvas><div class="gpt"></div><div class="gpflash" aria-hidden="true"></div>
     <div class="gptop"><a class="gpb" href="#games" aria-label="رجوع">${icon('x')}</a><p class="gpstage"><b></b><i><span></span></i></p><button type="button" class="gpb gpsnd" aria-pressed="false">الصوت</button></div>
     <div class="gpmeter" hidden></div><div class="gpdock"><p role="status"></p><div class="gpact"></div></div></div>`);

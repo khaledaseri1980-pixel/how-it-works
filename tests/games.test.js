@@ -9,6 +9,6 @@ test('المقبس: كل توصيل خاطئ يحاكي عطله', () => {
 });
 test('المفتاح واللمبة: الصحيح والقصر والمحايد', () => {
   const k = w => lampVerdict(w).kind;
-  assert.equal(k([['P', 'S1'], ['S2', 'A'], ['B', 'Q']]), 'ok'); assert.equal(k([['P', 'A'], ['B', 'S1'], ['S2', 'Q']]), 'warn');
+  assert.equal(k([['P', 'S1'], ['S2', 'A'], ['B', 'Q']]), 'ok'); assert.equal(k([['P', 'S1'], ['S2', 'B'], ['A', 'Q']]), 'warn'); assert.equal(k([['P', 'A'], ['B', 'S1'], ['S2', 'Q']]), 'warn');
   assert.equal(k([['P', 'A'], ['B', 'Q']]), 'warn'); assert.equal(k([['P', 'Q']]), 'short'); assert.equal(k([['P', 'S1'], ['S2', 'Q']]), 'latent'); assert.equal(k([['P', 'A']]), 'dead');
 });

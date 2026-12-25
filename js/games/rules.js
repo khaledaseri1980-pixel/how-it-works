@@ -18,7 +18,7 @@ export function lamp(wires) {
     for (const [a, b] of wires) join(a, b);
     if (closed) join('S1', 'S2');
     const P = find('P'), Q = find('Q'), A = find('A'), B = find('B');
-    return { short: P === Q, lit: P !== Q && ((A === P && B === Q) || (A === Q && B === P)), hot: P !== Q && (A === P || B === P) };
+    return { short: P === Q, lit: P !== Q && ((A === P && B === Q) || (A === Q && B === P)), shell: P !== Q && B === P, hot: P !== Q && (A === P || B === P) };
   };
   return { open: solve(false), closed: solve(true) };
 }
@@ -29,5 +29,6 @@ export function lampVerdict(wires) {
   if (!closed.lit) return { kind: 'dead', title: 'اللمبة لا تضيء', text: 'لا يوجد طريق كامل: من الطور إلى المفتاح، ثم اللمبة، ثم المحايد.' };
   if (open.lit) return { kind: 'warn', title: 'المفتاح لا يطفئ', text: 'اللمبة موصولة بالطور والمحايد مباشرة. يجب أن يمر الطور بالمفتاح قبلها.' };
   if (open.hot) return { kind: 'warn', title: 'المفتاح على المحايد', text: 'اللمبة تنطفئ لكنها تبقى مكهربة. من يغيرها وهي مطفأة قد يُصعق. ضع المفتاح على الطور.' };
+  if (closed.shell) return { kind: 'warn', title: 'قلاووظ اللمبة مكهرب', text: 'تعمل، لكن الراجع من المفتاح دخل طرف N، فصار القلاووظ المعدني على الطور. الصحيح أن يذهب الطور إلى نقطة الوسط، أي الطرف L.' };
   return { kind: 'ok', title: 'توصيل صحيح', text: 'الطور إلى المفتاح، ومن المفتاح إلى اللمبة، ومن اللمبة إلى المحايد.' };
 }
