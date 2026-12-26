@@ -45,10 +45,15 @@ function wiring(g, w, cords, holes, full, { name = 'التوصيل', view = () =
   const go = (c, to, d, end) => { const a = c.tip.clone(), b = c.dir.clone(); w.anim(0.28, k => { c.tip.lerpVectors(a, to, k); c.tip.z += Math.sin(k * Math.PI) * 0.35; c.dir.lerpVectors(b, d, k).normalize(); c.draw(); }, end); };
   // مصدر السلك البعيد: c.from إن حُدّد، وإلا أوله. إن بعُد عن أطرافه تتسع الكاميرا لتشمل الاثنين
   const origin = c => c.from ? c.from() : c.body.parent.localToWorld(c.root.clone());
+  // يومض السلك المقصود (ومعه كل ما يشاركه اللون والرقم من أوله) ثلاث ثوانٍ، ثم يعود كما كان
+  let dim = null;
+  const unblink = () => { dim?.(); dim = null; };
+  const blink = c => { unblink(); const m = c.body.material; if (!m?.emissive) return; const e = m.emissive.getHex(), i = m.emissiveIntensity, mine = () => { m.emissive.setHex(e); m.emissiveIntensity = i; }; dim = mine;
+    w.anim(3, k => { if (dim !== mine) return; const on = Math.sin(k * Math.PI * 9) > 0; m.emissive.setHex(on ? 0xffd21a : e); m.emissiveIntensity = on ? 0.9 : i; }, () => { if (dim === mine) unblink(); }); };
   const wide = (c, ends) => { const a = origin(c), far = ends.map(h => h.at()).filter(b => Math.hypot(b.x - a.x, b.y - a.y) > 14); if (!far.length) return false;
     const P = [a, ...ends.map(h => h.at())], X = P.map(q => q.x), Y = P.map(q => q.y), x0 = Math.min(...X), x1 = Math.max(...X), y0 = Math.min(...Y), y1 = Math.max(...Y);
-    w.view((x0 + x1) / 2, (y0 + y1) / 2, (x1 - x0) * 1.45 + 17, (y1 - y0) * 1.15 + 10); g.notes(['من هنا يأتي السلك', () => a, 'src'], ...ends.length === 1 ? [['وإلى هنا يذهب', () => ends[0].at(), 'org']] : []); return true; };
-  const back = () => { g.notes(); w.view(...view()); };
+    w.view((x0 + x1) / 2, (y0 + y1) / 2, (x1 - x0) * 1.45 + 17, (y1 - y0) * 1.15 + 10); blink(c); g.notes(['من هنا يأتي السلك', () => a, 'src'], ...ends.length === 1 ? [['وإلى هنا يذهب', () => ends[0].at(), 'org']] : []); return true; };
+  const back = () => { unblink(); g.notes(); w.view(...view()); };
   const home = c => { c.at = ''; go(c, c.home, c.free); };
   const put = (c, h) => { if (c === picked && c.spread) { c.spread = false; back(); } const o = on(h.id); if (o && o !== c) home(o); c.at = h.id; picked = null; go(c, h.at(), (typeof h.dir === 'function' ? h.dir() : h.dir) || dir, () => { g.sound('connect'); list(c); }); };
   const redo = ['أعد الأسلاك', () => { cords.forEach(home); picked = null; w.wait(0.3, list); }];
@@ -79,7 +84,7 @@ function wiring(g, w, cords, holes, full, { name = 'التوصيل', view = () =
         drop() { const near = holes.map(h => [h.at().setZ(0).distanceTo(c.tip.clone().setZ(0)), h]).sort((a, b) => a[0] - b[0])[0]; if (near[0] < 0.85) put(c, near[1]); else home(c); } })),
     ]);
   };
-  return { name, enter() { w.lights(1); reset(); cords.forEach(c => { c.show(true); c.at = ''; c.tip.copy(c.home); c.dir.copy(c.free); c.draw(); }); picked = null; w.view(...view()); g.veil(false); if (lesson && !taught) teach(); else list(); } };
+  return { name, enter() { unblink(); w.lights(1); reset(); cords.forEach(c => { c.show(true); c.at = ''; c.tip.copy(c.home); c.dir.copy(c.free); c.draw(); }); picked = null; w.view(...view()); g.veil(false); if (lesson && !taught) teach(); else list(); } };
 }
 /** قلب القطعة وإدخالها في علبتها والأسلاك موصولة بها: تُسحب للأمام وتُقلب، ثم تُدفع فتنطوي الأسلاك خلفها.
  *  ends: ‏[[سلك، موضع طرفه()]]، spin(k): الدوران من 0 إلى 1، side: وصلة تُدفع إلى قاع العلبة أولًا. */
