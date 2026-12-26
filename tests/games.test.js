@@ -91,8 +91,8 @@ test('لمبات البيان: كل التوصيلات الممكنة', () => {
 });
 test('محرك بكونتاكتور: كل التوصيلات الممكنة', () => {
   const { cab: C, box: B } = POWER, perm = a => a.length < 2 ? [a] : a.flatMap((x, i) => perm([...a.slice(0, i), ...a.slice(i + 1)]).map(p => [x, ...p])), H = Object.keys(C), n = {};
-  for (const p of perm(Object.values(C))) { const k = powerVerdict(Object.fromEntries(H.map((h, i) => [h, p[i]])), B).kind; n[k] = (n[k] || 0) + 1; } assert.deepEqual(n, { ok: 144, warn: 144, trip: 432 });
-  assert.equal(powerVerdict(C, B).kind, 'ok'); assert.equal(powerVerdict(C, { U1: 'MU', V1: 'MW', W1: 'MV' }).title, 'يدور بالعكس'); assert.equal(powerVerdict(C, { U1: 'MV', V1: 'MW', W1: 'MU' }).kind, 'ok'); assert.equal(powerVerdict({ ...C, K1: 'U', K2: 'L1' }, B).kind, 'ok'); assert.equal(powerVerdict({ ...C, K2: 'L2', K3: 'U' }, B).kind, 'trip');
+  for (const p of perm(Object.values(C))) { const k = powerVerdict(Object.fromEntries(H.map((h, i) => [h, p[i]])), B).kind; n[k] = (n[k] || 0) + 1; } assert.deepEqual(n, { ok: 18, warn: 270, trip: 432 });
+  assert.equal(powerVerdict(C, B).kind, 'ok'); assert.equal(powerVerdict(C, { U1: 'MU', V1: 'MW', W1: 'MV' }).title, 'يدور بالعكس'); assert.equal(powerVerdict(C, { U1: 'MV', V1: 'MW', W1: 'MU' }).kind, 'ok'); assert.equal(powerVerdict({ ...C, K1: 'U', K2: 'L1' }, B).title, 'الدخول من الأسفل'); assert.equal(powerVerdict({ ...C, K2: 'L2', K3: 'U' }, B).kind, 'trip');
 });
 test('الأوفرلود: القدرة خلاله، ونقطتاه', () => {
   const perm = a => a.length < 2 ? [a] : a.flatMap((x, i) => perm([...a.slice(0, i), ...a.slice(i + 1)]).map(p => [x, ...p])), put = (o, p) => Object.fromEntries(Object.keys(o).map((h, i) => [h, p[i]])), P = OVER.pow, C = OVER.ctl;
