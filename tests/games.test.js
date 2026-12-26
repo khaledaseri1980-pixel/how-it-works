@@ -1,7 +1,7 @@
 import { IF, TEACH } from '../js/games/teach.js';
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { POWER, powerVerdict, LAMP, pilotVerdict, HOLD, holdVerdict, coilVerdict, ctlCbVerdict, faultRead, feedVerdict, FIT, fitVerdict, guardVerdict, linesVerdict, phoneVerdict, returnVerdict, lanVerdict, tvVerdict, chandVerdict, dimVerdict, earthed, supply, tubeVerdict, chainVerdict, fanVerdict, pullState, pullVerdict, bellVerdict, double, doubleVerdict, lampRow, lampVerdict, parallelVerdict, seriesVerdict, socket, stairVerdict } from '../js/games/rules.js';
+import { OVER, overPower, overState, overVerdict, POWER, powerVerdict, LAMP, pilotVerdict, HOLD, holdVerdict, coilVerdict, ctlCbVerdict, faultRead, feedVerdict, FIT, fitVerdict, guardVerdict, linesVerdict, phoneVerdict, returnVerdict, lanVerdict, tvVerdict, chandVerdict, dimVerdict, earthed, supply, tubeVerdict, chainVerdict, fanVerdict, pullState, pullVerdict, bellVerdict, double, doubleVerdict, lampRow, lampVerdict, parallelVerdict, seriesVerdict, socket, stairVerdict } from '../js/games/rules.js';
 
 test('المقبس: كل توصيل خاطئ يحاكي عطله', () => {
   const k = (L, N, E) => socket({ L, N, E }).kind;
@@ -93,4 +93,12 @@ test('محرك بكونتاكتور: كل التوصيلات الممكنة', ()
   const { cab: C, box: B } = POWER, perm = a => a.length < 2 ? [a] : a.flatMap((x, i) => perm([...a.slice(0, i), ...a.slice(i + 1)]).map(p => [x, ...p])), H = Object.keys(C), n = {};
   for (const p of perm(Object.values(C))) { const k = powerVerdict(Object.fromEntries(H.map((h, i) => [h, p[i]])), B).kind; n[k] = (n[k] || 0) + 1; } assert.deepEqual(n, { ok: 144, warn: 144, trip: 432 });
   assert.equal(powerVerdict(C, B).kind, 'ok'); assert.equal(powerVerdict(C, { U1: 'MU', V1: 'MW', W1: 'MV' }).title, 'يدور بالعكس'); assert.equal(powerVerdict(C, { U1: 'MV', V1: 'MW', W1: 'MU' }).kind, 'ok'); assert.equal(powerVerdict({ ...C, K1: 'U', K2: 'L1' }, B).kind, 'ok'); assert.equal(powerVerdict({ ...C, K2: 'L2', K3: 'U' }, B).kind, 'trip');
+});
+test('الأوفرلود: القدرة خلاله، ونقطتاه', () => {
+  const perm = a => a.length < 2 ? [a] : a.flatMap((x, i) => perm([...a.slice(0, i), ...a.slice(i + 1)]).map(p => [x, ...p])), put = (o, p) => Object.fromEntries(Object.keys(o).map((h, i) => [h, p[i]])), P = OVER.pow, C = OVER.ctl;
+  assert.equal(overPower(P).kind, 'ok'); assert.equal(overVerdict(C).kind, 'ok');
+  assert.equal(overPower({ ...P, O2: 'V', O3: 'MU' }).kind, 'trip'); assert.equal(overPower({ ...P, O1: 'V', O3: 'U' }).title, 'يدور بالعكس');
+  assert.equal(overPower({ O1: 'MU', O3: 'MV', O5: 'MW', O2: 'U', O4: 'V', O6: 'W' }).title, 'الدخول من الأسفل');
+  for (const p of perm(Object.values(P))) assert.ok(overPower(put(P, p)).text || overPower(put(P, p)).kind === 'ok');
+  for (const p of perm(Object.values(C))) { const c = put(C, p), a = overState(c, false), b = overState(c, true); assert.equal(overVerdict(c).kind === 'ok', a.run && !b.run && !a.lamp && b.lamp); }
 });
