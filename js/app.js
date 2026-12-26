@@ -10,7 +10,8 @@ import { store } from './store.js';
 import { placeStep } from './step.js';
 import { countPage } from './count.js';
 import { gloss } from './gloss.js';
-import { blocked, enabled, needName, resume } from './cloud.js';
+import { blocked, enabled, needName, report, resume } from './cloud.js';
+import { refresh } from './live.js';
 
 const main = $('#main'), finder = $('#finder');
 const ROUTES = [
@@ -63,7 +64,7 @@ const ROUTES = [
   [/^cards$/, () => import('./pages/cards.js')],
   [/^history$/, () => import('./pages/history.js')],
   [/^preferences$/, () => import('./pages/preferences.js')],
-  ...(enabled ? [[/^account$/, () => import('./pages/account.js')], [/^admin$/, () => import('./pages/admin.js')], [/^stats$/, () => import('./pages/stats.js')], [/^contact(?:-(.+))?$/, () => import('./pages/contact.js')]] : []),
+  ...(enabled ? [[/^account$/, () => import('./pages/account.js')], [/^admin(?:-([a-z]+))?$/, () => import('./pages/admin.js')], [/^stats$/, () => import('./pages/stats.js')], [/^contact(?:-(.+))?$/, () => import('./pages/contact.js')]] : []),
   [/^privacy$/, () => import('./pages/privacy.js')],
   [/^(?:home)?$/, () => import('./pages/home.js')],
 ];
@@ -105,7 +106,7 @@ async function route() {
     countPage(hash, view.title || 'الرئيسية');
   } catch (e) {
     if (me !== turn) return;
-    console.error(e);
+    console.error(e); if (page) report(e, hash);
     // خطأ برمجي بعد تحديث الموقع يعني غالبًا ملفًا قديمًا محفوظًا: يُجلب من جديد مرة واحدة
     if (e.name !== 'Error' && navigator.onLine && await window.hiwFresh?.()) return;
     const box = document.createElement('div'); box.className = 'wrap wait';
@@ -157,6 +158,8 @@ finder.addEventListener('click', e => { if (e.target === finder || e.target.clos
 startPwa(); startPull();
 try {
   await init(); mark = buildSite(); addEventListener('hashchange', route); addEventListener('hiw-gate', route); await route(); window.hiwReady = true;
-  (window.requestIdleCallback || setTimeout)(resume);
+  (window.requestIdleCallback || setTimeout)(resume); (window.requestIdleCallback || setTimeout)(refresh);
+  addEventListener('error', e => { if (e.error && e.filename?.startsWith(location.origin)) report(e.error, readHash()); });
+  addEventListener('unhandledrejection', e => { if (e.reason instanceof Error && e.reason.stack?.includes(location.origin)) report(e.reason, readHash()); });
   (window.requestIdleCallback || setTimeout)(() => Promise.all([loadLibraryIndex(), fillLibraryMenu()]).catch(console.error));
 } catch (e) { console.error(e); if (e.name === 'Error' || !await window.hiwFresh?.()) { const s = $('#slow'); if (s) s.hidden = false; } }

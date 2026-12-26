@@ -2,6 +2,7 @@
 import { $, esc, icon, loop, make, onLeave } from '../ui.js';
 import { pageHead } from './parts.js';
 import { store } from '../store.js';
+import { isOff } from '../live.js';
 import { drone, mute, play } from '../games/sound.js';
 
 const GROUPS = [
@@ -22,9 +23,10 @@ export const TITLES = SECTIONS.flatMap(s => s[3].flatMap(q => q[1].map(x => [x[0
 export default async function (id = '') {
   const sec = of(id) || SECTIONS.find(s => s[0] === id) || SECTIONS[0], GAMES = sec[3].flatMap(q => q[1]), game = GAMES.find(x => x[0] === id);
   if (!game) {
-    const el = make(`<div>${pageHead({ title: 'العب وتعلّم', desc: 'وصّل بيدك، وشاهد ماذا يحدث إن أخطأت، دون أي خطر.' })}<section><div class="wrap"><nav class="gsec" aria-label="أقسام الألعاب">${SECTIONS.map(s => `<a href="#games${s[0] && '-' + s[0]}"${s === sec ? ' aria-current="page"' : ''}>${icon(s[2])}<b>${s[1]}</b></a>`).join('')}</nav><p class="gsum"><b>${GAMES.filter(x => store.won(x[0])).length} من ${GAMES.length}</b> أنهيتها. يُحفظ تقدمك على جهازك، وفي <a href="#account">حسابك</a> إن سجّلت دخولك.</p>${sec[3].map(([name, L]) => `<h2>${name}</h2><div class="gcards">${L.map(([k, t, d, i]) => `<a href="#games-${k}"${store.won(k) ? ' class="won"' : ''}>${icon(i)}<b>${GAMES.findIndex(x => x[0] === k) + 1}. ${t}</b><span>${d}</span>${store.won(k) ? '<em>✓ أنهيتها</em>' : ''}</a>`).join('')}</div>`).join('')}${sec[0] ? `<h2>المراحل القادمة</h2><ol class="gnext" start="${GAMES.length + 1}">${NEXT.map(x => `<li>${x}</li>`).join('')}</ol>` : ''}<p class="hint">للتعلّم فقط. التمديدات الحقيقية يعملها فني مرخص. ألوان الأسلاك هنا: ${sec[0] ? 'الأسود للقدرة، والأحمر للتحكم، والأزرق للمحايد' : 'البني للطور، والأزرق للمحايد، والأخضر مع الأصفر للأرضي'}، وقد تختلف في بلدك.</p></div></section></div>`);
+    const el = make(`<div>${pageHead({ title: 'العب وتعلّم', desc: 'وصّل بيدك، وشاهد ماذا يحدث إن أخطأت، دون أي خطر.' })}<section><div class="wrap"><nav class="gsec" aria-label="أقسام الألعاب">${SECTIONS.map(s => `<a href="#games${s[0] && '-' + s[0]}"${s === sec ? ' aria-current="page"' : ''}>${icon(s[2])}<b>${s[1]}</b></a>`).join('')}</nav><p class="gsum"><b>${GAMES.filter(x => store.won(x[0])).length} من ${GAMES.length}</b> أنهيتها. يُحفظ تقدمك على جهازك، وفي <a href="#account">حسابك</a> إن سجّلت دخولك.</p>${sec[3].map(([name, L]) => `<h2>${name}</h2><div class="gcards">${L.map(([k, t, d, i]) => `<a href="#games-${k}"${store.won(k) ? ' class="won"' : ''}>${icon(i)}<b>${GAMES.findIndex(x => x[0] === k) + 1}. ${t}</b><span>${d}</span>${isOff(k) ? '<em class="goff">متوقفة مؤقتًا</em>' : store.won(k) ? '<em>✓ أنهيتها</em>' : ''}</a>`).join('')}</div>`).join('')}${sec[0] ? `<h2>المراحل القادمة</h2><ol class="gnext" start="${GAMES.length + 1}">${NEXT.map(x => `<li>${x}</li>`).join('')}</ol>` : ''}<p class="hint">للتعلّم فقط. التمديدات الحقيقية يعملها فني مرخص. ألوان الأسلاك هنا: ${sec[0] ? 'الأسود للقدرة، والأحمر للتحكم، والأزرق للمحايد' : 'البني للطور، والأزرق للمحايد، والأخضر مع الأصفر للأرضي'}، وقد تختلف في بلدك.</p></div></section></div>`);
     return { el, title: 'العب وتعلّم' };
   }
+  if (isOff(id)) return { el: make(`<div class="wrap wait"><h1>${game[1]}</h1><p>هذه اللعبة متوقفة مؤقتًا، ونعمل على إصلاحها. تقدّمك محفوظ.</p><a class="btn" href="#games${sec[0] && '-' + sec[0]}">بقية الألعاب</a></div>`), title: game[1] };
   const other = GAMES[(GAMES.indexOf(game) + 1) % GAMES.length], still = matchMedia('(prefers-reduced-motion: reduce)').matches;
   const el = make(`<div class="gplay"><h1 class="sr">${game[1]}</h1><canvas aria-hidden="true"></canvas><div class="gpl"></div><div class="gpt"></div><div class="gpflash" aria-hidden="true"></div>
     <div class="gptop"><a class="gpb" href="#games${sec[0] && '-' + sec[0]}" aria-label="رجوع">${icon('x')}</a><p class="gpstage"><b></b><i><span></span></i></p><button type="button" class="gpb gpsnd" aria-pressed="false">الصوت</button></div>

@@ -29,7 +29,7 @@ export default async function () {
   async function pays() {
     const all = await cloud.dev.pays(), ul = $('.sp', box); ul.replaceChildren(...all.map(p => {
       const li = make(`<li><p><b>${esc(p.name || p.uid)}</b><small>${PLANS.find(x => x[0] === p.plan)?.[1] || ''} · ${p.usd}$ · ${day(p.at)}</small></p><div class="row"><button class="btn quiet" type="button">احذف من الأرباح</button></div></li>`), b = $('button', li); let on = false;
-      b.addEventListener('click', async () => { if (!on) { on = true; b.textContent = 'اضغط للتأكيد'; return; } b.disabled = true; try { await cloud.dev.unpay(p.id); li.remove(); await numbers(); } catch (e) { b.textContent = cloud.explain(e); } }); return li;
+      b.addEventListener('click', async () => { if (!on) { on = true; b.textContent = 'اضغط للتأكيد'; return; } b.disabled = true; try { await cloud.dev.unpay(p); li.remove(); await numbers(); } catch (e) { b.textContent = cloud.explain(e); } }); return li;
     })); if (!all.length) ul.innerHTML = '<li class="hint">لا مدفوعات بعد.</li>';
   }
   async function played() {

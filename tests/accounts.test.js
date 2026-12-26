@@ -16,6 +16,6 @@ test('بيانات تالفة لا تكسر الدمج', () => { assert.deepEqua
 test('لا مفتاح خادم في الموقع، وكل مجموعة لها قاعدة', () => {
   for (const f of readdirSync(new URL('../js', import.meta.url), { recursive: true })) if (f.endsWith('.js')) assert.doesNotMatch(readFileSync(new URL('../js/' + f, import.meta.url), 'utf8'), /PRIVATE KEY|service_account/, f);
   const r = readFileSync(new URL('../docs/firebase/firestore.rules', import.meta.url), 'utf8');
-  for (const c of new Set([...readFileSync(new URL('../js/cloud.js', import.meta.url), 'utf8').matchAll(/\(db, '(\w+)'/g)].map(m => m[1]))) assert.ok(r.includes(`match /${c}/{`), c);
+  for (const c of new Set([...readFileSync(new URL('../js/cloud.js', import.meta.url), 'utf8').matchAll(/\(db, '(\w+)'/g)].map(m => m[1]))) assert.ok(r.includes(`match /${c}/{`) || r.includes(`match /${c}/public {`), c);
   assert.doesNotMatch(r, /if true|@/);
 });

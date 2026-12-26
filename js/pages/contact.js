@@ -2,6 +2,7 @@
 import { $, choice, esc, make, onLeave } from '../ui.js';
 import { MORE } from '../nav.js';
 import * as cloud from '../cloud.js';
+import { live } from '../live.js';
 import { pageHead, split, subnav } from './parts.js';
 const KIND = { bug: 'بلاغ عن خطأ', ask: 'استفسار', idea: 'اقتراح', other: 'غير ذلك' }, DRAFT = 'hiw.msg';
 const keep = v => { try { v ? sessionStorage.setItem(DRAFT, v) : sessionStorage.removeItem(DRAFT); } catch { /* غير متاح */ } }, kept = () => { try { return sessionStorage.getItem(DRAFT) || ''; } catch { return ''; } };
@@ -23,6 +24,7 @@ export default async function (page = '') {
     try { await cloud.start(); if (!cloud.who()) return say('<a href="#account">سجّل دخولك</a> أولًا ليصلك الرد. ما كتبته محفوظ، وستجده هنا بعد الدخول.'); if (!cloud.myName()) await cloud.sync(); await cloud.msg.send(kind, text, page); f.text.value = ''; keep(''); left(); say('وصلت رسالتك. ستجد الرد هنا.', true); await mine(); } catch (x) { say(cloud.explain(x)); if (x?.code === 'x/unsure') { const r = make('<button class="btn quiet" type="button">أرسل رسالة التأكيد من جديد</button>'); r.addEventListener('click', async () => { r.disabled = true; try { await cloud.msg.confirm(); say('أرسلناها. راجع البريد غير المرغوب أيضًا.', true); } catch (e) { say(cloud.explain(e)); } }); msg.append(' ', r); } } finally { b.disabled = false; }
   });
   onLeave(cloud.onAccount(() => { if (!cloud.who()) box.replaceChildren(); }));
+  if (!live().msgs) { f.hidden = true; say('استقبال الرسائل متوقف مؤقتًا. جرّب لاحقًا.'); }
   if (cloud.signedBefore()) cloud.start().then(mine).catch(() => {});
   return { el, title: 'بلاغ أو اقتراح' };
 }

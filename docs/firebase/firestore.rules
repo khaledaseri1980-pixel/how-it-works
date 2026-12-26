@@ -39,6 +39,37 @@ service cloud.firestore {
         ((resource == null || request.time > resource.data.from + duration.value(24, 'h')) && d.n == 1 && d.from == request.time)
         || (resource != null && d.from == resource.data.from && d.n == resource.data.n + 1 && d.n <= 5 && request.time > resource.data.at + duration.value(1, 'm')));
     }
+    // المشرف: له مستند في mods يضيفه المطور. يقرأ الرسائل ويرد عليها فقط.
+    function mod() { return request.auth != null && exists(/databases/$(db)/documents/mods/$(request.auth.uid)) && !banned(request.auth.uid); }
+    // مفاتيح المطور في site/public: إيقاف التسجيل (join) أو الرسائل (msgs)
+    function open(k) { return !exists(/databases/$(db)/documents/site/public) || get(/databases/$(db)/documents/site/public).data[k] == true; }
+    function goodSite(d) {
+      return d.keys().hasOnly(['note', 'link', 'until', 'off', 'join', 'msgs', 'at']) && d.keys().hasAll(['note', 'link', 'until', 'off', 'join', 'msgs', 'at']) && d.at == request.time
+        && d.note is string && d.note.size() <= 200 && d.link is string && d.link.matches('[a-z0-9-]{0,60}') && (d.until == null || d.until is timestamp)
+        && d.off is list && d.off.size() <= 100 && d.join is bool && d.msgs is bool;
+    }
+    function goodCode(d) {
+      return d.keys().hasOnly(['days', 'max', 'used', 'until', 'at', 'by']) && d.days is int && d.days >= 1 && d.days <= 365 && d.max is int && d.max >= 1 && d.max <= 10000
+        && d.used == 0 && (d.until == null || d.until is timestamp) && d.at == request.time && d.by == request.auth.uid;
+    }
+    // كود الهدية: مرة واحدة لكل حساب، ويزيد العدّاد والاستعمال والاشتراك معًا أو لا يتغير شيء
+    function newUse(code) {
+      return request.auth != null && request.auth.token.email_verified == true && !banned(request.auth.uid)
+        && !exists(/databases/$(db)/documents/uses/$(code + '_' + request.auth.uid)) && existsAfter(/databases/$(db)/documents/uses/$(code + '_' + request.auth.uid));
+    }
+    function goodRedeem(d) {
+      let base = resource == null || resource.data.until < request.time ? request.time : resource.data.until;
+      return d.keys().hasOnly(['until', 'by', 'at', 'code']) && d.by == request.auth.uid && d.at == request.time && d.code is string && newUse(d.code) && d.until is timestamp && d.until > request.time
+        && d.until <= base + duration.value(get(/databases/$(db)/documents/codes/$(d.code)).data.days, 'd') + duration.value(1, 'h');
+    }
+    function goodErr(d) {
+      return d.keys().hasOnly(['uid', 'text', 'page', 'ua', 'at']) && d.uid == request.auth.uid && d.at == request.time && d.text is string && d.text.size() <= 300
+        && d.page is string && d.page.size() <= 80 && d.ua is string && d.ua.size() <= 60;
+    }
+    function goodLog(d) {
+      return d.keys().hasOnly(['act', 'name', 'info', 'at', 'by']) && d.act is string && d.act.size() <= 20 && d.name is string && d.name.size() <= 60
+        && d.info is string && d.info.size() <= 200 && d.at == request.time && d.by == request.auth.uid;
+    }
     function goodPay(d) {
       return d.keys().hasOnly(['uid', 'name', 'plan', 'usd', 'at', 'by']) && d.uid is string && d.name is string && d.at == request.time && d.by == request.auth.uid
         && ((d.plan == 'm1' && d.usd == 5) || (d.plan == 'm3' && d.usd == 14) || (d.plan == 'y1' && d.usd == 55));
@@ -53,7 +84,7 @@ service cloud.firestore {
     match /users/{uid} {
       allow get: if dev() || (me(uid) && !banned(uid));
       allow list: if dev();
-      allow create: if me(uid) && !banned(uid) && goodUser(request.resource.data);
+      allow create: if me(uid) && !banned(uid) && open('join') && goodUser(request.resource.data);
       allow update: if (me(uid) && !banned(uid) && goodUser(request.resource.data) && request.time > resource.data.at + duration.value(2, 's') && resource.data.get('name', request.resource.data.name) == request.resource.data.name) || (dev() && emptied());
       allow delete: if me(uid) || (dev() && !boss(uid));
     }
@@ -67,14 +98,15 @@ service cloud.firestore {
     }
     // الرسائل: لكل لاعب 10 أماكن، فلا يغرق أحد الصندوق
     match /msgs/{id} {
-      allow read: if dev() || (request.auth != null && resource.data.uid == request.auth.uid);
-      allow create: if request.auth != null && !banned(request.auth.uid) && id.matches(request.auth.uid + '_[0-9]') && request.auth.token.email_verified == true && goodMsg(request.resource.data)
+      allow read: if dev() || mod() || (request.auth != null && resource.data.uid == request.auth.uid);
+      allow create: if request.auth != null && !banned(request.auth.uid) && id.matches(request.auth.uid + '_[0-9]') && request.auth.token.email_verified == true && open('msgs') && goodMsg(request.resource.data)
         && getAfter(/databases/$(db)/documents/rate/$(request.auth.uid)).data.at == request.time;
-      allow update: if dev() && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['reply', 'open']) && request.resource.data.reply is string && request.resource.data.reply.size() <= 1000 && request.resource.data.open is bool;
+      allow update: if (dev() || mod()) && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['reply', 'open', 'by']) && request.resource.data.by == request.auth.uid && request.resource.data.reply is string && request.resource.data.reply.size() <= 1000 && request.resource.data.open is bool;
       allow delete: if dev() || (request.auth != null && resource.data.uid == request.auth.uid);
     }
     match /rate/{uid} {
-      allow get: if me(uid);
+      allow get: if me(uid) || dev();
+      allow list: if dev();
       allow create, update: if me(uid) && goodRate(request.resource.data) && existsAfter(/databases/$(db)/documents/users/$(uid));
     }
     match /bans/{uid} {
@@ -86,11 +118,53 @@ service cloud.firestore {
     match /subs/{uid} {
       allow get: if me(uid) || dev();
       allow list: if dev();
-      allow create, update: if dev() && request.resource.data.keys().hasOnly(['until', 'by', 'at']) && request.resource.data.until is timestamp
-        && request.resource.data.by == request.auth.uid && request.resource.data.at == request.time;
+      allow create, update: if (me(uid) && goodRedeem(request.resource.data)) || (dev() && request.resource.data.keys().hasOnly(['until', 'by', 'at']) && request.resource.data.until is timestamp
+        && request.resource.data.by == request.auth.uid && request.resource.data.at == request.time);
       allow delete: if me(uid) || dev();
     }
     // ما دُفع من الاشتراكات: يسجله المطور الآن، والخادم بعد ربط الدفع
+    // ما يراه كل زائر: الإعلان، والألعاب المتوقفة، وحالة التسجيل والرسائل
+    match /site/public {
+      allow get;
+      allow create, update: if dev() && goodSite(request.resource.data);
+    }
+    match /mods/{uid} {
+      allow get, delete: if me(uid) || dev();
+      allow list: if dev();
+      allow create, update: if dev() && request.resource.data.keys().hasOnly(['name', 'at', 'by']);
+    }
+    // رسالة خاصة من المطور إلى لاعب
+    match /notes/{uid} {
+      allow get, delete: if me(uid) || dev();
+      allow list: if dev();
+      allow create, update: if dev() && request.resource.data.keys().hasOnly(['text', 'at', 'by']) && request.resource.data.text is string && request.resource.data.text.size() <= 500;
+    }
+    match /codes/{code} {
+      allow get: if dev() || (request.auth != null && request.auth.token.email_verified == true && !banned(request.auth.uid));
+      allow list, delete: if dev();
+      allow create: if dev() && code.matches('[a-z0-9]{6,20}') && goodCode(request.resource.data);
+      allow update: if newUse(code) && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['used']) && request.resource.data.used == resource.data.used + 1
+        && request.resource.data.used <= resource.data.max && (resource.data.until == null || resource.data.until > request.time);
+    }
+    match /uses/{id} {
+      allow get: if dev() || (request.auth != null && id.matches('[a-z0-9]+_' + request.auth.uid));
+      allow list: if dev();
+      allow create: if request.auth != null && request.resource.data.keys().hasOnly(['code', 'uid', 'at']) && request.resource.data.uid == request.auth.uid && request.resource.data.at == request.time
+        && id == request.resource.data.code + '_' + request.auth.uid
+        && getAfter(/databases/$(db)/documents/codes/$(request.resource.data.code)).data.used == get(/databases/$(db)/documents/codes/$(request.resource.data.code)).data.used + 1;
+    }
+    // سجل ما فعله المطور والمشرفون. لا يُعدَّل ولا يُحذف من المتصفح.
+    match /log/{id} {
+      allow read: if dev();
+      allow create: if goodLog(request.resource.data) && (dev() || (mod() && request.resource.data.act == 'reply'));
+    }
+    // أعطال تظهر عند من سجّل دخوله: خمسة أماكن لكل حساب، ولا يتجدد المكان قبل ساعة
+    match /errs/{id} {
+      allow read: if dev();
+      allow create: if request.auth != null && !banned(request.auth.uid) && id.matches(request.auth.uid + '_[0-4]') && goodErr(request.resource.data) && exists(/databases/$(db)/documents/users/$(request.auth.uid));
+      allow update: if request.auth != null && !banned(request.auth.uid) && resource.data.uid == request.auth.uid && goodErr(request.resource.data) && request.time > resource.data.at + duration.value(1, 'h');
+      allow delete: if dev() || (request.auth != null && id.matches(request.auth.uid + '_[0-4]'));
+    }
     match /pays/{id} {
       allow read, delete: if dev();
       allow create: if dev() && goodPay(request.resource.data);
