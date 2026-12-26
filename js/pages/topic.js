@@ -65,7 +65,7 @@ export default async function (id) {
   // رابط القسم المفتوح يظهر في العنوان، فتشاركه أو تعود إليه
   const onSec = (k, link) => { store.setAt(k); if (link) try { history.replaceState(history.state, '', `#topic-${id}~${k}`); } catch { /* إطار مقيّد */ } };
   if (narrow.matches) { const open = tabbed(el, related, k => onSec(k, true), toc, after); return { el, title: t.title, after: open }; }
-  $('[data-sec=related] .cards', el)?.append(...related.map(topicCard));
+  $('[data-sec=related] .cards', el)?.append(...related.map(t => topicCard(t, true)));
   return { el, title: t.title, after: sec => spy(el, sec, onSec) };
 }
 

@@ -19,8 +19,8 @@ export function favButton(id, withText) {
 }
 
 /** البطاقة تعرض الرسم الفعلي للموضوع، لا صورة عامة. */
-export function topicCard(t) {
-  const el = make(`<article class="card"><a href="#topic-${t.id}"><div class="art sheet"></div><h3>${esc(t.title)}</h3><p>${esc(t.desc)}</p>
+export function topicCard(t, sub) {
+  const el = make(`<article class="card"><a href="#topic-${t.id}"><div class="art sheet"></div><h3${sub ? '' : ' aria-level="2"'}>${esc(t.title)}</h3><p>${esc(t.desc)}</p>
     <small data-cat="${t.section.id}">${icon(t.section.id)}${esc(t.section.title)}<span class="ml">، ${t.mins} دقيقة، ${esc(t.level)}</span></small></a></article>`);
   el.append(favButton(t.id));
   visual(t.visual, { isStatic: true }).then(v => { v.el.setAttribute('aria-hidden', 'true'); $('.art', el).append(v.el); });
@@ -36,7 +36,7 @@ export function pageHead({ path = [], title, desc = '', extra = '' }) {
 }
 
 /** فهرس بأعمدة: عنوان ووصف وروابط مباشرة إلى ما بداخله. links: [[رابط، عنوان]…] */
-export const directory = list => `<div class="dir">${list.map(x => `<div><h3>${icon(x.id)}<a href="${x.href}">${esc(x.title)}</a></h3><p>${esc(x.desc)}</p>${x.links?.length ? `<ul>${x.links.map(([h, t]) => `<li><a href="${h}">${esc(t)}</a></li>`).join('')}</ul>` : ''}${x.note ? `<small>${esc(x.note)}</small>` : ''}</div>`).join('')}</div>`;
+export const directory = list => `<div class="dir">${list.map(x => `<div><h3 aria-level="2">${icon(x.id)}<a href="${x.href}">${esc(x.title)}</a></h3><p>${esc(x.desc)}</p>${x.links?.length ? `<ul>${x.links.map(([h, t]) => `<li><a href="${h}">${esc(t)}</a></li>`).join('')}</ul>` : ''}${x.note ? `<small>${esc(x.note)}</small>` : ''}</div>`).join('')}</div>`;
 
 /** روابط بين صفحات متجاورة: سطر روابط على الشاشات الواسعة، وقائمة تنطوي خلف زر على الضيقة. */
 export const subnav = (label, list, current) => `<nav class="subnav" aria-label="${esc(label)}"><button class="fold" type="button" aria-expanded="false"><span>${esc(label)}</span><b>${esc(list.find(x => x.id === current)?.title || '')}</b></button><ul>${list.map(x => `<li><a href="${x.href}"${x.id === current ? ' aria-current="page"' : ''}>${esc(x.title)}</a></li>`).join('')}</ul></nav>`;

@@ -9,7 +9,7 @@ export default async function () {
   const paint = () => {
     const f = store.favs().map(topicMeta).filter(Boolean), list = $('.list', el);
     if (!f.length) return list.replaceChildren(make('<p class="none">لا شيء محفوظ بعد. اضغط رمز القلب على أي موضوع ليظهر هنا.</p>'));
-    const g = make('<div class="cards"></div>'); g.append(...f.map(topicCard)); list.replaceChildren(g);
+    const g = make('<div class="cards"></div>'); g.append(...f.map(t => topicCard(t))); list.replaceChildren(g);
   };
   el.addEventListener('fav', paint); paint();
   return { el, title: 'المفضلة' };

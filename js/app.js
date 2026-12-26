@@ -79,6 +79,7 @@ const gone = [], leave = () => gone.splice(0).forEach(f => f());   // إيقاف
 const accent = h => h.startsWith('topic-') ? topicMeta(h.slice(6))?.section.id || '' : h.startsWith('section-') ? h.slice(8)
   : /^(explore|start|zero|path)/.test(h) ? 'components' : /^(lab|projects|control|trace|games)/.test(h) ? 'circuits' : /^(library|compare)/.test(h) ? 'measure' : '';
 let turn = 0, mark = () => {};
+let opened = false;
 const readHash = () => { const h = location.hash.slice(1); try { return decodeURIComponent(h); } catch { return h; } };   // رابط مشوّه مثل #% يصل إلى صفحة «غير موجودة»
 async function route() {
   clearTimeout(timer);
@@ -102,6 +103,8 @@ async function route() {
     leave(); main.dataset.acc = accent(hash); main.replaceChildren(view.el);
     const tab = $('.tabs3 [aria-current]', main); if (tab) { const a = tab.getBoundingClientRect(), b = tab.parentElement.getBoundingClientRect(); tab.parentElement.scrollLeft += a.left + a.width / 2 - b.left - b.width / 2; }
     view.after?.(back ? '' : sec); edges();
+    // بعد أول صفحة ينتقل التركيز إلى عنوان الصفحة الجديدة، فيقرؤه قارئ الشاشة وتبدأ لوحة المفاتيح من المحتوى
+    const h1 = $('h1', main); if (opened && h1 && !main.contains(document.activeElement)) { h1.tabIndex = -1; h1.focus({ preventScroll: true }); } opened = true;
     document.title = view.title ? `${view.title} | كهربيديا` : 'كهربيديا | موسوعة الكهرباء التفاعلية';
     countPage(hash, view.title || 'الرئيسية');
   } catch (e) {
@@ -110,10 +113,10 @@ async function route() {
     // خطأ برمجي بعد تحديث الموقع يعني غالبًا ملفًا قديمًا محفوظًا: يُجلب من جديد مرة واحدة
     if (e.name !== 'Error' && navigator.onLine && await window.hiwFresh?.()) return;
     const box = document.createElement('div'); box.className = 'wrap wait';
-    const p = document.createElement('p'); p.textContent = navigator.onLine ? (/غير (موجود|متاح)/.test(e.message) ? e.message : 'تعذّر فتح هذه الصفحة الآن. أعد المحاولة، وإن تكرر ذلك فعد إليها بعد دقائق.') : 'هذه الصفحة تحتاج اتصالًا بالإنترنت لأنها لم تُحفظ على جهازك بعد.';
+    const lost = /غير (موجود|متاح)/.test(e.message), p = document.createElement('h1'); p.className = 'lost'; p.textContent = navigator.onLine ? (lost ? e.message : 'تعذّر فتح هذه الصفحة الآن. أعد المحاولة، وإن تكرر ذلك فعد إليها بعد دقائق.') : 'هذه الصفحة تحتاج اتصالًا بالإنترنت لأنها لم تُحفظ على جهازك بعد.';
     const a = document.createElement('a'); a.href = '#home'; a.className = 'btn'; a.textContent = 'العودة إلى الرئيسية';
-    const again = document.createElement('button'); again.type = 'button'; again.className = 'btn'; again.textContent = 'إعادة المحاولة'; again.dataset.retry = '';
-    const row = document.createElement('div'); row.className = 'row'; a.classList.add('quiet'); row.append(again, a);
+    const again = document.createElement('button'); again.type = 'button'; again.className = 'btn'; again.textContent = lost ? 'ابحث في الموقع' : 'إعادة المحاولة'; if (lost) again.addEventListener('click', () => $('#find').click()); else again.dataset.retry = '';
+    const row = document.createElement('div'); row.className = 'row'; (lost ? again : a).classList.add('quiet'); row.append(...(lost ? [a, again] : [again, a]));
     box.append(p, row); main.replaceChildren(box);
   }
   leave();

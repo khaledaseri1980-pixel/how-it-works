@@ -40,7 +40,7 @@ export const TOOLS = link('#', [
   { id: 'smart', title: 'البيت الذكي', desc: 'المفتاح والمقبس والحساسات، وهل تحتاج سلك التعادل.', kw: 'ذكي سمارت واي فاي زيجبي مفتاح مقبس حساس تعادل smart home matter zigbee' },
   { id: 'voltage', title: 'الجهد والمقابس حول العالم', desc: 'جهد البلدان وقوابسها وترددها، وهل يعمل جهازك المستورد.', kw: '100 110 120 127 220 230 240 فولت 50 60 هرتز قابس فيش محول مستورد سفر' },
   { id: 'solar', title: 'الطاقة الشمسية', desc: 'كم لوحًا وبطارية وأي عاكس يحتاج بيتك، مع الحساب.', kw: 'ألواح شمسية بطارية عاكس انفرتر solar طاقة شمسية' },
-  { id: 'safety', title: 'السلامة', desc: 'ماذا تفعل عند الصعق، ولماذا يؤذي، وما التوصيلات الخطرة.', kw: 'صعق إسعاف تأريض خطر حريق أمان طفاية حريق أطفال بطارية منتفخة سكوتر مولد أول أكسيد الكربون برق صاعقة استحمام فيضان ماء اللوحة رائحة احتراق بيت قديم فحص قبل الشراء فئران قوارض ألواح شمسية' },
+  { id: 'safety', title: 'السلامة', desc: 'ماذا تفعل عند الصعق، ولماذا يؤذي، وما التوصيلات الخطرة.', kw: 'صعق إسعاف تأريض خطر حريق أمان ثقب جدار مقلاة زيت بطانية زينة سبوت سحب طفاية حريق أطفال بطارية منتفخة سكوتر مولد أول أكسيد الكربون برق صاعقة استحمام فيضان ماء اللوحة رائحة احتراق بيت قديم فحص قبل الشراء فئران قوارض ألواح شمسية' },
 ]);
 export const MORE = link('#', [
   ...(config ? [{ id: 'account', title: 'حسابي', desc: 'سجّل دخولك ليبقى تقدّمك محفوظًا بين أجهزتك.', kw: 'تسجيل دخول حساب تقدم حفظ login account sign in' }, { id: 'contact', title: 'بلاغ أو اقتراح', desc: 'أبلغ عن خطأ، أو اسأل، أو اقترح، ويصلك الرد هنا.', kw: 'تواصل بلاغ مشكلة استفسار سؤال اقتراح شكوى contact' }] : []),
@@ -100,7 +100,7 @@ export const SITE = [
   { id: 'lab', title: 'المختبر', all: 'عن المختبر', pages: LAB, match: /^(lab|projects|control)/ },
   { id: 'tools', title: 'الأدوات', all: 'كل الأدوات', pages: TOOLS, match: /^(tools|web|fix|calc|relations|house|read|plate|safety|load|bill|meter|wiring|solar|cables|star-delta|buy|codes|smart|voltage|saudi)/ },
   { id: 'library', title: 'المكتبة', all: 'صفحة المكتبة', mega: true, pages: LIBRARY, match: /^library/ },
-  { id: 'more', title: 'المزيد', all: 'كل الصفحات', pages: MORE, match: /^(more|about|updates|faq|compare|timeline|favorites|history|preferences|privacy)/ },
+  { id: 'more', title: 'المزيد', all: 'كل الصفحات', pages: MORE, match: /^(more|about|updates|faq|compare|timeline|favorites|history|preferences|privacy|account|contact|admin|stats)/ },
 ];
 // شريط الجوال السفلي: الأكثر استعمالًا، وبقية الصفحات في القائمة
 export const DOCK = [
@@ -108,5 +108,5 @@ export const DOCK = [
   { id: 'explore', title: 'استكشف', match: /^(explore|sections|section-|topic-)/ },
   { id: 'lab', title: 'المختبر', match: /^(lab|start|projects|control)/ },
   { id: 'fix', title: 'الصيانة', match: /^(fix|codes)/ },
-  { id: 'more', title: 'المزيد', match: /^(more|about|updates|faq|compare|timeline|favorites|history|preferences|privacy)/ },
+  { id: 'more', title: 'المزيد', match: /^(more|about|updates|faq|compare|timeline|favorites|history|preferences|privacy|account|contact|admin|stats)/ },
 ];
