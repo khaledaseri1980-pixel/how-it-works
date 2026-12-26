@@ -42,12 +42,12 @@ const FX = {
   zap: () => { for (let i = 0; i < 9; i++) noise(i * 0.07 + Math.random() * 0.03, 0.05, 0.9, 1800); tone(100, 0, 0.65, { type: 'sawtooth', vol: 0.3 }); },
   bang: () => { noise(0, 0.55, 1.4, 1200, 'lowpass'); tone(90, 0, 0.45, { vol: 0.7, to: 35 }); noise(0.02, 0.12, 1, 3000); tone(100, 0.3, 0.3, { type: 'sawtooth', vol: 0.12 }); },
 };
-/** طنين الملف وهو جاذب: خافت ومستمر حتى يُطلب إيقافه. */
-let coil = null;
-export function drone(on) {
-  if (!on) { if (coil) { const c = coil; coil = null; c.g.gain.setTargetAtTime(0, ac.currentTime, 0.03); c.o.forEach(o => o.stop(ac.currentTime + 0.25)); } return; }
-  if (coil || !ctx()) return; const g = ac.createGain(); g.gain.setValueAtTime(0, ac.currentTime); g.gain.setTargetAtTime(1, ac.currentTime + 0.05, 0.05); g.connect(out);
-  coil = { g, o: [[100, 0.07], [200, 0.045], [300, 0.02], [400, 0.012]].map(([f, v]) => { const o = ac.createOscillator(), q = ac.createGain(); o.type = 'triangle'; o.frequency.value = f; q.gain.value = v; o.connect(q).connect(g); o.start(); return o; }) };
+/** أصوات مستمرة: طنين الملف وهو جاذب، ودوران المحرك. إيقاف الملف يوقف المحرك معه. */
+const LOOP = { coil: [[100, 0.07], [200, 0.045], [300, 0.02], [400, 0.012]], motor: [[50, 0.1], [100, 0.09], [148, 0.05], [297, 0.03], [596, 0.012]] }, live = {};
+export function drone(on, name = 'coil') {
+  if (!on) { for (const n of name === 'coil' ? Object.keys(live) : [name]) { const c = live[n]; if (!c) continue; delete live[n]; c.g.gain.setTargetAtTime(0, ac.currentTime, n === 'motor' ? 0.25 : 0.03); c.o.forEach(o => o.stop(ac.currentTime + (n === 'motor' ? 1.2 : 0.25))); } return; }
+  if (live[name] || !ctx()) return; const slow = name === 'motor', g = ac.createGain(); g.gain.setValueAtTime(0, ac.currentTime); g.gain.setTargetAtTime(1, ac.currentTime + 0.05, slow ? 0.4 : 0.05); g.connect(out);
+  live[name] = { g, o: LOOP[name].map(([f, v]) => { const o = ac.createOscillator(), q = ac.createGain(); o.type = 'triangle'; o.frequency.setValueAtTime(slow ? f * 0.5 : f, ac.currentTime); if (slow) o.frequency.exponentialRampToValueAtTime(f, ac.currentTime + 1.2); q.gain.value = v; o.connect(q).connect(g); o.start(); return o; }) };
 }
-if (typeof document !== 'undefined') document.addEventListener('visibilitychange', () => { if (ac && coil) document.hidden ? ac.suspend() : ac.resume(); });
+if (typeof document !== 'undefined') document.addEventListener('visibilitychange', () => { if (ac && live.coil) document.hidden ? ac.suspend() : ac.resume(); });
 export const play = n => { if (ctx()) FX[n](); };

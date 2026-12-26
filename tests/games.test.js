@@ -1,7 +1,7 @@
 import { IF, TEACH } from '../js/games/teach.js';
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { LAMP, pilotVerdict, HOLD, holdVerdict, coilVerdict, ctlCbVerdict, faultRead, feedVerdict, FIT, fitVerdict, guardVerdict, linesVerdict, phoneVerdict, returnVerdict, lanVerdict, tvVerdict, chandVerdict, dimVerdict, earthed, supply, tubeVerdict, chainVerdict, fanVerdict, pullState, pullVerdict, bellVerdict, double, doubleVerdict, lampRow, lampVerdict, parallelVerdict, seriesVerdict, socket, stairVerdict } from '../js/games/rules.js';
+import { POWER, powerVerdict, LAMP, pilotVerdict, HOLD, holdVerdict, coilVerdict, ctlCbVerdict, faultRead, feedVerdict, FIT, fitVerdict, guardVerdict, linesVerdict, phoneVerdict, returnVerdict, lanVerdict, tvVerdict, chandVerdict, dimVerdict, earthed, supply, tubeVerdict, chainVerdict, fanVerdict, pullState, pullVerdict, bellVerdict, double, doubleVerdict, lampRow, lampVerdict, parallelVerdict, seriesVerdict, socket, stairVerdict } from '../js/games/rules.js';
 
 test('المقبس: كل توصيل خاطئ يحاكي عطله', () => {
   const k = (L, N, E) => socket({ L, N, E }).kind;
@@ -88,4 +88,9 @@ test('لمبات البيان: كل التوصيلات الممكنة', () => {
   assert.equal(v({ A54: 'R5', A62: 'R4' }).title, 'اللمبتان معكوستان'); assert.equal(v({}, { GX1: 'D5', RX1: 'D4' }).title, 'اللمبتان معكوستان'); assert.equal(v({ A61: 'R5', A62: 'B1' }).kind, 'ok');
   const perm = a => a.length < 2 ? [a] : a.flatMap((x, i) => perm([...a.slice(0, i), ...a.slice(i + 1)]).map(p => [x, ...p]));
   for (const [ref, k] of [[C, 0], [D, 1]]) { const H = Object.keys(ref); for (const p of perm(Object.values(ref))) { const m = Object.fromEntries(H.map((h, i) => [h, p[i]])), q = k ? pilotVerdict(C, m) : pilotVerdict(m, D); assert.ok(['ok', 'warn', 'bad', 'dead', 'trip'].includes(q.kind) && (q.kind === 'ok' || q.text)); } }
+});
+test('محرك بكونتاكتور: كل التوصيلات الممكنة', () => {
+  const { cab: C, box: B } = POWER, perm = a => a.length < 2 ? [a] : a.flatMap((x, i) => perm([...a.slice(0, i), ...a.slice(i + 1)]).map(p => [x, ...p])), H = Object.keys(C), n = {};
+  for (const p of perm(Object.values(C))) { const k = powerVerdict(Object.fromEntries(H.map((h, i) => [h, p[i]])), B).kind; n[k] = (n[k] || 0) + 1; } assert.deepEqual(n, { ok: 144, warn: 144, trip: 432 });
+  assert.equal(powerVerdict(C, B).kind, 'ok'); assert.equal(powerVerdict(C, { U1: 'MU', V1: 'MW', W1: 'MV' }).title, 'يدور بالعكس'); assert.equal(powerVerdict(C, { U1: 'MV', V1: 'MW', W1: 'MU' }).kind, 'ok'); assert.equal(powerVerdict({ ...C, K1: 'U', K2: 'L1' }, B).kind, 'ok'); assert.equal(powerVerdict({ ...C, K2: 'L2', K3: 'U' }, B).kind, 'trip');
 });
