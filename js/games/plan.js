@@ -50,7 +50,7 @@ export function sheet(S, X, w, h, y = 0.4) {
     txt,
     show(live, closed = {}, on = {}) {
       Object.entries(nets).forEach(([n, m]) => { if (n !== 'N') m.color.set(live[n] ? LIVE : OFF); });
-      Object.entries(parts).forEach(([id, p]) => { const c = !!closed[id]; p.arm.rotation.z = p.nc ? (c ? -0.44 : 0.32) : c ? 0 : 0.52; p.head.position.x = p.act === 'push' && c !== p.nc ? 0.2 : 0; });
+      Object.entries(parts).forEach(([id, p]) => { const c = !!closed[id]; p.arm.rotation.z = p.nc ? (c ? -0.44 : -0.72) : c ? 0 : 0.52; p.head.position.x = p.act === 'push' && c !== p.nc ? 0.2 : 0; });
       Object.entries(loads).forEach(([id, f]) => f(on[id]));
     },
     p: (x, y) => v3(X + x, y, 1),

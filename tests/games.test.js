@@ -127,3 +127,4 @@ test('التتابع الآلي: المحرك 2 بعد العد فقط', () => {
   for (const c of all) { const v = timedVerdict(c), s = timedState(c); if (v.kind === 'ok') assert.ok(s.runs && s.after && !s.before); else assert.ok(v.text); }
   assert.equal(all.filter(c => timedVerdict(c).kind === 'ok').length, 8);   // سلكا 3 يتبادلان، وطرفا الملف يعملان بالاتجاهين، و15 و18 تلامس لا اتجاه له
 });
+test('التتابع الآلي: الطور والمحايد على 15-16 قصر', () => { assert.equal(timedVerdict({ K15: 'CN', K16: 'C3', KA1: 'B3', K18: 'C4' }).kind, 'trip'); });
