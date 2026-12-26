@@ -542,3 +542,5 @@ body{background:var(--page)}@media screen{.ladder .lamp.lit,.ladder .box.lit{fil
 @media(min-width:600px){.gsel{display:none}}@media(max-width:599px){.gtabs.many{display:none}.toolx .ggrid[style="--c:4"]{grid-template-columns:repeat(3,minmax(0,1fr))}}
 
 .gpdock.held p::before{content:"● الزر ما زال مضغوطًا";display:block;margin-bottom:6px;color:#ffb35c;font-weight:700}
+
+html:not(.dev) a[href^="#games"],html:not(.dev) li:has(>a[href^="#games"]){display:none!important}

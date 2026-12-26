@@ -8,6 +8,11 @@ const get = k => { try { return localStorage.getItem(k); } catch { return null; 
 let state = FREE, at = 0, letter = false; try { const c = JSON.parse(get(KEY)); if (c) { state = { ...FREE, ...c.s, off: Array.isArray(c.s?.off) ? c.s.off : [] }; at = c.at || 0; } } catch { /* نسخة تالفة */ }
 export const live = () => state, isOff = id => state.off.includes(id);
 
+// قسم «العب وتعلّم» مخفي مؤقتًا عن الزوار، ويظهر لحساب المطور وحده (الأنماط تخفي كل رابط إليه ما لم يكن على الصفحة صنف dev)
+export const isOwner = () => get('hiw.dev') === '1';
+const mark = () => globalThis.document?.documentElement.classList.toggle('dev', isOwner()); mark();
+export function setDev(v) { if (v === isOwner()) return; put('hiw.dev', v ? '1' : '0'); mark(); if (location.hash.startsWith('#games')) dispatchEvent(new Event('hiw-gate')); }
+
 /** شريط أعلى الموقع: رسالة خاصة من المطور أولًا، ثم الإعلان العام. */
 function bar() {
   const el = document.getElementById('news'); if (!el) return; const on = state.note && (!state.until || state.until > Date.now()) && get(SEEN) !== state.note;

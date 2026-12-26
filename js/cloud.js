@@ -3,7 +3,7 @@ import config from './firebase-config.js';
 import { store } from './store.js';
 import { merge } from './merge.js';
 import PLANS from './plans.js';
-import { live, setLetter, setLive } from './live.js';
+import { live, setLetter, setLive, setDev } from './live.js';
 
 export const enabled = !!config;
 const NAME = 'hiw.name', BAN = 'hiw.ban', FLAG = 'hiw.acc', BASE = 'hiw.base';
@@ -18,7 +18,7 @@ export const start = () => loading ??= (async () => {
   F = await import('../vendor/firebase.min.js'); const { emulator, ...opts } = config, app = F.initializeApp(opts);
   auth = F.initializeAuth(app, { persistence: F.browserLocalPersistence, popupRedirectResolver: F.browserPopupRedirectResolver }); auth.languageCode = 'ar'; db = F.getFirestore(app);
   if (emulator) { F.connectAuthEmulator(auth, 'http://127.0.0.1:9099', { disableWarnings: true }); F.connectFirestoreEmulator(db, '127.0.0.1', 8085); }
-  await new Promise(ok => F.onAuthStateChanged(auth, u => { user = u; put(FLAG, u ? '1' : null); letterOf = ''; if (!u) { myname = ''; gate(null); setLetter(false); } tell(); ok(); if (u) sync().catch(() => {}); }));
+  await new Promise(ok => F.onAuthStateChanged(auth, u => { user = u; put(FLAG, u ? '1' : null); letterOf = ''; if (!u) { myname = ''; gate(null); setLetter(false); } tell(); ok(); if (u) sync().catch(() => {}); if (u) isDev().then(setDev, () => {}); else setDev(false); }));
   return user;
 })().catch(e => { loading = null; throw e; });
 
