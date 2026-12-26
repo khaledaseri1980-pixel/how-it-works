@@ -70,3 +70,26 @@ export function doubleVerdict(at) {
   if (at.d0 === 'L') return { kind: 'ok', title: 'توصيل صحيح', text: '' };
   return { kind: 'warn', title: 'لمبة تعتمد على الزرين', text: `سلك المصدر في L1 للزر ${at.d1 === 'L' ? 'الأول' : 'الثاني'} بدل COM. فصارت لمبة تعمل بزر واحد، والأخرى لا تعمل إلا إذا ضغطت الزرين معًا. ضع البني في الطرف المشترك COM.` };
 }
+/** ثلاث لمبات متماثلة: A1 B1 وA2 B2 وA3 B3، بين P الطور وQ المحايد. out: اللمبة المفكوكة. تعيد شدة كل واحدة (1 كاملة، وتُسع عند ثلث الجهد). */
+export function lampRow(wires, out = -1) {
+  const up = {}, find = x => (up[x] ?? x) === x ? x : (up[x] = find(up[x])); for (const [a, b] of wires) up[find(a)] = find(b);
+  const P = find('P'), Q = find('Q'), L = [['A1', 'B1'], ['A2', 'B2'], ['A3', 'B3']].map(p => p.map(find)), v = { [Q]: 0, [P]: 1 };
+  if (P === Q) return { short: true, k: [0, 0, 0], up: [] };
+  const live = L.filter((p, i) => i !== out && p[0] !== p[1]), free = [...new Set(live.flat())].filter(n => n !== P && n !== Q);
+  for (let i = 0; i < 300; i++) for (const n of free) { const o = live.filter(p => p.includes(n)).map(p => v[p[0] === n ? p[1] : p[0]] ?? 0); v[n] = o.reduce((a, b) => a + b, 0) / o.length; }
+  return { short: false, k: L.map(([a, b], i) => i === out || a === b ? 0 : Math.round(((v[a] ?? 0) - (v[b] ?? 0)) ** 2 * 100) / 100), up: L.map(([a, b]) => (v[a] ?? 0) >= (v[b] ?? 0)) };
+}
+const wrongWay = { kind: 'warn', title: 'القلاووظ مكهرب', text: 'تضيء، لكن الطور دخل طرف N في إحدى اللمبات، فصار قلاووظها المعدني على الطور. من يغيّرها قد يُصعق. البرتقالي مكانه L.' };
+export function parallelVerdict(wires) {
+  const r = lampRow(wires);
+  if (r.short) return { kind: 'latent', title: 'قصر عند ضغط المفتاح!', text: 'اجتمع الطور والمحايد في الطرفين المتصلين نفسيهما، فالتقيا بلا حمل وفصل القاطع. البرتقاليان معًا في L، والأزرقان معًا في N.' };
+  if (r.k.some(x => x < 0.9)) return { kind: 'dead', title: 'لا تضيء كلها كما يجب', text: 'لمبة أو أكثر لا يصلها الجهد كاملًا. البرتقاليان في L، والأزرقان في N.' };
+  return r.up.every(Boolean) ? { kind: 'ok', title: 'توصيل صحيح', text: '' } : wrongWay;
+}
+export function seriesVerdict(wires) {
+  const r = lampRow(wires);
+  if (r.short) return { kind: 'latent', title: 'قصر عند ضغط المفتاح!', text: 'التقى الطور والمحايد بلا حمل، ففصل القاطع.' };
+  if (r.k.every(x => x === 0)) return { kind: 'dead', title: 'لا تضيء', text: 'لا يوجد طريق كامل يمر باللمبات.' };
+  if (r.k.some(x => x === 0)) return { kind: 'warn', title: 'لمبة خارج الطريق', text: 'بعض اللمبات لا يمر فيها تيار، لأن طرفيها على نقطة واحدة. في التوالي يدخل التيار الأولى، ثم يعبر البنفسجي إلى الثانية، ثم الأسود إلى الثالثة.' };
+  return r.up.every(Boolean) ? { kind: 'ok', title: 'توصيل صحيح', text: '' } : wrongWay;
+}

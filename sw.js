@@ -322,7 +322,7 @@ const FILES = {
  "content/simple.json": "7df4b0e524",
  "content/start.json": "782c5ffad6",
  "content/tasks.json": "551c41bf33",
- "content/updates.json": "e417df48be",
+ "content/updates.json": "26faafb55d",
  "content/zero.json": "50521d345c",
  "css/app.css": "ebdc747f5b",
  "css/figures.css": "77fe9bab93",
@@ -739,7 +739,7 @@ const FILES = {
  "img/real/wire.webp": "a4994a2bf2",
  "index.html": "11d703f9eb",
  "js/ads.js": "83077f3b04",
- "js/app.js": "1523d0f403",
+ "js/app.js": "9319874e45",
  "js/boot.js": "7f83e3deb5",
  "js/brand.js": "bbeeb9943b",
  "js/card.js": "1c0275f96e",
@@ -751,8 +751,8 @@ const FILES = {
  "js/engine/symbols.js": "388623dd71",
  "js/engine/view.js": "4805314132",
  "js/figures.js": "5628ffd365",
- "js/games/levels.js": "ac5b8f667f",
- "js/games/rules.js": "7cf9e45e72",
+ "js/games/levels.js": "4eb81f4b6b",
+ "js/games/rules.js": "c5349a5d31",
  "js/games/scene.js": "8c4c962e24",
  "js/games/sound.js": "5d597fa796",
  "js/gloss.js": "68620273b7",
@@ -788,7 +788,7 @@ const FILES = {
  "js/lab/three-d.js": "a58e324e6c",
  "js/lab/units.js": "063b82f525",
  "js/lab/values.js": "196f83a4c3",
- "js/nav.js": "b3b9e1782d",
+ "js/nav.js": "89a0ca1388",
  "js/pages/about.js": "4f7680565b",
  "js/pages/apply.js": "ada2dd455f",
  "js/pages/cards.js": "a6aeb20624",
@@ -797,7 +797,7 @@ const FILES = {
  "js/pages/explore.js": "67603ef8bb",
  "js/pages/faq.js": "43c77993c0",
  "js/pages/favorites.js": "6ba454187b",
- "js/pages/games.js": "acbce342c6",
+ "js/pages/games.js": "1bd36b08d2",
  "js/pages/glyph.js": "f14f9a8262",
  "js/pages/history.js": "040cd8313e",
  "js/pages/home.js": "f5f23ee369",
@@ -858,7 +858,7 @@ const FILES = {
  "js/tools/voltage.js": "6613725e1f",
  "js/tools/walk.js": "ee0273bc4e",
  "js/tools/wiring.js": "864cdf7e3e",
- "js/ui.js": "15d288e85a",
+ "js/ui.js": "50e17d0ae1",
  "js/visuals/acdc.js": "8c29c6c9fe",
  "js/visuals/adcv.js": "4ea5a40a1f",
  "js/visuals/advcv.js": "6c03dff7f2",
@@ -1072,7 +1072,7 @@ const FILES = {
  "vendor/three.module.min.js": "3e690ac7d1"
 };
 const CORE = ["index.html","manifest.json","css/fonts.css","css/app.css","css/figures.css","js/boot.js","js/app.js","js/ui.js","js/content.js","js/nav.js","js/spell.js","js/site.js","js/store.js","js/pwa.js","js/pull.js","js/pages/parts.js","js/count.js","js/visuals/index.js","js/ads.js","js/step.js","js/visuals/real-map.js","js/visuals/real.js","js/gloss.js","js/spell-words.js","js/pages/home.js","js/pages/glyph.js","js/engine/symbols.js","js/pages/path.js","js/pages/tour.js","js/pages/scene.js","content/index.json","content/path.json","content/ads.json","content/simple.json","content/gen/find.json","content/gen/words.json","fonts/alexandria-arabic-500.woff2","fonts/alexandria-arabic-700.woff2","fonts/alexandria-latin-500.woff2","fonts/alexandria-latin-700.woff2","fonts/ibm-plex-sans-arabic-arabic-400.woff2","fonts/ibm-plex-sans-arabic-arabic-500.woff2","fonts/ibm-plex-sans-arabic-arabic-600.woff2","fonts/ibm-plex-sans-arabic-latin-400.woff2","fonts/ibm-plex-sans-arabic-latin-500.woff2","fonts/ibm-plex-sans-arabic-latin-600.woff2","icons/icon.svg"];
-const VERSION = '961e3d04c7';
+const VERSION = 'a44268c796';
 const PREFIX = 'hiw-', CACHE = PREFIX + VERSION, META = '__files', MAP = '__map';   // MAP بصمات الإصدار، وMETA تعني أن الحفظ اكتمل
 const at = path => new URL(path, self.registration.scope).href;
 

@@ -1,6 +1,6 @@
 // مراحل الألعاب. g: واجهة اللعبة من pages/games.js.
 import { M, T, backbox, cord, group, mark, orb, panel, rod, screw, slab, v3, words } from './scene.js';
-import { bellVerdict, double, doubleVerdict, lamp, lampVerdict, socket, stair, stairVerdict } from './rules.js';
+import { bellVerdict, lampRow, parallelVerdict, seriesVerdict, double, doubleVerdict, lamp, lampVerdict, socket, stair, stairVerdict } from './rules.js';
 
 const NAMES = { L: 'السلك البني', N: 'السلك الأزرق', E: 'السلك الأخضر والأصفر', K1: 'السلك البرتقالي', K2: 'السلك البرتقالي', N2: 'السلك الأزرق' };
 // لماذا هذا السلك في هذا الطرف. ما لا يُذكر هنا فمكانه خطأ.
@@ -21,7 +21,7 @@ const nm = c => c.name || NAMES[c.id];
 const TAG = { J: 'N', TL: 'L', TE: 'EARTH', TN: 'N', S1: 'COM', S2: 'L1', A: 'L', B: 'N' };
 /** مرحلتا الأمان: فصل القاطع ثم فحص الجهد. */
 function safety(g, w, box, cords, P, back) {
-  let live = true; const c = cords.find(x => x.id === 'L');   // السلك الحيّ أينما كان ترتيبه
+  let live = true; const c = cords.find(x => x.id === 'L') || cords.find(x => x.id === 'K');   // السلك الحيّ أينما كان ترتيبه
   const shock = () => { g.sound('zap'); g.flash(); w.spark(c.tip, 'arc', c.tip.clone().add(v3(0, -1.6, 0.6))); g.fail({ kind: 'bad', title: 'صعقة!', text: 'لمست السلك والقاطع يعمل. في الواقع قد تكون قاتلة. افصل القاطع وافحص الجهد قبل أي لمس.' }, back); };
   return [
     { name: 'الأمان', enter() {
@@ -30,8 +30,8 @@ function safety(g, w, box, cords, P, back) {
       g.targets([{ id: 'breaker', label: 'القاطع', at: () => box.spot, tap() { live = false; g.sound('breaker'); box.set(false); g.targets([]); w.wait(0.7, g.next); } }]);
     } },
     { name: 'فحص الجهد', enter() {
-      w.view(...g.home); g.say('لا تثق بالقاطع وحده. المس السلك البني بفاحص الجهد.');
-      g.targets([{ id: 'L', label: 'افحص السلك البني', at: () => c.tip, tap() { g.targets([]); const p = w.probe; p.visible = true; w.anim(0.5, k => p.position.copy(c.tip).add(v3(1.5 * (1 - k), -0.45 - 2 * (1 - k), 0.35 + 2 * (1 - k))), () => { g.sound('beep'); g.meter('0 V', 'لا يوجد جهد', 1); w.wait(1.3, () => { p.visible = false; g.meter(); g.next(); }); }); } }]);
+      w.view(...g.home); g.say(`لا تثق بالقاطع وحده. المس ${nm(c)} بفاحص الجهد.`);
+      g.targets([{ id: 'L', label: `افحص ${nm(c)}`, at: () => c.tip, tap() { g.targets([]); const p = w.probe; p.visible = true; w.anim(0.5, k => p.position.copy(c.tip).add(v3(1.5 * (1 - k), -0.45 - 2 * (1 - k), 0.35 + 2 * (1 - k))), () => { g.sound('beep'); g.meter('0 V', 'لا يوجد جهد', 1); w.wait(1.3, () => { p.visible = false; g.meter(); g.next(); }); }); } }]);
     } },
   ];
 }
@@ -115,7 +115,7 @@ function joint2(S, x, y) {
 
 const bulbOf = () => {
   const glass = new T.MeshPhysicalMaterial({ color: 0xfff6e0, roughness: 0.12, transparent: true, opacity: 0.55, emissive: 0xffc85a, emissiveIntensity: 0 }), fil = M.std(0xc98a3a, { emissive: 0xffa21f, emissiveIntensity: 0 }), ball = orb(0.92, glass, [0, -2, 0.7]); ball.castShadow = false;
-  return { g: group(rod(0.55, 0.7, M.navy(), [0, -0.55, 0.7], 'y'), rod(0.42, 0.4, M.brass(), [0, -1, 0.7], 'y'), ball, rod(0.03, 0.7, fil, [-0.14, -1.6, 0.7], 'y'), rod(0.03, 0.7, fil, [0.14, -1.6, 0.7], 'y'), rod(0.03, 0.3, fil, [0, -1.95, 0.7], 'x')), lit(k) { glass.emissiveIntensity = k ? 1.5 : 0; fil.emissiveIntensity = k ? 4 : 0; } };
+  return { g: group(rod(0.55, 0.7, M.navy(), [0, -0.55, 0.7], 'y'), rod(0.42, 0.4, M.brass(), [0, -1, 0.7], 'y'), ball, rod(0.03, 0.7, fil, [-0.14, -1.6, 0.7], 'y'), rod(0.03, 0.7, fil, [0.14, -1.6, 0.7], 'y'), rod(0.03, 0.3, fil, [0, -1.95, 0.7], 'x')), lit(k) { glass.emissiveIntensity = 1.5 * k; fil.emissiveIntensity = 4 * k; } };
 };
 
 /* ================= الغرفة ================= */
@@ -208,22 +208,25 @@ function plugGame(g, w) {
 }
 
 /* ================= المقبس ================= */
-function socketGame(g, w) {
-  const S = w.S, R = room(w, SOCK, 1.6, { lamp: true, feed: 1 }), { P, box } = R; S.add(backbox(3.5, 3.5, 1.7)); w.probe = probe(); S.add(w.probe);
+const socketGame = two => (g, w) => {
+  const S = w.S, R = room(w, SOCK, 1.6, { lamp: true, feed: 1 }), { P, box } = R, H = two ? [-1.95, 1.95] : [0], X = two ? 1.8 : 0; S.add(backbox(two ? 6.9 : 3.5, 3.5, 1.7));   // H: مركز كل مقبس، وX: نصف الزيادة في العرض
+  w.probe = probe(); S.add(w.probe);
   const cords = [['L', [-0.35, 0.65, -1.6], [-1.75, -1.35, 1]], ['E', [0, 0.6, -1.6], [0.1, -1.65, 1.25]], ['N', [0.35, 0.65, -1.6], [1.85, -1.3, 0.95]]].map(([id, root, home], i) => Object.assign(cord(S, { root, home, hue: id, lead: [(i - 1) * 0.35, 0.25, 1] }), { id }));
   // المقبس من النوع G. من الأمام: الأرضي فوق، والمحايد يسار، والطور يمين. ومن الخلف حيث تدخل الأسلاك: L يسار وN يمين.
-  const b = block(['L', 'EARTH', 'N'], 0.98, 0.95, 0.55), slots = [[0, 0.32, 0.26, 0.5], [-0.62, -0.42, 0.5, 0.24], [0.62, -0.42, 0.5, 0.24]], fix = [screw([-1.98, 0, 0.13], 0.22, 0.3), screw([1.98, 0, 0.13], 0.22, 0.3)];
+  const b = block(['L', 'EARTH', 'N'], 0.98, 0.95, 0.55), slots = [[0, 0.32, 0.26, 0.5], [-0.62, -0.42, 0.5, 0.24], [0.62, -0.42, 0.5, 0.24]].flatMap(([x, y, a, c]) => H.map(h => [x + h, y, a, c])), fix = [-1, 1].map(q => screw([q * (1.98 + X), 0, 0.13], 0.22, 0.3));
   const bar = (x, y, a, d, z = 0.6) => slab(a, d, 0.07, 0.02, M.brass(), [x, y, z], [], 0.012), cup = (x, y, a, d) => group(slab(a + 0.2, d + 0.2, 0.42, 0.05, M.brass(), [x, y, 0.56], [[0, 0, a, d, 0.02]], 0.02), slab(a, d, 0.03, 0.01, M.dark(), [x, y, 0.58], [], 0.005));
-  const back = group(slab(3.05, 3.4, 0.45, 0.14, M.white(), [0, -0.05, 0.1]), slab(2.8, 1.75, 0.04, 0.08, M.std(0x39424f), [0, -0.72, 0.53], [], 0.01), b.g, cup(0, -0.38, 0.26, 0.42), cup(-0.8, -1.12, 0.42, 0.24), cup(0.8, -1.12, 0.42, 0.24), bar(0, 0.12, 0.2, 0.7), bar(-1.06, -0.35, 0.2, 1.3), bar(1.06, -0.35, 0.2, 1.3)); back.rotation.y = Math.PI;
-  const mod = group(slab(4.7, 4.5, 0.12, 0.16, M.steel(), [0, 0, 0], [[-1.98, 0.95, 0.24, 0.5, 0.11], [1.98, 0.95, 0.24, 0.5, 0.11], [-1.98, -0.95, 0.24, 0.5, 0.11], [1.98, -0.95, 0.24, 0.5, 0.11], [-0.9, 2.02, 0.5, 0.14], [0.9, 2.02, 0.5, 0.14], [-0.9, -2.02, 0.5, 0.14], [0.9, -2.02, 0.5, 0.14]], 0.03), slab(3.05, 3.4, 0.55, 0.14, M.white(), [0, 0, 0.1], slots.map(([x, y, a, c]) => [x, y - 0.1, a, c, 0.03])), ...slots.map(([x, y, a, c]) => slab(a, c, 0.04, 0.02, M.brass(), [x, y - 0.1, 0.14], [], 0.01)), mark('EARTH', 0.4, [0, 0.95, 0.67], '#1d3a63'), mark('N', 0.36, [-0.62, -1, 0.67], '#1d3a63'), mark('L', 0.36, [0.62, -1, 0.67], '#1d3a63'), back, ...fix);
+  const metal = two ? [...H.flatMap(h => [cup(h, -0.38, 0.26, 0.42), cup(h - 0.8, -1.12, 0.42, 0.24), cup(h + 0.8, -1.12, 0.42, 0.24)]), bar(0, 0.22, 0.2, 0.5), bar(0, 0.04, 4.1, 0.13), bar(-1.85, 0.32, 1.9, 0.13), bar(-2.75, -0.36, 0.16, 1.5), bar(-2.75, -1.4, 0.16, 0.4), bar(-0.8, -1.52, 4.06, 0.13), bar(1.15, -1.4, 0.16, 0.3), bar(1.85, 0.32, 1.9, 0.13), bar(2.75, -0.36, 0.16, 1.5), bar(0.8, -0.8, 4.06, 0.11), bar(-1.15, -0.9, 0.16, 0.2)]
+    : [cup(0, -0.38, 0.26, 0.42), cup(-0.8, -1.12, 0.42, 0.24), cup(0.8, -1.12, 0.42, 0.24), bar(0, 0.12, 0.2, 0.7), bar(-1.06, -0.35, 0.2, 1.3), bar(1.06, -0.35, 0.2, 1.3)];   // شرائح النحاس: كل طرف يغذي المقبسين معًا
+  const back = group(slab(3.05 + 2 * X, 3.4, 0.45, 0.14, M.white(), [0, -0.05, 0.1]), slab(2.8 + 2 * X, two ? 2.1 : 1.75, 0.04, 0.08, M.std(0x39424f), [0, two ? -0.62 : -0.72, 0.53], [], 0.01), b.g, ...metal); back.rotation.y = Math.PI;
+  const mod = group(slab(4.7 + 2 * X, 4.5, 0.12, 0.16, M.steel(), [0, 0, 0], [[-1.98 - X, 0.95, 0.24, 0.5, 0.11], [1.98 + X, 0.95, 0.24, 0.5, 0.11], [-1.98 - X, -0.95, 0.24, 0.5, 0.11], [1.98 + X, -0.95, 0.24, 0.5, 0.11], [-0.9, 2.02, 0.5, 0.14], [0.9, 2.02, 0.5, 0.14], [-0.9, -2.02, 0.5, 0.14], [0.9, -2.02, 0.5, 0.14]], 0.03), slab(3.05 + 2 * X, 3.4, 0.55, 0.14, M.white(), [0, 0, 0.1], slots.map(([x, y, a, c]) => [x, y - 0.1, a, c, 0.03])), ...slots.map(([x, y, a, c]) => slab(a, c, 0.04, 0.02, M.brass(), [x, y - 0.1, 0.14], [], 0.01)), ...H.flatMap(h => [mark('EARTH', 0.4, [h, 0.95, 0.67], '#1d3a63'), mark('N', 0.36, [h - 0.62, -1, 0.67], '#1d3a63'), mark('L', 0.36, [h + 0.62, -1, 0.67], '#1d3a63')]), back, ...fix);
   S.add(mod);
   // ميزان الماء
   const vial = M.std(0xa8e02a, { transparent: true, opacity: 0.85, emissive: 0x5c8a00, emissiveIntensity: 0.35, roughness: 0.1 }), bubble = orb(0.15, M.std(0xf7ffe0, { roughness: 0.05 }), [0, 0, 0.36]); bubble.scale.set(1.35, 0.9, 0.7);
   const tool = group(slab(5.6, 0.86, 0.42, 0.1, M.navy()), slab(5, 0.2, 0.03, 0.05, M.orange(), [0, -0.27, 0.42], [], 0.01), rod(0.2, 1.5, vial, [0, 0.08, 0.36], 'x'), rod(0.21, 0.04, M.dark(), [-0.28, 0.08, 0.36], 'x'), rod(0.21, 0.04, M.dark(), [0.28, 0.08, 0.36], 'x'), bubble); bubble.position.y = 0.12; tool.position.set(0, 2.7, 0.1); mod.add(tool);
-  const lid = group(slab(5.6, 5.6, 0.85, 0.42, M.white(), [0, 0, 0], slots.map(([x, y, a, c]) => [x, y - 0.1, a, c, 0.03]), 0.14), slab(3.9, 3.9, 0.05, 0.25, M.white(), [0, 0, 0.83], slots.map(([x, y, a, c]) => [x, y - 0.1, a, c, 0.03]), 0.02), ...slots.map(([x, y, a, c]) => slab(a, c, 0.02, 0.01, M.dark(), [x, y - 0.1, 0.45], [], 0.005))); S.add(lid);
+  const lid = group(slab(5.6 + 2 * X, 5.6, 0.85, 0.42, M.white(), [0, 0, 0], slots.map(([x, y, a, c]) => [x, y - 0.1, a, c, 0.03]), 0.14), slab(3.9 + 2 * X, 3.9, 0.05, 0.25, M.white(), [0, 0, 0.83], slots.map(([x, y, a, c]) => [x, y - 0.1, a, c, 0.03]), 0.02), ...slots.map(([x, y, a, c]) => slab(a, c, 0.02, 0.01, M.dark(), [x, y - 0.1, 0.45], [], 0.005))); S.add(lid);
   const leds = [0, 1, 2].map(() => M.std(0x26332a)), plug = group(slab(2.3, 2.4, 1.1, 0.4, M.orange(), [0, 0, 0], [], 0.12), slab(1.5, 0.7, 0.05, 0.1, M.dark(), [0, 0.25, 1.1], [], 0.01), ...leds.map((m, i) => orb(0.15, m, [(i - 1) * 0.45, 0.25, 1.15]))); S.add(plug);
   const low = [0, -4.05, 0.8]; let tilt = 0;
-  g.home = [0, -1.9, 6.4, 9.2]; g.why = WHY.socket; g.hint = 'هذا ظهر المقبس. ';
+  const V = two ? 3.4 : 0; g.home = [0, -1.9, 6.4 + V, 9.2]; g.why = WHY.socket; g.hint = two ? 'ظهر المقبس المزدوج: النحاس يصل بين المقبسين. ' : 'هذا ظهر المقبس. ';
   g.reset = () => { R.lamp(false); mod.position.set(...low); mod.rotation.set(0, Math.PI, 0.03); b.screws.concat(fix).forEach(s => s.turn(0)); fix.forEach(s => { s.visible = false; }); tool.visible = lid.visible = plug.visible = false; cords.forEach(c => { c.show(true); c.tip.copy(c.home); c.at = ''; c.draw(); }); leds.forEach(m => m.emissive.set(0)); };
   const at = i => { back.updateWorldMatrix(true, false); return back.localToWorld(b.holes[i].clone()); }, mid = p => { back.updateWorldMatrix(true, false); return back.localToWorld(v3(...p)); };
   const bad = v => {   // ماذا لو شُغّل القاطع على هذا التوصيل؟
@@ -237,13 +240,13 @@ function socketGame(g, w) {
   };
   const intro = { name: 'المصدر', enter() {
     w.lights(1); g.reset(); box.set(true); w.xray(1); R.lamp(true); R.flow('socket', true); R.view(g.first); g.notes(['من الطبلون', () => R.at(-4.6, 10.8), 'src'], ['المقبس هنا', () => R.at(SOCK[0], SOCK[1] - 3.2)]);
-    g.say('اللمبة جاهزة، والآن المقبس. من الطبلون في السيب تصله ثلاثة أسلاك: البني طور ذاهب، والأزرق محايد راجع، والأخضر والأصفر أرضي للحماية لا يحمل تيارًا إلا عند العطل.', ['ابدأ', () => { R.flow('socket', false); g.next(); }]);
+    g.say((two ? 'المقبس المزدوج مقبسان في لوح واحد، ويكفيه سلك واحد من كل نوع.' : 'اللمبة جاهزة، والآن المقبس.') + ' من الطبلون في السيب تصله ثلاثة أسلاك: البني طور ذاهب، والأزرق محايد راجع، والأخضر والأصفر أرضي للحماية لا يحمل تيارًا إلا عند العطل.', ['ابدأ', () => { R.flow('socket', false); g.next(); }]);
   } };
   const stages = [intro, ...safety(g, w, box, cords, P, 1),
     wiring(g, w, cords, [['TL', 'الطرف L'], ['TE', 'طرف الأرضي'], ['TN', 'الطرف N']].map(([id, label], i) => ({ id, label, at: () => at(i) })), x => { const v = socket({ L: x.TL, E: x.TE, N: x.TN }); if (v.kind === 'ok') { g.sound('ok'); w.wait(0.4, g.next); } else bad(v); }),
     tighten(g, w, 'شدّ الأطراف', 'السلك الرخو يسخن ويحترق. شدّ البراغي الثلاثة.', b.screws, () => [0, -3.2, 5.4, 5.6]),
     { name: 'الاستواء', enter() {
-      g.targets([]); g.say('نقلب المقبس وندخله في العلبة. لاحظ من الأمام: N يسار وL يمين.'); w.view(0, 0.4, 7.4, 7.8); const to = v3(0, 0, 0.09); tilt = (Math.random() > 0.5 ? 1 : -1) * (0.2 + Math.random() * 0.12);
+      g.targets([]); g.say('نقلب المقبس وندخله في العلبة. لاحظ من الأمام: N يسار وL يمين.'); w.view(0, 0.4, 7.4 + V, 7.8); const to = v3(0, 0, 0.09); tilt = (Math.random() > 0.5 ? 1 : -1) * (0.2 + Math.random() * 0.12);
       tuck(w, mod, to, cords.map((c, i) => [c, () => at(['TL', 'TE', 'TN'].indexOf(c.at))]), p => { mod.rotation.y = Math.PI * (1 - p); mod.rotation.z = 0.03 * (1 - p) + tilt * p; }, () => {
         g.sound('snap'); tool.visible = true;
         const deg = () => tilt * 180 / Math.PI, show = () => { mod.rotation.z = tilt; bubble.position.x = Math.max(-0.6, Math.min(0.6, tilt * 3.4)); const a = deg(); g.meter(`${Math.abs(a).toFixed(1)}°`, Math.abs(a) <= 1 ? 'مستوٍ. اتركه' : a > 0 ? 'لُفّه يمينًا' : 'لُفّه يسارًا', Math.abs(a) <= 1, tilt); };
@@ -254,9 +257,9 @@ function socketGame(g, w) {
         g.targets([{ id: 'level', label: 'طرف الميزان', cls: 'grab', at: () => mod.localToWorld(v3(2.35, 2.72, 0.6)), z: 0.6, down() { was = null; }, drag(p) { const a = angle(p); if (was !== null) { tilt = Math.max(-0.45, Math.min(0.45, tilt + a - was)); show(); } was = a; }, drop() { was = null; check(); }, tap() { nudge(tilt > 0 ? -1 : 1)(); } }]);
       });
     } },
-    tighten(g, w, 'التثبيت', 'ثبّت المقبس في العلبة بالبرغيين.', fix, () => [0, 0, 6, 6]),
-    cover(g, w, 'الغطاء', 'اسحب الغطاء إلى مكانه.', lid, [0.3, -5.6, 1.2], [0, 0, 0.2], () => [0, -1.9, 7, 11]),
-    power(g, w, box, () => { R.lamp(true); w.view(0, 0, 7.4, 8); plug.visible = true; g.say('نفحص المقبس بفاحص المقابس…'); w.anim(1.1, k => plug.position.set(2.5 * (1 - k), -3.5 * (1 - k), 1.05 + 4 * (1 - k)), () => { g.sound('snap'); leds.forEach((m, i) => w.wait(0.3 + i * 0.3, () => { m.emissive.set(0x35ff70); m.emissiveIntensity = 2.2; g.sound('beep'); if (i === 2) w.wait(0.9, () => { R.view(); w.dimTo(0.35); g.win(socket({ L: 'L', N: 'N', E: 'E' })); }); })); }); }, P),
+    tighten(g, w, 'التثبيت', 'ثبّت المقبس في العلبة بالبرغيين.', fix, () => [0, 0, 6 + V, 6]),
+    cover(g, w, 'الغطاء', 'اسحب الغطاء إلى مكانه.', lid, [0.3, -5.6, 1.2], [0, 0, 0.2], () => [0, -1.9, 7 + V, 11]),
+    power(g, w, box, () => { R.lamp(true); w.view(0, 0, 7.4 + V, 8); plug.visible = true; const check = (h, end) => { leds.forEach(m => m.emissive.set(0)); g.say(two ? `نفحص المقبس ${h < 0 ? 'الأيسر' : 'الأيمن'}…` : 'نفحص المقبس بفاحص المقابس…'); w.anim(1.1, k => plug.position.set(h + 2.5 * (1 - k), -3.5 * (1 - k), 1.05 + 4 * (1 - k)), () => { g.sound('snap'); leds.forEach((m, i) => w.wait(0.3 + i * 0.3, () => { m.emissive.set(0x35ff70); m.emissiveIntensity = 2.2; g.sound('beep'); if (i === 2) w.wait(0.9, end); })); }); }, fin = () => { R.view(); w.dimTo(0.35); g.win(two ? { title: 'المقبسان يعملان', text: 'ثلاثة أسلاك غذّت المقبسين، لأن شرائح النحاس تصل بينهما من الداخل. لكنهما يتقاسمان تيارًا واحدًا، فلا تشغّل عليهما جهازين ثقيلين معًا.' } : socket({ L: 'L', N: 'N', E: 'E' })); }; two ? check(H[0], () => check(H[1], fin)) : check(0, fin); }, P),
   ];
   return stages;
 }
@@ -316,7 +319,7 @@ function switchGame(g, w) {
   ];
 }
 /* ================= دوائر من عدة قطع: الدرج والجرس ================= */
-const CORD = { L: ['L', 'L', 'السلك البني'], N: ['N', 'N', 'السلك الأزرق'], N2: ['N', 'N', 'السلك الأزرق'], K: ['K', 'K', 'السلك البرتقالي'], K1: ['K', 'K', 'السلك البرتقالي'], K2: ['K', 'K', 'السلك البرتقالي'], M: ['V', 'M', 'السلك البنفسجي'], T1: ['B', 'T', 'السلك الأسود'], T2: ['G', 'T', 'السلك الرمادي'], U1: ['B', 'U', 'السلك الأسود'], U2: ['G', 'U', 'السلك الرمادي'] };
+const CORD = { L: ['L', 'L', 'السلك البني'], N: ['N', 'N', 'السلك الأزرق'], N2: ['N', 'N', 'السلك الأزرق'], K: ['K', 'K', 'السلك البرتقالي'], J1: ['K', 'J', 'البرتقالي الذاهب إلى الثانية'], J2: ['K', 'J', 'السلك البرتقالي'], I1: ['K', 'I', 'البرتقالي الذاهب إلى الثالثة'], I2: ['K', 'I', 'السلك البرتقالي'], O1: ['N', 'O', 'الأزرق القادم من الثانية'], O2: ['N', 'O', 'السلك الأزرق'], X1: ['V', 'X', 'السلك البنفسجي'], H1: ['N', 'H', 'الأزرق القادم من الثالثة'], H2: ['N', 'H', 'السلك الأزرق'], X2: ['V', 'X', 'طرف البنفسجي الثاني'], Y1: ['B', 'Y', 'السلك الأسود'], Y2: ['B', 'Y', 'طرف الأسود الثاني'], K1: ['K', 'K', 'السلك البرتقالي'], K2: ['K', 'K', 'السلك البرتقالي'], M: ['V', 'M', 'السلك البنفسجي'], T1: ['B', 'T', 'السلك الأسود'], T2: ['G', 'T', 'السلك الرمادي'], U1: ['B', 'U', 'السلك الأسود'], U2: ['G', 'U', 'السلك الرمادي'] };
 /** قطعة تُوصَّل: مفتاح أو ضاغط أو جرس. terms: ‏[[معرّف، حرفه، وصفه]]، cords: معرّفات أسلاكها، joint: وصلة المحايد. */
 function device(S, { kind, x, y, terms, cords, joint, name, notes }) {
   const bell = kind === 'bell', W = 2.6, d = { name, notes, x, y, kind, on: false };
@@ -349,14 +352,14 @@ function device(S, { kind, x, y, terms, cords, joint, name, notes }) {
 }
 /** cfg: ‏{plan, feed, stations, why, intro, notes, judge(at), fault(api, v), test(api)}. */
 function circuit(g, w, cfg) {
-  const S = w.S, R = room(w, [0, 0], 1, { plan: cfg.plan, feed: cfg.feed }), { P, box } = R, ds = cfg.stations.map(q => device(S, q)); w.probe = probe(); S.add(w.probe); let at = {};
+  const S = w.S, R = room(w, [0, 0], 1, { plan: cfg.plan, feed: cfg.feed }), { P, box } = R, ds = cfg.stations.map(q => q.kind === 'lamps' ? holders(S, q) : device(S, q)); w.probe = probe(); S.add(w.probe); let at = {};
   g.home = ds[0].view; g.why = cfg.why; g.reset = () => { at = {}; ds.forEach(d => d.reset()); R.lamp(false); R.live([]); };
   const api = { g, w, R, ds, get at() { return at; }, back: 3 }, each = (make, i = 0) => () => { if (i === ds.length) g.next(); else make(ds[i], each(make, i + 1)).enter(); };
   return [
     { name: 'المسار', enter() { w.lights(1); g.reset(); box.set(true); R.view(g.first); w.xray(1); R.live(cfg.show); g.notes(...cfg.notes.map(([t, x, y, z = 0, k = '']) => [t, () => v3(x, y, z), k])); g.say(cfg.intro, ['ابدأ', () => { R.live([]); g.next(); }]); } },
     ...safety(g, w, box, ds[0].cords, P, 1),
-    ...ds.map((d, i) => { const q = wiring(g, w, d.cords, d.holes, x => { Object.assign(at, x); if (i < ds.length - 1) { g.sound('ok'); g.next(); return; } const v = cfg.judge(at); if (v.kind === 'ok') { g.sound('ok'); w.wait(0.4, g.next); } else { g.notes(); g.say('لو شغّلت القاطع على هذا التوصيل…'); cfg.fault(api, v); } }, { name: d.name, view: () => d.view, reset: i ? () => {} : () => g.reset() }), go = q.enter; q.enter = () => { go(); g.notes(...d.notes.map(([t, x, y, k]) => [t, () => v3(d.x + x, d.y + y, 0.8), k])); }; return q; }),
-    { name: 'شدّ الأطراف', enter: each((d, done) => tighten(g, w, '', `${d.name}: شدّ البراغي، فالسلك الرخو يسخن ويحترق.`, d.screws, () => d.view, done)) },
+    ...ds.map((d, i) => { const q = wiring(g, w, d.cords, d.holes, x => { Object.assign(at, x); if (i < ds.length - 1) { g.sound('ok'); g.next(); return; } const v = cfg.judge(at); if (v.kind === 'ok') { g.sound('ok'); w.wait(0.4, g.next); } else { g.notes(); g.say('لو شغّلت القاطع على هذا التوصيل…'); cfg.fault(api, v); } }, { name: d.name, view: () => d.view, reset: i ? () => {} : () => g.reset() }), go = q.enter; q.enter = () => { go(); g.notes(...d.notes.map(([t, x, y, k]) => [t, () => v3(d.x + x, d.y + y, d.nz ?? 0.8), k])); }; return q; }),
+    { name: 'شدّ الأطراف', enter: each((d, done) => !d.screws.length ? { enter: done } : tighten(g, w, '', `${d.name}: شدّ البراغي، فالسلك الرخو يسخن ويحترق.`, d.screws, () => d.view, done)) },
     { name: 'الأغطية', enter: each((d, done) => d.lid(g, w, done)) },
     power(g, w, box, () => { w.dimTo(0.6); g.next(); }, P),
     { name: 'التجربة', enter() { R.view(); cfg.test(api); } },
@@ -426,6 +429,58 @@ const doubleGame = (g, w) => circuit(g, w, {
     g.targets([{ id: 's0', label: 'الزر الأول', at: () => d.knob().add(v3(-1.5, 0, 0)), tap: tap(0) }, { id: 's1', label: 'الزر الثاني', at: () => d.knob2().add(v3(1.5, 0, 0)), tap: tap(1) }]);
   },
 });
+/* ---------- ثلاث لمبات: توازٍ وتوالٍ ---------- */
+/** حاملات لمبات في السقف. lamps: ‏[{dx, terms}]، cords: ‏[[معرّف، ترتيب اللمبة]]. */
+function holders(S, { name, notes, x, lamps, cords, ready }) {
+  const d = { name, notes, x, y: 13, nz: LZ, bulbs: [] }, low = 11.9, high = CY - 1.52;
+  const hs = lamps.map(({ dx, terms }) => {
+    const n = terms.length, W = n > 2 ? 3.6 : 2.4, r = n > 2 ? 1.95 : 1.4, b = block(terms.map(t => t[1]), n > 2 ? 0.84 : 1.05, 0.75, 0.15), L = bulbOf(), can = rod(r, 1.5, M.white(), [0, 0.75, 0.4], 'y', r * 0.9), body = group(slab(W, 1.5, 0.3, 0.2, M.white(), [0, 0.7, -0.1]), b.g, can, L.g), light = new T.PointLight(0xffd08a, 0, 90, 1.4);
+    L.g.scale.setScalar(1.6); light.position.set(x + dx, 12.5, LZ + 3); S.add(body, light, rod(0.5, 0.03, M.dark(), [x + dx, CY, LZ], 'y'));
+    d.bulbs.push({ lit(k) { L.lit(k); light.intensity = 220 * k; }, at: () => L.g.localToWorld(v3(0, -2, 1.5)), turn(w, out, end) { w.anim(0.9, k => { const t = out ? k : 1 - k; L.g.position.set(0, 0.15 - 1.9 * t, -0.72); }, end); }, home() { L.g.position.set(0, 0.15, -0.72); } });
+    return { b, can, body, terms, X: x + dx, n };
+  });
+  d.cords = cords.map(([id, i]) => { const h = hs[i], mine = cords.filter(c => c[1] === i), q = mine.findIndex(c => c[0] === id) - (mine.length - 1) / 2, [hue, k, nmv] = CORD[id], gap = mine.length > 2 ? 1.3 : 2.3; return Object.assign(cord(S, { root: [h.X + q * 0.28, CY + 0.2, LZ], home: [h.X + q * gap, 14.7 - (mine.length > 2 && Math.abs(q) < 1 ? 0.25 : 0), LZ + 0.7], hue, lead: [q * 0.3, -1, 0.1] }), { id, k, name: nmv }); });
+  d.holes = hs.flatMap(h => h.terms.map(([id, tag, label], i) => ({ id, tag, label, at: () => spot(h.b, i) }))); d.screws = ready ? [] : hs[0].b.screws; const tight = hs.flatMap(h => h.b.screws).filter(q => !d.screws.includes(q)); d.view = lamps.length > 1 ? [x - 0.2, 13, 12.8, 12] : [x, 13, 8.2, 10.6]; d.set = () => {};
+  d.reset = () => { d.screws.forEach(q => q.turn(0)); tight.forEach(q => q.turn(1)); hs.forEach(h => { h.body.position.set(h.X, low, LZ); h.can.visible = false; }); d.bulbs.forEach(b => { b.home(); b.lit(0); }); d.cords.forEach(c => { c.show(true); c.tip.copy(c.home).add(v3(0, 0.01, 0)); c.dir.copy(c.free); c.at = ''; c.draw(); }); };
+  d.lid = (g, w, done) => ({ enter() { g.targets([]); g.say(`${name}: نرفع القاعدة إلى السقف…`); w.view(...d.view); hs.forEach(h => { h.can.visible = true; });
+    w.anim(1.4, k => { hs.forEach(h => h.body.position.set(h.X, low + (high - low) * k, LZ)); d.cords.forEach(c => { c.tip.copy(d.holes.find(h => h.id === c.at).at()); c.slack = 1 - 0.8 * k; c.draw(); }); }, () => { g.sound('snap'); w.wait(0.5, done); }); } });
+  return d;
+}
+/** غرفة فيها مفتاح جاهز وثلاث لمبات عند A وB وC. */
+const lampPlan = (A, B, C, row) => { const plan = { frame: [3.4, 1.6, 29, 32], build({ add, run, from, stream, door }) {
+  door(-10.6); const Z = -0.8, up = (x, y, d, h) => [[x, 1.25, Z], [x, y, Z], [d, y, Z], [d, y, LZ], [d, h, LZ]], c = CY + 0.1, back = x => [[P0[0] - 0.3, 0, Z], [P0[0] - 0.3, CY + 0.5, Z], [x, CY + 0.5, Z], [x, CY + 0.5, LZ], [x, c, LZ]], link = (a, b, y) => [[a, c, LZ], [a, y, LZ], [b, y, LZ], [b, c, LZ]];
+  const rock = group(slab(1.35, 1.2, 0.34, 0.1, M.white()), slab(0.5, 0.08, 0.02, 0.03, M.orange(), [0, 0.35, 0.34], [], 0.005)); rock.position.set(0, -0.2, 0.85); add(slab(2.9, 3.2, 0.95, 0.3, M.white(), [0, 0, 0], [], 0.1), rock); plan.knob = () => v3(0, -0.2, 1.5); plan.press = k => { rock.rotation.x = k ? 0.13 : -0.13; };
+  const ways = [['L', 'L', from(-0.8, -0.5, 14.85)], ['K', 'K', up(0, CY + 1, A - 0.35, c)], ...(row ? [['X', 'V', link(A + 0.35, B - 0.35, CY + 1.4)], ['Y', 'B', link(B + 0.35, C - 0.35, CY + 1.4)], ['N', 'N', back(C + 0.35)]] : [['N', 'N', back(A + 0.35)], ['J', 'K', link(A - 0.1, B - 0.35, CY + 1.4)], ['O', 'N', link(A + 0.1, B + 0.1, CY + 0.9)], ['I', 'K', link(B - 0.1, C - 0.3, CY + 1.4)], ['H', 'N', link(B + 0.35, C + 0.3, CY + 0.9)]])];
+  for (const [n, h, p] of ways) { run(0.2, M.std(HUES[h]), p); stream(n, h === 'N' ? BLU : YEL, p.map(q => [q[0], q[1], q[2] + 0.4]), h === 'N'); }
+} }; return plan; };
+const rowGame = row => (g, w) => {
+  const A = row ? 5.4 : 3.4, B = row ? 9.1 : 8.9, C = row ? 12.8 : 14.4, plan = lampPlan(A, B, C, row), net = at => Object.entries(at).map(([t, c]) => [t.slice(0, 2), { K: 'P', N: 'Q' }[c] || c[0]]), ALL = row ? ['L', 'K', 'X', 'Y', 'N'] : ['L', 'K', 'J', 'I', 'H', 'O', 'N'];
+  const show = (ds, at, out = -1) => { const { k } = lampRow(net(at), out); ds.flatMap(d => d.bulbs).forEach((b, i) => b.lit(k[i] < 0.9 ? Math.sqrt(k[i]) * 0.55 : 1)); return k; };
+  const four = q => [['A' + q, 'L', 'الطرف L'], ['A' + q + 'x', 'L', 'الطرف L الثاني'], ['B' + q, 'N', 'الطرف N'], ['B' + q + 'x', 'N', 'الطرف N الثاني']], ORD = ['الأولى', 'الثانية', 'الثالثة'];
+  const two = q => [['A' + q, 'L', `الطرف L في اللمبة ${ORD[q - 1]}`], ['B' + q, 'N', `الطرف N في اللمبة ${ORD[q - 1]}`]], both = (k, t, m) => Object.fromEntries(['', 'x'].map(q => [`${k}>${t}${q}`, m]));
+  return circuit(g, w, {
+    plan, feed: 0, show: ALL,
+    stations: row ? [{ kind: 'lamps', name: 'اللمبات الثلاث', x: B, lamps: [1, 2, 3].map(q => ({ dx: [A, B, C][q - 1] - B, terms: two(q) })), cords: [['K', 0], ['X1', 0], ['X2', 1], ['Y1', 1], ['Y2', 2], ['N', 2]], notes: [['البرتقالي: قادم من المفتاح\nالبنفسجي: من الأولى إلى الثانية\nالأسود: من الثانية إلى الثالثة\nالأزرق: يعود إلى المصدر', 0, 5.6, 'src'], ...ORD.map((t, i) => [t, [A, B, C][i] - B, -4.8])] }]
+      : [{ kind: 'lamps', name: 'اللمبة الأولى', x: A, lamps: [{ dx: 0, terms: four(1) }], cords: [['K', 0], ['J1', 0], ['O1', 0], ['N', 0]], notes: [['البرتقالي الأول: قادم من المفتاح\nوالثاني: ذاهب إلى اللمبة الثانية\nوالأزرقان: راجعان', 0, 4.6, 'src'], ['L وL متصلان من الداخل\nوكذلك N وN', 2.2, -1.5]] },
+        { kind: 'lamps', ready: true, name: 'اللمبة الثانية', x: B, lamps: [{ dx: 0, terms: four(2) }], cords: [['J2', 0], ['I1', 0], ['H1', 0], ['O2', 0]], notes: [['الطرفيان: من اللمبة الأولى\nوالأوسطان: إلى الثالثة', 0, 4.4, 'src']] },
+        { kind: 'lamps', ready: true, name: 'اللمبة الثالثة', x: C, lamps: [{ dx: 0, terms: two(3) }], cords: [['I2', 0], ['H2', 0]], notes: [['السلكان قادمان\nمن اللمبة الثانية', 0, 4.4, 'src']] }],
+    intro: row ? 'ثلاث لمبات على التوالي: طريق واحد يمر بها واحدة بعد أخرى ثم يعود. راقب ما يحدث لشدة الإضاءة، ولماذا لا نوصّل لمبات البيت هكذا.' : 'ثلاث لمبات على التوازي: لكل لمبة طريقها الخاص بين الطور والمحايد. وهكذا توصَّل لمبات البيت. والمفتاح جاهز في مكانه.',
+    notes: [['من الطبلون', -4.6, 12.4, 0, 'src'], ['المفتاح', 3.8, 0], ['1', A, 7.6, LZ], ['2', B, 7.6, LZ], ['3', C, 7.6, LZ]],
+    why: row ? { 'K>A1': 'البرتقالي في L الأولى: منه يدخل الطور إلى أول لمبة.', 'X>B1': 'البنفسجي في N الأولى: التيار الخارج من اللمبة الأولى لا يعود إلى المصدر، بل يكمل إلى الثانية.', 'X>A2': 'البنفسجي في L الثانية: يدخل إليها التيار نفسه الذي مر بالأولى.', 'Y>B2': 'الأسود في N الثانية: يحمل التيار نفسه إلى الثالثة.', 'Y>A3': 'الأسود في L الثالثة: وصلها التيار بعد أن مر باللمبتين.', 'N>B3': 'الأزرق في N الثالثة: يعود التيار إلى المصدر بعد أن مر باللمبات الثلاث.' }
+      : { ...both('K', 'A1', 'البرتقالي في L: منه يدخل الطور. والطرفان L متصلان، فيخرج الطور من الآخر إلى اللمبة الثانية.'), ...both('J', 'A1', 'البرتقالي الثاني في L: يأخذ الطور كاملًا إلى الثانية قبل أن يمر بفتيل الأولى.'), ...both('N', 'B1', 'الأزرق في N: يعيد تيار اللمبات الثلاث إلى المصدر.'), ...both('O', 'B1', 'الأزرق الآخر في N: يصل به محايد اللمبة الثانية.'), ...both('J', 'A2', 'البرتقالي في L: وصل الطور إلى الثانية بجهد المصدر كاملًا.'), ...both('I', 'A2', 'البرتقالي الآخر في L: يكمل بالطور إلى الثالثة.'), ...both('O', 'B2', 'الأزرق في N: يعود به تيار الثانية إلى الأولى ثم المصدر.'), ...both('H', 'B2', 'الأزرق الآخر في N: يصل به محايد الثالثة.'), 'I>A3': 'البرتقالي في L: وصل الطور إلى الثالثة بجهد المصدر كاملًا.', 'H>B3': 'الأزرق في N: يعود تيار الثالثة، فصار لكل لمبة طريق.' },
+    judge: at => (row ? seriesVerdict : parallelVerdict)(net(at)),
+    fault({ g, w, R, ds, at, back }, v) {
+      w.dimTo(0.55); plan.press(false); R.view(); w.wait(1.4, () => { g.say('نشغّل المفتاح…'); plan.press(true); g.sound('rocker');
+        if (v.kind === 'latent') { g.sound('bang'); g.flash(); w.spark(v3(A, 12.6, LZ + 1.5), 'bang'); w.lights(0); w.wait(0.5, () => g.sound('breaker')); g.fail(v, back); return; }
+        show(ds, at); w.wait(1.6, () => { g.sound('warn'); g.fail(v, back); }); });
+    },
+    test({ g, w, R, ds, at }) {
+      const bulbs = ds.flatMap(d => d.bulbs), flow = out => R.live(out < 0 ? ALL : row ? [] : out === 2 ? ['L', 'K', 'J', 'O', 'N'] : ALL); w.xray(1); plan.press(false); g.say('اضغط المفتاح.');
+      const pull = i => () => { g.targets([]); show(ds, at, i); flow(i); g.sound('turn'); bulbs[i].turn(w, true, () => g.say(row ? 'انطفأت كلها! الطريق واحد، فإذا انقطع عند لمبة انقطع عن الجميع.' : 'انطفأت التي فككتها وحدها، والأخريان تعملان بكامل إضاءتهما، لأن لكل لمبة طريقًا مستقلًا.', ['أعد اللمبة', () => { g.say('…'); g.sound('turn'); bulbs[i].turn(w, false, () => { g.sound('tight'); show(ds, at); flow(-1); w.wait(1, () => { w.xray(0); R.live([]); g.win(row ? { title: 'التوالي: طريق واحد', text: 'تقاسمت اللمبات الجهد فخفتت الإضاءة، وعطل واحدة يطفئ الجميع. لهذا لا تُوصل لمبات البيت على التوالي.' } : { title: 'التوازي: طريق لكل لمبة', text: 'كل لمبة تأخذ الجهد كاملًا، وعطل واحدة لا يؤثر في غيرها. لهذا تُوصل لمبات البيت ومقابسه على التوازي.' }); }); }); }])); };
+      g.targets([{ id: 'rocker', label: 'المفتاح', big: true, at: plan.knob, tap() { plan.press(true); g.sound('rocker'); show(ds, at); flow(-1); g.say(row ? 'أضاءت بضوء خافت: الجهد انقسم بينها، فلكل لمبة ثلثه. الآن فك أي لمبة.' : 'أضاءت بكامل الشدة: كل لمبة تأخذ الجهد كاملًا. الآن فك أي لمبة.'); g.targets(bulbs.map((b, i) => ({ id: 'b' + i, label: `فك اللمبة ${ORD[i]}`, big: true, at: b.at, tap: pull(i) }))); } }]);
+    },
+  });
+};
 /* ---------- الجرس ---------- */
 const BL = [-27, 4];
 const bellPlan = { wide: true, frame: [-13.6, 1.6, 40, 33], build({ add, run, from, stream, flat, door, glassy }) {
@@ -457,4 +512,4 @@ const bellGame = (g, w) => circuit(g, w, {
     g.targets([{ id: 'push', label: 'مفتاح الجرس', big: true, at: push.knob, tap() { if (busy) return; busy = true; push.set(true); g.sound('rocker'); g.sound('bell'); R.live(['L', 'K', 'N']); bell.shake(w, () => { push.set(false); R.live([]); busy = false; if (++n < 2) g.say('رنّ، ثم توقف لأن الضاغط فصل الدائرة. اضغطه مرة ثانية.'); else { g.targets([]); w.xray(0); w.wait(0.6, () => g.win({ title: 'الجرس جاهز', text: 'الضاغط يصل الطور ما دمت تضغطه فقط. ولا تستبدله بمفتاح إنارة، فسيبقى الجرس يرن. وبعض الأجراس تعمل بمحوّل وجهد منخفض، فاقرأ لوحة الجرس قبل توصيله.' })); } }); } }]);
   },
 });
-export const LEVELS = { plug: { holes: [], build: plugGame }, socket: { holes: [[0, 0, 3.5, 3.5, 0.12]], build: socketGame }, switch: { holes: [[0, 0, 2.4, 2.5, 0.12]], build: switchGame }, double: { holes: [[0, 0, 2.4, 2.5, 0.12]], build: doubleGame }, stairs: { holes: [DN, UP].map(q => [...q, 2.4, 2.5, 0.12]), build: stairs(false) }, middle: { holes: [DN, MD, UP].map(q => [...q, 2.4, 2.5, 0.12]), build: stairs(true) }, bell: { holes: [[0, 0, 2.4, 2.5, 0.12]], build: bellGame } };
+export const LEVELS = { plug: { holes: [], build: plugGame }, socket: { holes: [[0, 0, 3.5, 3.5, 0.12]], build: socketGame(false) }, twin: { holes: [[0, 0, 6.9, 3.5, 0.12]], build: socketGame(true) }, parallel: { holes: [], build: rowGame(false) }, series: { holes: [], build: rowGame(true) }, switch: { holes: [[0, 0, 2.4, 2.5, 0.12]], build: switchGame }, double: { holes: [[0, 0, 2.4, 2.5, 0.12]], build: doubleGame }, stairs: { holes: [DN, UP].map(q => [...q, 2.4, 2.5, 0.12]), build: stairs(false) }, middle: { holes: [DN, MD, UP].map(q => [...q, 2.4, 2.5, 0.12]), build: stairs(true) }, bell: { holes: [[0, 0, 2.4, 2.5, 0.12]], build: bellGame } };

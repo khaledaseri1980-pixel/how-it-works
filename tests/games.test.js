@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { bellVerdict, double, doubleVerdict, lampVerdict, socket, stairVerdict } from '../js/games/rules.js';
+import { bellVerdict, double, doubleVerdict, lampRow, lampVerdict, parallelVerdict, seriesVerdict, socket, stairVerdict } from '../js/games/rules.js';
 
 test('المقبس: كل توصيل خاطئ يحاكي عطله', () => {
   const k = (L, N, E) => socket({ L, N, E }).kind;
@@ -26,4 +26,13 @@ test('المزدوج: كل زر للمبته', () => {
   const ok = { d0: 'L', d1: 'K', d2: 'M' }, bad = { d0: 'K', d1: 'L', d2: 'M' };
   assert.equal(doubleVerdict(ok).kind, 'ok'); assert.deepEqual(double(ok, true, false), { k: true, m: false }); assert.deepEqual(double(ok, false, true), { k: false, m: true });
   assert.equal(doubleVerdict(bad).kind, 'warn'); assert.deepEqual(double(bad, false, true), { k: false, m: false }); assert.deepEqual(double(bad, true, true), { k: true, m: true });
+});
+test('ثلاث لمبات: توازٍ وتوالٍ', () => {
+  const par = [['A1', 'P'], ['A1', 'J'], ['B1', 'Q'], ['B1', 'O'], ['A2', 'J'], ['A2', 'I'], ['B2', 'O'], ['B2', 'H'], ['A3', 'I'], ['B3', 'H']], ser = [['A1', 'P'], ['B1', 'X'], ['A2', 'X'], ['B2', 'Y'], ['A3', 'Y'], ['B3', 'Q']];
+  const swap = (w, a, b) => w.map(([t, c]) => [t === a ? b : t === b ? a : t, c]);
+  assert.deepEqual(lampRow(par).k, [1, 1, 1]); assert.deepEqual(lampRow(par, 0).k, [0, 1, 1]); assert.deepEqual(lampRow(par, 2).k, [1, 1, 0]);
+  assert.deepEqual(lampRow(ser).k, [0.11, 0.11, 0.11]); assert.deepEqual(lampRow(ser, 1).k, [0, 0, 0]);
+  assert.equal(parallelVerdict(par).kind, 'ok'); assert.equal(seriesVerdict(ser).kind, 'ok'); assert.equal(parallelVerdict(swap(par, 'A3', 'B3')).kind, 'warn');
+  assert.equal(parallelVerdict([['A1', 'P'], ['A1', 'Q'], ...par.slice(4)]).kind, 'latent');
+  const by = [['A1', 'P'], ['B1', 'X'], ['A2', 'X'], ['B2', 'Q'], ['A3', 'Y'], ['B3', 'Y']]; assert.deepEqual(lampRow(by).k, [0.25, 0.25, 0]); assert.equal(seriesVerdict(by).kind, 'warn');
 });
