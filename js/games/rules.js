@@ -238,6 +238,25 @@ export function holdVerdict(d, c) {
   if (go({}) || !go({ start: 1 }) || go({ start: 1, stop: 1 })) return { kind: 'warn', title: 'الإيقاف ليس الأقوى', text: 'يعمل ويتوقف، لكن إذا ضُغط الزران معًا غلب التشغيل. الكهرباء تصل إلى التشغيل من غير أن تمر بالإيقاف. ضع السلك 1 على الطرف 1 في الإيقاف، وخذ كل ما بعده من الطرف 2.' };
   return okay;
 }
+/** التشغيل من مكانين: أسلاك المحطة الثانية. C6 من الإيقاف الأول، وC2 يرجع إلى التشغيل و13، وJ2 كبري من R2، وC3 إلى A1. */
+export const TWO = { R1: 'C6', R2: 'C2', R3: 'J2', R4: 'C3' };
+/** هل يصل الطور إلى الملف؟ s: ‏{stop1, stop2, start1, start2, km}. */
+export function twoCoil(c, s) {
+  const end = { C6: 'n6', C2: 'n2', J2: 'R2', C3: 'n3' }, E = Object.entries(c).map(([h, w]) => [h, end[w]]);
+  if (!s.stop1) E.push(['L', 'n6']); if (!s.stop2) E.push(['R1', 'R2']); if (s.start2) E.push(['R3', 'R4']); if (s.start1 || s.km) E.push(['n2', 'n3']);
+  const on = new Set(['L']); for (let i = 0; i < E.length; i++) for (const [a, b] of E) { if (on.has(a)) on.add(b); if (on.has(b)) on.add(a); } return on.has('n3');
+}
+export function twoVerdict(c) {
+  let km = false; const go = s => { for (let i = 0; i < 4; i++) km = twoCoil(c, { ...s, km }); return km; }, off = () => go({ stop1: 1 }) || go({});
+  if (go({})) return { kind: 'bad', title: 'اشتغل وحده', text: 'ما إن رُفع القاطع حتى عمل المحرك دون أن يضغط أحد. سلك أوصل الكهرباء إلى A1 دون أن يمر بضاغط تشغيل.' };
+  if (!go({ start2: 1 })) return { kind: 'dead', title: 'التشغيل الثاني لا يستجيب', text: 'ضغطت التشغيل في المكان الثاني ولم يعمل. تتبّع: 6 إلى الإيقاف، ومن طرفه الآخر كبري إلى التشغيل، ومنه 3 إلى A1.' };
+  if (!go({})) return { kind: 'warn', title: 'يتوقف عند رفع إصبعك', text: 'التثبيت لا تصله كهرباء. يجب أن يرجع السلك 2 من الطرف الثاني للإيقاف إلى الطرف 13 في اللوحة.' };
+  if (off()) return { kind: 'bad', title: 'الإيقاف الأول لا يوقفه', text: 'ضغطت الإيقاف الأول وبقي يعمل. الكهرباء وصلت من طريق لا يمر به.' };
+  if (!go({ start1: 1 }) || !go({})) return { kind: 'warn', title: 'التشغيل الأول لا يعمل', text: 'المكان الأول تعطّل. السلك 2 يجب أن يرجع إلى اللوحة من طرف الإيقاف الثاني.' };
+  if (go({ stop2: 1 }) || go({})) return { kind: 'bad', title: 'الإيقاف الثاني لا يوقفه', text: 'ضغطت الإيقاف في المكان الثاني وبقي المحرك يعمل. هذا أخطر عطل: من يقف عند المحرك لا يقدر على إيقافه. الإيقافان يجب أن يكونا على التوالي.' };
+  if (go({ stop2: 1, start1: 1 }) || go({ stop2: 1, start2: 1 }) || go({ stop1: 1, start2: 1 })) return { kind: 'warn', title: 'الإيقاف ليس الأقوى', text: 'يعمل ويتوقف، لكن ضغط التشغيل يغلب الإيقاف. الإيقافان يجب أن يسبقا كل ضواغط التشغيل.' };
+  return okay;
+}
 /** لمبتا البيان: التوصيل الصحيح على كتلة النقاط وعلى الباب. */
 export const LAMP = { cab: { A53: 'F1', A61: 'B1', A54: 'R4', A62: 'R5' }, door: { GX1: 'D4', RX1: 'D5', GX2: 'DN', RX2: 'JN' } };
 /** أي لمبة تضيء والكونتاكتور في حالة km؟ يتبع الأسلاك كما وُصلت. */

@@ -1,7 +1,7 @@
 import { IF, TEACH } from '../js/games/teach.js';
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { OVER, overPower, overState, overVerdict, POWER, powerVerdict, LAMP, pilotVerdict, HOLD, holdVerdict, coilVerdict, ctlCbVerdict, faultRead, feedVerdict, FIT, fitVerdict, guardVerdict, linesVerdict, phoneVerdict, returnVerdict, lanVerdict, tvVerdict, chandVerdict, dimVerdict, earthed, supply, tubeVerdict, chainVerdict, fanVerdict, pullState, pullVerdict, bellVerdict, double, doubleVerdict, lampRow, lampVerdict, parallelVerdict, seriesVerdict, socket, stairVerdict } from '../js/games/rules.js';
+import { OVER, overPower, overState, overVerdict, TWO, twoCoil, twoVerdict, POWER, powerVerdict, LAMP, pilotVerdict, HOLD, holdVerdict, coilVerdict, ctlCbVerdict, faultRead, feedVerdict, FIT, fitVerdict, guardVerdict, linesVerdict, phoneVerdict, returnVerdict, lanVerdict, tvVerdict, chandVerdict, dimVerdict, earthed, supply, tubeVerdict, chainVerdict, fanVerdict, pullState, pullVerdict, bellVerdict, double, doubleVerdict, lampRow, lampVerdict, parallelVerdict, seriesVerdict, socket, stairVerdict } from '../js/games/rules.js';
 
 test('المقبس: كل توصيل خاطئ يحاكي عطله', () => {
   const k = (L, N, E) => socket({ L, N, E }).kind;
@@ -101,4 +101,13 @@ test('الأوفرلود: القدرة خلاله، ونقطتاه', () => {
   assert.equal(overPower({ O1: 'MU', O3: 'MV', O5: 'MW', O2: 'U', O4: 'V', O6: 'W' }).title, 'الدخول من الأسفل');
   for (const p of perm(Object.values(P))) assert.ok(overPower(put(P, p)).text || overPower(put(P, p)).kind === 'ok');
   for (const p of perm(Object.values(C))) { const c = put(C, p), a = overState(c, false), b = overState(c, true); assert.equal(overVerdict(c).kind === 'ok', a.run && !b.run && !a.lamp && b.lamp); }
+});
+
+test('التشغيل من مكانين: توصيلة صحيحة واحدة، وكل غيرها يُشرح خطؤه', () => {
+  const perm = a => a.length < 2 ? [a] : a.flatMap((x, i) => perm([...a.slice(0, i), ...a.slice(i + 1)]).map(p => [x, ...p]));
+  const all = perm(Object.values(TWO)).map(p => Object.fromEntries(Object.keys(TWO).map((h, i) => [h, p[i]])));
+  assert.equal(twoVerdict(TWO).kind, 'ok');
+  assert.equal(all.filter(c => twoVerdict(c).kind === 'ok').length, 2); // طرفا تلامس التشغيل يتبادلان
+  for (const c of all) assert.ok(twoVerdict(c).kind === 'ok' || twoVerdict(c).text);
+  assert.equal(twoCoil(TWO, { stop2: 1, start1: 1 }), false);
 });
