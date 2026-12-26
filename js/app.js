@@ -63,7 +63,7 @@ const ROUTES = [
   [/^cards$/, () => import('./pages/cards.js')],
   [/^history$/, () => import('./pages/history.js')],
   [/^preferences$/, () => import('./pages/preferences.js')],
-  ...(enabled ? [[/^account$/, () => import('./pages/account.js')], [/^admin$/, () => import('./pages/admin.js')], [/^contact(?:-(.+))?$/, () => import('./pages/contact.js')]] : []),
+  ...(enabled ? [[/^account$/, () => import('./pages/account.js')], [/^admin$/, () => import('./pages/admin.js')], [/^stats$/, () => import('./pages/stats.js')], [/^contact(?:-(.+))?$/, () => import('./pages/contact.js')]] : []),
   [/^privacy$/, () => import('./pages/privacy.js')],
   [/^(?:home)?$/, () => import('./pages/home.js')],
 ];

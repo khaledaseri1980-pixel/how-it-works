@@ -32,6 +32,10 @@ service cloud.firestore {
         && d.text is string && d.text.size() >= 5 && d.text.size() <= 1000 && d.page is string && d.page.size() <= 80
         && d.name == get(/databases/$(db)/documents/users/$(request.auth.uid)).data.name;
     }
+    function goodPay(d) {
+      return d.keys().hasOnly(['uid', 'name', 'plan', 'usd', 'at', 'by']) && d.uid is string && d.name is string && d.at == request.time && d.by == request.auth.uid
+        && ((d.plan == 'm1' && d.usd == 5) || (d.plan == 'm3' && d.usd == 14) || (d.plan == 'y1' && d.usd == 55));
+    }
     function goodBan(d) {
       return d.keys().hasOnly(['kind', 'until', 'why', 'email', 'by', 'at']) && d.keys().hasAll(['kind', 'until', 'why', 'by', 'at'])
         && d.kind in ['ban', 'gone'] && (d.until == null || d.until is timestamp) && d.why is string && d.why.size() <= 200
@@ -49,8 +53,9 @@ service cloud.firestore {
     // اسم المستخدم محجوز لصاحبه، ولا يتغير ما دام الحساب قائمًا
     match /names/{name} {
       allow create: if request.auth != null && !banned(request.auth.uid) && name.matches('[a-z0-9_ء-غف-ي]{3,20}')
-        && request.resource.data.keys().hasOnly(['uid']) && request.resource.data.uid == request.auth.uid
+        && request.resource.data.keys().hasOnly(['uid', 'at']) && request.resource.data.uid == request.auth.uid && request.resource.data.at == request.time
         && getAfter(/databases/$(db)/documents/users/$(request.auth.uid)).data.name == name;
+      allow list: if dev();
       allow delete: if dev() || (me(resource.data.uid) && !existsAfter(/databases/$(db)/documents/users/$(request.auth.uid)));
     }
     // الرسائل: لكل لاعب 10 أماكن، فلا يغرق أحد الصندوق
@@ -72,6 +77,11 @@ service cloud.firestore {
       allow create, update: if dev() && request.resource.data.keys().hasOnly(['until', 'by', 'at']) && request.resource.data.until is timestamp
         && request.resource.data.by == request.auth.uid && request.resource.data.at == request.time;
       allow delete: if me(uid) || dev();
+    }
+    // ما دُفع من الاشتراكات: يسجله المطور الآن، والخادم بعد ربط الدفع
+    match /pays/{id} {
+      allow read, delete: if dev();
+      allow create: if dev() && goodPay(request.resource.data);
     }
     match /stages/{id} {
       allow get: if dev() || paid();

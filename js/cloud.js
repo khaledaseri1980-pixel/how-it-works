@@ -2,6 +2,7 @@
 import config from './firebase-config.js';
 import { store } from './store.js';
 import { merge } from './merge.js';
+import PLANS from './plans.js';
 
 export const enabled = !!config;
 const NAME = 'hiw.name', BAN = 'hiw.ban', FLAG = 'hiw.acc', BASE = 'hiw.base';
@@ -29,7 +30,7 @@ export const cleanName = s => s.trim().replace(/^@/, '').toLowerCase().replace(/
 export async function setName(raw) {
   const name = cleanName(raw), u = user; if (!goodName(name)) throw { code: 'x/bad-name' };
   const sure = await verified(u), ref = F.doc(db, 'users', u.uid), snap = await F.getDoc(ref), out = merge(store.progress(), snap.exists() ? snap.data() : null, base()), b = F.writeBatch(db);
-  b.set(F.doc(db, 'names', name), { uid: u.uid }); b.set(ref, { ...out, name, email: u.email, sure, at: F.serverTimestamp() });
+  b.set(F.doc(db, 'names', name), { uid: u.uid, at: F.serverTimestamp() }); b.set(ref, { ...out, name, email: u.email, sure, at: F.serverTimestamp() });
   try { await b.commit(); } catch (e) { throw e.code === 'permission-denied' ? { code: 'x/name-taken' } : e; }
   myname = name; gate(null); await sync(); tell();
 }
@@ -59,7 +60,7 @@ export function sync() {
     clearTimeout(timer); const u = user; if (await checkBan(u)) return false; const sure = await verified(u), ref = F.doc(db, 'users', u.uid), snap = await F.getDoc(ref), far = snap.exists() ? snap.data() : null; if (user !== u) return false;
     if (!legacy && !far?.name) { gate('?'); tell(); return false; }
     myname = far?.name || ''; gate(null); const near = store.progress(), out = merge(near, far, base());
-    if (!far || JSON.stringify(merge(far, null, null)) !== JSON.stringify(out) || far.email !== u.email || far.sure !== sure) await F.setDoc(ref, { ...out, ...(myname && { name: myname }), email: u.email, sure, at: F.serverTimestamp() });
+    if (!far || JSON.stringify(merge(far, null, null)) !== JSON.stringify(out) || far.email !== u.email || far.sure !== sure || !(Date.now() - far.at?.toMillis() < 432e5)) await F.setDoc(ref, { ...out, ...(myname && { name: myname }), email: u.email, sure, at: F.serverTimestamp() });
     if (user !== u) return false;
     // ما تغيّر في الجهاز أثناء الحفظ يبقى، ويُرفع في الجولة التالية
     applying = true; const now = merge(store.progress(), out, near); store.setProgress(now); applying = false;
@@ -125,6 +126,22 @@ export const dev = {
   me: () => user?.uid,
   /** يمدّد من نهاية الاشتراك الحالي إن كان ساريًا. */
   async grant(uid, days) { const now = await subOf(uid), from = Math.max(Date.now(), +now || 0), until = new Date(from + days * 864e5); await F.setDoc(F.doc(db, 'subs', uid), { until: F.Timestamp.fromDate(until), by: user.uid, at: F.serverTimestamp() }); return until; },
+  /** اشتراك مدفوع: يُمدَّد الاشتراك ويُسجَّل المبلغ معًا. */
+  async paid(u, id) {
+    const [plan, , days, usd] = PLANS.find(p => p[0] === id), now = await subOf(u.id), until = new Date(Math.max(Date.now(), +now || 0) + days * 864e5), b = F.writeBatch(db);
+    b.set(F.doc(db, 'subs', u.id), { until: F.Timestamp.fromDate(until), by: user.uid, at: F.serverTimestamp() });
+    b.set(F.doc(F.collection(db, 'pays')), { uid: u.id, name: u.name || '', plan, usd, at: F.serverTimestamp(), by: user.uid }); await b.commit(); return until;
+  },
+  pays: async () => rows(await F.getDocs(F.query(F.collection(db, 'pays'), F.orderBy('at', 'desc'), F.limit(20)))),
+  unpay: id => F.deleteDoc(F.doc(db, 'pays', id)),
+  /** الأرقام كلها عدّ في الخادم، بلا قراءة بيانات اللاعبين. */
+  async stats() {
+    const c = n => F.collection(db, n), num = async (n, ...w) => (await F.getCount(F.query(c(n), ...w))).data().count, ago = d => F.Timestamp.fromMillis(Date.now() - d * 864e5), since = d => F.where('at', '>=', ago(d));
+    const money = async () => (await F.getAggregate(c('pays'), { t: F.sum('usd') })).data().t, m = new Date(), month = F.Timestamp.fromDate(new Date(m.getFullYear(), m.getMonth(), 1));
+    const [all, d1, d7, d30, new7, new30, on, soon, over, total, mon, sold] = await Promise.all([num('users'), num('users', since(1)), num('users', since(7)), num('users', since(30)), num('names', since(7)), num('names', since(30)), num('subs', F.where('until', '>', ago(0))), num('subs', F.where('until', '>', ago(0)), F.where('until', '<', ago(-7))), num('subs', F.where('until', '<=', ago(0))), money(), F.getDocs(F.query(c('pays'), F.where('at', '>=', month))).then(s => s.docs.reduce((t, d) => t + d.data().usd, 0)), num('pays')]);
+    return { all, d1, d7, d30, new7, new30, on, soon, over, total, mon, sold };
+  },
+  played: async ids => (await Promise.all(ids.map(async id => [id, (await F.getCount(F.query(F.collection(db, 'users'), F.where('games', 'array-contains', id)))).data().count]))).filter(x => x[1]).sort((a, b) => b[1] - a[1]),
   stop: uid => F.deleteDoc(F.doc(db, 'subs', uid)),
 };
 const SAY = { 'bad-name': 'اكتب من 3 إلى 20 حرفًا: حروف عربية أو إنجليزية وأرقام و _ بلا مسافات.', 'name-taken': 'هذا الاسم محجوز. جرّب اسمًا آخر.', full: 'لديك 10 رسائل. احذف واحدة قديمة ثم أرسل.', 'invalid-credential': 'البريد أو كلمة المرور غير صحيحة.', 'wrong-password': 'كلمة المرور غير صحيحة.', 'user-not-found': 'البريد أو كلمة المرور غير صحيحة.', 'email-already-in-use': 'هذا البريد له حساب. اختر «دخول».', 'invalid-email': 'اكتب البريد كاملًا، مثل name@example.com.', 'missing-email': 'اكتب بريدك أولًا.', 'weak-password': 'كلمة المرور ضعيفة. اكتب 8 أحرف أو أكثر.', 'password-does-not-meet-requirements': 'كلمة المرور ضعيفة. أضف أحرفًا وأرقامًا.', 'missing-password': 'اكتب كلمة المرور.', 'too-many-requests': 'محاولات كثيرة. انتظر دقائق ثم أعد المحاولة.', 'network-request-failed': 'تعذّر الاتصال. تأكد من الإنترنت.', 'popup-blocked': 'منع المتصفح نافذة Google. اسمح بالنوافذ المنبثقة، أو ادخل بالبريد.', 'popup-closed-by-user': 'أُغلقت نافذة Google قبل إكمال الدخول.', 'cancelled-popup-request': '', 'user-disabled': 'هذا الحساب موقوف.', 'user-mismatch': 'اخترت حسابًا آخر. اختر الحساب نفسه.', 'permission-denied': 'لا تملك صلاحية هذا الإجراء.' };
