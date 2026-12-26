@@ -38,7 +38,7 @@ export function screw(p, r = 0.2, out = 0.16) {
 }
 
 /* ---------- سلك مرن ---------- */
-const HUE = { L: 0x7a4326, N: 0x1f5fd6, K: 0xe8761a };
+const HUE = { L: 0x7a4326, N: 0x1f5fd6, K: 0xe8761a, B: 0x23262c, G: 0x9aa1a8 };
 export function cord(scene, { root, home, hue, lead = [0, 0, 1], free = [0, -1, 0.12] }) {
   const skin = hue === 'E' ? std(0xffffff, { roughness: 0.4, map: paint(8, 64, (c, w, h) => { c.fillStyle = '#1f9a45'; c.fillRect(0, 0, w, h); c.fillStyle = '#f3d21b'; for (let i = 0; i < 4; i++) c.fillRect(0, h * (i / 4), w, h * 0.09); }) }) : std(HUE[hue], { roughness: 0.38 });
   const body = sit(new T.Mesh(new T.BufferGeometry(), skin), [0, 0, 0]), end = rod(0.085, 0.5, M.copper(), [0, 0, 0], 'y'); body.frustumCulled = false; scene.add(body, end);
@@ -145,19 +145,30 @@ export function backbox(w, h, d, x = 0, y = 0) {
 }
 /** كتابة عربية على سطح: w عرضها، وcw عرض اللوحة بالنقاط. */
 const words = (text, w, p, color = '#1d3a63', cw = 256) => { const t = paint(cw, 64, k => { k.fillStyle = color; k.font = '700 44px system-ui,sans-serif'; k.textAlign = 'center'; k.textBaseline = 'middle'; k.fillText(text, cw / 2, 34, cw - 4); }), m = new T.Mesh(new T.PlaneGeometry(w, w * 64 / cw), new T.MeshBasicMaterial({ map: t, transparent: true, toneMapped: false })); m.position.set(...p); return m; };
-const FEEDS = ['إنارة', 'مقابس', 'مطبخ', 'مكيّف', 'سخّان', 'احتياط'];
-/** الطبلون: باب مفتوح، وقاطع رئيسي مزدوج فوق، وستة قواطع فرعية. own: رقم قاطع هذه الدائرة، ولسانه برتقالي. */
+const FEEDS = ['الإنارة', 'المقابس', 'الدرج', 'الجرس'], PH = ['#c8302b', '#f0c419', '#1f56b5'];
+const face = (w, h, p, cw, ch, f) => { const m = new T.Mesh(new T.PlaneGeometry(w, h), std(0xffffff, { roughness: 0.5, map: paint(cw, ch, f) })); m.position.set(...p); m.receiveShadow = true; return m; };
+/** الطبلون: عمودان فيهما 24 قاطعًا فرعيًا، وشريط أرقام بألوان الأطوار، والقاطع الرئيسي ثلاثي أسفلها، وباب يُفتح.
+ *  own: ترتيب قاطع هذه الدائرة، ولسانه برتقالي. */
 export function panel(x, y, own = 0) {
-  const g = group(slab(7.4, 9.2, 1.1, 0.25, M.white(), [0, 0, 0], [[0, 0, 6.7, 8.5, 0.12]], 0.06), slab(6.8, 8.6, 0.3, 0.1, M.std(0xd5dae0, { roughness: 0.5 }), [0, 0, 0.1], [], 0.03)), levers = [];
-  const door = group(slab(7.4, 9.2, 0.22, 0.25, M.white(), [3.7, 0, -0.22]), slab(0.3, 1.1, 0.12, 0.08, M.dark(), [6.9, 0, 0])); door.position.set(-3.75, 0, 1.15); door.rotation.y = -1.92; g.add(door);
-  const lever = (q, r, w, h, z, mt) => { g.add(slab(w * 1.15, h * 2.9, 0.03, 0.06, M.dark(), [q, r, z], [], 0.01)); const o = group(slab(w, h, 0.5, 0.08, mt, [0, 0.12, 0])); o.position.set(q, r, z - 0.04); o.rotation.x = -0.75; g.add(o); return o; };
+  const cream = () => std(0xe6dcc0, { roughness: 0.5 }), tan = () => std(0xc39a58, { roughness: 0.45 }), g = group(slab(7.4, 14.2, 0.9, 0.3, cream(), [0, 0, 0], [[0, 0, 6.7, 13.5, 0.4]], 0.07), slab(6.9, 13.7, 0.22, 0.3, cream(), [0, 0, 0.05], [], 0.04)), levers = [];
+  // الباب: مفصله يمين، وتحت يساره قطعة بنية منحنية، ومقبضه بيضوي
+  const curve = (sh, m) => { const o = new T.Mesh(new T.ExtrudeGeometry(sh, { depth: 0.16, bevelSize: 0.05, bevelThickness: 0.05, bevelSegments: 2, curveSegments: 24 }), m); o.castShadow = o.receiveShadow = true; return o; }, A = new T.Shape(), B = new T.Shape();
+  A.moveTo(0, 7.1); A.lineTo(-7.4, 7.1); A.lineTo(-7.4, 0.7); A.bezierCurveTo(-6.4, -0.4, -6.15, -1.6, -6.1, -3); A.lineTo(-6.1, -7.1); A.lineTo(0, -7.1); A.closePath();
+  B.moveTo(-7.4, 0.5); B.bezierCurveTo(-6.5, -0.5, -6.28, -1.7, -6.22, -3); B.lineTo(-6.22, -7.1); B.lineTo(-7.4, -7.1); B.closePath();
+  const grip = rod(0.55, 0.1, tan(), [-5.5, 0, 0.24]), dent = rod(0.3, 0.04, std(0xa27c40), [-5.55, 0, 0.3]); grip.scale.y = dent.scale.y = 0.66; const door = group(curve(A, cream()), curve(B, tan()), grip, dent); door.position.set(3.7, 0, 1.12); g.add(door);
+  // أرقام القواطع وألوان الأطوار
+  const H = 0.76, top = 5.75, tag = (q, first) => g.add(face(0.62, H * 12, [q, top - H * 5.5, 0.3], 80, 1536, (k, w, h) => { k.fillStyle = '#fff'; k.fillRect(0, 0, w, h); for (let i = 0; i < 12; i++) { const t = i * h / 12; k.fillStyle = PH[i % 3]; k.fillRect(first ? 44 : 0, t, 36, h / 12); k.fillStyle = '#222'; k.font = '600 40px sans-serif'; k.textAlign = 'center'; k.textBaseline = 'middle'; k.fillText(i * 2 + 1 + first, first ? 22 : 58, t + h / 24, 40); k.fillRect(0, t, w, 2); } }));
+  tag(-2.95, 0); tag(2.95, 1);
+  const skin = paint(256, 96, (k, w, h) => { k.fillStyle = '#e9e9e6'; k.fillRect(0, 0, w, h); k.fillStyle = '#b8322c'; k.fillRect(66, 36, 22, 26); k.fillStyle = '#333'; k.font = '700 26px sans-serif'; k.textBaseline = 'middle'; k.fillText('C20', 8, 50); k.font = '15px sans-serif'; k.fillText('240/415V~', 8, 20); k.fillText('10000', 8, 80); }), skinM = std(0xffffff, { roughness: 0.45, map: skin });
+  for (let i = 0; i < 24; i++) {
+    const L = i % 2 ? 1 : -1, q = L * 1.5, r = top - H * Math.floor(i / 2), f = new T.Mesh(new T.PlaneGeometry(2, H - 0.12), skinM); f.position.set(q, r, 0.725); g.add(slab(2.1, H - 0.04, 0.45, 0.05, M.white(), [q, r, 0.27], [], 0.03), f);
+    const o = group(slab(0.52, 0.36, 0.3, 0.05, i === own ? M.orange() : M.dark(), [0, 0, 0], [], 0.03)); o.position.set(q + 0.25, r, 0.72); g.add(slab(0.8, 0.44, 0.02, 0.04, std(0xc9cbc8), [q + 0.25, r, 0.715], [], 0.005), o); levers.push(o); o.q = q + 0.25; o.L = L;
+  }
   // الرئيسي
-  g.add(slab(2.3, 2.5, 0.55, 0.1, M.white(), [0, 2.45, 0.4]), slab(0.04, 2.3, 0.02, 0.01, M.std(0xb9bec6), [0, 2.45, 0.95], [], 0.005)); lever(0, 2.45, 1.3, 0.42, 0.95, M.std(0xc23b2e, { roughness: 0.4 })); g.add(words('القاطع الرئيسي', 2.4, [0, 0.78, 0.42]));
-  // الفرعية على سكة واحدة
-  g.add(slab(6.3, 2.6, 0.12, 0.08, M.dark(), [0, -1, 0.38], [], 0.03));
-  FEEDS.forEach((n, i) => { const q = -2.575 + i * 1.03; g.add(slab(0.97, 2.4, 0.5, 0.08, M.white(), [q, -1, 0.45])); levers.push(lever(q, -1, 0.42, 0.34, 0.94, i === own ? M.orange() : M.navy())); g.add(words(n, 0.98, [q, -2.5, 0.42], i === own ? '#b24e00' : '#1d3a63', 128)); });
-  // قضيبا المحايد والأرضي
-  [['N', -3.1], ['EARTH', -3.75]].forEach(([n, r]) => { g.add(slab(5.2, 0.32, 0.16, 0.03, M.brass(), [0.35, r, 0.4], [], 0.02), mark(n, 0.45, [-2.75, r, 0.42], '#1d3a63')); for (let i = 0; i < 8; i++) g.add(rod(0.1, 0.05, M.steel(), [-1.85 + i * 0.63, r, 0.58], 'z', 0.1, 12)); });
-  const led = M.std(0x1c2a1f), X = -2.575 + own * 1.03; g.add(rod(0.1, 0.06, led, [X, -0.05, 0.96])); g.position.set(x, y, 0); g.spot = v3(x + X, y - 1, 1.2); g.feed = FEEDS[own];
-  g.set = on => { levers[own].rotation.x = on ? -0.75 : 0.75; levers[own].children[0].position.y = on ? 0.12 : -0.12; led.emissive.set(on ? 0x2fe06a : 0xd92b2b); led.emissiveIntensity = 1.6; }; g.set(true); return g;
+  g.add(slab(3, 1.75, 0.5, 0.06, M.white(), [0, -5, 0.27], [], 0.04), face(2.9, 0.8, [0, -4.6, 0.775], 384, 106, (k, w, h) => { k.fillStyle = '#e9e9e6'; k.fillRect(0, 0, w, h); k.fillStyle = '#333'; k.font = '700 34px sans-serif'; k.textBaseline = 'middle'; k.fillText('C100', 12, 40); k.font = '20px sans-serif'; k.fillText('415V~', 12, 80); k.fillStyle = '#b8322c'; for (const t of [130, 235, 340]) k.fillRect(t, 30, 30, 18); }), slab(3, 0.3, 0.42, 0.08, M.dark(), [0, -5.2, 0.74], [], 0.05), ...[-0.95, 0, 0.95].map(q => slab(0.5, 0.4, 0.25, 0.05, M.dark(), [q, -5.5, 0.72], [], 0.03)));
+  PH.forEach((h, i) => g.add(slab(0.95, 0.18, 0.02, 0.01, std(new T.Color(h).getHex()), [(i - 1) * 0.95, -6.03, 0.28], [], 0.005))); g.add(words('القاطع الرئيسي', 2.2, [0, -6.38, 0.3], '#222'));
+  const led = M.std(0x1c2a1f), me = levers[own]; g.add(rod(0.09, 0.05, led, [me.q + 0.65, me.position.y, 0.74])); g.position.set(x, y, 0); g.spot = v3(x + me.q, y + me.position.y, 1); g.feed = `${FEEDS[own]}، رقم ${own + 1}`;
+  g.open = k => { door.rotation.y = 1.95 * k; }; g.open(1);
+  const lean = (o, on) => { o.position.x = o.q + (on ? -0.13 : 0.13) * o.L; o.rotation.y = (on ? -0.35 : 0.35) * o.L; }; levers.forEach(o => lean(o, true));
+  g.set = on => { lean(me, on); led.emissive.set(on ? 0x2fe06a : 0xd92b2b); led.emissiveIntensity = 1.6; }; g.set(true); return g;
 }

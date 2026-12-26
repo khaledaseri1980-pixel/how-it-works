@@ -32,3 +32,31 @@ export function lampVerdict(wires) {
   if (closed.shell) return { kind: 'warn', title: 'قلاووظ اللمبة مكهرب', text: 'تعمل، لكن الراجع من المفتاح دخل طرف N، فصار القلاووظ المعدني على الطور. الصحيح أن يذهب الطور إلى نقطة الوسط، أي الطرف L.' };
   return { kind: 'ok', title: 'توصيل صحيح', text: 'الطور إلى المفتاح، ومن المفتاح إلى اللمبة، ومن اللمبة إلى المحايد.' };
 }
+
+/** الدرج: at = أي سلك دخل كل طرف. a0 وb0 طرفا COM في المفتاحين السفلي والعلوي، وa1 a2 b1 b2 بقية أطرافهما، وm0..m3 أطراف الوسط.
+ *  الأسلاك: L مصدر، وK إلى اللمبة، وT1 T2 من السفلي، وU1 U2 إلى العلوي (هي T نفسها إن لم يوجد وسط). */
+export function stair(at, { a = 0, m = 0, b = 0 } = {}) {
+  const up = {}, find = x => (up[x] ?? x) === x ? x : (up[x] = find(up[x])), join = (x, y) => { up[find(x)] = find(y); };
+  for (const [t, c] of Object.entries(at)) join(t, c);
+  join('a0', a ? 'a2' : 'a1'); join('b0', b ? 'b2' : 'b1');
+  if ('m0' in at) { join('m0', m ? 'm3' : 'm2'); join('m1', m ? 'm2' : 'm3'); }
+  const P = find('L'); return { lit: find('K') === P, live: ['T1', 'T2', 'U1', 'U2'].filter(c => find(c) === P) };
+}
+export function stairVerdict(at) {
+  const mids = 'm0' in at ? [0, 1] : [0], all = [0, 1].flatMap(a => [0, 1].flatMap(b => mids.map(m => ({ a, b, m })))), lit = s => stair(at, s).lit;
+  if (!all.some(lit)) return { kind: 'dead', title: 'اللمبة لا تضيء', text: 'لا يصل الطور إلى اللمبة في أي وضع. تتبّع الطريق: المصدر، ثم COM الأول، ثم سلكا الوصل، ثم COM الثاني، ثم اللمبة.' };
+  const flips = k => all.every(s => lit(s) !== lit({ ...s, [k]: 1 - s[k] }));
+  if (['a', 'b', ...(mids.length > 1 ? ['m'] : [])].every(flips)) return { kind: 'ok', title: 'توصيل صحيح', text: '' };
+  if (at.a0 !== 'L' || at.b0 !== 'K') return { kind: 'warn', title: 'لا تستجيب من كل مكان', text: 'في بعض الأوضاع يتوقف أحد المفتاحين عن العمل. السبب أن سلك المصدر أو سلك اللمبة ليس في COM، وهو الطرف المشترك الذي يتنقل بين L1 وL2.' };
+  return { kind: 'warn', title: 'مفتاح الوسط لا يعكس', text: 'كل زوج يجب أن يبقى معًا: سلكا المفتاح السفلي في 1 و2، وسلكا العلوي في 3 و4. حينها يعكس الوسط الطريق بينهما.' };
+}
+/** الجرس: الأسلاك نفسها كاللمبة، لكن المفتاح ضاغط يفصل عند رفع الإصبع. */
+export function bellVerdict(wires) {
+  const { open, closed } = lamp(wires);
+  if (open.short) return { kind: 'short', title: 'قصر كهربائي!', text: 'الطور والمحايد التقيا مباشرة بلا حمل، ففصل القاطع.' };
+  if (closed.short) return { kind: 'latent', title: 'قصر عند ضغط الجرس!', text: 'الضاغط موصول بين الطور والمحايد. حين ضُغط التقيا بلا حمل ففصل القاطع. الصحيح أن يكون الضاغط في طريق الطور إلى الجرس.' };
+  if (!closed.lit) return { kind: 'dead', title: 'الجرس لا يرن', text: 'لا يوجد طريق كامل: من الطور إلى الضاغط، ثم الجرس، ثم المحايد.' };
+  if (open.lit) return { kind: 'stuck', title: 'الجرس يرن دون توقف', text: 'الطور وصل إلى الجرس مباشرة دون أن يمر بالضاغط. قد يسخن ملفه ويحترق.' };
+  if (open.hot) return { kind: 'warn', title: 'الجرس مكهرب وهو صامت', text: 'الضاغط على المحايد، فيبقى الطور داخل الجرس دائمًا. ومن يفتحه ليصلحه قد يُصعق.' };
+  return { kind: 'ok', title: 'توصيل صحيح', text: '' };
+}
