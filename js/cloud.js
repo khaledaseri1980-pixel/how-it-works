@@ -60,7 +60,11 @@ export function sync() {
     clearTimeout(timer); const u = user; if (await checkBan(u)) return false; const sure = await verified(u), ref = F.doc(db, 'users', u.uid), snap = await F.getDoc(ref), far = snap.exists() ? snap.data() : null; if (user !== u) return false;
     if (!legacy && !far?.name) { gate('?'); tell(); return false; }
     myname = far?.name || ''; gate(null); const near = store.progress(), out = merge(near, far, base());
-    if (!far || JSON.stringify(merge(far, null, null)) !== JSON.stringify(out) || far.email !== u.email || far.sure !== sure || !(Date.now() - far.at?.toMillis() < 432e5)) await F.setDoc(ref, { ...out, ...(myname && { name: myname }), email: u.email, sure, at: F.serverTimestamp() });
+    if (!far || JSON.stringify(merge(far, null, null)) !== JSON.stringify(out) || far.email !== u.email || far.sure !== sure || !(Date.now() - far.at?.toMillis() < 432e5)) {
+      const put1 = () => F.setDoc(ref, { ...out, ...(myname && { name: myname }), email: u.email, sure, at: F.serverTimestamp() });
+      // القواعد تسمح بحفظ واحد كل ثانيتين، فإن سبقه حفظ من جهاز آخر أُعيدت المحاولة مرة
+      try { await put1(); } catch (e) { if (e.code !== 'permission-denied' || !far) throw e; await new Promise(r => setTimeout(r, 2500)); if (user !== u) return false; await put1(); }
+    }
     if (user !== u) return false;
     // ما تغيّر في الجهاز أثناء الحفظ يبقى، ويُرفع في الجولة التالية
     applying = true; const now = merge(store.progress(), out, near); store.setProgress(now); applying = false;
@@ -102,11 +106,18 @@ export const subOf = async (uid = user.uid) => { const s = await F.getDoc(F.doc(
 const rows = s => s.docs.map(d => ({ ...d.data(), id: d.id, at: d.data().at?.toDate() }));
 export const msg = {
   mine: async () => rows(await F.getDocs(F.query(F.collection(db, 'msgs'), F.where('uid', '==', user.uid), F.limit(10)))).sort((a, b) => b.at - a.at),
+  /** الحدود نفسها في القواعد: 500 حرف، بلا روابط، وبريد مؤكد، ودقيقة بين رسالتين، و5 في 24 ساعة. */
   async send(kind, text, page) {
-    const used = new Set((await msg.mine()).map(m => m.id)), id = [...Array(10).keys()].map(i => `${user.uid}_${i}`).find(x => !used.has(x)); if (!id) throw { code: 'x/full' };
-    await F.setDoc(F.doc(db, 'msgs', id), { uid: user.uid, name: myname, kind, text, page: page.slice(0, 80), at: F.serverTimestamp(), open: true, reply: '' });
+    if (!await verified(user)) throw { code: 'x/unsure' }; if (/https?:|www\./i.test(text)) throw { code: 'x/links' };
+    const all = await msg.mine(); if (all.some(m => m.text === text)) throw { code: 'x/again' };
+    const ref = F.doc(db, 'rate', user.uid), r = (await F.getDoc(ref)).data(), now = Date.now(), fresh = !r || now - r.from.toMillis() > 864e5 + 5e3;
+    if (!fresh && r.n >= 5) throw { code: 'x/daily' }; if (r && now - r.at.toMillis() < 62e3) throw { code: 'x/wait' };
+    const used = new Set(all.map(m => m.id)), id = [...Array(10).keys()].map(i => `${user.uid}_${i}`).find(x => !used.has(x)); if (!id) throw { code: 'x/full' };
+    const b = F.writeBatch(db); b.set(ref, { n: fresh ? 1 : r.n + 1, from: fresh ? F.serverTimestamp() : r.from, at: F.serverTimestamp() });
+    b.set(F.doc(db, 'msgs', id), { uid: user.uid, name: myname, kind, text, page: page.slice(0, 80), at: F.serverTimestamp(), open: true, reply: '' }); await b.commit();
   },
   drop: id => F.deleteDoc(F.doc(db, 'msgs', id)),
+  confirm: () => F.sendEmailVerification(user),
 };
 export const dev = {
   count: async () => (await F.getCount(F.collection(db, 'users'))).data().count,
@@ -144,5 +155,5 @@ export const dev = {
   played: async ids => (await Promise.all(ids.map(async id => [id, (await F.getCount(F.query(F.collection(db, 'users'), F.where('games', 'array-contains', id)))).data().count]))).filter(x => x[1]).sort((a, b) => b[1] - a[1]),
   stop: uid => F.deleteDoc(F.doc(db, 'subs', uid)),
 };
-const SAY = { 'bad-name': 'اكتب من 3 إلى 20 حرفًا: حروف عربية أو إنجليزية وأرقام و _ بلا مسافات.', 'name-taken': 'هذا الاسم محجوز. جرّب اسمًا آخر.', full: 'لديك 10 رسائل. احذف واحدة قديمة ثم أرسل.', 'invalid-credential': 'البريد أو كلمة المرور غير صحيحة.', 'wrong-password': 'كلمة المرور غير صحيحة.', 'user-not-found': 'البريد أو كلمة المرور غير صحيحة.', 'email-already-in-use': 'هذا البريد له حساب. اختر «دخول».', 'invalid-email': 'اكتب البريد كاملًا، مثل name@example.com.', 'missing-email': 'اكتب بريدك أولًا.', 'weak-password': 'كلمة المرور ضعيفة. اكتب 8 أحرف أو أكثر.', 'password-does-not-meet-requirements': 'كلمة المرور ضعيفة. أضف أحرفًا وأرقامًا.', 'missing-password': 'اكتب كلمة المرور.', 'too-many-requests': 'محاولات كثيرة. انتظر دقائق ثم أعد المحاولة.', 'network-request-failed': 'تعذّر الاتصال. تأكد من الإنترنت.', 'popup-blocked': 'منع المتصفح نافذة Google. اسمح بالنوافذ المنبثقة، أو ادخل بالبريد.', 'popup-closed-by-user': 'أُغلقت نافذة Google قبل إكمال الدخول.', 'cancelled-popup-request': '', 'user-disabled': 'هذا الحساب موقوف.', 'user-mismatch': 'اخترت حسابًا آخر. اختر الحساب نفسه.', 'permission-denied': 'لا تملك صلاحية هذا الإجراء.' };
+const SAY = { unsure: 'أكّد بريدك أولًا من الرسالة التي وصلتك، ثم أرسل.', links: 'اكتب رسالتك دون روابط.', again: 'أرسلت هذه الرسالة من قبل.', daily: 'وصلت إلى 5 رسائل اليوم. أرسل الباقي غدًا.', wait: 'انتظر دقيقة ثم أرسل.', 'bad-name': 'اكتب من 3 إلى 20 حرفًا: حروف عربية أو إنجليزية وأرقام و _ بلا مسافات.', 'name-taken': 'هذا الاسم محجوز. جرّب اسمًا آخر.', full: 'لديك 10 رسائل. احذف واحدة قديمة ثم أرسل.', 'invalid-credential': 'البريد أو كلمة المرور غير صحيحة.', 'wrong-password': 'كلمة المرور غير صحيحة.', 'user-not-found': 'البريد أو كلمة المرور غير صحيحة.', 'email-already-in-use': 'هذا البريد له حساب. اختر «دخول».', 'invalid-email': 'اكتب البريد كاملًا، مثل name@example.com.', 'missing-email': 'اكتب بريدك أولًا.', 'weak-password': 'كلمة المرور ضعيفة. اكتب 8 أحرف أو أكثر.', 'password-does-not-meet-requirements': 'كلمة المرور ضعيفة. أضف أحرفًا وأرقامًا.', 'missing-password': 'اكتب كلمة المرور.', 'too-many-requests': 'محاولات كثيرة. انتظر دقائق ثم أعد المحاولة.', 'network-request-failed': 'تعذّر الاتصال. تأكد من الإنترنت.', 'popup-blocked': 'منع المتصفح نافذة Google. اسمح بالنوافذ المنبثقة، أو ادخل بالبريد.', 'popup-closed-by-user': 'أُغلقت نافذة Google قبل إكمال الدخول.', 'cancelled-popup-request': '', 'user-disabled': 'هذا الحساب موقوف.', 'user-mismatch': 'اخترت حسابًا آخر. اختر الحساب نفسه.', 'permission-denied': 'لا تملك صلاحية هذا الإجراء.' };
 export const explain = e => { const k = String(e?.code || '').replace(/^\w+\//, ''); return k in SAY ? SAY[k] : navigator.onLine ? 'لم يكتمل الطلب. أعد المحاولة بعد قليل.' : 'أنت غير متصل بالإنترنت.'; };

@@ -16,6 +16,7 @@ service cloud.firestore {
       return d.keys().hasOnly(['name', 'email', 'sure', 'fav', 'done', 'games', 'goal', 'at']) && d.keys().hasAll(['name', 'email', 'sure', 'fav', 'done', 'games', 'at'])
         && d.email == request.auth.token.email && d.sure == request.auth.token.email_verified && d.at == request.time
         && d.fav is list && d.fav.size() <= 500 && d.done is list && d.done.size() <= 1000 && d.games is list && d.games.size() <= 200
+        && d.fav.join('').size() + d.done.join('').size() + d.games.join('').size() <= 40000
         && (!('goal' in d) || d.goal == null || (d.goal is string && d.goal.size() <= 20))
         && getAfter(/databases/$(db)/documents/names/$(d.name)).data.uid == request.auth.uid;
     }
@@ -29,8 +30,14 @@ service cloud.firestore {
     function goodMsg(d) {
       return d.keys().hasOnly(['uid', 'name', 'kind', 'text', 'page', 'at', 'open', 'reply']) && d.keys().hasAll(['uid', 'name', 'kind', 'text', 'page', 'at', 'open', 'reply'])
         && d.uid == request.auth.uid && d.at == request.time && d.open == true && d.reply == '' && d.kind in ['bug', 'ask', 'idea', 'other']
-        && d.text is string && d.text.size() >= 5 && d.text.size() <= 1000 && d.page is string && d.page.size() <= 80
+        && d.text is string && d.text.size() >= 10 && d.text.size() <= 500 && !d.text.lower().matches('(?s).*(https?:|www[.]).*') && d.page is string && d.page.size() <= 80
         && d.name == get(/databases/$(db)/documents/users/$(request.auth.uid)).data.name;
+    }
+    // عدّاد الإرسال: 5 رسائل كل 24 ساعة، وبين كل رسالتين دقيقة. لا يُحذف، وإلا صُفّر بالحذف.
+    function goodRate(d) {
+      return d.keys().hasOnly(['n', 'from', 'at']) && d.at == request.time && (
+        ((resource == null || request.time > resource.data.from + duration.value(24, 'h')) && d.n == 1 && d.from == request.time)
+        || (resource != null && d.from == resource.data.from && d.n == resource.data.n + 1 && d.n <= 5 && request.time > resource.data.at + duration.value(1, 'm')));
     }
     function goodPay(d) {
       return d.keys().hasOnly(['uid', 'name', 'plan', 'usd', 'at', 'by']) && d.uid is string && d.name is string && d.at == request.time && d.by == request.auth.uid
@@ -47,7 +54,7 @@ service cloud.firestore {
       allow get: if dev() || (me(uid) && !banned(uid));
       allow list: if dev();
       allow create: if me(uid) && !banned(uid) && goodUser(request.resource.data);
-      allow update: if (me(uid) && !banned(uid) && goodUser(request.resource.data) && resource.data.get('name', request.resource.data.name) == request.resource.data.name) || (dev() && emptied());
+      allow update: if (me(uid) && !banned(uid) && goodUser(request.resource.data) && request.time > resource.data.at + duration.value(2, 's') && resource.data.get('name', request.resource.data.name) == request.resource.data.name) || (dev() && emptied());
       allow delete: if me(uid) || (dev() && !boss(uid));
     }
     // اسم المستخدم محجوز لصاحبه، ولا يتغير ما دام الحساب قائمًا
@@ -61,9 +68,14 @@ service cloud.firestore {
     // الرسائل: لكل لاعب 10 أماكن، فلا يغرق أحد الصندوق
     match /msgs/{id} {
       allow read: if dev() || (request.auth != null && resource.data.uid == request.auth.uid);
-      allow create: if request.auth != null && !banned(request.auth.uid) && id.matches(request.auth.uid + '_[0-9]') && goodMsg(request.resource.data);
+      allow create: if request.auth != null && !banned(request.auth.uid) && id.matches(request.auth.uid + '_[0-9]') && request.auth.token.email_verified == true && goodMsg(request.resource.data)
+        && getAfter(/databases/$(db)/documents/rate/$(request.auth.uid)).data.at == request.time;
       allow update: if dev() && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['reply', 'open']) && request.resource.data.reply is string && request.resource.data.reply.size() <= 1000 && request.resource.data.open is bool;
       allow delete: if dev() || (request.auth != null && resource.data.uid == request.auth.uid);
+    }
+    match /rate/{uid} {
+      allow get: if me(uid);
+      allow create, update: if me(uid) && goodRate(request.resource.data) && existsAfter(/databases/$(db)/documents/users/$(uid));
     }
     match /bans/{uid} {
       allow get: if me(uid) || dev();
