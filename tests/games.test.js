@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { chainVerdict, fanVerdict, pullState, pullVerdict, bellVerdict, double, doubleVerdict, lampRow, lampVerdict, parallelVerdict, seriesVerdict, socket, stairVerdict } from '../js/games/rules.js';
+import { chandVerdict, dimVerdict, earthed, supply, tubeVerdict, chainVerdict, fanVerdict, pullState, pullVerdict, bellVerdict, double, doubleVerdict, lampRow, lampVerdict, parallelVerdict, seriesVerdict, socket, stairVerdict } from '../js/games/rules.js';
 
 test('المقبس: كل توصيل خاطئ يحاكي عطله', () => {
   const k = (L, N, E) => socket({ L, N, E }).kind;
@@ -44,4 +44,11 @@ test('الحمام: مفتاح السحب والمروحة', () => {
 test('مقابس متسلسلة', () => {
   const ok = Object.fromEntries([0, 1, 2].flatMap(i => ['L', 'E', 'N'].map(h => [`T${h}${i}`, h]))); assert.equal(chainVerdict(ok).kind, 'ok');
   const v = chainVerdict({ ...ok, TE1: 'L', TL1: 'E' }); assert.equal(v.kind, 'shock'); assert.equal(v.at, 1);
+});
+test('الإضاءة والمقابس الخاصة', () => {
+  const k = v => v.kind; assert.equal(k(earthed({ L: 'K', E: 'E', N: 'N' })), 'ok'); assert.equal(k(earthed({ L: 'E', E: 'L', N: 'N' })), 'shock'); assert.equal(k(earthed({ L: 'N', E: 'E', N: 'K' })), 'warn'); assert.equal(k(earthed({ L: 'K', E: 'N', N: 'E' })), 'trip');
+  const s = { l: 'K', n: 'N', p: 'RD', m: 'BK' }; assert.equal(k(supply(s, '')), 'ok'); assert.equal(k(supply({ ...s, p: 'BK', m: 'RD' }, '')), 'dead'); assert.equal(k(supply({ l: 'RD', n: 'BK', p: 'K', m: 'N' }, '')), 'bang'); assert.equal(k(supply({ ...s, e: 'K', l: 'E' }, '')), 'shock');
+  assert.equal(k(tubeVerdict({ a0: 'K', a1: 'N', e: 'E' })), 'ok'); assert.equal(k(tubeVerdict({ a0: 'K', b0: 'N', e: 'E' })), 'dead');
+  const c = { c0: 'K', c1: 'M', c2: 'N', c3: 'E' }; assert.equal(k(chandVerdict(c)), 'ok'); assert.equal(k(chandVerdict({ ...c, c0: 'M', c1: 'K' })), 'ok'); assert.equal(k(chandVerdict({ ...c, c1: 'E', c3: 'M' })), 'shock');
+  const d = { q0: 'L', q1: 'K', J: 'N' }; assert.equal(k(dimVerdict(d)), 'ok'); assert.equal(k(dimVerdict({ q0: 'L', q2: 'K', J: 'N' })), 'dead'); assert.equal(k(dimVerdict({ q0: 'N', q1: 'L', J: 'K' })), 'bang');
 });

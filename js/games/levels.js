@@ -79,7 +79,7 @@ const tighten = (g, w, name, text, screws, view, done = () => g.next()) => ({ na
 const cover = (g, w, name, text, o, from, to, view, done = () => g.next()) => ({ name, enter() {
   o.visible = true; const a = v3(...from), b = v3(...to); o.position.copy(a); o.rotation.z = 0.28; w.view(...view());
   const snap = () => { g.targets([]); const p = o.position.clone(), r = o.rotation.z; o.seat?.(); w.anim(0.3, k => { o.position.lerpVectors(p, b, k); o.position.z += Math.sin(k * Math.PI) * 0.5; o.rotation.z = r * (1 - k); }, () => { g.sound('snap'); w.wait(0.5, done); }); };
-  g.say(text); g.targets([{ id: 'cover', label: 'الغطاء', big: true, at: () => o.position.clone(), tap: snap, z: 1.6, drag(p) { o.position.lerp(p, 0.6); o.rotation.z = 0.28 * Math.min(1, o.position.distanceTo(b) / 4); }, drop() { if (o.position.clone().setZ(0).distanceTo(b.clone().setZ(0)) < 1.5) snap(); else { const p = o.position.clone(); w.anim(0.3, k => { o.position.lerpVectors(p, a, k); o.rotation.z = 0.28; }); } } }]);
+  g.say(text); g.targets([{ id: 'cover', label: 'الغطاء', big: true, at: () => o.position.clone(), tap: snap, z: b.z > 2 ? b.z + 1 : 1.6, drag(p) { o.position.lerp(p, 0.6); o.rotation.z = 0.28 * Math.min(1, o.position.distanceTo(b) / 4); }, drop() { if (o.position.clone().setZ(0).distanceTo(b.clone().setZ(0)) < 1.5) snap(); else { const p = o.position.clone(); w.anim(0.3, k => { o.position.lerpVectors(p, a, k); o.rotation.z = 0.28; }); } } }]);
 } });
 const power = (g, w, box, end, P) => ({ name: 'التشغيل', enter() { w.view(...P, 8.8, 15); g.say(`كل شيء مغلق. شغّل القاطع البرتقالي (${box.feed}).`); g.targets([{ id: 'breaker', label: 'القاطع', at: () => box.spot, tap() { g.targets([]); g.sound('breaker'); box.set(true); w.wait(0.7, end); } }]); } });
 /** كتلة أطراف: أسماؤها ومواضعها، والثقوب من فوق. */
@@ -92,6 +92,7 @@ function block(names, step, y, z, skin = M.navy(), down = false) {
 /** آلية المفتاح من الخلف: وحدة سوداء، COM أعلاها والمخارج أسفلها، والأسلاك تدخل فتحات في وجهها.
  *  mods: مراكز الوحدات، t: ‏[[حرفه، موضعه، أعلى؟، جهة قدوم سلكه]]، link: وصلة جاهزة بين COM الوحدتين. */
 const GEAR = {
+  dim: { mods: [0], w: 2, t: [['L', 0, 1], ['LOAD', -0.5, 0, -1], ['L1', 0.5, 0, 1]] },
   one: { mods: [0], w: 1.5, t: [['COM', 0, 1], ['L1', 0, 0, -1]] }, push: { mods: [0], w: 1.5, t: [['1', 0, 1], ['2', 0, 0, -1]] },
   end: { mods: [0], w: 1.6, t: [['COM', 0, 1], ['L1', -0.42, 0, -1], ['L2', 0.42, 0, 1]] }, mid: { mods: [0], w: 1.8, t: [['1', -0.45, 1], ['2', 0.45, 1], ['3', -0.45, 0, -1], ['4', 0.45, 0, 1]] },
   double: { mods: [-0.6, 0.6], w: 1.1, link: 1, t: [['COM', 0.6, 1], ['L1', 0.6, 0, 1], ['L1', -0.6, 0, -1]] },
@@ -120,7 +121,7 @@ const bulbOf = () => {
 
 /* ================= الغرفة ================= */
 const P0 = [-48, 0], CY = 17, FY = -14, LX = 12, LZ = 5, SOCK = [9, -6], ROOM = [4, 1.6, 27, 32];
-const HUES = { L: 0x7a4326, N: 0x1f5fd6, K: 0xe8761a, E: 0x1f9a45, B: 0x23262c, G: 0x9aa1a8, V: 0x8450c0 }, Y = v3(0, 1, 0);
+const HUES = { L: 0x7a4326, N: 0x1f5fd6, K: 0xe8761a, E: 0x1f9a45, B: 0x23262c, G: 0x9aa1a8, V: 0x8450c0, R: 0xc62f2b }, Y = v3(0, 1, 0);
 /** غرفة واحدة لكل المراحل: باب بجانبه المفتاح، ولمبة في السقف، ومقبس، ومصباح أرضي. الأسلاك داخل الجدار والسقف وتظهر حين يشفّان.
  *  o: النقطة من الغرفة التي تقع في وسط المشهد، k: التكبير، has: ما رُكّب سابقًا. */
 function room(w, o, k, has = {}) {
@@ -324,7 +325,7 @@ function switchGame(g, w) {
   ];
 }
 /* ================= دوائر من عدة قطع: الدرج والجرس ================= */
-const CORD = { L: ['L', 'L', 'السلك البني'], N: ['N', 'N', 'السلك الأزرق'], N2: ['N', 'N', 'السلك الأزرق'], K: ['K', 'K', 'السلك البرتقالي'], J1: ['K', 'J', 'البرتقالي الذاهب إلى الثانية'], J2: ['K', 'J', 'السلك البرتقالي'], I1: ['K', 'I', 'البرتقالي الذاهب إلى الثالثة'], I2: ['K', 'I', 'السلك البرتقالي'], O1: ['N', 'O', 'الأزرق القادم من الثانية'], O2: ['N', 'O', 'السلك الأزرق'], X1: ['V', 'X', 'السلك البنفسجي'], H1: ['N', 'H', 'الأزرق القادم من الثالثة'], H2: ['N', 'H', 'السلك الأزرق'], X2: ['V', 'X', 'السلك البنفسجي'], Y1: ['B', 'Y', 'السلك الأسود'], Y2: ['B', 'Y', 'السلك الأسود'], F: ['K', 'F', 'السلك البرتقالي'], K1: ['K', 'K', 'السلك البرتقالي'], K2: ['K', 'K', 'السلك البرتقالي'], M: ['V', 'M', 'السلك البنفسجي'], T1: ['B', 'T', 'السلك الأسود'], T2: ['G', 'T', 'السلك الرمادي'], U1: ['B', 'U', 'السلك الأسود'], U2: ['G', 'U', 'السلك الرمادي'] };
+const CORD = { E: ['E', 'E', 'السلك الأخضر والأصفر'], RD: ['R', 'R', 'السلك الأحمر'], BK: ['B', 'D', 'السلك الأسود'], L: ['L', 'L', 'السلك البني'], N: ['N', 'N', 'السلك الأزرق'], N2: ['N', 'N', 'السلك الأزرق'], K: ['K', 'K', 'السلك البرتقالي'], J1: ['K', 'J', 'البرتقالي الذاهب إلى الثانية'], J2: ['K', 'J', 'السلك البرتقالي'], I1: ['K', 'I', 'البرتقالي الذاهب إلى الثالثة'], I2: ['K', 'I', 'السلك البرتقالي'], O1: ['N', 'O', 'الأزرق القادم من الثانية'], O2: ['N', 'O', 'السلك الأزرق'], X1: ['V', 'X', 'السلك البنفسجي'], H1: ['N', 'H', 'الأزرق القادم من الثالثة'], H2: ['N', 'H', 'السلك الأزرق'], X2: ['V', 'X', 'السلك البنفسجي'], Y1: ['B', 'Y', 'السلك الأسود'], Y2: ['B', 'Y', 'السلك الأسود'], F: ['K', 'F', 'السلك البرتقالي'], K1: ['K', 'K', 'السلك البرتقالي'], K2: ['K', 'K', 'السلك البرتقالي'], M: ['V', 'M', 'السلك البنفسجي'], T1: ['B', 'T', 'السلك الأسود'], T2: ['G', 'T', 'السلك الرمادي'], U1: ['B', 'U', 'السلك الأسود'], U2: ['G', 'U', 'السلك الرمادي'] };
 /** قطعة تُوصَّل: مفتاح أو ضاغط أو جرس. terms: ‏[[معرّف، حرفه، وصفه]]، cords: معرّفات أسلاكها، joint: وصلة المحايد. */
 function device(S, { kind, x, y, terms, cords, joint, name, notes }) {
   const bell = kind === 'bell', W = 2.6, d = { name, notes, x, y, kind, on: false };
@@ -336,7 +337,7 @@ function device(S, { kind, x, y, terms, cords, joint, name, notes }) {
   } else {
     const rib = (q, p, w, h) => slab(w, h, 0.28, 0.02, M.white(), [q, p, 0.1], [], 0.015), back = group(slab(W, 2.9, 0.35, 0.14, M.white(), [0, 0, 0.02], [[0, 0, W - 0.24, 2.66, 0.08]], 0.02), rib(0, -1, W - 0.3, 0.05), rib(-1.12, 0, 0.05, 2.5), rib(1.12, 0, 0.05, 2.5), b.g); back.rotation.y = Math.PI;
     if (kind === 'double') { [knob, knob2].forEach((q, i) => { q.add(slab(0.67, 1.2, 0.34, 0.08, M.white()), slab(0.3, 0.08, 0.02, 0.03, i ? M.std(0x8450c0) : M.orange(), [0, 0.35, 0.34], [], 0.005)); }); body.add(knob2); knob2.position.set(0.35, -0.55, 0.72); }
-    else if (kind === 'push') knob.add(rod(0.62, 0.34, M.white(), [0, 0, 0.17]), rod(0.24, 0.04, M.orange(), [0, 0, 0.35])); else knob.add(slab(1.35, 1.2, 0.34, 0.1, M.white()), slab(0.5, 0.08, 0.02, 0.03, M.orange(), [0, 0.35, 0.34], [], 0.005));
+    else if (kind === 'dim') knob.add(rod(0.6, 0.45, M.white(), [0, 0, 0.22], 'z', 0.55), slab(0.09, 0.35, 0.03, 0.03, M.orange(), [0, 0.33, 0.45], [], 0.005)); else if (kind === 'push') knob.add(rod(0.62, 0.34, M.white(), [0, 0, 0.17]), rod(0.24, 0.04, M.orange(), [0, 0, 0.35])); else knob.add(slab(1.35, 1.2, 0.34, 0.1, M.white()), slab(0.5, 0.08, 0.02, 0.03, M.orange(), [0, 0.35, 0.34], [], 0.005));
     knob.position.set(kind === 'double' ? -0.35 : 0, -0.55, 0.72); body.add(slab(W, 2.9, 0.16, 0.14, M.steel(), [0, 0, 0], [], 0.03), slab(W - 0.4, 1.5, 0.6, 0.1, M.white(), [0, -0.55, 0.12]), knob, back); hung = v3(x, y - 3.4, 0.85); seat = v3(x, y, 0.05);
     const bx = backbox(2.4, 2.5, 1.7, x, y); S.add(bx); lid = slab(W + 0.3, 3.2, 0.95, 0.3, M.white(), [0, 0, 0], [[0, -0.55, 1.42, 1.27, 0.1]], 0.1); d.lidAt = v3(x, y, 0.12);
   }
@@ -345,7 +346,8 @@ function device(S, { kind, x, y, terms, cords, joint, name, notes }) {
   d.holes = [...terms.map(([id, tag, label], i) => ({ id, tag, label, b, i })), ...(j ? [{ id: joint, tag: 'N', label: 'الكونكتور', b: j, i: 0 }] : [])].map(h => ({ ...h, at: () => spot(h.b, h.i), dir: () => aim(h.b, h.i) }));
   d.screws = [...b.screws, ...(j ? j.live : [])]; d.view = bell ? [x, y + 0.6, 6.4, 8] : [x + 0.1, y - 2.2, 6.8, 8.4]; d.knob = () => knob.getWorldPosition(v3()).add(v3(0, 0, 0.5));
   d.knob2 = () => knob2.getWorldPosition(v3()).add(v3(0, 0, 0.5)); d.set2 = k => { d.on2 = k; knob2.rotation.x = k ? 0.13 : -0.13; };
-  d.set = k => { d.on = k; if (kind === 'push') knob.position.z = k ? 0.56 : 0.72; else if (!bell) knob.rotation.x = k ? 0.13 : -0.13; };
+  d.set = k => { d.on = k; if (kind === 'push') knob.position.z = k ? 0.56 : 0.72; else if (kind === 'dim') knob.rotation.z = 2.3; else if (!bell) knob.rotation.x = k ? 0.13 : -0.13; };
+  d.turn = k => { knob.rotation.z = 2.3 - 4.6 * k; };
   d.shake = (w, end) => w.anim(1.1, k => { knob.position.x = Math.sin(k * 90) * 0.06 * (1 - k); knob.rotation.z = Math.sin(k * 80) * 0.05 * (1 - k); }, end);
   d.reset = () => { d.screws.forEach(q => q.turn(0)); lid.visible = false; body.position.copy(hung); body.rotation.y = bell ? 0 : Math.PI; if (j) j.home(); d.set(false); d.set2(false); d.cords.forEach(c => { c.show(true); c.tip.copy(c.home).add(v3(0, 0.01, 0)); c.dir.copy(c.free); c.at = ''; c.draw(); }); };
   d.lid = (g, w, done) => ({ enter() {
@@ -357,7 +359,7 @@ function device(S, { kind, x, y, terms, cords, joint, name, notes }) {
 }
 /** cfg: ‏{plan, feed, stations, why, intro, notes, judge(at), fault(api, v), test(api)}. */
 function circuit(g, w, cfg) {
-  const S = w.S, R = room(w, cfg.o || [0, 0], cfg.k || 1, { plan: cfg.plan, feed: cfg.feed }), { P, box } = R, ds = cfg.stations.map(q => ({ lamps: holders, pull: pullDev, fan: fanDev, outlet: outletDev }[q.kind] || device)(S, q)); w.probe = probe(); S.add(w.probe); let at = {};
+  const S = w.S, R = room(w, cfg.o || [0, 0], cfg.k || 1, { plan: cfg.plan, feed: cfg.feed }), { P, box } = R, ds = cfg.stations.map(q => ({ lamps: holders, pull: pullDev, fan: fanDev, outlet: outletDev }[q.kind] || q.make || device)(S, q)); w.probe = probe(); S.add(w.probe); let at = {};
   g.home = ds[0].view; g.why = cfg.why; g.reset = () => { at = {}; ds.forEach(d => d.reset()); R.lamp(false); R.live([]); };
   const api = { g, w, R, ds, get at() { return at; }, back: 3 }, each = (make, i = 0) => () => { if (i === ds.length) g.next(); else make(ds[i], each(make, i + 1)).enter(); };
   return [
@@ -562,8 +564,9 @@ function twinCord(S, o, two) {
   const a = cord(S, o); if (!two) return a; const [x, y, z] = o.root, m = cord(S, { ...o, root: [x + 0.12, y - 0.42, z] }), draw = a.draw, show = a.show;
   a.draw = f => { draw(f); m.tip.copy(a.tip).add(v3(0.2, 0, 0.04)); m.dir.copy(a.dir); m.slack = a.slack; m.draw(f); }; a.show = k => { show(k); m.show(k); }; return a;
 }
-function outletDev(S, { name, notes, x, two, ready, n }) {
+function outletDev(S, { name, notes, x, two, ready, n, usb }) {
   const { b, fix, back, mod, lid, leds, plug } = outlet(false), d = { name, notes, x, y: 0, view: [x, -1.9, 6.4, 9.2], screws: ready ? [] : b.screws, set() {}, plug, leds }; S.add(backbox(3.5, 3.5, 1.7, x, 0), mod, lid, plug);
+  if (usb) { d.ports = [-0.62, 0.62].map(q => v3(x + q, 1.35, 1.1)); for (const q of [-0.62, 0.62]) lid.add(slab(0.78, 0.42, 0.02, 0.04, M.dark(), [q, 1.35, 0.9], [], 0.005), slab(0.56, 0.12, 0.02, 0.01, M.std(0x2f7fe0), [q, 1.42, 0.92], [], 0.005)); lid.add(words('USB', 0.8, [0, 1.75, 0.92])); back.add(slab(2.7, 0.62, 0.75, 0.08, M.navy(), [0, -1.72, 0.3]), words('230V~  5V⎓', 2.2, [0, -1.72, 1.07], '#ffffff')); }
   const word = { L: 'البني', E: 'الأخضر والأصفر', N: 'الأزرق' };
   d.cords = ['L', 'E', 'N'].map((h, i) => Object.assign(twinCord(S, { root: [x + (i - 1) * 0.4, 0.7, -1.6], home: [x + (i - 1) * 1.85, -1.35 - (i % 2) * 0.3, 1.1], hue: h, lead: [(i - 1) * 0.35, 0.25, 1] }, two), { id: h, k: h, name: two ? `زوج ${word[h]}` : `السلك ${word[h]}` }));
   d.holes = [['L', 'الطرف L'], ['E', 'طرف الأرضي'], ['N', 'الطرف N']].map(([h, label], i) => ({ id: `T${h}${n}`, tag: TAG[`T${h}`], label, at: () => spot(b, i) })); d.mid = p => { back.updateWorldMatrix(true, false); return back.localToWorld(v3(...p)); };
@@ -622,3 +625,4 @@ const bellGame = (g, w) => circuit(g, w, {
   },
 });
 export const LEVELS = { plug: { holes: [], build: plugGame }, socket: { holes: [[0, 0, 3.5, 3.5, 0.12]], build: socketGame(false) }, twin: { holes: [[0, 0, 6.9, 3.5, 0.12]], build: socketGame(true) }, pull: { holes: [], build: pullGame }, fan: { holes: [], build: fanGame }, chain: { holes: [-12, 0, 12].map(x => [x, 0, 3.5, 3.5, 0.12]), build: chainGame }, parallel: { holes: [], build: rowGame(false) }, series: { holes: [], build: rowGame(true) }, switch: { holes: [[0, 0, 2.4, 2.5, 0.12]], build: switchGame }, double: { holes: [[0, 0, 2.4, 2.5, 0.12]], build: doubleGame }, stairs: { holes: [DN, UP].map(q => [...q, 2.4, 2.5, 0.12]), build: stairs(false) }, middle: { holes: [DN, MD, UP].map(q => [...q, 2.4, 2.5, 0.12]), build: stairs(true) }, bell: { holes: [[0, 0, 2.4, 2.5, 0.12]], build: bellGame } };
+export { BLU, CORD, CY, HUES, LZ, P0, SOCK, YEL, aim, block, circuit, cover, lookUp, outletDev, spot };
