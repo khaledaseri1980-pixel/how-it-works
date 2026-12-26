@@ -42,15 +42,15 @@ const HUE = { L: 0x7a4326, N: 0x1f5fd6, K: 0xe8761a, B: 0x23262c, G: 0x9aa1a8, V
 export function cord(scene, { root, home, hue, lead = [0, 0, 1], free = [0, -1, 0.12] }) {
   const skin = hue === 'E' ? std(0xffffff, { roughness: 0.4, map: paint(8, 64, (c, w, h) => { c.fillStyle = '#1f9a45'; c.fillRect(0, 0, w, h); c.fillStyle = '#f3d21b'; for (let i = 0; i < 4; i++) c.fillRect(0, h * (i / 4), w, h * 0.09); }) }) : std(HUE[hue], { roughness: 0.38 });
   const body = sit(new T.Mesh(new T.BufferGeometry(), skin), [0, 0, 0]), end = rod(0.085, 0.5, M.copper(), [0, 0, 0], 'y'); body.frustumCulled = false; scene.add(body, end);
-  const o = { hue, tip: v3(...home), home: v3(...home), free: v3(...free).normalize(), dir: v3(...free).normalize(), at: '', body, end, dirty: true };
-  const R0 = v3(...root), OUT = v3(...lead).normalize(), up = v3(0, 1, 0), was = v3(1e6);
+  const o = { hue, tip: v3(...home), home: v3(...home), free: v3(...free).normalize(), dir: v3(...free).normalize(), at: '', body, end, slack: 1 };
+  const R0 = v3(...root), OUT = v3(...lead).normalize(), up = v3(0, 1, 0), was = v3(1e6); let had = 1;
   o.draw = () => {
-    if (was.distanceToSquared(o.tip) < 1e-7) return; was.copy(o.tip);
-    const d = R0.distanceTo(o.tip), a = R0.clone().addScaledVector(OUT, 0.9 + d * 0.32), b = o.tip.clone().addScaledVector(o.dir, -(0.5 + d * 0.32));
+    if (was.distanceToSquared(o.tip) < 1e-7 && had === o.slack) return; was.copy(o.tip); had = o.slack;   // slack: طول الارتخاء، يقل حين يُطوى السلك في العلبة
+    const d = R0.distanceTo(o.tip), a = R0.clone().addScaledVector(OUT, (0.9 + d * 0.32) * o.slack), b = o.tip.clone().addScaledVector(o.dir, -(0.5 + d * 0.32) * o.slack);
     body.geometry.dispose(); body.geometry = new T.TubeGeometry(new T.CubicBezierCurve3(R0, a, b, o.tip), 44, 0.17, 14);
     end.position.copy(o.tip).addScaledVector(o.dir, 0.24); end.quaternion.setFromUnitVectors(up, o.dir);
   };
-  o.show = k => { body.visible = end.visible = k; };
+  o.show = k => { if (k) o.slack = 1; body.visible = end.visible = k; };
   return o;
 }
 

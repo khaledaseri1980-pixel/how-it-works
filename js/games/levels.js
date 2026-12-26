@@ -59,6 +59,16 @@ function wiring(g, w, cords, holes, full, { name = 'التوصيل', view = () =
   };
   return { name, enter() { w.lights(1); reset(); cords.forEach(c => { c.show(true); c.at = ''; c.tip.copy(c.home); c.dir.copy(c.free); c.draw(); }); picked = null; w.view(...view()); list(); } };
 }
+/** قلب القطعة وإدخالها في علبتها والأسلاك موصولة بها: تُسحب للأمام وتُقلب، ثم تُدفع فتنطوي الأسلاك خلفها.
+ *  ends: ‏[[سلك، موضع طرفه()]]، spin(k): الدوران من 0 إلى 1، side: وصلة تدخل العلبة أولًا. */
+function tuck(w, o, to, ends, spin, end, side) {
+  const from = o.position.clone(), front = to.clone().add(v3(0, -0.9, 2.7)), soft = k => k * k * (3 - 2 * k), a = side?.g.position.clone(), mouth = v3(to.x, to.y - 1.4, 0.3), deep = v3(to.x, to.y - 0.6, -1.35);
+  w.anim(2.6, k => {
+    const p = soft(Math.min(1, k / 0.6)), q = soft(Math.max(0, (k - 0.6) / 0.4)); o.position.lerpVectors(from, front, p).lerp(to, q); spin(p); o.updateMatrixWorld(true);
+    if (side) { side.g.position.lerpVectors(a, mouth, p).lerp(deep, q); side.g.updateMatrixWorld(true); }
+    ends.forEach(([c, at]) => { c.tip.copy(at()); c.slack = 1 - 0.88 * q; c.draw(); });
+  }, end);
+}
 /** شد مجموعة براغٍ واحدًا بعد آخر. */
 const tighten = (g, w, name, text, screws, view, done = () => g.next()) => ({ name, enter() {
   screws.forEach(s => { s.turn(0); s.visible = true; }); w.view(...view()); let n = 0;
@@ -209,8 +219,8 @@ function socketGame(g, w) {
     wiring(g, w, cords, [['TL', 'الطرف L'], ['TE', 'طرف الأرضي'], ['TN', 'الطرف N']].map(([id, label], i) => ({ id, label, at: () => at(i) })), x => { const v = socket({ L: x.TL, E: x.TE, N: x.TN }); if (v.kind === 'ok') { g.sound('ok'); w.wait(0.4, g.next); } else bad(v); }),
     tighten(g, w, 'شدّ الأطراف', 'السلك الرخو يسخن ويحترق. شدّ البراغي الثلاثة.', b.screws, () => [0, -3.2, 5.4, 5.6]),
     { name: 'الاستواء', enter() {
-      g.targets([]); g.say('نقلب المقبس وندخله في العلبة. لاحظ من الأمام: N يسار وL يمين.'); w.view(0, 0.4, 7.4, 7.8); const from = mod.position.clone(), to = v3(0, 0, 0.09); tilt = (Math.random() > 0.5 ? 1 : -1) * (0.2 + Math.random() * 0.12); let hid = false;
-      w.anim(1.7, k => { mod.position.lerpVectors(from, to, k); mod.position.z += Math.sin(k * Math.PI) * 2.6; mod.rotation.y = Math.PI * (1 - k); mod.rotation.z = 0.03 * (1 - k) + tilt * k; mod.updateMatrixWorld(); if (k < 0.55) cords.forEach((c, i) => { c.tip.copy(at(i === 0 ? 0 : i === 1 ? 1 : 2)); c.draw(); }); else if (!hid) { hid = true; cords.forEach(c => c.show(false)); } }, () => {
+      g.targets([]); g.say('نقلب المقبس وندخله في العلبة. لاحظ من الأمام: N يسار وL يمين.'); w.view(0, 0.4, 7.4, 7.8); const to = v3(0, 0, 0.09); tilt = (Math.random() > 0.5 ? 1 : -1) * (0.2 + Math.random() * 0.12);
+      tuck(w, mod, to, cords.map((c, i) => [c, () => at(['TL', 'TE', 'TN'].indexOf(c.at))]), p => { mod.rotation.y = Math.PI * (1 - p); mod.rotation.z = 0.03 * (1 - p) + tilt * p; }, () => {
         g.sound('snap'); tool.visible = true;
         const deg = () => tilt * 180 / Math.PI, show = () => { mod.rotation.z = tilt; bubble.position.x = Math.max(-0.6, Math.min(0.6, tilt * 3.4)); const a = deg(); g.meter(`${Math.abs(a).toFixed(1)}°`, Math.abs(a) <= 1 ? 'مستوٍ. اتركه' : a > 0 ? 'لُفّه يمينًا' : 'لُفّه يسارًا', Math.abs(a) <= 1, tilt); };
         const check = () => { if (Math.abs(deg()) > 1) return; g.targets([]); g.sound('level'); const a = tilt; w.anim(0.25, k => { tilt = a * (1 - k); show(); }, () => w.wait(0.6, () => { g.meter(); tool.visible = false; g.next(); })); };
@@ -271,9 +281,9 @@ function switchGame(g, w) {
     { name: 'شدّ الأطراف', enter() { const t = 'السلك الرخو يسخن ويحترق. شدّ البراغي.'; tighten(g, w, '', t, [...s.screws, ...j.screws], () => g.home, () => tighten(g, w, '', t, a.screws, () => TOP).enter()).enter(); } },
     { name: 'الغطاء', enter() {
       g.targets([]); g.say('نرفع قاعدة اللمبة إلى السقف…'); w.view(...TOP); can.visible = true;
-      w.anim(1.3, k => { lp.position.lerpVectors(low, high0, k); high.forEach((c, i) => { c.tip.copy(a.g.localToWorld(a.holes[c.at === 'A' ? 0 : 1].clone())); if (k < 0.55) c.draw(); else c.show(false); }); }, () => {
-        g.sound('snap'); bulb.position.set(LX, 12.5, LZ + 3); g.say('ونقلب المفتاح إلى وجهه وندخله في علبته…'); w.view(...g.home); const q = v3(0, 0, 0.05), jq = v3(0, -0.6, -1.3);
-        w.wait(0.9, () => w.anim(1.5, k => { sw.position.lerpVectors(hung, q, k); sw.position.z += Math.sin(k * Math.PI) * 2; sw.rotation.y = Math.PI * (1 - k); j.g.position.lerpVectors(side, jq, Math.min(1, k * 1.8)); if (k > 0.3) { near.forEach(c => c.show(false)); if (k > 0.55) j.g.visible = false; } else near.forEach(c => { const [b, i] = c.at === 'J' ? [j, 0] : [s, c.at === 'S1' ? 0 : 1]; b.g.updateWorldMatrix(true, false); c.tip.copy(b.g.localToWorld(b.holes[i].clone())); c.draw(); }); }, () => { g.sound('snap'); lidIn(); }));
+      w.anim(1.3, k => { lp.position.lerpVectors(low, high0, k); high.forEach((c, i) => { c.tip.copy(a.g.localToWorld(a.holes[c.at === 'A' ? 0 : 1].clone())); c.slack = 1 - 0.8 * k; c.draw(); }); }, () => {
+        g.sound('snap'); bulb.position.set(LX, 12.5, LZ + 3); g.say('ونقلب المفتاح إلى وجهه وندخله في علبته…'); w.view(...g.home);
+        w.wait(0.9, () => tuck(w, sw, v3(0, 0, 0.05), near.map(c => { const [b, i] = c.at === 'J' ? [j, 0] : [s, c.at === 'S1' ? 0 : 1]; return [c, () => b.g.localToWorld(b.holes[i].clone())]; }), p => { sw.rotation.y = Math.PI * (1 - p); }, () => { g.sound('snap'); lidIn(); }, j));
       });
     } },
     power(g, w, box, () => { w.dimTo(0.6); g.next(); }, P),
@@ -307,8 +317,9 @@ function device(S, { kind, x, y, terms, cords, joint, name, notes }) {
   d.shake = (w, end) => w.anim(1.1, k => { knob.position.x = Math.sin(k * 90) * 0.06 * (1 - k); knob.rotation.z = Math.sin(k * 80) * 0.05 * (1 - k); }, end);
   d.reset = () => { d.screws.forEach(q => q.turn(0)); lid.visible = false; body.position.copy(hung); body.rotation.y = bell ? 0 : Math.PI; if (j) { j.g.position.copy(side); j.g.visible = true; } d.set(false); d.set2(false); d.cords.forEach(c => { c.show(true); c.tip.copy(c.home).add(v3(0, 0.01, 0)); c.dir.copy(c.free); c.at = ''; c.draw(); }); };
   d.lid = (g, w, done) => ({ enter() {
-    g.targets([]); g.say(bell ? 'نرفع الجرس فوق فتحة الأسلاك…' : `${name}: نقلبه إلى وجهه وندخله في علبته…`); w.view(...d.view); const jq = v3(x, y - 0.6, -1.3);
-    w.wait(0.7, () => w.anim(1.3, k => { body.position.lerpVectors(hung, seat, k); if (!bell) { body.position.z += Math.sin(k * Math.PI) * 2; body.rotation.y = Math.PI * (1 - k); } if (j) { j.g.position.lerpVectors(side, jq, Math.min(1, k * 1.8)); if (k > 0.55) j.g.visible = false; } if (k > 0.3) d.cords.forEach(c => c.show(false)); else d.cords.forEach(c => { c.tip.copy(d.holes.find(h => h.id === c.at).at()); c.draw(); }); }, () => { g.sound('snap'); cover(g, w, '', `اسحب غطاء ${name}.`, lid, [x + (bell ? 1.2 : 1.8), y - (bell ? 2.6 : 4.4), 1.6], d.lidAt.toArray(), () => bell ? [x, y + 0.6, 6.4, 9.5] : d.view, done).enter(); }));
+    g.targets([]); g.say(bell ? 'نرفع الجرس فوق فتحة الأسلاك…' : `${name}: نقلبه إلى وجهه وندخله في علبته…`); w.view(...d.view);
+    const ends = d.cords.map(c => [c, d.holes.find(h => h.id === c.at).at]), go = f => bell ? w.anim(1.5, k => { body.position.lerpVectors(hung, seat, k); ends.forEach(([c, at]) => { c.tip.copy(at()); c.slack = 1 - 0.75 * k; c.draw(); }); }, f) : tuck(w, body, seat, ends, p => { body.rotation.y = Math.PI * (1 - p); }, f, j);
+    w.wait(0.7, () => go(() => { g.sound('snap'); cover(g, w, '', `اسحب غطاء ${name}.`, lid, [x + (bell ? 1.2 : 1.8), y - (bell ? 2.6 : 4.4), 1.6], d.lidAt.toArray(), () => bell ? [x, y + 0.6, 6.4, 9.5] : d.view, done).enter(); }));
   } });
   return d;
 }
