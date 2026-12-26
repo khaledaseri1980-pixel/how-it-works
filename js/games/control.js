@@ -39,10 +39,11 @@ export function terminal(hue, tag) {
 }
 /** اللوحة: صندوق رمادي، وصفيحة فاتحة، وثلاث سكك وأربعة مجارٍ. */
 const DEEP = 6.6;   // يسع القطع وكتل الضواغط خلف الباب المغلق
-export function cabinet(S) {
+export function cabinet(S, e = 0) {   // e: زيادة العرض، ومعها مجاري طولية على الجانبين
   const box = std(0xc4c8c9, { roughness: 0.5 }), RY = [6, -7, -19], DY = [13, -1, -13, -25], paint = std(0xd3dbe0, { roughness: 0.45 });
-  S.add(slab(27, 46, 0.3, 0.3, box, [0, -6, 0]), slab(22.6, 42, 0.2, 0.1, paint, [0, -6, 0.2]), ...[-13.3, 13.3].map(x => slab(0.5, 46, DEEP, 0.1, box, [x, -6, 0])), ...[17, -29].map(y => slab(27, 0.5, DEEP, 0.1, box, [0, y, 0])), ...RY.map(y => rail(y)), ...DY.map(y => duct(y)));
-  const skin = [std(0xc4c8c9, { roughness: 0.5 }), std(0xb4b9bb)], door = group(slab(26, 46, 0.5, 0.3, skin[0], [-13, 0, 0]), slab(24, 44, 0.05, 0.2, skin[1], [-13, 0, 0.5], [], 0.01)); door.position.set(-13.4, -6, DEEP); door.rotation.y = 1.25; S.add(door);
+  S.add(slab(27 + e, 46, 0.3, 0.3, box, [0, -6, 0]), slab(22.6 + e, 42, 0.2, 0.1, paint, [0, -6, 0.2]), ...[-13.3 - e / 2, 13.3 + e / 2].map(x => slab(0.5, 46, DEEP, 0.1, box, [x, -6, 0])), ...[17, -29].map(y => slab(27 + e, 0.5, DEEP, 0.1, box, [0, y, 0])), ...RY.map(y => rail(y, e ? 22 : 20)), ...DY.map(y => duct(y, e ? 24 : 20)));
+  if (e) for (const x of [-13.6, 13.6]) { const v = duct(0, 41); v.rotation.z = Math.PI / 2; v.position.set(x, -6, 0.3); S.add(v); }
+  const skin = [std(0xc4c8c9, { roughness: 0.5 }), std(0xb4b9bb)], door = group(slab(26, 46, 0.5, 0.3, skin[0], [-13, 0, 0]), slab(24, 44, 0.05, 0.2, skin[1], [-13, 0, 0.5], [], 0.01)); door.position.set(-13.4 - e / 2, -6, DEEP); door.rotation.y = 1.25; S.add(door);
   for (const x of [-6, -2, 2, 6]) S.add(rod(0.9, 0.6, M.dark(), [x, -29.2, 2.4], 'y'), rod(0.6, 0.7, M.steel(), [x, -29.4, 2.4], 'y'));
   return { RY, DY, door, skin };
 }

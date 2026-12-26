@@ -2,7 +2,7 @@
 import { power, sheet } from './plan.js';
 import { M, T, cord, group, rod, screw, slab, v3, words } from './scene.js';
 import { ctl, RED, tube } from './control.js';
-import { board, neutrals, station, wired } from './sequence.js';
+import { board, neutrals, route, station, wired } from './sequence.js';
 import { TIMED, timedState, timedVerdict } from './rules.js';
 import { tighten, wiring } from './levels.js';
 
@@ -29,7 +29,7 @@ const aGame = (g, w) => {
   const B = board(S), { cb, K, km, aux, mot } = B; neutrals(S);
   const heads = station(S, 'المحرك 1 و2');
   // المؤقت: قرص ضبط الزمن، ولمبتا بيان، وخمسة أطراف
-  const TX = 8.6, TY = -7, skin = std(0xeceae3, { roughness: 0.42 }), dial = group(rod(0.85, 0.3, std(0xf08a1c), [0, 0, 0]), box(0.18, 0.75, 0.08, std(0x1c1f24), [0, 0.38, 0.19])), led = [0, 1].map(i => std(0x39424e, { emissive: i ? 0x2fd36b : 0xf5b301, emissiveIntensity: 0 }));
+  const TX = 9.6, TY = -7, skin = std(0xeceae3, { roughness: 0.42 }), dial = group(rod(0.85, 0.3, std(0xf08a1c), [0, 0, 0]), box(0.18, 0.75, 0.08, std(0x1c1f24), [0, 0.38, 0.19])), led = [0, 1].map(i => std(0x39424e, { emissive: i ? 0x2fd36b : 0xf5b301, emissiveIntensity: 0 }));
   dial.position.set(TX, TY, 1.75);
   S.add(slab(5, 6.2, 1.2, 0.15, skin, [TX, TY, 0.3]), dial, rod(0.2, 0.15, led[0], [TX - 1.6, TY + 0.3, 1.5]), rod(0.2, 0.15, led[1], [TX + 1.6, TY + 0.3, 1.5]), words('TIMER', 2, [TX, TY + 1.3, 1.5], '#1d3a63', 180), words('ON DELAY', 2.2, [TX, TY - 1.2, 1.5], '#5b6470', 200), words('KT · مؤقت', 3, [TX, TY + 3.8, 0.9], '#1d3a63', 240));
   let secTag = null, T0 = 5;
@@ -39,15 +39,15 @@ const aGame = (g, w) => {
   const { M1, M2, M3 } = wired(S);
   const Mw = [ctl(), ctl(), std(0x2a62c8, { roughness: 0.4 }), ctl()], Q = (x, y, z) => v3(K[0][0] + x, K[0][1] + y, z), P = (x, y, z) => v3(K[1][0] + x, K[1][1] + y, z);
   const mk = (id, k, m, root, home, lead, free, tag, name) => { const c = cord(S, { root, home, hue: 'R', lead, free, r: 0.15 }); c.body.material = m; return Object.assign(c, { id, k, tag, name }); };
-  const wires = [mk('C3', 'CK', Mw[0], [-5.7, -4.12, 2.3], [-1.6, -12, 5], [1, 0.4, 0.6], [0.3, -1, 0.1], '3', 'الأسود 3 من A1 في K1'), mk('B3', 'CK', Mw[1], [-5.4, -4.12, 2.5], [0.8, -10.8, 5], [1, 0.4, 0.6], [0.4, -1, 0.1], '3', 'كبري أسود 3 من العقدة نفسها'), mk('CN', 'NU', Mw[2], [4, 3.8, 1.8], [7, -13.6, 5], [0, -1, 0.6], [0, -1, 0.1], 'N', 'الأزرق المحايد'), mk('C4', 'K4', Mw[3], [2.3, -4.12, 2.3], [4, -12.4, 5], [0, 0.6, 1], [0.2, -1, 0.1], '4', 'الأسود 4 من A1 في K2')];
+  const wires = [mk('C3', 'CK', Mw[0], [-7.2, -4.12, 2.3], [-10, -1, 5], [1, 0.4, 0.6], [0.3, -1, 0.1], '3', 'الأسود 3 من A1 في K1'), mk('B3', 'CK', Mw[1], [-6.9, -4.12, 2.5], [-10, -2.8, 5], [1, 0.4, 0.6], [0.4, -1, 0.1], '3', 'كبري أسود 3 من العقدة نفسها'), mk('CN', 'NU', Mw[2], [4, 3.8, 1.8], [1.2, -1, 5], [0, -1, 0.6], [0, -1, 0.1], 'N', 'الأزرق المحايد'), mk('C4', 'K4', Mw[3], [2.8, -4.12, 2.3], [-1, -2, 5], [0, 0.6, 1], [0.2, -1, 0.1], '4', 'الأسود 4 من A1 في K2')];
   const at = (id, label, dir) => ({ id, tag: PT[id][0], label, dir, at: () => v3(TX + PT[id][1], TY + PT[id][2], 2), mark: () => v3(TX + PT[id][1], TY + PT[id][2] + Math.sign(PT[id][2]) * 1.6, 2) });
   const holes = [at('KA1', 'طرف ملف المؤقت A1', DN), at('K15', 'الطرف المشترك 15 في المؤقت', DN), at('K16', 'الطرف 16 في المؤقت', UP), at('K18', 'الطرف 18 في المؤقت', UP), at('KA2', 'طرف ملف المؤقت A2', UP)];
   // بعد وصول السلك إلى طرفه يمشي في المجاري: العلوية من المجرى العلوي، والسفلية من المجرى السفلي
-  const way = (c, h) => { const [, x, y] = PT[h], n = wires.indexOf(c), d = n * 0.3, from = [[[-5, -2.4 + d, 1.4]], [[-4.6, -2.1 + d, 1.4]], [[5, 0.2, 1.4], [5, -1.4, 1.2]], [[2.6, -2.2, 1.4]]][n];
-    return y > 0 ? [...from, [-1 + d, -0.9 - d * 0.5, 1.2], [6, -0.9 - d * 0.5, 1.2], [TX + x, -2.6, 2]] : [...from, [0.2 + d, -2.6, 1.4], [0.2 + d, -11, 1.4], [1.4 + d, -12.6 - d * 0.4, 1.2], [TX + x - 0.8, -12.6 - d * 0.4, 1.2], [TX + x, -11, 2]]; };
-  wires.forEach(c => { const plain = c.draw; let shown = ''; c.draw = force => { const h = holes.find(q => q.id === c.at), done = h && c.tip.distanceTo(h.at()) < 0.05; if (!done) { plain(force || !!shown); shown = ''; return; } if (shown === h.id) return; shown = h.id; const end = c.tip.clone().addScaledVector(c.dir, -0.8); c.body.geometry.dispose(); c.body.geometry = new T.TubeGeometry(c.curve = new T.CatmullRomCurve3([c.root.clone(), ...way(c, h.id).map(q => v3(...q)), end, c.tip.clone()], false, 'catmullrom', 0.2), 90, 0.15, 10); c.end.position.copy(c.tip).addScaledVector(c.dir, 0.24); c.end.quaternion.setFromUnitVectors(UP, c.dir); }; });
+  const way = (c, h) => { const [, x, y] = PT[h], n = wires.indexOf(c), d = n * 0.35, z = 1 + d, from = [[[-7.2, -1 - d, z]], [[-6.9, -1 - d, z]], [[4, -1 - d, z]], [[2.8, -1 - d, z]]][n];
+    return y > 0 ? [...from, [TX + x, -1 - d, z], [TX + x, -2.8, 2]] : [...from, [12.7 + d, -1 - d, z], [12.7 + d, -12.2 - d, z], [TX + x, -12.2 - d, z], [TX + x, -10.9, 2]]; };
+  wires.forEach(c => { const plain = c.draw; let shown = ''; c.draw = force => { const h = holes.find(q => q.id === c.at), done = h && c.tip.distanceTo(h.at()) < 0.05; if (!done) { plain(force || !!shown); shown = ''; return; } if (shown === h.id) return; shown = h.id; const end = c.tip.clone().addScaledVector(c.dir, -0.8); c.body.geometry.dispose(); c.body.geometry = new T.TubeGeometry(c.curve = route([c.root.clone(), ...way(c, h.id), end, c.tip.clone()]), 260, 0.15, 8); c.end.position.copy(c.tip).addScaledVector(c.dir, 0.24); c.end.quaternion.setFromUnitVectors(UP, c.dir); }; });
   g.why = { 'CK>KA1': 'ملف المؤقت يأخذ من العقدة نفسها التي تغذي K1، فيبدأ العد لحظة عمل المحرك 1.', 'NU>KA2': 'الملف لا يعمل إلا بطرفين: الطور على A1 والمحايد على A2.', 'CK>K15': '15 هو المشترك، تدخل إليه الكهرباء وتنتظر انتهاء العد.', 'K4>K18': '18 لا يتصل بالمشترك إلا بعد انتهاء الزمن، ومنه إلى ملف K2.' };
-  const WV = [1, -7, 23, 28], all = [...Object.values(TS), km[1].screws.A1, km[0].screws.A1];
+  const WV = [0, -7, 31, 28], all = [...Object.values(TS), km[1].screws.A1, km[0].screws.A1];
   let st = {}, k = [0, 0], spinT = null, v = [0, 0], run_ = 0;
   const lights = () => { const b = st.b; M1.emissiveIntensity = b ? 0.75 : 0; M2.emissiveIntensity = b && !st.s1 ? 0.75 : 0; [M3, Mw[0], Mw[1]].forEach(q => { q.emissiveIntensity = k[0] ? 0.75 : 0; }); Mw[3].emissiveIntensity = k[1] ? 0.75 : 0; led[1].emissiveIntensity = k[1] ? 1 : 0; if (!k[0]) led[0].emissiveIntensity = 0; };
   const pull = (i, on, f) => { if (k[i] === on) { f?.(); return; } k[i] = on; lights(); g.hum(k[0] || k[1]); w.anim(0.12, q => { km[i].pull(on ? q : 1 - q); if (!i) aux.pull(on ? q : 1 - q); }, () => { g.sound('clack'); f?.(); }); };
@@ -56,7 +56,7 @@ const aGame = (g, w) => {
   const reset = n => { w.lights(1); w.dimTo(0); w.tick = null; run_++; st = {}; k = [0, 0]; v = [0, 0]; km.forEach(q => q.pull(0)); aux.pull(0); fix(n > 0); all.forEach(s => s.turn(1)); setT(5); lights(); heads.forEach(h => { h.position.z = 3.3; }); cb.set(false); };
 
   const why = { name: 'لماذا مؤقت؟', enter() {
-    reset(0); w.view(-1, -13, 26, 52); g.notes(['K1 · موصول', () => v3(-4.5, -3, 6), 'src'], ['KT · المؤقت', () => v3(TX, -2.6, 3), 'org']);
+    reset(0); w.view(-1, -13, 35, 53); g.notes(['K1 · موصول', () => v3(-6, -3, 6), 'src'], ['KT · المؤقت', () => v3(TX, -2.6, 3), 'org']);
     g.say('في التتابع اليدوي تضغط لكل محرك. وفي السيور نريد ضغطة واحدة: يدور الأول، وبعد ثوانٍ يدور الثاني وحده. من يعدّ الثواني؟', ['المؤقت', () => { g.sound('ok'); g.say('صحيح. المؤقت (Timer) من نوع التأخير عند التوصيل ON DELAY: يبدأ العد حين تصل الكهرباء إلى ملفه A1-A2، وبعد الزمن المضبوط ينقل تلامسه.', ['ما أطرافه؟', () => g.say('A1 وA2: ملفه. 15: المشترك. 16: متصل بالمشترك الآن NC. 18: يتصل بالمشترك بعد انتهاء الزمن NO. والقرص البرتقالي يضبط الزمن، وهنا 5 ثوانٍ (s).', ['إلى المخطط', g.next])]); }], ['الكونتاكتور', () => { g.sound('dead'); g.say('الكونتاكتور يجذب فورًا ولا ينتظر. نحتاج مؤقتًا يبدأ العد ثم ينقل تلامسه.', ['أعد الإجابة', () => why.enter()]); }]);
   } };
   const draw = { name: 'المخطط', enter() {
@@ -69,7 +69,7 @@ const aGame = (g, w) => {
   const go = wa.enter; wa.enter = () => { go(); g.notes(['القاطع مفصول. تأكد بالقياس قبل اللمس', () => v3(-2, 3.5, 3), 'org']); };
   const tight = { name: 'شدّ الأطراف', enter() { reset(1); all.forEach(s => s.turn(0)); tighten(g, w, '', 'شدّ أطراف المؤقت والملفين.', all, () => WV).enter(); } };
   const run = { name: 'التشغيل', enter() {
-    reset(1); w.view(-1, -13, 26, 52); w.tick = spin;
+    reset(1); w.view(-1, -13, 35, 53); w.tick = spin;
     const press = (n, label, say, f) => { g.targets([{ id: `b${n}`, label, at: () => v3(heads[n].x, -19.1, 4), tap() { g.targets([]); g.sound('contact'); heads[n].position.z = 3.05; f(); g.say(say, ['ارفع إصبعك', () => { heads[n].position.z = 3.3; }]); } }]); };
     const count = then => { const me = run_; const tick = left => { if (me !== run_ || !k[0]) return; if (!left) { led[0].emissiveIntensity = 1; pull(1, 1, then); return; } led[0].emissiveIntensity = left % 2; g.sound('pick'); g.say(`المؤقت يعدّ: بقي ${left} ثانية. المحرك 1 وحده يدور.`); w.wait(1, () => tick(left - 1)); }; tick(T0); };
     const start = (say, then) => { g.say(say); g.targets([{ id: 'b1', label: 'زر التشغيل', at: () => v3(heads[1].x, -19.1, 4), tap() { g.targets([]); g.sound('contact'); heads[1].position.z = 3.05; pull(0, 1, () => w.wait(0.3, () => { heads[1].position.z = 3.3; count(then); })); } }]); };
