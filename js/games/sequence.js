@@ -1,6 +1,6 @@
 // المرحلة 8 من دوائر التحكم: التتابع اليدوي. المحرك 2 لا يعمل إلا والمحرك 1 يعمل. لوحة مستقلة مبسّطة، والأحكام في rules.js.
 import { M, T, cord, group, rod, screw, slab, v3, words } from './scene.js';
-import { auxBlock, contactor, ctl, motorUnit, RED, tube } from './control.js';
+import { auxBlock, breaker, contactor, ctl, motorUnit, RED, tube } from './control.js';
 import { SEQ, seqVerdict } from './rules.js';
 import { tighten, wiring } from './levels.js';
 
@@ -32,10 +32,16 @@ const qGame = (g, w) => {
   S.add(slab(6, 6.4, 1, 0.3, std(0xf2c230, { roughness: 0.45 }), [-3.4, -4, 0.2]), words('المحرك 1', 3, [-3.4, -1.7, 1.25], '#1d3a63', 240), words('موصول', 2, [-3.4, -6.2, 1.25], '#1d3a63', 180), words('المحرك 2', 3, [3.4, -0.9, 0.2], '#1d3a63', 240));
   const XB = [1.8, 5], heads = [[0, -4.8, 0xc62828, 'إيقاف'], [1, -1.9, 0x2e9e4a, 'تشغيل']].map(([i, x, c, t]) => { const cap = rod(0.95, 0.8, std(c, { roughness: 0.35 }), [x, -4.1, 2.2]); S.add(rod(1.25, 0.35, M.steel(), [x, -4.1, 1.8]), cap, words(t, 1.9, [x, -2.8, 1.25], '#1d3a63', 180)); cap.x = x; return cap; });
   const blocks = [0, 1].map(i => { const n = i ? ['3', '4'] : ['1', '2'], o = group(slab(2, 3.8, 1.2, 0.08, std(0x2b2f35), [0, 0, 0]), slab(1.4, 1, 0.3, 0.05, std(i ? 0x2e9e4a : 0xc62828, { roughness: 0.45 }), [0, 0, 1.3]), words(i ? 'NO' : 'NC', 1.3, [0, 0, 1.62], '#ffffff', 128)); o.scr = [1, -1].map((s, j) => { const q = screw([0, s * 1.3, 1.36], 0.32, 0.12); o.add(rod(0.39, 0.03, M.brass(), [0, s * 1.3, 1.33]), q, words(n[j], 0.8, [0.68, s * 1.3, 1.35], '#ffffff', 110)); return q; }); o.position.set(XB[i], -4.1, 1); S.add(o); return o; });
+  const caps2 = [0xc62828, 0x2e9e4a].map((c, i) => rod(0.95, 0.8, std(c, { roughness: 0.35 }), [XB[i], -4.1, 4.3])), cover = group(slab(6.4, 6, 0.7, 0.3, std(0xf2c230, { roughness: 0.45 }), [3.4, -4, 3.1]), ...XB.map(x => rod(1.25, 0.35, M.steel(), [x, -4.1, 3.9])), ...caps2, words('المحرك 2', 3, [3.4, -1.9, 3.85], '#1d3a63', 240), words('إيقاف', 1.9, [XB[0], -6, 3.85], '#1d3a63', 180), words('تشغيل', 1.9, [XB[1], -6, 3.85], '#1d3a63', 180)); S.add(cover);
   // مصدر التحكم والمحايد
   const src = screw([-7.4, 0.9, 1.4], 0.4, 0.15); S.add(slab(2, 2, 1.2, 0.1, std(0x8c9499), [-7.4, 0.9, 0.3]), src, words('1 · من القاطع', 2.6, [-7, -0.6, 0.6], '#1d3a63', 220));
   const blue = std(0x2a62c8, { roughness: 0.4 });
   S.add(tube([[-8.6, 11.4, 1], [2, 11.4, 1], [4.4, 11, 1.4], [4.4, 8.2, 2]], 0.15, blue), tube([[-2.6, 11.4, 1], [-2, 11, 1.4], [-2, 8.2, 2]], 0.15, blue), words('N', 0.9, [-8.2, 12.2, 1], '#1d3a63', 90));
+  const cb = breaker('C6'); cb.scale.setScalar(0.62); cb.position.set(-7.4, 4.2, 0.75); S.add(cb, tube([[-7.4, 2.2, 1.4], [-7.4, 1.5, 1.6], [-7.4, 0.9, 1.6]], 0.16, ctl(RED)), tube([[-7.4, 12.6, 1], [-7.4, 6.2, 1.4]], 0.16, std(0x7b4a26, { roughness: 0.45 })));
+  // تغذية القدرة من القاطع الثلاثي (خارج الرسم) إلى 1 و3 و5
+  K.forEach(p => [-1.32, -0.44, 0.44].forEach(x => S.add(tube([[p[0] + x, 13, 1], [p[0] + x, 9.6, 2.4], [p[0] + x, 7.6, 3.5], [p[0] + x, 6.65, 3.2]], 0.15, std(0x7b4a26, { roughness: 0.45 })))));
+  S.add(words('من القاطع الثلاثي', 4.4, [0, 13.2, 1], '#1d3a63', 320));
+  const M2 = ctl(); S.add(tube([[-2.4, -0.9, 0.6], [-0.6, 0, 2], [-0.35, 3, 2.8], [-0.45, 7.2, 3.4], [-1.3, 7.5, 3.6], [-1.88, 6.65, 3.2]], 0.13, M2));
   // المحرك 1 موصول: الأحمر إلى علبته، ومنها السلك إلى A1، وتثبيته 13-14
   const M1 = ctl(RED), M3 = ctl(), feed = tube([[-7.4, 0.9, 1.6], [-6.8, -0.2, 1.4], [-5.4, -0.9, 1], [-4.8, -1.4, 0.6]], 0.16, M1), out = tube([[-2.6, -0.9, 0.6], [-1.2, 0.4, 2], [-0.9, 3, 2.4], [-1.2, 7.4, 3], [-3, 9, 3], [-4.4, 8.4, 2.4], [-4.4, 7.9, 2]], 0.15, M3), hold = tube([[-4.4, 7.9, 2.2], [-5.6, 8, 2.6], [-5.6, 5, 2.6], [-5.4, 2.6, 3], [-1.9, 3, 3.6], [-1.9, 3.4, 3.8]], 0.13, M3); S.add(feed, out, hold);
   // القدرة: كبل بني من أسفل كل كونتاكتور إلى محركه، على الطرفين
@@ -53,12 +59,12 @@ const qGame = (g, w) => {
   g.why = { 'Y1>S1': 'دائرة المحرك 2 تبدأ بإيقافه الخاص، ومصدرها السلك 1 نفسه.', 'Y4>P3': 'ما بعد الإيقاف رقمه 4، وأول من يحتاجه ضاغط التشغيل.', 'Y9>X13': 'ومن الرقم 4 نفسه يأخذ 13، ليكون التثبيت موازيًا للضاغط.', 'Y5>X14': 'خرج التشغيل هو 5، ويلتقي مع 14: هذا هو التثبيت.', 'Y8>K53': 'السلك 5 لا يذهب إلى الملف مباشرة. يمر أولًا بنقطة من K1.', 'Y6>A1': 'بعد ⁦53-54⁩ يصل إلى ملف K2. فلا يجذب K2 إلا وK1 جاذب: هذا هو التتابع.' };
   const WV = [0, 2, 17.5, 21], all = [...blocks.flatMap(b => b.scr), km[1].screws['13NO'], km[1].screws['14NO'], km[1].screws.A1, aux.scr['53']];
   let st = {}, k = [0, 0], spinT = null, v = [0, 0];
-  const lights = () => { const b = st.b, k1 = k[0], l = b && !st.s2, m = l && (st.p2 || k[1]); M1.emissiveIntensity = Mw[0].emissiveIntensity = b ? 0.75 : 0; M3.emissiveIntensity = b && k1 ? 0.75 : 0; [Mw[1], Mw[2]].forEach(q => { q.emissiveIntensity = l ? 0.75 : 0; }); [Mw[3], Mw[4]].forEach(q => { q.emissiveIntensity = m ? 0.75 : 0; }); Mw[5].emissiveIntensity = m && k1 ? 0.75 : 0; };
+  const lights = () => { const b = st.b, k1 = k[0], l = b && !st.s2, m = l && (st.p2 || k[1]); M1.emissiveIntensity = Mw[0].emissiveIntensity = b ? 0.75 : 0; M2.emissiveIntensity = b && !st.s1 ? 0.75 : 0; M3.emissiveIntensity = b && k1 ? 0.75 : 0; [Mw[1], Mw[2]].forEach(q => { q.emissiveIntensity = l ? 0.75 : 0; }); [Mw[3], Mw[4]].forEach(q => { q.emissiveIntensity = m ? 0.75 : 0; }); Mw[5].emissiveIntensity = m && k1 ? 0.75 : 0; };
   /** يحدّث الملفين من حالة الضواغط، ثم يحرّك الكونتاكتورين. */
   const update = f => { const k1 = !!(st.b && !st.s1 && (st.p1 || k[0])), k2 = !!(st.b && !st.s2 && (st.p2 || k[1]) && k1), was = [...k]; k = [k1 ? 1 : 0, k2 ? 1 : 0]; lights(); if (was[0] === k[0] && was[1] === k[1]) { f?.(); return; } g.hum(k[0] || k[1]); w.anim(0.12, q => k.forEach((n, i) => { if (n !== was[i]) { km[i].pull(n ? q : 1 - q); if (!i) aux.pull(n ? q : 1 - q); } }), () => { g.sound('clack'); f?.(); }); };
   const spin = t => { const dt = Math.min(0.05, t - (spinT ?? t)); spinT = t; v = v.map((s, i) => s + ((k[i] ? 9 : 0) - s) * (1 - Math.exp(-dt * (k[i] ? 2.2 : 0.9)))); v.forEach((s, i) => { mot[i].spin.rotation.z -= s * dt; }); };
   const fix = on => wires.forEach(c => { c.show(true); c.at = on ? Object.keys(SEQ).find(h => SEQ[h] === c.id) : ''; if (on) { const h = holes.find(q => q.id === c.at); c.tip.copy(h.at()); c.dir.copy(h.dir); } else { c.tip.copy(c.home); c.dir.copy(c.free); } c.draw(1); });
-  const reset = n => { w.lights(1); w.dimTo(0); w.tick = null; st = {}; k = [0, 0]; v = [0, 0]; km.forEach(q => q.pull(0)); aux.pull(0); fix(n > 0); all.forEach(s => s.turn(1)); lights(); heads.forEach(h => { h.position.z = 2.2; }); };
+  const reset = n => { w.lights(1); w.dimTo(0); w.tick = null; st = {}; k = [0, 0]; v = [0, 0]; km.forEach(q => q.pull(0)); aux.pull(0); fix(n > 0); all.forEach(s => s.turn(1)); lights(); heads.forEach(h => { h.position.z = 2.2; }); caps2.forEach(c => { c.position.z = 4.3; }); cover.visible = false; cb.set(false); };
 
   const why = { name: 'لماذا التتابع؟', enter() {
     reset(0); w.view(0, -3, 19, 34); g.notes(['K1 · موصول', () => v3(-3.2, 10, 4), 'src'], ['K2 · ستوصّله', () => v3(3.2, 10, 4), 'org']);
@@ -66,17 +72,18 @@ const qGame = (g, w) => {
   } };
   const draw = { name: 'المخطط', enter() {
     reset(0); w.view(200, 0.4, 17, 22, true); PL.show({});
-    const Q2 = [['دائرتان', 'كل محرك له إيقاف وتشغيل وتثبيت، مثلما تعلمت. الجديد تلامس واحد: ⁦K1 53-54⁩ قبل ملف K2.', {}, 'اضغط تشغيل 2'], ['الثاني أولًا؟', 'ضغطنا تشغيل 2 والأول واقف: وصلت الكهرباء إلى 53 ووقفت هناك.', { p2: 1 }, 'اترك الزر وشغّل الأول'], ['الأول يعمل', 'جذب K1، فأغلق معه ⁦53-54⁩. الطريق إلى K2 صار جاهزًا.', { k1: 1 }, 'اضغط تشغيل 2'], ['الثاني يعمل', 'جذب K2 وثبّت نفسه.', { k1: 1, k2: 1 }, 'أوقف الأول'], ['إيقاف الأول', 'سقط K1، ففتح ⁦53-54⁩ وسقط K2 معه. ولا يعود K2 وحده.', { s1: 1 }, 'إلى اللوحة']];
+    const Q2 = [['دائرتان', 'كل محرك له إيقاف وتشغيل وتثبيت، مثلما تعلمت. الجديد تلامس واحد: ⁦K1 53-54⁩ قبل ملف K2.', {}, 'اضغط تشغيل 2'], ['الثاني أولًا؟', 'ضغطنا تشغيل 2 والأول واقف: وصلت الكهرباء إلى 53 ووقفت هناك.', { p2: 1 }, 'اترك الزر وشغّل الأول'], ['الأول يعمل', 'جذب K1، فأغلق معه ⁦53-54⁩. الطريق إلى K2 صار جاهزًا.', { k1: 1 }, 'اضغط تشغيل 2'], ['الثاني يعمل', 'جذب K2 وثبّت نفسه.', { k1: 1, k2: 1 }, 'أوقف الأول'], ['إيقاف الأول', 'سقط K1، ففتح ⁦53-54⁩ وسقط K2 معه. ولا يعود K2 وحده.', { s1: 1 }, 'التالي'], ['ما لم نرسمه', 'الأوفرلود محذوف من رسم هذه المرحلة للتبسيط، ولا يُحذف في الواقع: لكل محرك أوفرلود. والقاطع الثلاثي خارج الرسم.', {}, 'إلى اللوحة']];
     const step = i => { if (i === Q2.length) { g.next(); return; } const [n, x, o, b] = Q2[i]; if (i) g.sound('clack'); PL.show(o); g.say(`${i + 1} من ${Q2.length} · ${n}\n${x}`, [b, () => step(i + 1)]); }; step(0);
   } };
   const judge = c => { const r = seqVerdict(c); if (r.kind === 'ok') { g.sound('ok'); w.wait(0.4, g.next); return; } g.targets([]); g.say('نجرّب هذا التوصيل: نشغّل الثاني أولًا، ثم الأول، ثم الثاني، ثم نوقف…'); g.sound('breaker'); w.wait(1, () => { g.sound(r.kind === 'dead' ? 'dead' : 'clack'); w.wait(0.7, () => g.fail(r, 2)); }); };
   const wa = wiring(g, w, wires, holes, judge, { name: 'توصيل دائرة المحرك 2', view: () => WV, reset() { reset(0); all.forEach(s => s.turn(0)); } });
+  const go = wa.enter; wa.enter = () => { go(); g.notes(['القاطع مفصول. تأكد بالقياس قبل اللمس', () => v3(0, 10.4, 2), 'org']); };
   const tight = { name: 'شدّ الأطراف', enter() { reset(1); all.forEach(s => s.turn(0)); tighten(g, w, '', 'شدّ أطراف دائرة المحرك 2 الثمانية.', all, () => WV).enter(); } };
   const run = { name: 'التشغيل', enter() {
     reset(1); w.view(0, -3, 19, 34); w.tick = spin;
-    const press = (n, i, label, say, after, then) => { g.targets([{ id: `b${n}`, label, at: () => i < 0 ? v3(heads[n].x, -4.1, 3) : v3(XB[i], -4.1, 3), tap() { g.targets([]); g.sound('contact'); const h = i < 0 ? heads[n] : null; if (h) h.position.z = 1.95; st[n === 0 ? 's1' : n === 1 ? 'p1' : n === 2 ? 's2' : 'p2'] = 1; lights(); w.wait(0.1, () => update(() => g.say(say, ['ارفع إصبعك', () => { if (h) h.position.z = 2.2; st[n === 0 ? 's1' : n === 1 ? 'p1' : n === 2 ? 's2' : 'p2'] = 0; update(() => g.say(after, ['التالي', then])); }]))); } }]); };
+    const press = (n, i, label, say, after, then) => { g.targets([{ id: `b${n}`, label, at: () => i < 0 ? v3(heads[n].x, -4.1, 3) : v3(XB[i], -4.1, 5), tap() { g.targets([]); g.sound('contact'); const h = i < 0 ? heads[n] : caps2[i], up = i < 0 ? 2.2 : 4.3; h.position.z = up - 0.25; st[n === 0 ? 's1' : n === 1 ? 'p1' : n === 2 ? 's2' : 'p2'] = 1; lights(); w.wait(0.1, () => update(() => g.say(say, ['ارفع إصبعك', () => { h.position.z = up; st[n === 0 ? 's1' : n === 1 ? 'p1' : n === 2 ? 's2' : 'p2'] = 0; update(() => g.say(after, ['التالي', then])); }]))); } }]); };
     const p1 = (s, a, f) => press(1, -1, 'تشغيل المحرك 1', s, a, f), s1 = (s, a, f) => press(0, -1, 'إيقاف المحرك 1', s, a, f), p2 = (s, a, f) => press(3, 1, 'تشغيل المحرك 2', s, a, f), s2 = (s, a, f) => press(2, 0, 'إيقاف المحرك 2', s, a, f);
-    g.say('ارفع القاطع.', ['ارفعه', () => { st.b = 1; g.sound('breaker'); lights(); a(); }]);
+    cover.visible = true; g.say('ركّبنا غطاء برأسين على ضواغط المحرك 2. ارفع القاطع.'); g.targets([{ id: 'cb', label: 'مقبض القاطع', at: () => v3(-7.4, 4.2, 3), tap() { g.targets([]); cb.set(true); st.b = 1; g.sound('breaker'); lights(); a(); } }]);
     const a = () => { g.say('جرّب العكس: اضغط تشغيل المحرك 2 أولًا.'); p2('لم يحدث شيء: ⁦53-54⁩ في K1 مفتوح.', 'هذا هو المطلوب.', b); };
     const b = () => { g.say('الآن شغّل المحرك 1.'); p1('جذب K1 ودار المحرك 1.', 'ثبّت نفسه.', c); };
     const c = () => { g.say('والآن المحرك 2.'); p2('جذب K2 ودار المحرك 2.', 'المحركان يعملان.', d); };
