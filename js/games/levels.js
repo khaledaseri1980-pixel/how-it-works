@@ -45,7 +45,7 @@ function wiring(g, w, cords, holes, full, { name = 'التوصيل', view = () =
   const go = (c, to, d, end) => { const a = c.tip.clone(), b = c.dir.clone(); w.anim(0.28, k => { c.tip.lerpVectors(a, to, k); c.tip.z += Math.sin(k * Math.PI) * 0.35; c.dir.lerpVectors(b, d, k).normalize(); c.draw(); }, end); };
   // مصدر السلك البعيد: c.from إن حُدّد، وإلا أوله. إن بعُد عن أطرافه تتسع الكاميرا لتشمل الاثنين
   const origin = c => c.from ? c.from() : c.body.parent.localToWorld(c.root.clone());
-  const wide = (c, ends) => { const a = origin(c), far = ends.map(h => h.at()).filter(b => Math.hypot(b.x - a.x, b.y - a.y) > 6); if (!far.length) return false;
+  const wide = (c, ends) => { const a = origin(c), far = ends.map(h => h.at()).filter(b => Math.hypot(b.x - a.x, b.y - a.y) > 14); if (!far.length) return false;
     const P = [a, ...ends.map(h => h.at())], X = P.map(q => q.x), Y = P.map(q => q.y), x0 = Math.min(...X), x1 = Math.max(...X), y0 = Math.min(...Y), y1 = Math.max(...Y);
     w.view((x0 + x1) / 2, (y0 + y1) / 2, (x1 - x0) * 1.45 + 17, (y1 - y0) * 1.15 + 10); g.notes(['من هنا يأتي السلك', () => a, 'src'], ...ends.length === 1 ? [['وإلى هنا يذهب', () => ends[0].at(), 'org']] : []); return true; };
   const back = () => { g.notes(); w.view(...view()); };
