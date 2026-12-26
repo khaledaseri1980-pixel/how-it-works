@@ -331,3 +331,19 @@ export function overVerdict(c) {
   if (!a.run) return { kind: 'dead', title: 'لا يستجيب للتشغيل', text: 'لا تصل الكهرباء إلى الضاغطين. تتبّع الطريق: السلك 1 إلى 95، ثم النقطة المغلقة، ثم 96، ثم السلك 6 إلى الإيقاف.' };
   return b.lamp ? okay : { kind: 'warn', title: 'لمبة العطل لا تضيء', text: 'المحرك محمي، لكن اللمبة الصفراء تبقى مطفأة عند الفصل. النقطة ⁦97-98⁩ تحتاج كبريًا من 95 إلى 97، ثم السلك 7 من 98.' };
 }
+
+/** التتابع الآلي: أسلاك المؤقت. C3 وB3 طور من العقدة 3، وCN محايد، وC4 إلى ملف K2. */
+export const TIMED = { KA1: 'C3', KA2: 'CN', K15: 'B3', K18: 'C4' };
+/** هل يعدّ المؤقت، وهل يعمل K2 قبل انتهاء العد أو بعده؟ */
+export function timedState(c) {
+  const end = { C3: 'L', B3: 'L', CN: 'N', C4: 'K' }, t = h => end[c[h]], runs = [t('KA1'), t('KA2')].sort().join() === 'L,N';
+  const k2 = h => [t('K15'), t(h)].sort().join() === 'K,L';
+  return { runs, before: k2('K16'), after: runs && k2('K18') };
+}
+export function timedVerdict(c) {
+  const s = timedState(c);
+  if (s.before) return { kind: 'bad', title: s.runs ? 'يعمل فورًا ثم يتوقف' : 'المحرك 2 يعمل دون تأخير', text: 'وصلت K2 عبر 15-16، وهي مغلقة قبل انتهاء العد. استعمل 18 بدل 16: لا تُغلق إلا بعد الزمن.' };
+  if (!s.runs) return { kind: 'dead', title: 'المؤقت لا يعدّ', text: 'ملف المؤقت لم يأخذ طورًا ومحايدًا. A1 من العقدة 3، وA2 من المحايد الأزرق.' };
+  if (!s.after) return { kind: 'dead', title: 'المحرك 2 لا يعمل', text: 'انتهى العد ولم يحدث شيء. الكهرباء تدخل من المشترك 15، وتخرج من 18 إلى A1 في K2.' };
+  return okay;
+}

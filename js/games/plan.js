@@ -1,0 +1,58 @@
+// رسم مخططات التحكم برموزها: تلامس NO وNC، ورأس ضاغط، وأوفرلود، ومؤقت، وقاطع، وملف، ولمبة، وأرقام الأسلاك والأطراف.
+import { M, T, group, slab, v3, words } from './scene.js';
+
+const OFF = 0x64748b, LIVE = 0xff5a4a, L = 0.12, H = 0.6, mat = c => new T.MeshBasicMaterial({ color: c, toneMapped: false });
+
+/** لوح المخطط عند X. show(nets, closed, on): أي رقم سلك حي، وأي تلامس مغلق، وأي ملف أو لمبة تعمل. */
+export function sheet(S, X, w, h, y = 0.4) {
+  const g = group(slab(w, h, 0.1, 0.4, M.std(0x14202f), [0, y, 0])), ink = mat(0xe8eef7), nets = { N: mat(0x3f7fe0) }, parts = {}, loads = {};
+  g.position.set(X, 0, 0); S.add(g);
+  const net = n => nets[n] || (nets[n] = mat(OFF));
+  /** قطعة مستقيمة بين نقطتين. */
+  const line = (a, b, m = ink, to = g, z = 0.3, t = L) => { const dx = b[0] - a[0], dy = b[1] - a[1], o = new T.Mesh(new T.BoxGeometry(Math.hypot(dx, dy) + t, t, t), m); o.position.set((a[0] + b[0]) / 2, (a[1] + b[1]) / 2, z); o.rotation.z = Math.atan2(dy, dx); to.add(o); return o; };
+  const path = (pts, m, to, z) => pts.forEach((p, i) => { if (i) line(pts[i - 1], p, m, to, z); });
+  const txt = (s, x, y, wd = 1.4, c = '#e8eef7', px = 128) => g.add(words(s, wd, [x, y, 0.45], c, px));
+  const disc = (x, y, r, m, z = 0.3) => { const o = new T.Mesh(new T.CircleGeometry(r, 32), m); o.position.set(x, y, z); g.add(o); return o; };
+  const ring = (x, y, r, arc = Math.PI * 2, turn = 0) => { const o = new T.Mesh(new T.TorusGeometry(r, L / 2, 8, 32, arc), ink); o.position.set(x, y, 0.32); o.rotation.z = turn; g.add(o); };
+  return {
+    wire(n, ...pts) { path(pts, net(n)); },
+    dot(n, x, y) { disc(x, y, 0.17, net(n), 0.4); },
+    /** طرف مصدر: دائرة صغيرة باسمها. */
+    end(s, x, y) { ring(x, y, 0.22); txt(s, x - 0.75, y, 1.1, '#e8eef7', 96); },
+    num(s, x, y) { g.add(slab(0.72, 0.62, 0.04, 0.12, M.std(0x2c3f59), [x, y, 0.24])); txt(s, x, y, 1, '#ffb3a8', 96); },
+    /** تلامس من y+0.6 إلى y−0.6. kind: ‏no أو nc. act: ‏push أو heat أو delay أو cut (قاطع). */
+    contact(id, x, y, { kind = 'no', act, name, hue = '#e8eef7', t = [] } = {}) {
+      const nc = kind === 'nc', arm = group(), head = group(), len = nc ? 1.35 : 2 * H; line([0, 0], [0, len], ink, arm, 0); arm.position.set(x, y - H, 0.34); g.add(arm, head);
+      if (nc) line([x, y + H], [x + 0.62, y + H]);
+      if (act === 'cut') { line([x - 0.22, y + H - 0.22], [x + 0.22, y + H + 0.22]); line([x - 0.22, y + H + 0.22], [x + 0.22, y + H - 0.22]); }
+      else if (act) {
+        const to = x - (nc ? -0.1 : 0.3);   // منتصف الذراع
+        if (act === 'delay') { [0.1, -0.1].forEach(d => line([x - 1.15, y + d], [to, y + d], ink, head)); ring(x - 0.85, y, 0.42, Math.PI, Math.PI / 2); }
+        else { for (let a = x - 1.4; a < to - 0.1; a += 0.34) line([a, y], [Math.min(a + 0.18, to), y], ink, head); const c = mat(new T.Color(hue)); if (act === 'push') path([[x - 1.2, y + 0.4], [x - 1.42, y + 0.4], [x - 1.42, y - 0.4], [x - 1.2, y - 0.4]], c, head); else path([[x - 1.42, y], [x - 1.42, y + 0.42], [x - 1.8, y + 0.42], [x - 1.8, y - 0.42], [x - 2.15, y - 0.42], [x - 2.15, y]], c, head); }
+      }
+      if (name) txt(name, x - (act ? 1.6 : 1.15), y - (act && act !== 'cut' ? 0.82 : 0), 2.2, hue, 210);
+      t.forEach((s, i) => txt(s, x + 0.95, y + (i ? -0.62 : 0.62), 1, '#aab6c8', 96));
+      parts[id] = { nc, arm, head, act };
+    },
+    /** ملف من y+0.6 إلى y−0.6. delay: ملف مؤقت بتأخير التوصيل. */
+    coil(id, x, y, name, { delay } = {}) {
+      g.add(slab(2.2, 1.2, 0.08, 0.05, ink, [x, y, 0.22])); const fill = mat(0x2b3a50); g.add(slab(1.96, 0.96, 0.08, 0.04, fill, [x, y, 0.3]));
+      if (delay) { g.add(slab(0.55, 1.2, 0.08, 0.02, ink, [x - 1.37, y, 0.3])); line([x - 1.6, y - 0.55], [x - 1.14, y + 0.55], mat(0x14202f), g, 0.42, 0.07); line([x - 1.6, y + 0.55], [x - 1.14, y - 0.55], mat(0x14202f), g, 0.42, 0.07); }
+      txt(name, x, y, 1.6); ['A1', 'A2'].forEach((s, i) => txt(s, x + 1.55, y + (i ? -0.62 : 0.62), 1, '#aab6c8', 96));
+      loads[id] = v => fill.color.set(v ? 0xc65a12 : 0x2b3a50);
+    },
+    /** لمبة بيان من y+0.7 إلى y−0.7. */
+    lamp(id, x, y, name, on, off) {
+      const m = mat(off); disc(x, y, 0.7, m); ring(x, y, 0.7); line([x - 0.48, y - 0.48], [x + 0.48, y + 0.48]); line([x - 0.48, y + 0.48], [x + 0.48, y - 0.48]);
+      txt(name, x - 1.75, y, 2, '#e8eef7', 200); ['X1', 'X2'].forEach((s, i) => txt(s, x + 0.95, y + (i ? -0.85 : 0.85), 1, '#aab6c8', 96));
+      loads[id] = v => m.color.set(v ? on : off);
+    },
+    txt,
+    show(live, closed = {}, on = {}) {
+      Object.entries(nets).forEach(([n, m]) => { if (n !== 'N') m.color.set(live[n] ? LIVE : OFF); });
+      Object.entries(parts).forEach(([id, p]) => { const c = !!closed[id]; p.arm.rotation.z = p.nc ? (c ? -0.44 : 0.32) : c ? 0 : 0.52; p.head.position.x = p.act === 'push' && c !== p.nc ? 0.2 : 0; });
+      Object.entries(loads).forEach(([id, f]) => f(on[id]));
+    },
+    p: (x, y) => v3(X + x, y, 1),
+  };
+}

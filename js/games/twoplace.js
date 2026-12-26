@@ -1,4 +1,5 @@
 // المرحلة 7 من دوائر التحكم: تشغيل المحرك من مكانين. الإيقافان توالٍ والتشغيلان توازٍ. الأحكام في rules.js.
+import { sheet } from './plan.js';
 import { M, T, group, rod, screw, slab, v3, words } from './scene.js';
 import { ctl, mGame, tube } from './control.js';
 import { TWO, twoVerdict } from './rules.js';
@@ -8,14 +9,16 @@ const std = M.std, UP = v3(0, 1, 0), DN = v3(0, -1, 0), box = (w, h, d, m, p) =>
 
 /** المخطط: إيقافان على التوالي، وثلاثة طرق على التوازي: تشغيلان و13-14. */
 function plan(S, X) {
-  const g = group(slab(16, 22, 0.1, 0.4, std(0x14202f), [0, 0, 0])), mat = k => new T.MeshBasicMaterial({ color: k, toneMapped: false }), OFF = 0x64748b, [n1, n6, n2, n3] = [0, 1, 2, 3].map(() => mat(OFF)), nn = mat(0x3f7fe0), ink = mat(0xe8eef7), coil = mat(0x2b3a50), L = 0.13; g.position.set(X, 0, 0); S.add(g);
-  const V = (x, a, b, m) => g.add(box(L, Math.abs(a - b), L, m, [x, (a + b) / 2, 0.3])), H = (a, b, y, m) => g.add(box(Math.abs(a - b) + L, L, L, m, [(a + b) / 2, y, 0.3])), txt = (s, x, y, w = 1.4, c = '#e8eef7', px = 128) => g.add(words(s, w, [x, y, 0.4], c, px)), arm = (x, lo) => { const o = group(box(L, 1.5, L, ink, [0, 0.7, 0])); o.position.set(x, lo, 0.3); g.add(o); return o; }, XS = [-3.4, 0.6, 4.4];
-  V(-3.4, 9.6, 7.4, n1); V(-3.4, 6, 4.6, n6); V(-3.4, 3.2, 0.5, n2); H(-3.4, 4.4, 1.6, n2); V(0.6, 1.6, 0.5, n2); V(4.4, 1.6, 0.5, n2);
-  XS.forEach(x => V(x, -0.9, -2.4, n3)); H(-3.4, 4.4, -2.4, n3); V(-3.4, -2.4, -3.6, n3); V(-3.4, -5.2, -7, nn);
-  const A = [arm(-3.4, 6), arm(-3.4, 3.2), ...XS.map(x => arm(x, -0.9))]; g.add(box(0.7, L, L, ink, [-3.12, 7.4, 0.3]), box(0.7, L, L, ink, [-3.12, 4.6, 0.3]), box(2.4, 1.6, 0.1, ink, [-3.4, -4.4, 0.25]), box(2.15, 1.35, 0.12, coil, [-3.4, -4.4, 0.28]));
-  txt('STOP 1', -5.6, 6.7, 2.4, '#ff8a8a', 200); txt('STOP 2', -5.6, 3.9, 2.4, '#ff8a8a', 200); txt('START 1', -5.6, -0.2, 2.4, '#7fe0a0', 210); txt('START 2', -1.5, -0.2, 2.4, '#7fe0a0', 210); txt('KM', 5.9, -0.2, 1.6); txt('KM', -3.4, -4.4, 1.7); txt('N', -4.4, -7, 1.4, '#7fb0ff');
-  txt('1', -2.7, 8.6, 1.1, '#ff8a7a', 96); txt('6', -2.7, 5.3, 1.1, '#ff8a7a', 96); txt('2', -2.7, 2.4, 1.1, '#ff8a7a', 96); txt('3', -2.7, -3, 1.1, '#ff8a7a', 96);
-  return { show({ s1, s2, a, b, km }) { const l6 = !s1, l2 = l6 && !s2, l3 = l2 && (a || b || km); [[n1, 1, 0xff5a4a], [n6, l6, 0xff5a4a], [n2, l2, 0xff5a4a], [n3, l3, 0xff5a4a]].forEach(([m, on, c]) => m.color.set(on ? c : OFF)); coil.color.set(l3 ? 0xc65a12 : 0x2b3a50); [s1 ? -0.4 : -0.06, s2 ? -0.4 : -0.06, a ? 0 : 0.42, b ? 0 : 0.42, km ? 0 : 0.42].forEach((r, i) => { A[i].rotation.z = r; }); }, at: (x, y) => v3(X + x, y, 1) };
+  const d = sheet(S, X, 16, 21, 0.6), x = -3.2, m = 1, h = 4.8;
+  d.end('L', x, 10.4); d.wire('L', [x, 10.2], [x, 9.8]); d.contact('cb', x, 9.2, { act: 'cut', name: 'C6', t: ['1', '2'] });
+  d.wire('1', [x, 8.6], [x, 6.8]); d.contact('s1', x, 6.2, { kind: 'nc', act: 'push', name: 'STOP 1', hue: '#ff8a8a', t: ['1', '2'] });
+  d.wire('6', [x, 5.6], [x, 3.8]); d.contact('s2', x, 3.2, { kind: 'nc', act: 'push', name: 'STOP 2', hue: '#ff8a8a', t: ['1', '2'] });
+  d.wire('2', [x, 2.6], [x, 0]); d.wire('2', [x, 1.2], [h, 1.2], [h, 0]); d.wire('2', [m, 1.2], [m, 0]); d.dot('2', x, 1.2); d.dot('2', m, 1.2);
+  d.contact('a', x, -0.6, { act: 'push', name: 'START 1', hue: '#7fe0a0', t: ['3', '4'] }); d.contact('b', m, -0.6, { act: 'push', name: 'START 2', hue: '#7fe0a0', t: ['3', '4'] }); d.contact('hold', h, -0.6, { name: 'KM', t: ['13', '14'] });
+  d.wire('3', [x, -1.2], [x, -4.2]); d.wire('3', [h, -1.2], [h, -2.4], [x, -2.4]); d.wire('3', [m, -1.2], [m, -2.4]); d.dot('3', m, -2.4); d.dot('3', x, -2.4); d.coil('km', x, -4.8, 'KM');
+  d.wire('N', [x, -5.4], [x, -7.4]); d.end('N', x, -7.6);
+  d.num('1', x - 0.7, 7.7); d.num('6', x - 0.7, 4.7); d.num('2', x - 0.7, 1.7); d.num('3', x - 0.7, -3.3);
+  return { show({ s1, s2, a, b, km }) { const l6 = !s1, l2 = l6 && !s2, l3 = l2 && (a || b || km); d.show({ L: 1, 1: 1, 6: l6, 2: l2, 3: l3 }, { cb: 1, s1: !s1, s2: !s2, a, b, hold: km }, { km: l3 }); }, at: d.p };
 }
 
 const tGame = (g, w) => mGame(g, w, (Z, before) => {

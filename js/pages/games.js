@@ -1,4 +1,4 @@
-// العب وتعلّم: ألعاب توصيل بعين اللاعب. المراحل في games/levels.js وmore.js وsignal.js وhunt.js وboard.js وcontrol.js وoverload.js وtwoplace.js وsequence.js، والأحكام في games/rules.js.
+// العب وتعلّم: ألعاب توصيل بعين اللاعب. المراحل في games/levels.js وmore.js وsignal.js وhunt.js وboard.js وcontrol.js وoverload.js وtwoplace.js وsequence.js وtimed.js، والأحكام في games/rules.js.
 import { $, esc, icon, loop, make, onLeave } from '../ui.js';
 import { pageHead } from './parts.js';
 import { store } from '../store.js';
@@ -14,12 +14,18 @@ const GROUPS = [
   ['تحديات', [['hunt', 'ابحث عن العطل', 'اللمبة لا تضيء، ولها أربعة أسباب. قِس حتى تجد السبب، ثم أصلحه.', 'hunt'], ['board', 'ركّب لوحة البيت', 'رئيسي وحماية تسرب وأربعة قواطع. اختر السلك والقاطع لكل دائرة.', 'board']]],
 ];
 /** قسم التحكم: مراحل متتابعة على اللوحة نفسها. NEXT ما سيُضاف إليها. */
-const CONTROL = [['لوحة واحدة تكبر معك', [['cbreaker', 'القاطع', 'شاهد داخله، وعلّقه على السكة، ووصّله. ثم جرّب القصر.', 'mcb'], ['contactor', 'الكونتاكتور', 'شاهد مغناطيسه يجذب، واختر ملفه، ووصّل A1 وA2.', 'contactor'], ['startstop', 'الإيقاف والتشغيل', 'ركّب الضاغطين على الباب، ووصّلهما، ودع الكونتاكتور يثبّت نفسه.', 'startstop'], ['lamps', 'لمبات البيان', 'أضف نقاطًا مساعدة، وركّب خضراء للتشغيل وحمراء للتوقف.', 'signal'], ['motor', 'محرك بكونتاكتور', 'وصّل دائرة القدرة إلى محرك ثلاثي الطور، وشغّله، واعكس دورانه.', 'motor'], ['overload', 'الأوفرلود', 'اضبط حارس المحرك على تياره، ووصّله، ثم زِد الحِمل وشاهده يفصل.', 'overload'], ['twoplace', 'التشغيل من مكانين', 'ضاغطان على الباب وضاغطان قرب المحرك: الإيقاف توالٍ والتشغيل توازٍ.', 'startstop'], ['manualseq', 'التتابع اليدوي', 'محركان: الثاني لا يعمل إلا والأول يعمل، بنقطة مساعدة من الكونتاكتور الأول.', 'motor']]]], NEXT = ['الريليه', 'نهاية المشوار', 'الحساس الحثي', 'الحساس السعوي', 'تحكم بحساس', 'تحكم بمؤقت', 'محركان: الثاني بعد الأول', 'تتابع بمؤقت', 'دائرة تتابع كاملة'];
+const CONTROL = [['لوحة واحدة تكبر معك', [['cbreaker', 'القاطع', 'شاهد داخله، وعلّقه على السكة، ووصّله. ثم جرّب القصر.', 'mcb'], ['contactor', 'الكونتاكتور', 'شاهد مغناطيسه يجذب، واختر ملفه، ووصّل A1 وA2.', 'contactor'], ['startstop', 'الإيقاف والتشغيل', 'ركّب الضاغطين على الباب، ووصّلهما، ودع الكونتاكتور يثبّت نفسه.', 'startstop'], ['lamps', 'لمبات البيان', 'أضف نقاطًا مساعدة، وركّب خضراء للتشغيل وحمراء للتوقف.', 'signal'], ['motor', 'محرك بكونتاكتور', 'وصّل دائرة القدرة إلى محرك ثلاثي الطور، وشغّله، واعكس دورانه.', 'motor'], ['overload', 'الأوفرلود', 'اضبط حارس المحرك على تياره، ووصّله، ثم زِد الحِمل وشاهده يفصل.', 'overload'], ['twoplace', 'التشغيل من مكانين', 'ضاغطان على الباب وضاغطان قرب المحرك: الإيقاف توالٍ والتشغيل توازٍ.', 'startstop'], ['manualseq', 'التتابع اليدوي', 'محركان: الثاني لا يعمل إلا والأول يعمل، بنقطة مساعدة من الكونتاكتور الأول.', 'motor'], ['autoseq', 'التتابع الآلي', 'ضغطة واحدة، ومؤقت يشغّل المحرك 2 بعد المحرك 1 بثوانٍ.', 'motor']]]], NEXT = ['الريليه', 'نهاية المشوار', 'الحساس الحثي', 'الحساس السعوي', 'تحكم بحساس', 'تحكم بمؤقت', 'محركان: الثاني بعد الأول', 'تتابع بمؤقت', 'دائرة تتابع كاملة'];
 const SECTIONS = [['', 'داخل البيت', 'house', GROUPS], ['control', 'دوائر التحكم', 'board', CONTROL]], of = id => SECTIONS.find(s => s[3].some(q => q[1].some(x => x[0] === id)));
 
 /** [المعرّف، العنوان] لكل الألعاب، لصفحة الإحصائيات. */
 export const TITLES = SECTIONS.flatMap(s => s[3].flatMap(q => q[1].map(x => [x[0], x[1]])));
 
+/** يرتّب شرح المرحلة: عنوان الخطوة وحده، ثم كل جملة في سطر بنقطة. */
+function tidy(el, t) {
+  const rows = String(t).split('\n').filter(Boolean), head = rows.length > 1 && /^\d+ من \d+|[:؟]$|^الخلاصة/.test(rows[0]) ? rows.shift() : '';
+  const bits = rows.flatMap(r => r.split(/(?<=[.؟!])\s+/)).filter(Boolean), line = (c, x) => { const n = document.createElement('span'); n.className = c; n.textContent = x; return n; };
+  el.replaceChildren(...head ? [line('gph', head)] : [], ...bits.length > 1 ? bits.map(x => line('gpl1', x)) : [line('gpl0', bits[0] || '')]);
+}
 export default async function (id = '') {
   if (!isOwner()) return { el: make(`<div class="wrap wait"><h1>قسم قيد التطوير</h1><p>هذا القسم غير متاح حاليًا.</p><a class="btn" href="#home">العودة إلى الرئيسية</a></div>`), title: 'قيد التطوير' };
   const sec = of(id) || SECTIONS.find(s => s[0] === id) || SECTIONS[0], GAMES = sec[3].flatMap(q => q[1]), game = GAMES.find(x => x[0] === id);
@@ -32,13 +38,13 @@ export default async function (id = '') {
   const el = make(`<div class="gplay"><h1 class="sr">${game[1]}</h1><canvas aria-hidden="true"></canvas><div class="gpl"></div><div class="gpt"></div><div class="gpflash" aria-hidden="true"></div>
     <div class="gptop"><a class="gpb" href="#games${sec[0] && '-' + sec[0]}" aria-label="رجوع">${icon('x')}</a><p class="gpstage"><b></b><i><span></span></i></p><button type="button" class="gpb gpsnd" aria-pressed="false" aria-label="كتم الصوت">الصوت</button></div>
     <div class="gpmeter" hidden></div><div class="gpdock"><p role="status"></p><div class="gpact"></div></div></div>`);
-  let mod; try { mod = await Promise.all([import('../games/scene.js'), import('../games/levels.js'), import('../games/more.js'), import('../games/signal.js'), import('../games/teach.js'), import('../games/hunt.js'), import('../games/board.js'), import('../games/control.js'), import('../games/overload.js'), import('../games/twoplace.js'), import('../games/sequence.js')]); } catch { mod = null; }
+  let mod; try { mod = await Promise.all([import('../games/scene.js'), import('../games/levels.js'), import('../games/more.js'), import('../games/signal.js'), import('../games/teach.js'), import('../games/hunt.js'), import('../games/board.js'), import('../games/control.js'), import('../games/overload.js'), import('../games/twoplace.js'), import('../games/sequence.js'), import('../games/timed.js')]); } catch { mod = null; }
   const box = $('.gpt', el), dock = $('.gpdock', el), text = $('p', dock), act = $('.gpact', dock), meter = $('.gpmeter', el), btn = (t, f, hot) => { const b = make(`<button type="button" class="btn ${hot ? 'hot' : 'quiet'}">${esc(t)}</button>`); b.addEventListener('click', f); return b; };
   let w, stages, now = 0, over = false, list = [], notes = [];
-  try { const L = mod[1].LEVELS[id] || mod[2].MORE[id] || mod[3].SIGNAL[id] || mod[5].HUNT[id] || mod[6].BOARD[id] || mod[7].CONTROL[id] || mod[8].OVERLOAD[id] || mod[9].TWOPLACE[id] || mod[10].SEQUENCE[id]; w = mod[0].world($('canvas', el), { still, holes: L.holes }); } catch { text.textContent = 'متصفحك لا يعرض الرسوم ثلاثية الأبعاد، فلا تعمل اللعبة عليه.'; act.append(make('<a class="btn" href="#games">رجوع</a>')); return { el, title: game[1] }; }
+  try { const L = mod[1].LEVELS[id] || mod[2].MORE[id] || mod[3].SIGNAL[id] || mod[5].HUNT[id] || mod[6].BOARD[id] || mod[7].CONTROL[id] || mod[8].OVERLOAD[id] || mod[9].TWOPLACE[id] || mod[10].SEQUENCE[id] || mod[11].TIMER[id]; w = mod[0].world($('canvas', el), { still, holes: L.holes }); } catch { text.textContent = 'متصفحك لا يعرض الرسوم ثلاثية الأبعاد، فلا تعمل اللعبة عليه.'; act.append(make('<a class="btn" href="#games">رجوع</a>')); return { el, title: game[1] }; }
   const g = {
     first: true, sound: play, hum: drone,
-    say(t, ...acts) { const a = acts.filter(Boolean), held = a.some(q => q[0] === 'ارفع إصبعك'); dock.className = held ? 'gpdock held' : 'gpdock'; text.textContent = t; act.replaceChildren(...a.map(([l, f]) => btn(l === 'ارفع إصبعك' ? 'اترك الزر' : l, f, held))); },   // held: الزر ما زال مضغوطًا، فننبّه المستخدم
+    say(t, ...acts) { const a = acts.filter(Boolean), held = a.some(q => q[0] === 'ارفع إصبعك'); dock.className = held ? 'gpdock held' : 'gpdock'; tidy(text, t); act.replaceChildren(...a.map(([l, f]) => btn(l === 'ارفع إصبعك' ? 'اترك الزر' : l, f, held))); },   // held: الزر ما زال مضغوطًا، فننبّه المستخدم
     flash() { if (still) return; const f = $('.gpflash', el); f.classList.remove('go'); void f.offsetWidth; f.classList.add('go'); },
     meter(v, t, ok, tilt) { meter.hidden = v === undefined; if (v !== undefined) meter.innerHTML = `${tilt === undefined ? '' : `<span class="gpvial"><i style="left:${50 + Math.max(-42, Math.min(42, tilt * 180))}%"></i></span>`}<b dir="ltr">${v}</b><span class="${ok ? 'good' : ''}">${t}</span>`; },
     /** ملصقات تشرح أجزاء المشهد: ‏[نص، at()، صنف]. */
@@ -66,7 +72,7 @@ export default async function (id = '') {
   };
   g.teach = mod[4].TEACH[id]; g.what = mod[4].IF[id] || {}; g.tint = mod[4].TINT;
   function go(n) { now = n; over = false; drone(0); w.clear(); g.meter(); g.targets([]); g.notes(); g.veil(false); w.xray(0); $('.gpstage b', el).textContent = `${n + 1} من ${stages.length} · ${stages[n].name}`; $('.gpstage span', el).style.width = `${(n + 1) / stages.length * 100}%`; stages[n].enter(); g.first = false; }
-  try { stages = (mod[1].LEVELS[id] || mod[2].MORE[id] || mod[3].SIGNAL[id] || mod[5].HUNT[id] || mod[6].BOARD[id] || mod[7].CONTROL[id] || mod[8].OVERLOAD[id] || mod[9].TWOPLACE[id] || mod[10].SEQUENCE[id]).build(g, w); go(0); } catch (e) { w.dispose(); throw e; }
+  try { stages = (mod[1].LEVELS[id] || mod[2].MORE[id] || mod[3].SIGNAL[id] || mod[5].HUNT[id] || mod[6].BOARD[id] || mod[7].CONTROL[id] || mod[8].OVERLOAD[id] || mod[9].TWOPLACE[id] || mod[10].SEQUENCE[id] || mod[11].TIMER[id]).build(g, w); go(0); } catch (e) { w.dispose(); throw e; }
   act.addEventListener('click', e => { if (e.target.closest('.btn')) play('tap'); }, true);
   $('.gpsnd', el).addEventListener('click', e => { const b = e.currentTarget, m = b.getAttribute('aria-pressed') !== 'true'; mute(m); b.setAttribute('aria-pressed', m); });
   const place = () => { for (const x of [...notes, ...list]) if (x.el) { const [a, b] = w.screen(x.at()); x.el.style.transform = `translate(${a.toFixed(1)}px,${b.toFixed(1)}px)`; } };

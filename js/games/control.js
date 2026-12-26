@@ -1,4 +1,5 @@
 // قسم دوائر التحكم: لوحة واحدة تكبر مع المراحل. المرحلة 1: القاطع. الأحكام في rules.js.
+import { sheet } from './plan.js';
 import { M, T, cord, group, mark, orb, rod, screw, slab, v3, words } from './scene.js';
 import { coilVerdict, ctlCbVerdict, HOLD, holdVerdict, LAMP, pilotVerdict, POWER, powerVerdict } from './rules.js';
 import { cover, probe, tighten, wiring } from './levels.js';
@@ -286,16 +287,16 @@ function buttonCut(S, X) {
 }
 /** المخطط: كل سلك يضيء حين تصله الكهرباء، وكل تلامس يتحرك. show({b,stop,start,km,cut}). */
 function ladder(S, X) {
-  const g = group(slab(15, 21, 0.1, 0.4, std(0x14202f), [0, 0, 0])), mat = k => new T.MeshBasicMaterial({ color: k, toneMapped: false }), nets = [0, 1, 2, 3].map(() => mat(0x64748b)), nn = mat(0x3f7fe0), ink = mat(0xe8eef7), L = 0.13; g.position.set(X, 0, 0); S.add(g);
-  const V = (x, a, b, m) => g.add(box3(L, Math.abs(a - b), L, m, [x, (a + b) / 2, 0.3])), H = (a, b, y, m) => g.add(box3(Math.abs(a - b) + L, L, L, m, [(a + b) / 2, y, 0.3])), txt = (s, x, y, w = 1.6, c = '#e8eef7', px = 128) => g.add(words(s, w, [x, y, 0.4], c, px));
-  const x0 = -1.6, x1 = 2.6; V(x0, 9, 7.6, nets[0]); V(x0, 6.2, 5, nets[1]); V(x0, 3.6, 1.2, nets[2]); H(x0, x1, 2.2, nets[2]); V(x1, 2.2, 1.2, nets[2]); V(x0, -0.2, -2.7, nets[3]); H(x0, x1, -1.3, nets[3]); V(x1, -0.2, -1.3, nets[3]); V(x0, -4.3, -6, nn);
-  // تلامس: طرفه السفلي ثابت، وذراعه يميل حين يفتح
-  const arm = (x, lo) => { const o = group(box3(L, 1.5, L, ink, [0, 0.7, 0])); o.position.set(x, lo, 0.3); g.add(o); return o; }, A = [arm(x0, 6.2), arm(x0, 3.6), arm(x0, -0.2), arm(x1, -0.2)]; g.add(box3(0.7, L, L, ink, [x0 + 0.28, 5, 0.3])); 
-  const push = (y, c) => { const o = group(box3(0.9, L, L, ink, [-0.6, 0, 0]), box3(0.22, 0.9, 0.22, mat(c), [-1.1, 0, 0])); o.position.set(x0, y, 0.3); g.add(o); return o; }, B = [push(4.3, 0xff5a5a), push(0.5, 0x4fd67a)], coil = mat(0x2b3a50); g.add(box3(2.4, 1.6, 0.1, ink, [x0, -3.5, 0.25]), box3(2.15, 1.35, 0.12, coil, [x0, -3.5, 0.28]));
-  txt('L3', x0, 9.5); txt('N', x0, -6.6, 1.6, '#7fb0ff'); txt('C6', x0 - 1.7, 6.9); txt('1', x0 + 0.95, 5.35, 1.2); txt('2', x0 + 0.95, 3.35, 1.2); txt('3', x0 + 0.9, 1.45, 1.2); txt('4', x0 + 0.9, -0.5, 1.2); txt('13', x1 + 0.9, 1.45, 1.2); txt('14', x1 + 0.9, -0.5, 1.2); txt('A1', x0 + 1.9, -2.7, 1.3); txt('A2', x0 + 1.9, -4.4, 1.3); txt('KM', x0, -3.5, 1.7); txt('KM', x1 + 1.5, 0.5, 1.6); txt('STOP', x0 - 3.1, 4.3, 2.2, '#ff8a8a', 180); txt('START', x0 - 3.2, 0.5, 2.4, '#7fe0a0', 200);
-  txt('1', x0 - 0.55, 5.7, 1.1, '#ff8a7a', 96); txt('2', 0.5, 2.7, 1.1, '#ff8a7a', 96); txt('3', 0.5, -0.8, 1.1, '#ff8a7a', 96);
+  const d = sheet(S, X, 14, 20, 1.6), x = -0.6, h = 3.6;
+  d.end('L3', x, 10.6); d.wire('L', [x, 10.4], [x, 9.5]); d.contact('cb', x, 8.9, { act: 'cut', name: 'C6', t: ['1', '2'] });
+  d.wire('1', [x, 8.3], [x, 6.2]); d.contact('stop', x, 5.6, { kind: 'nc', act: 'push', name: 'STOP', hue: '#ff8a8a', t: ['1', '2'] });
+  d.wire('2', [x, 5], [x, 2.2]); d.wire('2', [x, 3.2], [h, 3.2], [h, 2.2]); d.dot('2', x, 3.2);
+  d.contact('start', x, 1.6, { act: 'push', name: 'START', hue: '#7fe0a0', t: ['3', '4'] }); d.contact('hold', h, 1.6, { name: 'KM', t: ['13', '14'] });
+  d.wire('3', [x, 1], [x, -2.4]); d.wire('3', [h, 1], [h, 0], [x, 0]); d.dot('3', x, 0); d.coil('km', x, -3, 'KM');
+  d.wire('N', [x, -3.6], [x, -5.8]); d.end('N', x, -6);
+  d.num('1', x - 0.7, 7.3); d.num('2', x - 0.7, 4.1); d.num('3', x - 0.7, -1.2);
   let s0 = { b: 1, stop: 0, start: 0, km: 0 };
-  return { show(o) { const s = s0 = { ...s0, ...o }, l2 = s.b && !s.stop, l3 = l2 && (s.start || s.km); [1, s.b, l2, l3].forEach((on, i) => nets[i].color.set(on ? [0xe8eef7, 0xff5a4a, 0xff5a4a, 0xff5a4a][i] : 0x64748b)); coil.color.set(l3 ? 0xc65a12 : 0x2b3a50); A[0].rotation.z = s.b ? 0 : 0.42; A[1].rotation.z = s.stop ? -0.36 : -0.06; A[2].rotation.z = s.start ? 0 : 0.42; A[3].rotation.z = s.km ? 0 : 0.42; B[0].position.x = x0 + (s.stop ? 0.3 : 0); B[1].position.x = x0 + (s.start ? 0.25 : -0.25); }, p: (x, y) => v3(X + x, y, 1) };
+  return { show(o) { const s = s0 = { ...s0, ...o }, l2 = s.b && !s.stop, l3 = l2 && (s.start || s.km); d.show({ L: 1, 1: s.b, 2: l2, 3: l3 }, { cb: s.b, stop: !s.stop, start: s.start, hold: s.km }, { km: l3 }); }, p: d.p };
 }
 
 /** لون لكل رقم سلك: 1 أحمر، وما بعده أسود. الأزرق للمحايد والأسود للقدرة. */
@@ -400,11 +401,11 @@ export function lampHead(hue, back = false) {
 }
 /** مخطط اللمبتين: فرعان من الرقم 1 يلتقيان في المحايد. */
 function lampPlan(S, X) {
-  const g = group(slab(15, 21, 0.1, 0.4, std(0x14202f), [0, 0, 0])), mat = k => new T.MeshBasicMaterial({ color: k, toneMapped: false }), L = 0.13, ink = mat(0xe8eef7), n1 = mat(0xff5a4a), n4 = mat(0x64748b), n5 = mat(0x64748b), nn = mat(0x3f7fe0), G = mat(0x14402a), R = mat(0x4a1717); g.position.set(X, 0, 0); S.add(g);
-  const V = (x, a, b, m) => g.add(box3(L, Math.abs(a - b), L, m, [x, (a + b) / 2, 0.3])), H = (a, b, y, m) => g.add(box3(Math.abs(a - b) + L, L, L, m, [(a + b) / 2, y, 0.3])), txt = (s, x, y, w = 1.4, c = '#e8eef7', px = 128) => g.add(words(s, w, [x, y, 0.4], c, px));
-  H(-5.5, 3, 7, n1); txt('1', -5, 7.6, 1.2, '#ff8a7a', 96); H(-5.5, 3, -5, nn); txt('N', -5, -5.8, 1.6, '#7fb0ff');
-  const arms = [-2.5, 3].map((x, i) => { V(x, 7, 5, n1); V(x, 3.6, -0.6, i ? n5 : n4); V(x, -2.8, -5, nn); const o = group(box3(L, 1.5, L, ink, [0, 0.7, 0])); o.position.set(x, 3.6, 0.3); g.add(o); if (i) g.add(box3(0.7, L, L, ink, [x + 0.28, 5, 0.3])); g.add(rod(1.15, 0.08, ink, [x, -1.7, 0.3]), rod(1.02, 0.1, i ? R : G, [x, -1.7, 0.33])); txt(i ? '61' : '53', x + 0.95, 5.3); txt(i ? '62' : '54', x + 0.95, 3.3); txt('X1', x + 0.95, -0.3); txt('X2', x + 0.95, -3.2); txt('KM', x - 1.4, 4.3, 1.5); txt(i ? '5' : '4', x - 0.6, 1.4, 1.2, '#ff8a7a', 96); return o; });
-  return { show(k) { arms[0].rotation.z = k ? 0 : 0.42; arms[1].rotation.z = k ? -0.36 : -0.06; n4.color.set(k ? 0xff5a4a : 0x64748b); n5.color.set(k ? 0x64748b : 0xff5a4a); G.color.set(k ? 0x35e07a : 0x14402a); R.color.set(k ? 0x4a1717 : 0xff3b30); }, p: (x, y) => v3(X + x, y, 1) };
+  const d = sheet(S, X, 14, 18, 0.6), a = -3.4, b = 2.8;
+  d.end('1', -5.4, 7); d.wire('1', [-5.2, 7], [b, 7]); d.dot('1', a, 7); d.end('N', -5.4, -4.6); d.wire('N', [-5.2, -4.6], [b, -4.6]); d.dot('N', a, -4.6);
+  [[a, 'no', '4', ['53', '54'], 'يعمل', 0x35e07a, 0x14402a], [b, 'nc', '5', ['61', '62'], 'متوقف', 0xff3b30, 0x4a1717]].forEach(([x, kind, n, t, name, on, off]) => {
+    d.wire('1', [x, 7], [x, 4.8]); d.contact(n, x, 4.2, { kind, name: 'KM', t }); d.wire(n, [x, 3.6], [x, -0.3]); d.lamp(n, x, -1, name, on, off); d.wire('N', [x, -1.7], [x, -4.6]); d.num(n, x - 0.7, 1.6); });
+  return { show(k) { d.show({ 1: 1, 4: k, 5: !k }, { 4: k, 5: !k }, { 4: k, 5: !k }); }, p: d.p };
 }
 
 const lGame = (g, w, more) => pGame(g, w, Z => {

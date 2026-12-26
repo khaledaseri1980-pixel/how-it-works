@@ -1,4 +1,5 @@
 // المرحلة 6 من دوائر التحكم: الأوفرلود (المرحّل الحراري) تحت الكونتاكتور. الأحكام في rules.js.
+import { sheet } from './plan.js';
 import { M, T, group, rod, screw, slab, v3, words } from './scene.js';
 import { ctl, grey, lampHead, mGame, RED, tube } from './control.js';
 import { OVER as RIGHT, overPower, overVerdict } from './rules.js';
@@ -39,13 +40,18 @@ function inside(S, X) {
 
 /** المخطط: نقطة الأوفرلود قبل الإيقاف، وفرع لمبة العطل من الرقم 1. */
 function plan(S, X) {
-  const g = group(slab(15, 22, 0.1, 0.4, std(0x14202f), [0, 0, 0])), mat = k => new T.MeshBasicMaterial({ color: k, toneMapped: false }), OFF = 0x64748b, n = [0, 1, 2, 3, 4].map(() => mat(OFF)), nn = mat(0x3f7fe0), ink = mat(0xe8eef7), coil = mat(0x2b3a50), lamp = mat(0x4a3a10), L = 0.13; g.position.set(X, 0, 0); S.add(g);
-  const V = (x, a, b, m) => g.add(box(L, Math.abs(a - b), L, m, [x, (a + b) / 2, 0.3])), H = (a, b, y, m) => g.add(box(Math.abs(a - b) + L, L, L, m, [(a + b) / 2, y, 0.3])), txt = (s, x, y, w = 1.4, c = '#e8eef7', px = 128) => g.add(words(s, w, [x, y, 0.4], c, px)), arm = (x, lo) => { const o = group(box(L, 1.5, L, ink, [0, 0.7, 0])); o.position.set(x, lo, 0.3); g.add(o); return o; }, [n1, n6, n2, n3, n7] = n, x0 = -2.4, x1 = 0.9, x2 = 4.9;
-  V(x0, 9.6, 6.7, n1); H(x0, x2, 7.7, n1); V(x2, 7.7, 6.7, n1); V(x0, 5.3, 4.1, n6); V(x0, 2.7, 0.7, n2); H(x0, x1, 1.6, n2); V(x1, 1.6, 0.7, n2); V(x0, -0.7, -3.2, n3); H(x0, x1, -1.8, n3); V(x1, -0.7, -1.8, n3); V(x0, -4.8, -7, nn); V(x2, 5.3, -2.9, n7); V(x2, -5.1, -7, nn); H(x0, x2, -7, nn);
-  const A = [arm(x0, 5.3), arm(x2, 5.3), arm(x0, 2.7), arm(x0, -0.7), arm(x1, -0.7)]; g.add(box(0.7, L, L, ink, [x0 + 0.28, 6.7, 0.3]), box(0.7, L, L, ink, [x0 + 0.28, 4.1, 0.3]), box(2.4, 1.6, 0.1, ink, [x0, -4, 0.25]), box(2.15, 1.35, 0.12, coil, [x0, -4, 0.28]), rod(1.15, 0.08, ink, [x2, -4, 0.3]), rod(1.02, 0.1, lamp, [x2, -4, 0.33]));
-  txt('95', x0 - 0.95, 6.8); txt('96', x0 - 0.95, 5.2); txt('97', x2 + 0.95, 6.8); txt('98', x2 + 0.95, 5.2); txt('F2', x0 + 1.6, 6, 1.4, '#ffc27a'); txt('F2', x2 - 1.5, 6, 1.4, '#ffc27a'); txt('STOP', x0 - 2.1, 3.4, 2.2, '#ff8a8a', 180); txt('START', x0 - 2.3, 0, 2.4, '#7fe0a0', 200); txt('KM', x1 + 1.3, 0, 1.6); txt('KM', x0, -4, 1.7); txt('N', x0 - 1, -7, 1.4, '#7fb0ff');
-  txt('1', x0 - 0.6, 8.6, 1.1, '#ff8a7a', 96); txt('6', x0 + 0.6, 4.7, 1.1, '#ff8a7a', 96); txt('2', x0 - 0.6, 1.7, 1.1, '#ff8a7a', 96); txt('3', x0 - 0.6, -2.3, 1.1, '#ff8a7a', 96); txt('7', x2 - 0.6, 1, 1.1, '#ff8a7a', 96);
-  return { show({ trip, km }) { const l6 = !trip, l3 = l6 && km; [[n1, 1, 0xff5a4a], [n6, l6, 0xff5a4a], [n2, l6, 0xff5a4a], [n3, l3, 0xff5a4a], [n7, trip, 0xff5a4a]].forEach(([m, on, c]) => m.color.set(on ? c : OFF)); coil.color.set(l3 ? 0xc65a12 : 0x2b3a50); lamp.color.set(trip ? 0xffc21a : 0x4a3a10); [trip ? -0.4 : -0.06, trip ? 0 : 0.42, -0.06, 0.42, l3 ? 0 : 0.42].forEach((r, i) => { A[i].rotation.z = r; }); }, at: (x, y) => v3(X + x, y, 1) };
+  const d = sheet(S, X, 15, 20.5, 0.6), x = -2.4, h = 1.4, f = 4.8;
+  d.end('L', x, 9.9); d.wire('L', [x, 9.7], [x, 9.5]); d.contact('cb', x, 8.9, { act: 'cut', name: 'C6', t: ['1', '2'] });
+  d.wire('1', [x, 8.3], [x, 6.4]); d.wire('1', [x, 7.4], [f, 7.4], [f, 6.4]); d.dot('1', x, 7.4);
+  d.contact('o95', x, 5.8, { kind: 'nc', act: 'heat', name: 'F2', hue: '#ffc27a', t: ['95', '96'] }); d.contact('o97', f, 5.8, { act: 'heat', name: 'F2', hue: '#ffc27a', t: ['97', '98'] });
+  d.wire('6', [x, 5.2], [x, 3.2]); d.contact('stop', x, 2.6, { kind: 'nc', act: 'push', name: 'STOP', hue: '#ff8a8a', t: ['1', '2'] });
+  d.wire('2', [x, 2], [x, 0.2]); d.wire('2', [x, 1], [h, 1], [h, 0.2]); d.dot('2', x, 1);
+  d.contact('start', x, -0.4, { act: 'push', name: 'START', hue: '#7fe0a0', t: ['3', '4'] }); d.contact('hold', h, -0.4, { name: 'KM', t: ['13', '14'] });
+  d.wire('3', [x, -1], [x, -3.8]); d.wire('3', [h, -1], [h, -2], [x, -2]); d.dot('3', x, -2); d.coil('km', x, -4.4, 'KM');
+  d.wire('7', [f, 5.2], [f, -3.7]); d.lamp('yl', f, -4.4, 'فصل', 0xffc21a, 0x4a3a10);
+  d.wire('N', [x, -5], [x, -7.2], [f, -7.2], [f, -5.1]); d.end('N', -4.6, -7.2); d.wire('N', [-4.4, -7.2], [x, -7.2]); d.dot('N', x, -7.2);
+  d.num('1', x - 0.7, 7); d.num('6', x - 0.7, 4.2); d.num('2', x - 0.7, 1.3); d.num('3', x - 0.7, -2.6); d.num('7', f - 0.7, 1);
+  return { show({ trip, km }) { const l6 = !trip, l3 = l6 && km; d.show({ L: 1, 1: 1, 6: l6, 2: l6, 3: l3, 7: trip }, { cb: 1, o95: !trip, o97: trip, stop: 1, hold: l3 }, { km: l3, yl: trip }); }, at: d.p };
 }
 
 const oGame = (g, w) => mGame(g, w, (Z, before) => {

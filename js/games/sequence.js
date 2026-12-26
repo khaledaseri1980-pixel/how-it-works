@@ -1,4 +1,5 @@
 // المرحلة 8 من دوائر التحكم: التتابع اليدوي. المحرك 2 لا يعمل إلا والمحرك 1 يعمل. لوحة مستقلة مبسّطة، والأحكام في rules.js.
+import { sheet } from './plan.js';
 import { M, T, cord, group, rod, screw, slab, v3, words } from './scene.js';
 import { auxBlock, breaker, contactor, ctl, motorUnit, RED, tube } from './control.js';
 import { SEQ, seqVerdict } from './rules.js';
@@ -8,19 +9,19 @@ const std = M.std, UP = v3(0, 1, 0), DN = v3(0, -1, 0), box = (w, h, d, m, p) =>
 
 /** المخطط: دائرة المحرك 1 على اليسار، ودائرة المحرك 2 على اليمين وفيها تلامس 53-54 من K1. */
 function plan(S, X) {
-  const g = group(slab(16, 22, 0.1, 0.4, std(0x14202f), [0, 0, 0])), mat = k => new T.MeshBasicMaterial({ color: k, toneMapped: false }), OFF = 0x64748b, ON = 0xff5a4a, nets = Array.from({ length: 6 }, () => mat(OFF)), nn = mat(0x3f7fe0), ink = mat(0xe8eef7), coils = [mat(0x2b3a50), mat(0x2b3a50)], L = 0.13; g.position.set(X, 0, 0); S.add(g);
-  const V = (x, a, b, m) => g.add(box(L, Math.abs(a - b), L, m, [x, (a + b) / 2, 0.3])), H = (a, b, y, m) => g.add(box(Math.abs(a - b) + L, L, L, m, [(a + b) / 2, y, 0.3])), txt = (s, x, y, w = 1.4, c = '#e8eef7', px = 128) => g.add(words(s, w, [x, y, 0.4], c, px)), arm = (x, lo) => { const o = group(box(L, 1.5, L, ink, [0, 0.7, 0])); o.position.set(x, lo, 0.3); g.add(o); return o; };
-  const [top, a1, a3, b1, b2, b3] = nets; H(-4.5, 1.5, 9, top); V(-4.5, 9, 7.6, top); V(1.5, 9, 7.6, top);
-  // المحرك 1: إيقاف، ثم تشغيل و13-14، ثم الملف
-  V(-4.5, 6.2, 3.5, a1); H(-4.5, -2.3, 4.6, a1); V(-2.3, 4.6, 3.5, a1); V(-4.5, 2.1, -4, a3); V(-2.3, 2.1, 0.8, a3); H(-4.5, -2.3, 0.8, a3); V(-4.5, -5.6, -8, nn);
-  // المحرك 2: إيقاف، ثم تشغيل و13-14، ثم K1 53-54، ثم الملف
-  V(1.5, 6.2, 3.5, b1); H(1.5, 3.7, 4.6, b1); V(3.7, 4.6, 3.5, b1); V(1.5, 2.1, 0.1, b2); V(3.7, 2.1, 0.8, b2); H(1.5, 3.7, 0.8, b2); V(1.5, -1.3, -4, b3); V(1.5, -5.6, -8, nn); H(-4.5, 1.5, -8, nn);
-  const A = [arm(-4.5, 6.2), arm(-4.5, 2.1), arm(-2.3, 2.1), arm(1.5, 6.2), arm(1.5, 2.1), arm(3.7, 2.1), arm(1.5, -1.3)];
-  g.add(box(0.7, L, L, ink, [-4.22, 7.6, 0.3]), box(0.7, L, L, ink, [1.78, 7.6, 0.3]));
-  [-4.5, 1.5].forEach((x, i) => g.add(box(2.4, 1.6, 0.1, ink, [x, -4.8, 0.25]), box(2.15, 1.35, 0.12, coils[i], [x, -4.8, 0.28])));
-  txt('K1', -4.5, -4.8, 1.7); txt('K2', 1.5, -4.8, 1.7); txt('STOP 1', -6.4, 6.9, 2.2, '#ff8a8a', 200); txt('START 1', -6.4, 2.8, 2.2, '#7fe0a0', 210); txt('STOP 2', -0.3, 6.9, 2.2, '#ff8a8a', 200); txt('START 2', -0.3, 2.8, 2.2, '#7fe0a0', 210); txt('K1', -0.9, 2.8, 1.2); txt('K2', 5.1, 2.8, 1.2); txt('K1 53-54', 4, -0.6, 2.8, '#ffc27a', 230); txt('N', -5.4, -8, 1.4, '#7fb0ff'); txt('1', -5.1, 9.2, 1.1, '#ff8a7a', 96);
-  txt('2', -5.1, 5, 1.1, '#ff8a7a', 96); txt('3', -5.1, -2.4, 1.1, '#ff8a7a', 96); txt('4', 0.9, 5, 1.1, '#ff8a7a', 96); txt('5', 0.9, 0.5, 1.1, '#ff8a7a', 96); txt('6', 0.9, -2.6, 1.1, '#ff8a7a', 96);
-  return { show({ s1, p1, k1, s2, p2, k2 }) { const l1 = !s1, l3 = l1 && (p1 || k1), m1 = !s2, m2 = m1 && (p2 || k2), m3 = m2 && k1; [1, l1, l3, m1, m2, m3].forEach((on, i) => nets[i].color.set(on ? ON : OFF)); [l3, m3].forEach((on, i) => coils[i].color.set(on ? 0xc65a12 : 0x2b3a50)); [s1 ? -0.4 : -0.06, p1 ? 0 : 0.42, k1 ? 0 : 0.42, s2 ? -0.4 : -0.06, p2 ? 0 : 0.42, k2 ? 0 : 0.42, k1 ? 0 : 0.42].forEach((r, i) => { A[i].rotation.z = r; }); } };
+  const d = sheet(S, X, 17, 22), a = -4.4, ah = -1.4, b = 2.4, bh = 5.8;
+  d.end('L', a, 10.8); d.wire('L', [a, 10.6], [a, 10.1]); d.contact('cb', a, 9.5, { act: 'cut', name: 'C6', t: ['1', '2'] });
+  d.wire('1', [a, 8.9], [a, 6.6]); d.wire('1', [a, 8], [b, 8], [b, 6.6]); d.dot('1', a, 8);
+  d.contact('s1', a, 6, { kind: 'nc', act: 'push', name: 'STOP 1', hue: '#ff8a8a', t: ['1', '2'] }); d.contact('s2', b, 6, { kind: 'nc', act: 'push', name: 'STOP 2', hue: '#ff8a8a', t: ['1', '2'] });
+  [[a, ah, '2', '3', 'p1', 'h1', 'START 1', 'K1'], [b, bh, '4', '5', 'p2', 'h2', 'START 2', 'K2']].forEach(([x, hx, top, low, p, hd, name, k]) => {
+    d.wire(top, [x, 5.4], [x, 3]); d.wire(top, [x, 4.2], [hx, 4.2], [hx, 3]); d.dot(top, x, 4.2);
+    d.contact(p, x, 2.4, { act: 'push', name, hue: '#7fe0a0', t: ['3', '4'] }); d.contact(hd, hx, 2.4, { name: k, t: ['13', '14'] });
+    d.wire(low, [hx, 1.8], [hx, 0.6], [x, 0.6]); d.dot(low, x, 0.6); d.num(top, x - 0.7, 4.55); });
+  d.wire('3', [a, 1.8], [a, -5]); d.coil('k1', a, -5.6, 'K1');
+  d.wire('5', [b, 1.8], [b, -1]); d.contact('aux', b, -1.6, { name: 'K1', hue: '#ffc27a', t: ['53', '54'] }); d.wire('6', [b, -2.2], [b, -5]); d.coil('k2', b, -5.6, 'K2');
+  d.wire('N', [a, -6.2], [a, -8.4], [b, -8.4], [b, -6.2]); d.end('N', -6.8, -8.4); d.wire('N', [-6.6, -8.4], [a, -8.4]); d.dot('N', a, -8.4);
+  d.num('1', a - 0.7, 7.5); d.num('3', a - 0.7, -1.6); d.num('5', b - 0.7, -0.2); d.num('6', b - 0.7, -3.6);
+  return { show({ s1, p1, k1, s2, p2, k2 }) { const l1 = !s1, l3 = l1 && (p1 || k1), m1 = !s2, m2 = m1 && (p2 || k2), m3 = m2 && k1; d.show({ L: 1, 1: 1, 2: l1, 3: l3, 4: m1, 5: m2, 6: m3 }, { cb: 1, s1: !s1, s2: !s2, p1, p2, h1: k1, h2: k2, aux: k1 }, { k1: l3, k2: m3 }); } };
 }
 
 const qGame = (g, w) => {

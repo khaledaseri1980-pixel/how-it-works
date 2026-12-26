@@ -1,7 +1,7 @@
 import { IF, TEACH } from '../js/games/teach.js';
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { OVER, overPower, overState, overVerdict, TWO, twoCoil, twoVerdict, SEQ, seqCoil, seqVerdict, POWER, powerVerdict, LAMP, pilotVerdict, HOLD, holdVerdict, coilVerdict, ctlCbVerdict, faultRead, feedVerdict, FIT, fitVerdict, guardVerdict, linesVerdict, phoneVerdict, returnVerdict, lanVerdict, tvVerdict, chandVerdict, dimVerdict, earthed, supply, tubeVerdict, chainVerdict, fanVerdict, pullState, pullVerdict, bellVerdict, double, doubleVerdict, lampRow, lampVerdict, parallelVerdict, seriesVerdict, socket, stairVerdict } from '../js/games/rules.js';
+import { OVER, overPower, overState, overVerdict, TWO, twoCoil, twoVerdict, SEQ, seqCoil, seqVerdict, TIMED, timedState, timedVerdict, POWER, powerVerdict, LAMP, pilotVerdict, HOLD, holdVerdict, coilVerdict, ctlCbVerdict, faultRead, feedVerdict, FIT, fitVerdict, guardVerdict, linesVerdict, phoneVerdict, returnVerdict, lanVerdict, tvVerdict, chandVerdict, dimVerdict, earthed, supply, tubeVerdict, chainVerdict, fanVerdict, pullState, pullVerdict, bellVerdict, double, doubleVerdict, lampRow, lampVerdict, parallelVerdict, seriesVerdict, socket, stairVerdict } from '../js/games/rules.js';
 
 test('المقبس: كل توصيل خاطئ يحاكي عطله', () => {
   const k = (L, N, E) => socket({ L, N, E }).kind;
@@ -118,4 +118,12 @@ test('التتابع اليدوي: المحرك 2 لا يعمل إلا والأ�
   assert.equal(seqVerdict(SEQ).kind, 'ok');
   for (const c of all) { const v = seqVerdict(c); if (v.kind === 'ok') { assert.equal(seqCoil(c, { start: 1 }), false); assert.equal(seqCoil(c, { start: 1, k1: 1 }), true); } else assert.ok(v.text); }
   assert.equal(all.filter(c => seqVerdict(c).kind === 'ok').length, 4);   // سلكا 4 يتبادلان، ونقطة K1 تصح أيضًا قبل الإيقاف
+});
+
+test('التتابع الآلي: المحرك 2 بعد العد فقط', () => {
+  const pick = (a, n) => n ? a.flatMap((x, i) => pick(a.filter((_, j) => j !== i), n - 1).map(p => [x, ...p])) : [[]];
+  const all = pick(['KA1', 'KA2', 'K15', 'K16', 'K18'], 4).map(h => Object.fromEntries(h.map((x, i) => [x, ['C3', 'CN', 'B3', 'C4'][i]])));
+  assert.equal(all.length, 120); assert.equal(timedVerdict(TIMED).kind, 'ok');
+  for (const c of all) { const v = timedVerdict(c), s = timedState(c); if (v.kind === 'ok') assert.ok(s.runs && s.after && !s.before); else assert.ok(v.text); }
+  assert.equal(all.filter(c => timedVerdict(c).kind === 'ok').length, 8);   // سلكا 3 يتبادلان، وطرفا الملف يعملان بالاتجاهين، و15 و18 تلامس لا اتجاه له
 });
