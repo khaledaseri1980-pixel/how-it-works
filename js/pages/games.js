@@ -37,7 +37,7 @@ export default async function (id = '') {
   try { const L = mod[1].LEVELS[id] || mod[2].MORE[id] || mod[3].SIGNAL[id] || mod[5].HUNT[id] || mod[6].BOARD[id] || mod[7].CONTROL[id] || mod[8].OVERLOAD[id] || mod[9].TWOPLACE[id]; w = mod[0].world($('canvas', el), { still, holes: L.holes }); } catch { text.textContent = 'متصفحك لا يعرض الرسوم ثلاثية الأبعاد، فلا تعمل اللعبة عليه.'; act.append(make('<a class="btn" href="#games">رجوع</a>')); return { el, title: game[1] }; }
   const g = {
     first: true, sound: play, hum: drone,
-    say(t, ...acts) { dock.className = 'gpdock'; text.textContent = t; act.replaceChildren(...acts.filter(Boolean).map(([l, f]) => btn(l, f))); },
+    say(t, ...acts) { const a = acts.filter(Boolean), held = a.some(q => q[0] === 'ارفع إصبعك'); dock.className = held ? 'gpdock held' : 'gpdock'; text.textContent = t; act.replaceChildren(...a.map(([l, f]) => btn(l === 'ارفع إصبعك' ? 'اترك الزر' : l, f, held))); },   // held: الزر ما زال مضغوطًا، فننبّه المستخدم
     flash() { if (still) return; const f = $('.gpflash', el); f.classList.remove('go'); void f.offsetWidth; f.classList.add('go'); },
     meter(v, t, ok, tilt) { meter.hidden = v === undefined; if (v !== undefined) meter.innerHTML = `${tilt === undefined ? '' : `<span class="gpvial"><i style="left:${50 + Math.max(-42, Math.min(42, tilt * 180))}%"></i></span>`}<b dir="ltr">${v}</b><span class="${ok ? 'good' : ''}">${t}</span>`; },
     /** ملصقات تشرح أجزاء المشهد: ‏[نص، at()، صنف]. */

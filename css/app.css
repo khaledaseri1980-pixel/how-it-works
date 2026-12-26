@@ -540,3 +540,5 @@ body{background:var(--page)}@media screen{.ladder .lamp.lit,.ladder .box.lit{fil
 @media(min-width:1000px){.menu>li.has:has(>#m-tools),.menu>li.has:has(>#m-more){position:static}#m-tools,#m-more{width:620px;inset-inline:0;margin-inline:auto}#m-tools .pin,#m-more .pin{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));align-content:start}#m-more .mrule,#m-more .mtheme{grid-column:1/-1}}
 .gsel{width:100%;min-height:46px;margin:10px 0 14px;padding:6px 12px;border:1px solid light-dark(#9fb0c8,#4b6184);border-radius:var(--r);background:var(--bg);color:inherit;font:inherit;font-weight:500}
 @media(min-width:600px){.gsel{display:none}}@media(max-width:599px){.gtabs.many{display:none}.toolx .ggrid[style="--c:4"]{grid-template-columns:repeat(3,minmax(0,1fr))}}
+
+.gpdock.held p::before{content:"● الزر ما زال مضغوطًا";display:block;margin-bottom:6px;color:#ffb35c;font-weight:700}
