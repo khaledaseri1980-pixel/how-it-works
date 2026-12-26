@@ -18,7 +18,7 @@ export default async function () {
       <form novalidate><label>البريد الإلكتروني<input type="email" name="email" autocomplete="email" dir="ltr" required></label><label>كلمة المرور<input type="password" name="password" autocomplete="${up ? 'new-password' : 'current-password'}" dir="ltr" minlength="8" required></label>
       <button class="btn hot wide">${up ? 'أنشئ الحساب' : 'دخول'}</button></form><p class="accmsg" role="alert"></p>
       <div class="row"><button class="btn quiet" type="button" data-m>${up ? 'لدي حساب' : 'حساب جديد'}</button>${up ? '' : '<button class="btn quiet" type="button" data-f>نسيت كلمة المرور</button>'}</div>
-      <p class="hint">يُحفظ في حسابك: بريدك، والمفضلة، والمراحل والمحطات التي أنهيتها. التفاصيل في <a href="#privacy">سياسة الخصوصية</a>.</p>`;
+      <p class="hint">يُحفظ في حسابك: بريدك، واسم المستخدم، والمفضلة، والمراحل والمحطات التي أنهيتها. التفاصيل في <a href="#privacy">سياسة الخصوصية</a>.</p>`;
     const f = $('form', box), mail = () => f.email.value.trim();
     $('[data-g]', box).addEventListener('click', e => run(e.currentTarget, cloud.google));
     $('[data-m]', box).addEventListener('click', () => { const m = mail(); mode = up ? 'in' : 'up'; guest(); $('form', box).email.value = m; });
@@ -26,9 +26,17 @@ export default async function () {
     f.addEventListener('submit', e => { e.preventDefault(); if (up && f.password.value.length < 8) return say('اكتب كلمة مرور من 8 أحرف أو أكثر.'); run($('.hot', f), () => (up ? cloud.join : cloud.enter)(mail(), f.password.value)); });
   }
 
+  function naming(u) {
+    box.innerHTML = `<h2>اختر اسم المستخدم</h2><p>خطوة أخيرة لإكمال حسابك <b dir="ltr">${esc(u.email || '')}</b>. به يعرفك مطور الموقع، ولا يمكن تغييره لاحقًا.</p>
+      <form novalidate><label>اسم المستخدم<input type="text" name="nick" maxlength="20" autocomplete="username" autocapitalize="none" spellcheck="false" required></label><button class="btn hot wide">احفظ الاسم</button></form><p class="accmsg" role="alert"></p>
+      <p class="hint">من 3 إلى 20 حرفًا: عربية أو إنجليزية وأرقام و _ بلا مسافات. لا تكتب رقم جوالك.</p><div class="row"><button class="btn quiet" type="button" data-o>تسجيل الخروج</button></div>`;
+    $('form', box).addEventListener('submit', e => { e.preventDefault(); run($('.hot', box), () => cloud.setName(e.target.nick.value)); });
+    $('[data-o]', box).addEventListener('click', e => run(e.currentTarget, cloud.leave));
+  }
+
   function member(u) {
     const p = store.progress(), num = (n, t) => `<li><b>${n}</b><span>${t}</span></li>`;
-    box.innerHTML = `<div class="accid"><span class="gic">${icon('account')}</span><p><b dir="ltr">${esc(u.email || '')}</b><small class="saved"></small></p></div>
+    box.innerHTML = `<div class="accid"><span class="gic">${icon('account')}</span><p><b class="nick"></b><b dir="ltr">${esc(u.email || '')}</b><small class="good prem"></small><small class="saved"></small></p></div>
       <ul class="accn">${num(p.games.length, 'لعبة أنهيتها')}${num(p.done.length, 'محطة أنهيتها')}${num(p.fav.length, 'في المفضلة')}</ul><p class="accmsg" role="alert"></p>
       <div class="row"><button class="btn quiet" type="button" data-s>احفظ الآن</button><button class="btn quiet" type="button" data-o>تسجيل الخروج</button><a class="btn hot" href="#admin" hidden>لوحة المطور</a></div>
       <p class="hint">عند الخروج يُزال تقدّمك من هذا الجهاز، ويبقى في حسابك.</p>
@@ -39,11 +47,12 @@ export default async function () {
     o.addEventListener('click', () => run(o, () => cloud.leave(force).catch(e => { force = true; o.textContent = 'اخرج دون حفظ'; throw e; })));
     $('[data-c]', box).addEventListener('click', async e => { try { await navigator.clipboard.writeText(u.uid); e.target.textContent = 'نُسخ'; } catch { say('حدّد المعرّف وانسخه يدويًا.'); } });
     const d = $('[data-d]', box); let armed = false; d.addEventListener('click', () => { if (!armed) { armed = true; d.textContent = 'تأكيد الحذف نهائيًا'; return; } run(d, () => cloud.erase($('.accx input', box)?.value)); });
+    cloud.subOf().then(d => { const p = $('.prem', box); if (p && d > new Date()) p.textContent = `بريميوم حتى ${d.toLocaleDateString('ar', { day: 'numeric', month: 'long', year: 'numeric', calendar: 'gregory', numberingSystem: 'latn' })}`; }).catch(() => {});
     cloud.isDev().then(ok => { const a = $('a[href="#admin"]', box); if (a) a.hidden = !ok; }).catch(() => {});
   }
   const draw = () => {
-    const u = cloud.who(), k = u?.uid || ''; if (k !== shown) { shown = k; if (u) { mode = 'in'; member(u); } else guest(); }
-    if (u) { const n = $('.saved', box), t = cloud.lastSaved(), p = store.progress(); if (n) n.textContent = t ? `آخر حفظ: ${new Date(t).toLocaleTimeString('ar', { hour: 'numeric', minute: '2-digit', numberingSystem: 'latn' })}` : 'جارٍ الحفظ…'; box.querySelectorAll('.accn b').forEach((b, i) => { b.textContent = [p.games, p.done, p.fav][i].length; }); }
+    const u = cloud.who(), k = (u?.uid || '') + (cloud.needName() ? '?' : ''); if (k !== shown) { shown = k; if (u) { mode = 'in'; cloud.needName() ? naming(u) : member(u); } else { guest(); say(cloud.notice()); } }
+    if (u && $('.nick', box)) { $('.nick', box).textContent = cloud.myName(); const n = $('.saved', box), t = cloud.lastSaved(), p = store.progress(); if (n) n.textContent = cloud.saveFailed() ? 'تعذّر الحفظ الآن. تقدّمك باقٍ على جهازك، واضغط «احفظ الآن» للمحاولة.' : t ? `آخر حفظ: ${new Date(t).toLocaleTimeString('ar', { hour: 'numeric', minute: '2-digit', numberingSystem: 'latn' })}` : 'جارٍ الحفظ…'; box.querySelectorAll('.accn b').forEach((b, i) => { b.textContent = [p.games, p.done, p.fav][i].length; }); }
   };
   onLeave(cloud.onAccount(draw));
   cloud.start().then(draw, () => { box.innerHTML = '<p>تعذّر الاتصال بخدمة الحسابات. تأكد من الإنترنت ثم أعد فتح الصفحة.</p>'; });

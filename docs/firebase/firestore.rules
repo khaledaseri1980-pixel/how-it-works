@@ -4,23 +4,67 @@ service cloud.firestore {
     function me(uid) { return request.auth != null && request.auth.uid == uid; }
     // المطور: من له مستند في admins. يُضاف من لوحة Firebase وحدها، ولا يكتبه أي متصفح.
     function dev() { return request.auth != null && exists(/databases/$(db)/documents/admins/$(request.auth.uid)); }
+    // محظور: له مستند في bans لم تنتهِ مدته (بلا مدة = دائم). kind = 'gone' يعني أن المطور حذف الحساب.
+    function ban(uid) { return get(/databases/$(db)/documents/bans/$(uid)).data; }
+    function banned(uid) { return exists(/databases/$(db)/documents/bans/$(uid)) && (ban(uid).until == null || ban(uid).until > request.time); }
+    function boss(uid) { return exists(/databases/$(db)/documents/admins/$(uid)); }
     function paid() {
-      return request.auth != null && exists(/databases/$(db)/documents/subs/$(request.auth.uid))
+      return request.auth != null && !banned(request.auth.uid) && exists(/databases/$(db)/documents/subs/$(request.auth.uid))
         && get(/databases/$(db)/documents/subs/$(request.auth.uid)).data.until > request.time;
     }
     function goodUser(d) {
-      return d.keys().hasOnly(['email', 'sure', 'fav', 'done', 'games', 'goal', 'at']) && d.keys().hasAll(['email', 'sure', 'fav', 'done', 'games', 'at'])
+      return d.keys().hasOnly(['name', 'email', 'sure', 'fav', 'done', 'games', 'goal', 'at']) && d.keys().hasAll(['name', 'email', 'sure', 'fav', 'done', 'games', 'at'])
         && d.email == request.auth.token.email && d.sure == request.auth.token.email_verified && d.at == request.time
         && d.fav is list && d.fav.size() <= 500 && d.done is list && d.done.size() <= 1000 && d.games is list && d.games.size() <= 200
-        && (!('goal' in d) || d.goal == null || (d.goal is string && d.goal.size() <= 20));
+        && (!('goal' in d) || d.goal == null || (d.goal is string && d.goal.size() <= 20))
+        && getAfter(/databases/$(db)/documents/names/$(d.name)).data.uid == request.auth.uid;
+    }
+
+    // المطور لا يعدّل بيانات لاعب إلا بتصفير تقدّمه
+    function emptied() {
+      let d = request.resource.data;
+      return d.diff(resource.data).affectedKeys().hasOnly(['fav', 'done', 'games', 'goal', 'at']) && d.at == request.time
+        && d.fav == [] && d.done == [] && d.games == [] && d.goal == null;
+    }
+    function goodMsg(d) {
+      return d.keys().hasOnly(['uid', 'name', 'kind', 'text', 'page', 'at', 'open', 'reply']) && d.keys().hasAll(['uid', 'name', 'kind', 'text', 'page', 'at', 'open', 'reply'])
+        && d.uid == request.auth.uid && d.at == request.time && d.open == true && d.reply == '' && d.kind in ['bug', 'ask', 'idea', 'other']
+        && d.text is string && d.text.size() >= 5 && d.text.size() <= 1000 && d.page is string && d.page.size() <= 80
+        && d.name == get(/databases/$(db)/documents/users/$(request.auth.uid)).data.name;
+    }
+    function goodBan(d) {
+      return d.keys().hasOnly(['kind', 'until', 'why', 'email', 'by', 'at']) && d.keys().hasAll(['kind', 'until', 'why', 'by', 'at'])
+        && d.kind in ['ban', 'gone'] && (d.until == null || d.until is timestamp) && d.why is string && d.why.size() <= 200
+        && d.by == request.auth.uid && d.at == request.time;
     }
 
     match /admins/{uid} { allow get: if me(uid); }
     match /users/{uid} {
+      allow get: if dev() || (me(uid) && !banned(uid));
+      allow list: if dev();
+      allow create: if me(uid) && !banned(uid) && goodUser(request.resource.data);
+      allow update: if (me(uid) && !banned(uid) && goodUser(request.resource.data) && resource.data.get('name', request.resource.data.name) == request.resource.data.name) || (dev() && emptied());
+      allow delete: if me(uid) || (dev() && !boss(uid));
+    }
+    // اسم المستخدم محجوز لصاحبه، ولا يتغير ما دام الحساب قائمًا
+    match /names/{name} {
+      allow create: if request.auth != null && !banned(request.auth.uid) && name.matches('[a-z0-9_ء-غف-ي]{3,20}')
+        && request.resource.data.keys().hasOnly(['uid']) && request.resource.data.uid == request.auth.uid
+        && getAfter(/databases/$(db)/documents/users/$(request.auth.uid)).data.name == name;
+      allow delete: if dev() || (me(resource.data.uid) && !existsAfter(/databases/$(db)/documents/users/$(request.auth.uid)));
+    }
+    // الرسائل: لكل لاعب 10 أماكن، فلا يغرق أحد الصندوق
+    match /msgs/{id} {
+      allow read: if dev() || (request.auth != null && resource.data.uid == request.auth.uid);
+      allow create: if request.auth != null && !banned(request.auth.uid) && id.matches(request.auth.uid + '_[0-9]') && goodMsg(request.resource.data);
+      allow update: if dev() && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['reply', 'open']) && request.resource.data.reply is string && request.resource.data.reply.size() <= 1000 && request.resource.data.open is bool;
+      allow delete: if dev() || (request.auth != null && resource.data.uid == request.auth.uid);
+    }
+    match /bans/{uid} {
       allow get: if me(uid) || dev();
       allow list: if dev();
-      allow create, update: if me(uid) && goodUser(request.resource.data);
-      allow delete: if me(uid);
+      allow create, update: if dev() && !boss(uid) && goodBan(request.resource.data);
+      allow delete: if dev();
     }
     match /subs/{uid} {
       allow get: if me(uid) || dev();
