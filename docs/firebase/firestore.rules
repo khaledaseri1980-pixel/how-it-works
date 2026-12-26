@@ -17,9 +17,10 @@ service cloud.firestore {
         && d.email == request.auth.token.email && d.sure == request.auth.token.email_verified && d.at == request.time
         && d.fav is list && d.fav.size() <= 500 && d.done is list && d.done.size() <= 1000 && d.games is list && d.games.size() <= 200
         && d.fav.join('').size() + d.done.join('').size() + d.games.join('').size() <= 40000
-        && (!('goal' in d) || d.goal == null || (d.goal is string && d.goal.size() <= 20))
-        && getAfter(/databases/$(db)/documents/names/$(d.name)).data.uid == request.auth.uid;
+        && (!('goal' in d) || d.goal == null || (d.goal is string && d.goal.size() <= 20));
     }
+    // الاسم محجوز لصاحبه. يُفحص عند اختياره فقط، لأنه لا يتغير بعدها.
+    function ownsName(d) { return getAfter(/databases/$(db)/documents/names/$(d.name)).data.uid == request.auth.uid; }
 
     // المطور لا يعدّل بيانات لاعب إلا بتصفير تقدّمه
     function emptied() {
@@ -35,7 +36,7 @@ service cloud.firestore {
     }
     // عدّاد الإرسال: 5 رسائل كل 24 ساعة، وبين كل رسالتين دقيقة. لا يُحذف، وإلا صُفّر بالحذف.
     function goodRate(d) {
-      return d.keys().hasOnly(['n', 'from', 'at']) && d.at == request.time && (
+      return d.keys().hasOnly(['n', 'from', 'at', 'msg']) && d.at == request.time && (
         ((resource == null || request.time > resource.data.from + duration.value(24, 'h')) && d.n == 1 && d.from == request.time)
         || (resource != null && d.from == resource.data.from && d.n == resource.data.n + 1 && d.n <= 5 && request.time > resource.data.at + duration.value(1, 'm')));
     }
@@ -82,11 +83,13 @@ service cloud.firestore {
 
     match /admins/{uid} { allow get: if me(uid); }
     match /users/{uid} {
-      allow get: if dev() || (me(uid) && !banned(uid));
+      allow get: if (me(uid) && !banned(uid)) || dev();
       allow list: if dev();
-      allow create: if me(uid) && !banned(uid) && open('join') && goodUser(request.resource.data);
-      allow update: if (me(uid) && !banned(uid) && goodUser(request.resource.data) && request.time > resource.data.at + duration.value(2, 's') && resource.data.get('name', request.resource.data.name) == request.resource.data.name) || (dev() && emptied());
-      allow delete: if me(uid) || (dev() && !boss(uid));
+      allow create: if me(uid) && goodUser(request.resource.data) && !banned(uid) && open('join') && ownsName(request.resource.data);
+      allow update: if (me(uid) && goodUser(request.resource.data) && request.time > resource.data.at + duration.value(2, 's') && !banned(uid)
+        && ('name' in resource.data ? resource.data.name == request.resource.data.name : ownsName(request.resource.data))) || (dev() && emptied());
+      // صاحب الحساب يحذفه مع اسمه دفعة واحدة، وإلا بقي الاسم محجوزًا
+      allow delete: if (me(uid) && !existsAfter(/databases/$(db)/documents/names/$(resource.data.get('name', '-')))) || (dev() && !boss(uid));
     }
     // اسم المستخدم محجوز لصاحبه، ولا يتغير ما دام الحساب قائمًا
     match /names/{name} {
@@ -98,9 +101,10 @@ service cloud.firestore {
     }
     // الرسائل: لكل لاعب 10 أماكن، فلا يغرق أحد الصندوق
     match /msgs/{id} {
-      allow read: if dev() || mod() || (request.auth != null && resource.data.uid == request.auth.uid);
+      allow read: if (request.auth != null && resource.data.uid == request.auth.uid) || dev() || mod();
       allow create: if request.auth != null && !banned(request.auth.uid) && id.matches(request.auth.uid + '_[0-9]') && request.auth.token.email_verified == true && open('msgs') && goodMsg(request.resource.data)
-        && getAfter(/databases/$(db)/documents/rate/$(request.auth.uid)).data.at == request.time;
+        && getAfter(/databases/$(db)/documents/rate/$(request.auth.uid)).data.at == request.time
+        && getAfter(/databases/$(db)/documents/rate/$(request.auth.uid)).data.msg == id;
       allow update: if (dev() || mod()) && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['reply', 'open', 'by']) && request.resource.data.by == request.auth.uid && request.resource.data.reply is string && request.resource.data.reply.size() <= 1000 && request.resource.data.open is bool;
       allow delete: if dev() || (request.auth != null && resource.data.uid == request.auth.uid);
     }
@@ -163,7 +167,7 @@ service cloud.firestore {
       allow read: if dev();
       allow create: if request.auth != null && !banned(request.auth.uid) && id.matches(request.auth.uid + '_[0-4]') && goodErr(request.resource.data) && exists(/databases/$(db)/documents/users/$(request.auth.uid));
       allow update: if request.auth != null && !banned(request.auth.uid) && resource.data.uid == request.auth.uid && goodErr(request.resource.data) && request.time > resource.data.at + duration.value(1, 'h');
-      allow delete: if dev() || (request.auth != null && id.matches(request.auth.uid + '_[0-4]'));
+      allow delete: if dev() || (request.auth != null && id.matches(request.auth.uid + '_[0-4]') && !existsAfter(/databases/$(db)/documents/users/$(request.auth.uid)));
     }
     match /pays/{id} {
       allow read, delete: if dev();

@@ -63,7 +63,10 @@ async function verified(u) {
 export function sync() {
   if (!user) return Promise.resolve(false);
   return busy ??= (async () => {
-    clearTimeout(timer); const u = user; if (await checkBan(u)) return false; const sure = await verified(u), ref = F.doc(db, 'users', u.uid), snap = await F.getDoc(ref), far = snap.exists() ? snap.data() : null; if (user !== u) return false;
+    clearTimeout(timer); timer = 0; const u = user, sure = await verified(u), ref = F.doc(db, 'users', u.uid);
+    // القواعد تمنع المحظور من قراءة مستنده، فلا يُقرأ مستند الحظر إلا عند الرفض أو عند حساب بلا مستند
+    let snap; try { snap = await F.getDoc(ref); } catch (e) { if (e.code !== 'permission-denied') throw e; if (await checkBan(u)) return false; throw e; }
+    const far = snap.exists() ? snap.data() : null; if (user !== u) return false; if (!far) { if (await checkBan(u)) return false; } else if (get(BAN)) { put(BAN, null); dispatchEvent(new Event('hiw-gate')); }
     if (!legacy && !far?.name) { gate('?'); tell(); return false; }
     myname = far?.name || ''; gate(null); early.splice(0).forEach(x => report(...x)); if (letterOf !== u.uid) { letterOf = u.uid; letter().then(n => { if (user === u) setLetter(!!n); }).catch(() => {}); } const near = store.progress(), out = merge(near, far, base());
     if (!far || JSON.stringify(merge(far, null, null)) !== JSON.stringify(out) || far.email !== u.email || far.sure !== sure || !(Date.now() - far.at?.toMillis() < 432e5)) {
@@ -77,10 +80,11 @@ export function sync() {
     put(BASE, JSON.stringify({ uid: u.uid, ...out })); savedAt = Date.now(); failed = false; if (JSON.stringify(now) !== JSON.stringify(out)) later(); tell(); return true;
   })().catch(e => { if (user) { failed = true; tell(); } throw e; }).finally(() => { applying = false; busy = null; });
 }
-function later() { if (applying || !user) return; clearTimeout(timer); timer = setTimeout(() => sync().catch(() => {}), 4000); }
+// كل حفظ يستهلك من حصة Firebase، فتُجمع التغييرات دقيقة، وتُحفظ فورًا عند مغادرة الصفحة. التقدّم محفوظ على الجهاز في كل حال.
+function later() { if (applying || !user || timer) return; timer = setTimeout(() => { timer = 0; sync().catch(() => {}); }, 6e4); }
 
 if (enabled) {
-  store.onSave(later); addEventListener('online', later);
+  store.onSave(later); addEventListener('online', () => { if (user && failed) sync().catch(() => {}); });
   document.addEventListener('visibilitychange', () => { if (document.hidden && timer && user) sync().catch(() => {}); });
 }
 /** زائر سبق دخوله: نكمل جلسته بعد أن تهدأ الصفحة. */
@@ -101,9 +105,9 @@ export async function erase(pass) {
   const u = user, pw = u.providerData.some(p => p.providerId === 'password');
   await (pw && pass ? F.reauthenticateWithCredential(u, F.EmailAuthProvider.credential(u.email, pass)) : F.reauthenticateWithPopup(u, new F.GoogleAuthProvider()));
   while (busy) await busy.catch(() => {}); clearTimeout(timer); applying = true;
-  await Promise.allSettled([['notes', u.uid], ['mods', u.uid], ...[0, 1, 2, 3, 4].map(i => ['errs', `${u.uid}_${i}`])].map(p => F.deleteDoc(F.doc(db, ...p))));
+  await Promise.allSettled([['notes', u.uid], ['mods', u.uid]].map(p => F.deleteDoc(F.doc(db, ...p))));
   try { const b = F.writeBatch(db), mine = legacy ? [] : await msg.mine();
-    b.delete(F.doc(db, 'users', u.uid)); b.delete(F.doc(db, 'subs', u.uid)); if (myname) b.delete(F.doc(db, 'names', myname)); mine.forEach(m => b.delete(F.doc(db, 'msgs', m.id))); await b.commit(); await F.deleteUser(u); put(BASE, null); } finally { applying = false; }
+    b.delete(F.doc(db, 'users', u.uid)); b.delete(F.doc(db, 'subs', u.uid)); if (myname) b.delete(F.doc(db, 'names', myname)); mine.forEach(m => b.delete(F.doc(db, 'msgs', m.id))); [0, 1, 2, 3, 4].forEach(i => b.delete(F.doc(db, 'errs', `${u.uid}_${i}`))); await b.commit(); await F.deleteUser(u); put(BASE, null); } finally { applying = false; }
 }
 export const hasPassword = () => !!user?.providerData.some(p => p.providerId === 'password');
 
@@ -143,8 +147,10 @@ export const msg = {
     const ref = F.doc(db, 'rate', user.uid), r = (await F.getDoc(ref)).data(), now = Date.now(), fresh = !r || now - r.from.toMillis() > 864e5 + 5e3;
     if (!fresh && r.n >= 5) throw { code: 'x/daily' }; if (r && now - r.at.toMillis() < 62e3) throw { code: 'x/wait' };
     const used = new Set(all.map(m => m.id)), id = [...Array(10).keys()].map(i => `${user.uid}_${i}`).find(x => !used.has(x)); if (!id) throw { code: 'x/full' };
-    const b = F.writeBatch(db); b.set(ref, { n: fresh ? 1 : r.n + 1, from: fresh ? F.serverTimestamp() : r.from, at: F.serverTimestamp() });
-    b.set(F.doc(db, 'msgs', id), { uid: user.uid, name: myname, kind, text, page: page.slice(0, 80), at: F.serverTimestamp(), open: true, reply: '' }); await b.commit();
+    const put = tie => { const b = F.writeBatch(db); b.set(ref, { n: fresh ? 1 : r.n + 1, from: fresh ? F.serverTimestamp() : r.from, at: F.serverTimestamp(), ...tie });
+      b.set(F.doc(db, 'msgs', id), { uid: user.uid, name: myname, kind, text, page: page.slice(0, 80), at: F.serverTimestamp(), open: true, reply: '' }); return b.commit(); };
+    // القواعد الجديدة تطلب معرّف الرسالة في العدّاد، والقديمة ترفضه
+    try { await put({ msg: id }); } catch (e) { if (e.code !== 'permission-denied') throw e; await put({}); }
   },
   drop: id => F.deleteDoc(F.doc(db, 'msgs', id)),
   confirm: () => F.sendEmailVerification(user),
