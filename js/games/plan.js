@@ -7,7 +7,7 @@ const OFF = 0x64748b, LIVE = 0xff5a4a, L = 0.12, H = 0.6, mat = c => new T.MeshB
 export function sheet(S, X, w, h, y = 0.4) {
   const g = group(slab(w, h, 0.1, 0.4, M.std(0x14202f), [0, y, 0])), ink = mat(0xe8eef7), nets = { N: mat(0x3f7fe0) }, parts = {}, loads = {};
   g.position.set(X, 0, 0); S.add(g);
-  const net = n => nets[n] || (nets[n] = mat(OFF));
+  const net = n => nets[n] || (nets[n] = mat(OFF)), hot = n => n[0] === 'P' ? 0xd08a4e : LIVE;   // أسلاك القدرة بنية
   /** قطعة مستقيمة بين نقطتين. */
   const line = (a, b, m = ink, to = g, z = 0.3, t = L) => { const dx = b[0] - a[0], dy = b[1] - a[1], o = new T.Mesh(new T.BoxGeometry(Math.hypot(dx, dy) + t, t, t), m); o.position.set((a[0] + b[0]) / 2, (a[1] + b[1]) / 2, z); o.rotation.z = Math.atan2(dy, dx); to.add(o); return o; };
   const path = (pts, m, to, z) => pts.forEach((p, i) => { if (i) line(pts[i - 1], p, m, to, z); });
@@ -48,11 +48,34 @@ export function sheet(S, X, w, h, y = 0.4) {
       loads[id] = v => m.color.set(v ? on : off);
     },
     txt,
+    /** وصلة ميكانيكية متقطعة بين أقطاب القاطع أو الكونتاكتور. */
+    link(a, b, y) { for (let x = a; x < b; x += 0.34) line([x, y], [Math.min(x + 0.18, b), y]); },
+    /** محرك ثلاثي الأطوار. */
+    motor(id, x, y, name) { const m = mat(0x2b3a50); disc(x, y, 1.35, m, 0.28); ring(x, y, 1.35); txt(name, x, y + 0.3, 1.7); txt('3~', x, y - 0.55, 1.2); loads[id] = v => m.color.set(v ? 0xc65a12 : 0x2b3a50); },
+    /** سخّان الأوفرلود على قطب واحد، من y+0.6 إلى y−0.6. */
+    heater(n, x, y) { path([[x, y + 0.6], [x, y + 0.3], [x + 0.35, y + 0.3], [x + 0.35, y - 0.3], [x, y - 0.3], [x, y - 0.6]], net(n)); },
     show(live, closed = {}, on = {}) {
-      Object.entries(nets).forEach(([n, m]) => { if (n !== 'N') m.color.set(live[n] ? LIVE : OFF); });
+      Object.entries(nets).forEach(([n, m]) => { if (n !== 'N') m.color.set(live[n] ? hot(n) : OFF); });
       Object.entries(parts).forEach(([id, p]) => { const c = !!closed[id]; p.arm.rotation.z = p.nc ? (c ? -0.44 : -0.72) : c ? 0 : 0.52; p.head.position.x = p.act === 'push' && c !== p.nc ? 0.2 : 0; });
       Object.entries(loads).forEach(([id, f]) => f(on[id]));
     },
     p: (x, y) => v3(X + x, y, 1),
   };
+}
+
+/** مخطط دائرة القدرة على يسار مخطط التحكم: القاطع الثلاثي، فالكونتاكتور، فالأوفرلود إن وُجد، فالمحرك. show(on): أي كونتاكتور جاذب. */
+export function power(S, X, cw, h, y, names, over) {
+  const two = names.length > 1, w = two ? 10 : 6.6, d = sheet(S, X - cw / 2 - w / 2 - 0.3, w, h, y), top = y + h / 2, P = [-1, 0, 1], C = two ? [-2.4, 2.4] : [0], qx = C[0];
+  const yq = top - 3.6, bus = top - 5.4, yk = y - 0.2, yf = y - 3.6, ym = y - h / 2 + 2.8;
+  d.txt('دائرة القدرة', 0, top - 0.8, 4.6, '#ffc27a', 300);
+  P.forEach((p, i) => { const x = qx + p; d.txt(`L${i + 1}`, x, top - 1.8, 0.95, '#e8eef7', 96); d.wire('PS', [x, top - 2.3], [x, yq + 0.6]); d.contact(`q${i}`, x, yq, { act: 'cut' });
+    d.wire('PS', [x, yq - 0.6], [x, bus - i * 0.45]); if (two) { d.wire('PS', [x, bus - i * 0.45], [C[1] + p, bus - i * 0.45], [C[1] + p, yk + 0.6]); d.dot('PS', x, bus - i * 0.45); }
+    d.wire('PS', [x, bus - i * 0.45], [x, yk + 0.6]); });
+  d.link(qx - 1, qx + 1, yq); d.txt('Q', qx - 2, yq, 1.2);
+  C.forEach((c, m) => { const n = `P${m}`; d.link(c - 1, c + 1, yk); d.txt(names[m], c - 1.7, yk, 1.3, '#ffc27a', 110);
+    P.forEach((p, i) => { const x = c + p; d.contact(`k${m}${i}`, x, yk); if (over) { d.wire(n, [x, yk - 0.6], [x, yf + 0.6]); d.heater(n, x, yf); d.wire(n, [x, yf - 0.6], [x, ym + 2]); } else d.wire(n, [x, yk - 0.6], [x, ym + 2]);
+      d.wire(n, [x, ym + 2], [c + p * 0.55, ym + 1.2]); d.txt(['U1', 'V1', 'W1'][i], x + 0.05, ym + 2.7 - (i === 1 ? 0.6 : 0), 0.8, '#aab6c8', 96); });
+    if (over) d.txt('F2', c - 1.75, yf, 1.2, '#ffc27a', 96);
+    d.motor(`m${m}`, c, ym, two ? `M${m + 1}` : 'M'); });
+  return { w: w + 0.3, show(on) { const c = {}, l = {}, live = { PS: 1 }; [0, 1, 2].forEach(i => { c[`q${i}`] = 1; on.forEach((v, m) => { c[`k${m}${i}`] = v; }); }); on.forEach((v, m) => { l[`m${m}`] = v; live[`P${m}`] = v; }); d.show(live, c, l); } };
 }

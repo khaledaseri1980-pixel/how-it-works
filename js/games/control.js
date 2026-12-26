@@ -1,5 +1,5 @@
 // قسم دوائر التحكم: لوحة واحدة تكبر مع المراحل. المرحلة 1: القاطع. الأحكام في rules.js.
-import { sheet } from './plan.js';
+import { power, sheet } from './plan.js';
 import { M, T, cord, group, mark, orb, rod, screw, slab, v3, words } from './scene.js';
 import { coilVerdict, ctlCbVerdict, HOLD, holdVerdict, LAMP, pilotVerdict, POWER, powerVerdict } from './rules.js';
 import { cover, probe, tighten, wiring } from './levels.js';
@@ -287,7 +287,7 @@ function buttonCut(S, X) {
 }
 /** المخطط: كل سلك يضيء حين تصله الكهرباء، وكل تلامس يتحرك. show({b,stop,start,km,cut}). */
 function ladder(S, X) {
-  const d = sheet(S, X, 14, 20, 1.6), x = -0.6, h = 3.6;
+  const d = sheet(S, X, 14, 20, 1.6), pw = power(S, X, 14, 20, 1.6, ['KM']), x = -0.6, h = 3.6;
   d.end('L3', x, 10.6); d.wire('L', [x, 10.4], [x, 9.5]); d.contact('cb', x, 8.9, { act: 'cut', name: 'C6', t: ['1', '2'] });
   d.wire('1', [x, 8.3], [x, 6.2]); d.contact('stop', x, 5.6, { kind: 'nc', act: 'push', name: 'STOP', hue: '#ff8a8a', t: ['1', '2'] });
   d.wire('2', [x, 5], [x, 2.2]); d.wire('2', [x, 3.2], [h, 3.2], [h, 2.2]); d.dot('2', x, 3.2);
@@ -296,7 +296,7 @@ function ladder(S, X) {
   d.wire('N', [x, -3.6], [x, -5.8]); d.end('N', x, -6);
   d.num('1', x - 0.7, 7.3); d.num('2', x - 0.7, 4.1); d.num('3', x - 0.7, -1.2);
   let s0 = { b: 1, stop: 0, start: 0, km: 0 };
-  return { show(o) { const s = s0 = { ...s0, ...o }, l2 = s.b && !s.stop, l3 = l2 && (s.start || s.km); d.show({ L: 1, 1: s.b, 2: l2, 3: l3 }, { cb: s.b, stop: !s.stop, start: s.start, hold: s.km }, { km: l3 }); }, p: d.p };
+  return { show(o) { const s = s0 = { ...s0, ...o }, l2 = s.b && !s.stop, l3 = l2 && (s.start || s.km); d.show({ L: 1, 1: s.b, 2: l2, 3: l3 }, { cb: s.b, stop: !s.stop, start: s.start, hold: s.km }, { km: l3 }); pw.show([l3]); }, p: d.p };
 }
 
 /** لون لكل رقم سلك: 1 أحمر، وما بعده أسود. الأزرق للمحايد والأسود للقدرة. */
@@ -349,7 +349,7 @@ function pGame(g, w, more) {
     tour(0);
   } };
   const draw = { name: 'المخطط', enter() {
-    reset(1); w.view(120, 1.7, 14, 20, true); LAD.show({ b: 1, stop: 0, start: 0, km: 0 });
+    reset(1); w.view(116.5, 1.7, 21, 20, true); LAD.show({ b: 1, stop: 0, start: 0, km: 0 });
     const Q = [['اقرأه من أعلى إلى أسفل', 'القاطع C6، ثم الإيقاف، ثم التشغيل، ثم الملف KM، ثم المحايد. السلك الأحمر في المخطط وصلته الكهرباء، والرمادي لم تصله.', {}, ['', 'التالي']], ['أرقام الأسلاك', 'كل نقاط متصلة ببعضها لها رقم واحد. 1 بعد القاطع، و2 بعد الإيقاف، و3 بعد التشغيل. نكتب الرقم على طرفي السلك، أما الأرقام البيضاء فهي أرقام الأطراف على القطع.', {}, ['', 'التالي']], ['الفرع الثاني', '⁦KM 13-14⁩ هو التلامس المساعد في الكونتاكتور، وهو موازٍ لضاغط التشغيل: طريقان بين 2 و3.', {}, ['', 'اضغط التشغيل']], ['أنت تضغط التشغيل', 'وصلت الكهرباء إلى الملف، فجذب، فأُغلق معه ⁦13-14⁩.', { start: 1, km: 1 }, ['clack', 'ارفع إصبعك']], ['تركت الزر', 'فتح ضاغط التشغيل، لكن الكهرباء تمر من ⁦13-14⁩. الكونتاكتور يغذي نفسه: هذا هو التثبيت الذاتي (الإبقاء الذاتي).', { start: 0 }, ['pick', 'اضغط الإيقاف']], ['أنت تضغط الإيقاف', 'انقطع الطريقان معًا لأن الإيقاف قبلهما. سقط الملف، وفتح ⁦13-14⁩.', { stop: 1, km: 0 }, ['clack', 'ارفع إصبعك']], ['تركت زر الإيقاف', 'عاد الإيقاف مغلقًا، والرقم 2 حي من جديد. لكن الطريقين مفتوحان، فلا يعمل شيء حتى تضغط التشغيل.', { stop: 0 }, ['pick', 'إلى اللوحة']]];
     const step = i => { if (i === Q.length) { g.next(); return; } const [n, x, o, [snd, btn]] = Q[i]; if (snd) g.sound(snd); LAD.show(o); if ('km' in o) g.hum(o.km); g.say(`${i + 1} من ${Q.length} · ${n}\n${x}`, [btn, () => step(i + 1)]); }; step(0);
   } };
@@ -401,11 +401,11 @@ export function lampHead(hue, back = false) {
 }
 /** مخطط اللمبتين: فرعان من الرقم 1 يلتقيان في المحايد. */
 function lampPlan(S, X) {
-  const d = sheet(S, X, 14, 18, 0.6), a = -3.4, b = 2.8;
+  const d = sheet(S, X, 14, 18, 0.6), pw = power(S, X, 14, 18, 0.6, ['KM']), a = -3.4, b = 2.8;
   d.end('1', -5.4, 7); d.wire('1', [-5.2, 7], [b, 7]); d.dot('1', a, 7); d.end('N', -5.4, -4.6); d.wire('N', [-5.2, -4.6], [b, -4.6]); d.dot('N', a, -4.6);
   [[a, 'no', '4', ['53', '54'], 'يعمل', 0x35e07a, 0x14402a], [b, 'nc', '5', ['61', '62'], 'متوقف', 0xff3b30, 0x4a1717]].forEach(([x, kind, n, t, name, on, off]) => {
     d.wire('1', [x, 7], [x, 4.8]); d.contact(n, x, 4.2, { kind, name: 'KM', t }); d.wire(n, [x, 3.6], [x, -0.3]); d.lamp(n, x, -1, name, on, off); d.wire('N', [x, -1.7], [x, -4.6]); d.num(n, x - 0.7, 1.6); });
-  return { show(k) { d.show({ 1: 1, 4: k, 5: !k }, { 4: k, 5: !k }, { 4: k, 5: !k }); }, p: d.p };
+  return { show(k) { d.show({ 1: 1, 4: k, 5: !k }, { 4: k, 5: !k }, { 4: k, 5: !k }); pw.show([k]); }, p: d.p };
 }
 
 const lGame = (g, w, more) => pGame(g, w, Z => {
@@ -437,7 +437,7 @@ const lGame = (g, w, more) => pGame(g, w, Z => {
     const read = i => { if (i === R.length) { let k = 0; const flip = () => { k = 1 - k; w.anim(0.12, q => km.pull(k ? q : 1 - q), () => { g.sound('clack'); g.say(k ? 'جذب: 53-54 و⁦83-84⁩ أُغلقا، و⁦61-62⁩ و⁦71-72⁩ انفتحا.' : 'ارتاح: رجع كل شيء كما كان.', [k ? 'اتركه' : 'التالي', k ? flip : g.next]); }); }; flip(); return; } const [n, x, a, b] = R[i]; g.notes([n, () => v3(K[0] + a, K[1] + b, 6), 'org']); g.say(`${i + 1} من ${R.length} · ${n}\n${x}`, [i === 2 ? 'اجذبه' : 'التالي', () => { g.notes(); read(i + 1); }]); };
   } };
   const plan = { name: 'المخطط', enter() {
-    reset(1); w.view(178.8, 0.6, 13.5, 18, true); PLAN.show(0);
+    reset(1); w.view(176.3, 0.6, 20.6, 18, true); PLAN.show(0);
     const Q = [['فرعان من الرقم 1', 'الكهرباء تنزل من 1 في فرعين. كل فرع: نقطة مساعدة، ثم لمبة، ثم المحايد. وهما مستقلان عن دائرة الضاغطين.', 0, 'التالي'], ['الكونتاكتور مرتاح', '⁦61-62⁩ مغلقة، فتضيء الحمراء: متوقف. و⁦53-54⁩ مفتوحة، فالخضراء مطفأة.', 0, 'شغّل الكونتاكتور'], ['الكونتاكتور جاذب', 'انقلبت النقطتان معًا: أضاءت الخضراء وانطفأت الحمراء. لا يمكن أن تضيئا معًا.', 1, 'أوقفه'], ['لماذا ليست على A1؟', 'يمكن وصل الخضراء بالتوازي مع الملف، وهو أسهل. لكنها عندئذ تقول: وصلت الكهرباء إلى الملف. أما النقطة المساعدة فتقول: الكونتاكتور تحرك فعلًا. وهذا أصدق.', 0, 'التالي'], ['معنى الألوان', 'الأخضر للعمل والأحمر للتوقف شائع في لوحات كثيرة. أما المعيار الدولي IEC 60204-1 فيجعل الأحمر للخطر، والأخضر للحالة العادية، والأبيض للمعلومة المحايدة. اتبع المعمول به في موقعك، واكتب المعنى تحت كل لمبة.', 0, 'إلى الباب']];
     const step = i => { if (i === Q.length) { g.next(); return; } const [n, x, k, b] = Q[i]; if (i && Q[i - 1][2] !== k) g.sound('clack'); g.hum(k); PLAN.show(k); g.say(`${i + 1} من ${Q.length} · ${n}\n${x}`, [b, () => step(i + 1)]); }; step(0);
   } };
