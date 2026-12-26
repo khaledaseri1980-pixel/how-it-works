@@ -40,7 +40,11 @@
 "دليل رموز LG للمكيفات",
 "https://www.lg.com/ca_en/support/product-help/CT30000386-20153289364119",
 "دليل LG",
-"https://www.lg.com/sa_en/support/product-support/troubleshoot/help-library/cs-CT52000035-20154609794022/"
+"https://www.lg.com/sa_en/support/product-support/troubleshoot/help-library/cs-CT52000035-20154609794022/",
+"رموز LG الأحدث",
+"https://www.lg.com/us/support/help-library/lg-air-conditioner-guide-to-error-codes--20155047719306",
+"الرمز CH54",
+"https://www.lg.com/us/support/help-library/lg-air-conditioner-error-code-ch54-is-shown-on-the-display--20154629484907"
 ],
 "codes": [
 [
@@ -125,8 +129,18 @@
 ],
 [
 "CH61 / 61 / CH34 / 34 / P4 / P6 / P7 / P8",
-"الوحدة الخارجية ساخنة أكثر من اللازم، وهو شائع في الصيف",
+"في التبريد: الوحدة الخارجية ساخنة أكثر من اللازم، وهو شائع في الصيف. وفي التدفئة: الداخلية ساخنة، والفلتر متسخ غالبًا",
 "coil"
+],
+[
+"CH93",
+"الوحدتان لا تتواصلان، أو الخارجية بلا كهرباء",
+"comm"
+],
+[
+"CH54",
+"ترتيب الأطوار معكوس أو أحدها مقطوع، ويظهر غالبًا بعد أعمال كهرباء",
+"tech"
 ],
 [
 "CH04 / 4 / FL",
@@ -297,7 +311,9 @@
 "t": "مكيف",
 "src": [
 "دليل صيانة Gree Lomo",
-"https://gree-climat.com.ua/pdf/tehdokumentaciya_lomo_9_24_black.pdf"
+"https://gree-climat.com.ua/pdf/tehdokumentaciya_lomo_9_24_black.pdf",
+"دليل Gree للرمز F0",
+"http://www.greecomfort.com/assets/documents/resource-materials/tech-tips/f0-error-code-troubleshooting-guide.pdf"
 ],
 "codes": [
 [
@@ -407,8 +423,8 @@
 ],
 [
 "F0",
-"وضع سحب الفريون إلى الوحدة الخارجية، يشغّله الفني",
-"reset"
+"الفريون ناقص أو دائرته مسدودة في أغلب الموديلات، أو حساس الوحدة الداخلية معطل. وفي بعضها وضع سحب الفريون الذي يشغّله الفني",
+"gas"
 ],
 [
 "H7",
@@ -730,7 +746,7 @@
 [
 "CE",
 "تيار زائد في المحرك",
-"motor"
+"tech"
 ],
 [
 "FE / E04 / E12",
@@ -929,7 +945,9 @@
 "t": "غسالة",
 "src": [
 "رموز غسالات Bosch",
-"https://www.bosch-home.com/us/owner-support/error-codes/washers"
+"https://www.bosch-home.com/us/owner-support/error-codes/washers",
+"صفحة E19",
+"https://www.bosch-home.com/us/owner-support/get-support/support-selfhelp-washing-error-e19-or-f19-washing-machine"
 ],
 "codes": [
 [
