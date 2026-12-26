@@ -1,0 +1,22 @@
+// «معلومة خفيفة»: [العنوان، الشرح، المصدر]. كل معلومة تُفهم وحدها، ولا تُضاف إلا بمصدر يؤكدها.
+export default [
+  ['البرق أسخن من سطح الشمس', 'يسخّن الهواء حوله إلى نحو 28 ألف درجة مئوية، أي خمسة أضعاف حرارة سطح الشمس.', 'https://www.weather.gov/safety/lightning-temperature'],
+  ['الإلكترونات أبطأ من الحلزون', 'في سلك نحاس رفيع يمر فيه أمبير واحد تتقدم أقل من عُشر مليمتر في الثانية. اللمبة تضيء فورًا لأن الدفعة تنتقل في السلك كله معًا.', 'https://spark.iop.org/episode-104-drift-velocity'],
+  ['سمكة تصعق بـ860 فولتًا', 'هذا جهد سُجّل من أنقليس كهربائي في الأمازون، وهو أكثر من ثلاثة أضعاف جهد مقبس 230 فولتًا.', 'https://www.nature.com/articles/s41467-019-11690-z'],
+  ['لمبة تضيء منذ عام 1901', 'معلقة في محطة إطفاء في كاليفورنيا، وما زالت تعمل ليلًا ونهارًا. ضوؤها خافت: نحو 4 واط فقط.', 'https://www.guinnessworldrecords.com/world-records/longest-burning-light-bulb'],
+  ['السيارة الكهربائية قديمة', 'في عام 1900 كان نحو ثلث السيارات في شوارع أمريكا كهربائيًا، ثم غلبتها سيارات البنزين.', 'https://www.energy.gov/articles/history-electric-car'],
+  ['ومضة برق طولها 829 كيلومترًا', 'امتدت فوق أمريكا عام 2017 من تكساس إلى قرب كانساس سيتي، وهي أطول ومضة مسجلة.', 'https://www.nesdis.noaa.gov/news/noaa-satellites-help-certify-worlds-longest-lightning-flash'],
+  ['دماغك يعمل بـ20 واطًا', 'التفكير والذاكرة والحركة كلها بقدرة أقل مما تحتاجه لمبات كثيرة في بيتك.', 'https://www.britannica.com/science/The-Human-Brain-Runs-on-Less-Power-than-a-Light-Bulb'],
+  ['اللمبة القديمة مدفأة في الحقيقة', 'لمبة الفتيل تحوّل نحو 90% من الكهرباء إلى حرارة، والباقي القليل هو الضوء.', 'https://www.energy.gov/energysaver/led-lighting'],
+  ['لماذا لا يُصعق الطائر على السلك؟', 'قدماه على سلك واحد، فلا فرق جهد بينهما ولا يمر فيه تيار. لو لمس سلكًا ثانيًا في اللحظة نفسها لصُعق.', 'https://engineering.mit.edu/ask-an-engineer/how-do-birds-sit-on-high-voltage-power-lines-without-getting-electrocuted'],
+  ['عُشر أمبير قد يوقف القلب', 'لمبة قديمة صغيرة بقدرة 25 واطًا على جهد 230 فولتًا تسحب مثل هذا التيار تقريبًا.', 'https://openstax.org/books/college-physics-2e/pages/20-6-electric-hazards-and-the-human-body'],
+  ['قد لا تستطيع ترك السلك', 'تيار من 10 إلى 20 مللي أمبير يشد عضلات اليد، فتقبض على السلك رغمًا عنك. لذلك افصل الكهرباء قبل أن تلمس المصعوق.', 'https://openstax.org/books/college-physics-2e/pages/20-6-electric-hazards-and-the-human-body'],
+  ['قطعة حلوى ذابت، فعرفنا الميكروويف', 'وقف المهندس بيرسي سبنسر قرب قطعة من جهاز رادار، فذابت الحلوى في جيبه. جرّب بعدها الفشار فانفجر.', 'https://www.invent.org/blog/inventors/microwave'],
+  ['أول ميكروويف أطول من كثير من الناس', 'طُرح عام 1947 بارتفاع نحو 1.8 متر ووزن نحو 340 كيلوغرامًا، وكان للمطاعم.', 'https://lemelson.mit.edu/resources/percy-spencer'],
+  ['الإنترنت يمر تحت البحر', 'نحو 99% من حركة الإنترنت بين الدول تمر في كابلات على قاع البحر، لا عبر الأقمار الصناعية.', 'https://news.un.org/en/story/2026/02/1166867'],
+  ['أجهزتك تستهلك وهي مطفأة', 'وضع الاستعداد يأخذ عادة من 5 إلى 10% من كهرباء البيت في معظم الدول المتقدمة.', 'https://standby.lbl.gov/frequently-asked-questions'],
+  ['الرعد صوت الهواء', 'البرق يسخّن الهواء فجأة فيتمدد بسرعة هائلة، وهذا التمدد هو الدوي الذي تسمعه.', 'https://www.weather.gov/safety/lightning-science-thunder'],
+  ['الشجرة قد تنفجر من البرق', 'حرارته تحوّل الماء داخل الشجرة إلى بخار في لحظة، فيتطاير لحاؤها أو تنفجر.', 'https://www.weather.gov/safety/lightning-temperature'],
+  ['ومضة برق دامت 17 ثانية', 'سُجلت فوق الأرجنتين والأوروغواي عام 2020، وهي أطول ومضة زمنًا.', 'https://journals.ametsoc.org/view/journals/bams/106/9/BAMS-D-25-0037.1.xml'],
+  ['الصعقة نفسها قد تعيد القلب', 'صعقة قوية جدًا وقصيرة جدًا من جهاز إنعاش قد تعيد للقلب انتظامه.', 'https://openstax.org/books/college-physics-2e/pages/20-6-electric-hazards-and-the-human-body'],
+];
