@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { bellVerdict, lampVerdict, socket, stairVerdict } from '../js/games/rules.js';
+import { bellVerdict, double, doubleVerdict, lampVerdict, socket, stairVerdict } from '../js/games/rules.js';
 
 test('المقبس: كل توصيل خاطئ يحاكي عطله', () => {
   const k = (L, N, E) => socket({ L, N, E }).kind;
@@ -21,4 +21,9 @@ test('الدرج: طرف ووسط', () => {
 test('الجرس: الصحيح والأعطال', () => {
   const k = w => bellVerdict(w).kind;
   assert.equal(k([['P', 'S1'], ['S2', 'A'], ['B', 'Q']]), 'ok'); assert.equal(k([['P', 'S1'], ['S2', 'B'], ['A', 'Q']]), 'ok'); assert.equal(k([['P', 'A'], ['B', 'Q']]), 'stuck'); assert.equal(k([['P', 'S1'], ['S2', 'Q']]), 'latent'); assert.equal(k([['P', 'A'], ['B', 'S1'], ['S2', 'Q']]), 'warn');
+});
+test('المزدوج: كل زر للمبته', () => {
+  const ok = { d0: 'L', d1: 'K', d2: 'M' }, bad = { d0: 'K', d1: 'L', d2: 'M' };
+  assert.equal(doubleVerdict(ok).kind, 'ok'); assert.deepEqual(double(ok, true, false), { k: true, m: false }); assert.deepEqual(double(ok, false, true), { k: false, m: true });
+  assert.equal(doubleVerdict(bad).kind, 'warn'); assert.deepEqual(double(bad, false, true), { k: false, m: false }); assert.deepEqual(double(bad, true, true), { k: true, m: true });
 });

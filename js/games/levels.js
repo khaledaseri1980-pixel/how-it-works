@@ -1,6 +1,6 @@
 // مراحل الألعاب. g: واجهة اللعبة من pages/games.js.
 import { M, T, backbox, cord, group, mark, orb, panel, rod, screw, slab, v3 } from './scene.js';
-import { bellVerdict, lamp, lampVerdict, socket, stair, stairVerdict } from './rules.js';
+import { bellVerdict, double, doubleVerdict, lamp, lampVerdict, socket, stair, stairVerdict } from './rules.js';
 
 const NAMES = { L: 'السلك البني', N: 'السلك الأزرق', E: 'السلك الأخضر والأصفر', K1: 'السلك البرتقالي', K2: 'السلك البرتقالي', N2: 'السلك الأزرق' };
 // لماذا هذا السلك في هذا الطرف. ما لا يُذكر هنا فمكانه خطأ.
@@ -86,7 +86,7 @@ const bulbOf = () => {
 
 /* ================= الغرفة ================= */
 const P0 = [-48, 0], CY = 17, FY = -14, LX = 12, LZ = 5, SOCK = [9, -6], ROOM = [4, 1.6, 27, 32];
-const HUES = { L: 0x7a4326, N: 0x1f5fd6, K: 0xe8761a, E: 0x1f9a45, B: 0x23262c, G: 0x9aa1a8 }, Y = v3(0, 1, 0);
+const HUES = { L: 0x7a4326, N: 0x1f5fd6, K: 0xe8761a, E: 0x1f9a45, B: 0x23262c, G: 0x9aa1a8, V: 0x8450c0 }, Y = v3(0, 1, 0);
 /** غرفة واحدة لكل المراحل: باب بجانبه المفتاح، ولمبة في السقف، ومقبس، ومصباح أرضي. الأسلاك داخل الجدار والسقف وتظهر حين يشفّان.
  *  o: النقطة من الغرفة التي تقع في وسط المشهد، k: التكبير، has: ما رُكّب سابقًا. */
 function room(w, o, k, has = {}) {
@@ -282,28 +282,30 @@ function switchGame(g, w) {
   ];
 }
 /* ================= دوائر من عدة قطع: الدرج والجرس ================= */
-const CORD = { L: ['L', 'L', 'السلك البني'], N: ['N', 'N', 'السلك الأزرق'], N2: ['N', 'N', 'السلك الأزرق'], K: ['K', 'K', 'السلك البرتقالي'], K1: ['K', 'K', 'السلك البرتقالي'], K2: ['K', 'K', 'السلك البرتقالي'], T1: ['B', 'T', 'السلك الأسود'], T2: ['G', 'T', 'السلك الرمادي'], U1: ['B', 'U', 'السلك الأسود'], U2: ['G', 'U', 'السلك الرمادي'] };
+const CORD = { L: ['L', 'L', 'السلك البني'], N: ['N', 'N', 'السلك الأزرق'], N2: ['N', 'N', 'السلك الأزرق'], K: ['K', 'K', 'السلك البرتقالي'], K1: ['K', 'K', 'السلك البرتقالي'], K2: ['K', 'K', 'السلك البرتقالي'], M: ['V', 'M', 'السلك البنفسجي'], T1: ['B', 'T', 'السلك الأسود'], T2: ['G', 'T', 'السلك الرمادي'], U1: ['B', 'U', 'السلك الأسود'], U2: ['G', 'U', 'السلك الرمادي'] };
 /** قطعة تُوصَّل: مفتاح أو ضاغط أو جرس. terms: ‏[[معرّف، حرفه، وصفه]]، cords: معرّفات أسلاكها، joint: وصلة المحايد. */
 function device(S, { kind, x, y, terms, cords, joint, name, notes }) {
   const bell = kind === 'bell', n = terms.length, step = n > 3 ? 0.8 : n > 2 ? 0.92 : 1.05, W = n > 3 ? 3.7 : n > 2 ? 3.2 : 2.6, dx = joint ? -0.35 : 0, d = { name, notes, x, y, kind, on: false };
-  const b = block(terms.map(t => t[1]), step, 0.75, bell ? 0.15 : 0.42, bell ? M.navy() : M.dark()), j = joint && block(['N'], 1, 0.75, 0.1, M.std(0x8a929c)), knob = group(), body = group(); let lid, seat, hung;
+  const b = block(terms.map(t => t[1]), step, 0.75, bell ? 0.15 : 0.42, bell ? M.navy() : M.dark()), j = joint && block(['N'], 1, 0.75, 0.1, M.std(0x8a929c)), knob = group(), knob2 = group(), body = group(); let lid, seat, hung;
   if (bell) {
     const dome = new T.Mesh(new T.SphereGeometry(1, 32, 16, 0, Math.PI * 2, 0, Math.PI / 2), M.brass()); dome.rotation.x = Math.PI / 2; dome.scale.y = 0.6; dome.castShadow = true; knob.add(dome, rod(0.14, 0.3, M.steel(), [0, 0, 0.6])); knob.position.set(0, -1.15, 0.42);
     body.add(slab(3.1, 4.4, 0.35, 0.3, M.white(), [0, -0.2, 0]), b.g, knob); hung = v3(x, y - 1, 0.05); seat = v3(x, y + 2.3, 0.05); S.add(rod(0.45, 0.03, M.dark(), [x, y + 3.2, 0.03]));
     lid = group(slab(3.2, 2.2, 1.05, 0.3, M.white(), [0, 0, 0], [], 0.12), ...[-0.4, 0, 0.4].map(q => slab(1.8, 0.12, 0.02, 0.05, M.std(0x9aa0a6), [0, q, 1.04], [], 0.005))); d.lidAt = v3(x, y + 3.15, 0.2);
   } else {
     const rib = (q, p, w, h) => slab(w, h, 0.28, 0.02, M.white(), [q, p, 0.1], [], 0.015), back = group(slab(W, 2.9, 0.35, 0.14, M.white(), [0, 0, 0.02], [[0, 0, W - 0.24, 2.66, 0.08]], 0.02), rib(0, -1, W - 0.3, 0.05), slab(W - 0.48, 2.1, 0.55, 0.08, M.dark(), [0, 0.2, 0.06]), slab(0.9, 0.5, 0.2, 0.06, M.std(0x262c36), [0, -0.4, 0.6]), b.g); back.rotation.y = Math.PI;
-    if (kind === 'push') knob.add(rod(0.62, 0.34, M.white(), [0, 0, 0.17]), rod(0.24, 0.04, M.orange(), [0, 0, 0.35])); else knob.add(slab(1.35, 1.2, 0.34, 0.1, M.white()), slab(0.5, 0.08, 0.02, 0.03, M.orange(), [0, 0.35, 0.34], [], 0.005));
-    knob.position.set(0, -0.55, 0.72); body.add(slab(W, 2.9, 0.16, 0.14, M.steel(), [0, 0, 0], [], 0.03), slab(W - 0.4, 1.5, 0.6, 0.1, M.white(), [0, -0.55, 0.12]), knob, back); hung = v3(x + dx, y - 3.4, 0.85); seat = v3(x, y, 0.05);
+    if (kind === 'double') { [knob, knob2].forEach((q, i) => { q.add(slab(0.67, 1.2, 0.34, 0.08, M.white()), slab(0.3, 0.08, 0.02, 0.03, i ? M.std(0x8450c0) : M.orange(), [0, 0.35, 0.34], [], 0.005)); }); body.add(knob2); knob2.position.set(0.35, -0.55, 0.72); }
+    else if (kind === 'push') knob.add(rod(0.62, 0.34, M.white(), [0, 0, 0.17]), rod(0.24, 0.04, M.orange(), [0, 0, 0.35])); else knob.add(slab(1.35, 1.2, 0.34, 0.1, M.white()), slab(0.5, 0.08, 0.02, 0.03, M.orange(), [0, 0.35, 0.34], [], 0.005));
+    knob.position.set(kind === 'double' ? -0.35 : 0, -0.55, 0.72); body.add(slab(W, 2.9, 0.16, 0.14, M.steel(), [0, 0, 0], [], 0.03), slab(W - 0.4, 1.5, 0.6, 0.1, M.white(), [0, -0.55, 0.12]), knob, back); hung = v3(x + dx, y - 3.4, 0.85); seat = v3(x, y, 0.05);
     const bx = backbox(2.4, 2.5, 1.7, x, y); S.add(bx); lid = slab(W + 0.3, 3.2, 0.95, 0.3, M.white(), [0, 0, 0], [[0, -0.55, 1.42, 1.27, 0.1]], 0.1); d.lidAt = v3(x, y, 0.12);
   }
   S.add(body, lid); if (j) S.add(j.g); const m = cords.length, side = v3(x + 2.2, y - 3.4, 0.7);
   d.cords = cords.map((id, i) => { const q = i - (m - 1) / 2, [hue, k, nmv] = CORD[id], gap = m > 3 ? 1.15 : m > 2 ? 1.75 : 2.6; return Object.assign(cord(S, bell ? { root: [x + q * 0.4, y + 3.2, -0.5], home: [x + q * gap, y + 1.1, 1.5], hue, lead: [q * 0.3, -0.1, 1] } : { root: [x + q * 0.32, y + 0.45, -1.6], home: [x + q * gap + 0.1, y - 0.95 - (i % 2) * 0.25, 1.05], hue, lead: [q * 0.3, 0.22, 1] }), { id, k, name: nmv }); });
   d.holes = [...terms.map(([id, tag, label], i) => ({ id, tag, label, b, i })), ...(j ? [{ id: joint, tag: 'N', label: 'وصلة المحايد', b: j, i: 0 }] : [])].map(h => ({ ...h, at: () => { h.b.g.updateWorldMatrix(true, false); return h.b.g.localToWorld(h.b.holes[h.i].clone()); } }));
   d.screws = [...b.screws, ...(j ? j.screws : [])]; d.view = bell ? [x, y + 0.6, 6.4, 8] : [x + 0.1, y - 2.2, 6.8, 8.4]; d.knob = () => knob.getWorldPosition(v3()).add(v3(0, 0, 0.5));
+  d.knob2 = () => knob2.getWorldPosition(v3()).add(v3(0, 0, 0.5)); d.set2 = k => { d.on2 = k; knob2.rotation.x = k ? 0.13 : -0.13; };
   d.set = k => { d.on = k; if (kind === 'push') knob.position.z = k ? 0.56 : 0.72; else if (!bell) knob.rotation.x = k ? 0.13 : -0.13; };
   d.shake = (w, end) => w.anim(1.1, k => { knob.position.x = Math.sin(k * 90) * 0.06 * (1 - k); knob.rotation.z = Math.sin(k * 80) * 0.05 * (1 - k); }, end);
-  d.reset = () => { d.screws.forEach(q => q.turn(0)); lid.visible = false; body.position.copy(hung); body.rotation.y = bell ? 0 : Math.PI; if (j) { j.g.position.copy(side); j.g.visible = true; } d.set(false); d.cords.forEach(c => { c.show(true); c.tip.copy(c.home).add(v3(0, 0.01, 0)); c.dir.copy(c.free); c.at = ''; c.draw(); }); };
+  d.reset = () => { d.screws.forEach(q => q.turn(0)); lid.visible = false; body.position.copy(hung); body.rotation.y = bell ? 0 : Math.PI; if (j) { j.g.position.copy(side); j.g.visible = true; } d.set(false); d.set2(false); d.cords.forEach(c => { c.show(true); c.tip.copy(c.home).add(v3(0, 0.01, 0)); c.dir.copy(c.free); c.at = ''; c.draw(); }); };
   d.lid = (g, w, done) => ({ enter() {
     g.targets([]); g.say(bell ? 'نرفع الجرس فوق فتحة الأسلاك…' : `${name}: نقلبه إلى وجهه وندخله في علبته…`); w.view(...d.view); const jq = v3(x, y - 0.6, -1.3);
     w.wait(0.7, () => w.anim(1.3, k => { body.position.lerpVectors(hung, seat, k); if (!bell) { body.position.z += Math.sin(k * Math.PI) * 2; body.rotation.y = Math.PI * (1 - k); } if (j) { j.g.position.lerpVectors(side, jq, Math.min(1, k * 1.8)); if (k > 0.55) j.g.visible = false; } if (k > 0.3) d.cords.forEach(c => c.show(false)); else d.cords.forEach(c => { c.tip.copy(d.holes.find(h => h.id === c.at).at()); c.draw(); }); }, () => { g.sound('snap'); cover(g, w, '', `اسحب غطاء ${name}.`, lid, [x + (bell ? 1.2 : 1.8), y - (bell ? 2.6 : 4.4), 1.6], d.lidAt.toArray(), () => bell ? [x, y + 0.6, 6.4, 9.5] : d.view, done).enter(); }));
@@ -364,6 +366,31 @@ const stairs = mid => (g, w) => circuit(g, w, {
     g.targets(ds.map((d, i) => ({ id: 's' + i, label: d.name, big: true, at: d.knob, tap() { d.set(!d.on); g.sound('rocker'); used.add(i); const lit = show(); g.say(lit ? 'أضاءت: اكتمل الطريق عبر أحد سلكي الوصل.' : mid ? 'انطفأت: لم يعد الطريق متصلًا بين المفاتيح.' : 'انطفأت: المفتاحان على سلكين مختلفين، فانقطع الطريق.', ['أنهِ التجربة', end]); if (used.size === ds.length && lit) { g.targets([]); w.wait(2.4, end); } } })));
   },
 });
+/* ---------- المفتاح المزدوج: زران ولمبتان ---------- */
+const doublePlan = { frame: [3.4, 1.6, 29, 32], build({ add, run, from, stream, door, bulbAt }) {
+  door(-10.6); const Z = -0.8, A = 4, B = 13.5, top = (x, d, lx, y) => [[x, 1.25, Z], [x, y, Z], [lx + d, y, Z], [lx + d, y, LZ], [lx + d, CY + 0.1, LZ]], back = lx => [[P0[0] - 0.3, 0, Z], [P0[0] - 0.3, CY + 0.5, Z], [lx + 0.3, CY + 0.5, Z], [lx + 0.3, CY + 0.5, LZ], [lx + 0.3, CY + 0.1, LZ]];
+  for (const [n, h, p] of [['L', 'L', from(-0.8, -0.5, 14.85)], ['K', 'K', top(0, -0.3, A, CY + 1)], ['M', 'V', top(0.5, -0.3, B, CY + 1.6)], ['N1', 'N', back(A)], ['N2', 'N', back(B)]]) { run(0.2, M.std(HUES[h]), p); stream(n, h === 'N' ? BLU : YEL, p.map(q => [q[0], q[1], q[2] + 0.4]), h === 'N'); }
+  const a = bulbAt(A), b = bulbAt(B); return (n, i) => { if (i !== 1) a(n); if (i !== 0) b(n); };
+} };
+const doubleGame = (g, w) => circuit(g, w, {
+  plan: doublePlan, feed: 0, show: ['L', 'K', 'M', 'N1', 'N2'],
+  stations: [{ kind: 'double', name: 'المفتاح المزدوج', x: 0, y: 0, terms: [['d0', 'COM', 'الطرف COM'], ['d1', 'L1', 'الطرف L1'], ['d2', 'L2', 'الطرف L2']], cords: ['L', 'K', 'M'], notes: [['البني: من القاطع\nالبرتقالي: إلى اللمبة الأولى\nالبنفسجي: إلى اللمبة الثانية', 0.1, 1.9, 'src'], ['COM: المشترك (Common)\nL1: مخرج الزر الأول\nL2: مخرج الزر الثاني', 0, -5.6]] }],
+  intro: 'مفتاح واحد بزرّين، وكل زر يشغّل لمبة. يدخل الطور مرة واحدة إلى الطرف المشترك، ويخرج من كل زر سلك إلى لمبته، ثم يعود المحايد من اللمبتين إلى المصدر.',
+  notes: [['من الطبلون', -4.6, 12.4, 0, 'src'], ['المفتاح المزدوج', 0.6, -6.2], ['اللمبة الأولى', 4, 8, LZ], ['اللمبة الثانية', 12.6, 8, LZ]],
+  why: { 'L>d0': 'البني في COM، أي الطرف المشترك: طور واحد يغذي الزرين معًا، فلا تحتاج سلك مصدر لكل زر.', 'K>d1': 'البرتقالي في L1: يخرج منه الطور إلى اللمبة الأولى حين تضغط الزر الأول.', 'M>d2': 'البنفسجي في L2: يخرج منه الطور إلى اللمبة الثانية حين تضغط الزر الثاني.', 'K>d2': 'البرتقالي في L2: تعمل اللمبة الأولى، لكن بالزر الثاني.', 'M>d1': 'البنفسجي في L1: تعمل اللمبة الثانية، لكن بالزر الأول.' },
+  judge: doubleVerdict,
+  fault({ g, w, R, ds: [d], at, back }, v) {
+    const show = () => { const q = double(at, d.on, d.on2); R.lamp(q.k, 0); R.lamp(q.m, 1); }; w.dimTo(0.55); R.view(); show();
+    [['نضغط الزر الأول وحده…', 1, 0], ['نضغط الزر الثاني وحده…', 0, 1], ['نضغط الزرين معًا…', 1, 1]].forEach(([t, a, b], i) => w.wait(1 + i * 1.1, () => { d.set(!!a); d.set2(!!b); g.sound('rocker'); show(); g.say(t); })); w.wait(4.6, () => { g.sound('warn'); g.fail(v, back); });
+  },
+  test({ g, w, R, ds: [d], at }) {
+    const used = new Set(); let done = false; w.xray(1); g.say('اضغط كل زر وحده، وراقب لمبته.');
+    const tap = i => () => { if (done) return; i ? d.set2(!d.on2) : d.set(!d.on); used.add(i); g.sound('rocker'); const q = double(at, d.on, d.on2); R.lamp(q.k, 0); R.lamp(q.m, 1); R.live([...(q.k || q.m ? ['L'] : []), ...(q.k ? ['K', 'N1'] : []), ...(q.m ? ['M', 'N2'] : [])]);
+      g.say(q.k && q.m ? 'اللمبتان مضاءتان، وكل واحدة في طريق مستقل.' : q.k ? 'أضاءت الأولى وحدها. جرّب الزر الآخر.' : q.m ? 'أضاءت الثانية وحدها. جرّب الزر الآخر.' : 'انطفأت اللمبتان.');
+      if (used.size === 2 && q.k && q.m) { done = true; g.targets([]); w.wait(2.2, () => { w.xray(0); R.live([]); w.wait(0.5, () => g.win({ title: 'زران ولمبتان', text: 'طور واحد في COM، ومخرج مستقل لكل لمبة، والمحايد مشترك بينهما ولا يمر بالمفتاح.' })); }); } };
+    g.targets([{ id: 's0', label: 'الزر الأول', at: () => d.knob().add(v3(-1.5, 0, 0)), tap: tap(0) }, { id: 's1', label: 'الزر الثاني', at: () => d.knob2().add(v3(1.5, 0, 0)), tap: tap(1) }]);
+  },
+});
 /* ---------- الجرس ---------- */
 const BL = [-27, 4];
 const bellPlan = { wide: true, frame: [-13.6, 1.6, 40, 33], build({ add, run, from, stream, flat, door, glassy }) {
@@ -395,4 +422,4 @@ const bellGame = (g, w) => circuit(g, w, {
     g.targets([{ id: 'push', label: 'مفتاح الجرس', big: true, at: push.knob, tap() { if (busy) return; busy = true; push.set(true); g.sound('rocker'); g.sound('bell'); R.live(['L', 'K', 'N']); bell.shake(w, () => { push.set(false); R.live([]); busy = false; if (++n < 2) g.say('رنّ، ثم توقف لأن الضاغط فصل الدائرة. اضغطه مرة ثانية.'); else { g.targets([]); w.xray(0); w.wait(0.6, () => g.win({ title: 'الجرس جاهز', text: 'الضاغط يصل الطور ما دمت تضغطه فقط. ولا تستبدله بمفتاح إنارة، فسيبقى الجرس يرن. وبعض الأجراس تعمل بمحوّل وجهد منخفض، فاقرأ لوحة الجرس قبل توصيله.' })); } }); } }]);
   },
 });
-export const LEVELS = { plug: { holes: [], build: plugGame }, socket: { holes: [[0, 0, 3.5, 3.5, 0.12]], build: socketGame }, switch: { holes: [[0, 0, 2.4, 2.5, 0.12]], build: switchGame }, stairs: { holes: [DN, UP].map(q => [...q, 2.4, 2.5, 0.12]), build: stairs(false) }, middle: { holes: [DN, MD, UP].map(q => [...q, 2.4, 2.5, 0.12]), build: stairs(true) }, bell: { holes: [[0, 0, 2.4, 2.5, 0.12]], build: bellGame } };
+export const LEVELS = { plug: { holes: [], build: plugGame }, socket: { holes: [[0, 0, 3.5, 3.5, 0.12]], build: socketGame }, switch: { holes: [[0, 0, 2.4, 2.5, 0.12]], build: switchGame }, double: { holes: [[0, 0, 2.4, 2.5, 0.12]], build: doubleGame }, stairs: { holes: [DN, UP].map(q => [...q, 2.4, 2.5, 0.12]), build: stairs(false) }, middle: { holes: [DN, MD, UP].map(q => [...q, 2.4, 2.5, 0.12]), build: stairs(true) }, bell: { holes: [[0, 0, 2.4, 2.5, 0.12]], build: bellGame } };

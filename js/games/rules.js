@@ -60,3 +60,13 @@ export function bellVerdict(wires) {
   if (open.hot) return { kind: 'warn', title: 'الجرس مكهرب وهو صامت', text: 'الضاغط على المحايد، فيبقى الطور داخل الجرس دائمًا. ومن يفتحه ليصلحه قد يُصعق.' };
   return { kind: 'ok', title: 'توصيل صحيح', text: '' };
 }
+/** المزدوج: d0 المشترك، وd1 وd2 مخرجا الزرين a وb. الأسلاك: L المصدر، وK اللمبة الأولى، وM الثانية. */
+export function double(at, a, b) {
+  const of = c => ['d0', 'd1', 'd2'].find(t => at[t] === c), on = new Set([of('L')]);
+  for (let i = 0; i < 2; i++) { if (a && (on.has('d0') || on.has('d1'))) on.add('d0').add('d1'); if (b && (on.has('d0') || on.has('d2'))) on.add('d0').add('d2'); }
+  return { k: on.has(of('K')), m: on.has(of('M')) };
+}
+export function doubleVerdict(at) {
+  if (at.d0 === 'L') return { kind: 'ok', title: 'توصيل صحيح', text: '' };
+  return { kind: 'warn', title: 'لمبة تعتمد على الزرين', text: `سلك المصدر في ${at.d1 === 'L' ? 'L1' : 'L2'} بدل COM. فصارت لمبة تعمل بزر واحد، والأخرى لا تعمل إلا إذا ضغطت الزرين معًا. ضع البني في الطرف المشترك COM.` };
+}

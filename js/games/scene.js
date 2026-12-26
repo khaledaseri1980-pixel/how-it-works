@@ -38,7 +38,7 @@ export function screw(p, r = 0.2, out = 0.16) {
 }
 
 /* ---------- سلك مرن ---------- */
-const HUE = { L: 0x7a4326, N: 0x1f5fd6, K: 0xe8761a, B: 0x23262c, G: 0x9aa1a8 };
+const HUE = { L: 0x7a4326, N: 0x1f5fd6, K: 0xe8761a, B: 0x23262c, G: 0x9aa1a8, V: 0x8450c0 };
 export function cord(scene, { root, home, hue, lead = [0, 0, 1], free = [0, -1, 0.12] }) {
   const skin = hue === 'E' ? std(0xffffff, { roughness: 0.4, map: paint(8, 64, (c, w, h) => { c.fillStyle = '#1f9a45'; c.fillRect(0, 0, w, h); c.fillStyle = '#f3d21b'; for (let i = 0; i < 4; i++) c.fillRect(0, h * (i / 4), w, h * 0.09); }) }) : std(HUE[hue], { roughness: 0.38 });
   const body = sit(new T.Mesh(new T.BufferGeometry(), skin), [0, 0, 0]), end = rod(0.085, 0.5, M.copper(), [0, 0, 0], 'y'); body.frustumCulled = false; scene.add(body, end);
