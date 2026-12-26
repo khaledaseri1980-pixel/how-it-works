@@ -4,8 +4,5 @@
   X-Frame-Options: SAMEORIGIN
   Permissions-Policy: camera=(), geolocation=(), payment=()
 
-https://:project.pages.dev/*
-  X-Robots-Tag: noindex
-
-https://:version.:project.pages.dev/*
+https://kahrabidia.:account.workers.dev/*
   X-Robots-Tag: noindex
