@@ -93,3 +93,24 @@ export function seriesVerdict(wires) {
   if (r.k.some(x => x === 0)) return { kind: 'warn', title: 'لمبة خارج الطريق', text: 'بعض اللمبات لا يمر فيها تيار، لأن طرفيها على نقطة واحدة. في التوالي يدخل التيار الأولى، ثم يعبر البنفسجي إلى الثانية، ثم الأسود إلى الثالثة.' };
   return r.up.every(Boolean) ? { kind: 'ok', title: 'توصيل صحيح', text: '' } : wrongWay;
 }
+/** مفتاح السحب واللمبة: p0 المشترك، وp1 وp2 المخرجان، وA وB طرفا اللمبة. on: وضع المفتاح (إلى L1). الأسلاك: L مصدر، وK إلى اللمبة، وN محايد. */
+export function pullState(at, on) {
+  const of = c => ['p0', 'p1', 'p2'].find(t => at[t] === c), pair = ['p0', on ? 'p1' : 'p2'], hot = pair.includes(of('L')) && pair.includes(of('K1'));
+  return { lit: hot && ((at.A === 'K2' && at.B === 'N') || (at.A === 'N' && at.B === 'K2')) };
+}
+export function pullVerdict(at) {
+  if (!pullState(at, true).lit && !pullState(at, false).lit) return { kind: 'dead', title: 'اللمبة لا تضيء', text: 'السلكان في L1 وL2، والمفتاح لا يصل بينهما أبدًا، بل يصل COM بأحدهما. ضع البني في COM.' };
+  if (at.B === 'K2') return { ...wrongWay, text: 'تضيء، لكن الطور دخل طرف N في اللمبة، فصار قلاووظها المعدني على الطور. من يغيّرها قد يُصعق. البرتقالي مكانه L.' };
+  return { kind: 'ok', title: 'توصيل صحيح', text: '' };
+}
+/** مروحة بمؤقت: f0 الطور الدائم، وf1 إشارة المؤقت، وf2 المحايد. الأسلاك: L دائم، وF من المفتاح، وN محايد. */
+export function fanVerdict(at) {
+  if (at.f2 !== 'N') return { kind: 'warn', runs: false, title: 'لا تعمل كما يجب', text: 'الأزرق ليس في N، فلا تجد المروحة طريق العودة الصحيح. قد تقف أو تعمل في غير وقتها، ويبقى داخلها مكهربًا.' };
+  if (at.f0 !== 'L') return { kind: 'warn', runs: true, title: 'تقف فور إطفاء اللمبة', text: 'البرتقالي في L والبني في T. فمصدر المحرك صار ينقطع مع المفتاح، ولا يبقى للمؤقت ما يعمل به. اعكسهما.' };
+  return { kind: 'ok', title: 'توصيل صحيح', text: '' };
+}
+/** مقابس متسلسلة: أول خطأ هو الذي يظهر. at مفاتيحها TL0 TE0 TN0 ثم 1 ثم 2. */
+export function chainVerdict(at) {
+  for (const i of [0, 1, 2]) { const v = socket({ L: at[`TL${i}`], E: at[`TE${i}`], N: at[`TN${i}`] }); if (v.kind !== 'ok') return { ...v, at: i, title: `المقبس ${i + 1}: ${v.title}` }; }
+  return { kind: 'ok', title: 'توصيل صحيح', text: '' };
+}

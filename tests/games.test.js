@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { bellVerdict, double, doubleVerdict, lampRow, lampVerdict, parallelVerdict, seriesVerdict, socket, stairVerdict } from '../js/games/rules.js';
+import { chainVerdict, fanVerdict, pullState, pullVerdict, bellVerdict, double, doubleVerdict, lampRow, lampVerdict, parallelVerdict, seriesVerdict, socket, stairVerdict } from '../js/games/rules.js';
 
 test('المقبس: كل توصيل خاطئ يحاكي عطله', () => {
   const k = (L, N, E) => socket({ L, N, E }).kind;
@@ -35,4 +35,13 @@ test('ثلاث لمبات: توازٍ وتوالٍ', () => {
   assert.equal(parallelVerdict(par).kind, 'ok'); assert.equal(seriesVerdict(ser).kind, 'ok'); assert.equal(parallelVerdict(swap(par, 'A3', 'B3')).kind, 'warn');
   assert.equal(parallelVerdict([['A1', 'P'], ['A1', 'Q'], ...par.slice(4)]).kind, 'latent');
   const by = [['A1', 'P'], ['B1', 'X'], ['A2', 'X'], ['B2', 'Q'], ['A3', 'Y'], ['B3', 'Y']]; assert.deepEqual(lampRow(by).k, [0.25, 0.25, 0]); assert.equal(seriesVerdict(by).kind, 'warn');
+});
+test('الحمام: مفتاح السحب والمروحة', () => {
+  const ok = { p0: 'L', p1: 'K1', A: 'K2', B: 'N' }; assert.equal(pullVerdict(ok).kind, 'ok'); assert.equal(pullState(ok, true).lit, true); assert.equal(pullState(ok, false).lit, false);
+  assert.equal(pullVerdict({ p1: 'L', p2: 'K1', A: 'K2', B: 'N' }).kind, 'dead'); assert.equal(pullVerdict({ ...ok, A: 'N', B: 'K2' }).kind, 'warn');
+  assert.equal(fanVerdict({ f0: 'L', f1: 'F', f2: 'N' }).kind, 'ok'); assert.equal(fanVerdict({ f0: 'F', f1: 'L', f2: 'N' }).runs, true); assert.equal(fanVerdict({ f0: 'N', f1: 'F', f2: 'L' }).kind, 'warn');
+});
+test('مقابس متسلسلة', () => {
+  const ok = Object.fromEntries([0, 1, 2].flatMap(i => ['L', 'E', 'N'].map(h => [`T${h}${i}`, h]))); assert.equal(chainVerdict(ok).kind, 'ok');
+  const v = chainVerdict({ ...ok, TE1: 'L', TL1: 'E' }); assert.equal(v.kind, 'shock'); assert.equal(v.at, 1);
 });
