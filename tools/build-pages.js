@@ -57,8 +57,18 @@ ${refs.length ? `<h2 id="refs">المراجع</h2>${list(refs.map(r => `<a href=
     out[url + 'index.html'] = page({ url, up: '../../', title, desc, open: 'library-' + k, data, trail: [home, idx, [title, url]], body: `<h1>${title}</h1><p class="lead">${desc}</p>${cats.map(c => `<h2>${esc(c)}</h2>${items.map((x, i) => x.cat === c ? item(x, i) : '').join('')}`).join('')}` });
     map.push([url, null]);
   }
+  {
+    const url = 'r/games/', title = 'العب وتعلّم: ألعاب توصيل الكهرباء', desc = 'ألعاب عربية مجانية ثلاثية الأبعاد تتعلم بها توصيل المفتاح واللمبة والمقبس والفيش، ويحاكي التوصيل الخاطئ عطله الحقيقي دون خطر.', go = (k, t) => `<p class="go"><a href="../../#games-${k}">${t}</a></p>`;
+    out[url + 'index.html'] = page({ url, up: '../../', title, desc, open: 'games', type: 'website', trail: [home, idx, ['العب وتعلّم', url]], data: { '@type': 'LearningResource', name: title, description: desc, learningResourceType: 'لعبة تعليمية', inLanguage: 'ar', isAccessibleForFree: true, url: BASE + url, publisher: org },
+      body: `<h1>العب وتعلّم</h1><p class="lead">${desc}</p>
+<h2>1. المفتاح واللمبة</h2><p>تبدأ من الطبلون، وتتبع الأسلاك داخل الجدار إلى الغرفة، ثم توصّل المفتاح واللمبة:</p>${list(['الطور (البني) من القاطع إلى الطرف COM في المفتاح.', 'سلك اللمبة من الطرف L1 في المفتاح إلى الطرف L في اللمبة.', 'المحايد (الأزرق) من الطرف N في اللمبة إلى المصدر، ولا يمر بالمفتاح.'])}${go('switch', 'العب مرحلة المفتاح واللمبة')}
+<h2>2. المقبس</h2><p>توصّل الأسلاك الثلاثة من خلف المقبس، وتشدّ البراغي، وتضبطه بميزان الماء، ثم تفحصه.</p>${go('socket', 'العب مرحلة المقبس')}
+<h2>3. الفيش</h2><p>توصّل الفيش البريطاني (النوع G) من الداخل: الأرضي فوق، والمحايد يسار، والطور يمين عند الفيوز والأرجل بعيدة عنك. ثم تركّب الفيوز وتدخله في المقبس.</p>${go('plug', 'العب مرحلة الفيش')}
+<h2>ماذا يحدث إن أخطأت؟</h2><p>ترى العطل الذي يسببه التوصيل: صعقة، أو هيكلًا مكهربًا، أو قصرًا يفصل القاطع، أو مفتاحًا لا يطفئ اللمبة. ثم تعرف السبب وتعيد المحاولة.</p>` });
+    map.push([url, null]);
+  }
   out['r/index.html'] = page({ url: 'r/', up: '../', title: 'فهرس الصفحات', desc: `كل مواضيع ${NAME} في صفحة واحدة، بنسخة خفيفة تُقرأ على أي جهاز وتُطبع.`, open: 'explore', type: 'website', trail: [home, idx], data: { '@type': 'CollectionPage', name: 'فهرس الصفحات', inLanguage: 'ar', url: BASE + 'r/', publisher: org },
-    body: `<h1>فهرس الصفحات</h1><p class="lead">نسخة خفيفة من كل موضوع: نص كامل بلا رسوم متحركة، تصلح للشبكة البطيئة وللطباعة.</p><h2>المكتبة</h2>${list(Object.entries(KINDS).map(([k, [t]]) => `<a href="${k}/">${t}</a>`))}${sections.map(s => `<h2>${esc(s.title)}</h2>${list(s.topics.filter(t => t.added).map(t => `<a href="${t.id}/">${esc(t.title)}</a>`))}`).join('')}` });
+    body: `<h1>فهرس الصفحات</h1><p class="lead">نسخة خفيفة من كل موضوع: نص كامل بلا رسوم متحركة، تصلح للشبكة البطيئة وللطباعة.</p><h2>العب وتعلّم</h2>${list(['<a href="games/">ألعاب توصيل الكهرباء</a>'])}<h2>المكتبة</h2>${list(Object.entries(KINDS).map(([k, [t]]) => `<a href="${k}/">${t}</a>`))}${sections.map(s => `<h2>${esc(s.title)}</h2>${list(s.topics.filter(t => t.added).map(t => `<a href="${t.id}/">${esc(t.title)}</a>`))}`).join('')}` });
   map.push(['r/', null]);
   out['404.html'] = page({ url: '404.html', up: new URL(BASE).pathname, title: 'الصفحة غير موجودة', desc: 'هذا الرابط لا يقود إلى صفحة.', open: 'home', type: 'website', trail: [home, ['غير موجودة', '404.html']], data: { '@type': 'WebPage', name: 'الصفحة غير موجودة' },
     body: `<h1>هذه الصفحة غير موجودة</h1><p class="lead">قد يكون الرابط ناقصًا أو قديمًا. ابدأ من <a href="${new URL(BASE).pathname}">الرئيسية</a> أو من <a href="${new URL(BASE).pathname}r/">فهرس الصفحات</a>.</p>` }).replace('<link rel="canonical"', '<meta name="robots" content="noindex"><link rel="canonical"');

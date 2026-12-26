@@ -1,5 +1,5 @@
 // تحميل المحتوى والبحث فيه. المحتوى كله ملفات JSON داخل content/.
-import { LAB, LIBRARY, MORE, TOOLS } from './nav.js';
+import { LAB, LIBRARY, MORE, PLAY, TOOLS } from './nav.js';
 import { expand, lexicon, norm } from './spell.js';
 export { norm };
 
@@ -54,7 +54,7 @@ export const loadFaults = () => json('faults.json');
 export const loadModels3d = () => json('models3d.json');
 export const loadLibrary = kind => json(`library/${kind}.json`);
 
-const places = [{ id: 'path', href: '#path', title: 'المسار التعليمي', desc: 'من أين تبدأ، وما بعده، وأين تنتهي.', kw: 'ابدأ تعلم مبتدئ خطة ترتيب من الصفر', where: 'المسار التعليمي' }, { id: 'zero', href: '#zero', title: 'الكهرباء من الصفر', desc: 'ما الكهرباء؟ وما الدائرة والمفتاح والجهد؟ لمن لا يعرف شيئًا عنها.', kw: 'مبتدئ نيوترال دائرة اللمبة قراءة الدائرة معنى الدائرة المفتاح الحمل المصدر القصر أبسط', where: 'المسار التعليمي' }, ...LAB.map(x => ({ ...x, where: 'المختبر' })), ...TOOLS.map(x => ({ ...x, where: 'الأدوات' })), ...LIBRARY.map(x => ({ ...x, where: 'المكتبة' })), ...MORE.map(x => ({ ...x, where: 'المزيد' }))];
+const places = [{ id: 'path', href: '#path', title: 'المسار التعليمي', desc: 'من أين تبدأ، وما بعده، وأين تنتهي.', kw: 'ابدأ تعلم مبتدئ خطة ترتيب من الصفر', where: 'المسار التعليمي' }, { id: 'zero', href: '#zero', title: 'الكهرباء من الصفر', desc: 'ما الكهرباء؟ وما الدائرة والمفتاح والجهد؟ لمن لا يعرف شيئًا عنها.', kw: 'مبتدئ نيوترال دائرة اللمبة قراءة الدائرة معنى الدائرة المفتاح الحمل المصدر القصر أبسط', where: 'المسار التعليمي' }, ...PLAY.map(x => ({ ...x, where: 'العب وتعلّم' })), ...LAB.map(x => ({ ...x, where: 'المختبر' })), ...TOOLS.map(x => ({ ...x, where: 'الأدوات' })), ...LIBRARY.map(x => ({ ...x, where: 'المكتبة' })), ...MORE.map(x => ({ ...x, where: 'المزيد' }))];
 let entries = [];
 /** يضيف محتوى المكتبة إلى البحث العام. */
 export async function loadLibraryIndex() {
