@@ -1,7 +1,7 @@
 import { IF, TEACH } from '../js/games/teach.js';
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { ctlCbVerdict, faultRead, feedVerdict, FIT, fitVerdict, guardVerdict, linesVerdict, phoneVerdict, returnVerdict, lanVerdict, tvVerdict, chandVerdict, dimVerdict, earthed, supply, tubeVerdict, chainVerdict, fanVerdict, pullState, pullVerdict, bellVerdict, double, doubleVerdict, lampRow, lampVerdict, parallelVerdict, seriesVerdict, socket, stairVerdict } from '../js/games/rules.js';
+import { coilVerdict, ctlCbVerdict, faultRead, feedVerdict, FIT, fitVerdict, guardVerdict, linesVerdict, phoneVerdict, returnVerdict, lanVerdict, tvVerdict, chandVerdict, dimVerdict, earthed, supply, tubeVerdict, chainVerdict, fanVerdict, pullState, pullVerdict, bellVerdict, double, doubleVerdict, lampRow, lampVerdict, parallelVerdict, seriesVerdict, socket, stairVerdict } from '../js/games/rules.js';
 
 test('المقبس: كل توصيل خاطئ يحاكي عطله', () => {
   const k = (L, N, E) => socket({ L, N, E }).kind;
@@ -72,4 +72,7 @@ test('الهاتف وكشف العطل ولوحة البيت', () => {
 test('قاطع لوحة التحكم', () => {
   const k = (T1, T2, NT) => ctlCbVerdict({ T1, T2, NT }).kind; assert.equal(k('L', 'CT', 'N'), 'ok'); assert.equal(k('CT', 'L', 'N'), 'warn');
   assert.equal(k('L', 'N', 'CT'), 'trip'); assert.equal(k('N', 'L', 'CT'), 'trip'); assert.equal(k('CT', 'N', 'L'), 'bad'); assert.equal(k('N', 'CT', 'L'), 'bad');
+});
+test('ملف الكونتاكتور', () => {
+  const k = at => coilVerdict(at).kind; assert.equal(k({ A1: 'C', A2: 'N' }), 'ok'); assert.equal(k({ A1: 'N', A2: 'C' }), 'warn'); assert.equal(k({ A1: 'C', X14: 'N' }), 'dead'); assert.equal(k({ T1: 'C', X14: 'N' }), 'dead');
 });

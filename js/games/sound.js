@@ -19,6 +19,8 @@ function noise(at, len, vol, freq, type = 'highpass') {
   s.buffer = b; f.type = type; f.frequency.value = freq; g.gain.value = vol; s.connect(f).connect(g).connect(out); s.start(t);
 }
 const FX = {
+  hum: () => [100, 200, 300].forEach((f, i) => tone(f, 0, 1.7, { type: 'sawtooth', vol: 0.12 / (i + 1) })),
+  clack: () => { tone(170, 0, 0.07, { type: 'square', vol: 0.22 }); tone(85, 0.012, 0.1, { type: 'triangle', vol: 0.4 }); },
   pick: () => tone(900, 0, 0.05, { type: 'triangle', vol: 0.2 }),
   connect: () => { noise(0, 0.04, 0.6, 2500); tone(220, 0.02, 0.09, { type: 'square', vol: 0.15, to: 160 }); noise(0.11, 0.03, 0.4, 3500); },
   turn: () => { noise(0, 0.03, 0.35, 3200); tone(340 + Math.random() * 60, 0, 0.035, { type: 'square', vol: 0.05 }); },

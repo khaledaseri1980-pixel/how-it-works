@@ -1,6 +1,6 @@
 // قسم دوائر التحكم: لوحة واحدة تكبر مع المراحل. المرحلة 1: القاطع. الأحكام في rules.js.
 import { M, T, cord, group, mark, orb, rod, screw, slab, v3, words } from './scene.js';
-import { ctlCbVerdict } from './rules.js';
+import { coilVerdict, ctlCbVerdict } from './rules.js';
 import { cover, probe, tighten, wiring } from './levels.js';
 
 const std = M.std, grey = () => std(0x7f898f, { roughness: 0.6 }), zinc = () => std(0xe0cf92, { metalness: 0.7, roughness: 0.4 }), UP = v3(0, 1, 0), DN = v3(0, -1, 0);
@@ -13,9 +13,9 @@ export function rail(y, w = 20) {
   for (const s of [-1, 1]) g.add(slab(w, 0.12, 0.5, 0.03, zinc(), [0, s, 0.35], [], 0.02), slab(w, 0.5, 0.12, 0.03, zinc(), [0, s * 1.22, 0.75], [], 0.02));
   g.position.set(0, y, 0.3); return g;
 }
-/** مجرى أسلاك بأسنان على جانبيه، وله غطاء منفصل. */
+/** مجرى أسلاك بأسنان على جانبيه، وله غطاء منفصل. فتحاته عند مضاعفات 0.8، وكل سلك يعبر الحافة من فتحة لا من سن. */
 export function duct(y, w = 20, h = 3) {
-  const mt = grey(), g = group(slab(w, h, 0.12, 0.03, mt, [0, 0, 0], [], 0.02)), n = Math.floor(w / 0.8), I = new T.InstancedMesh(new T.BoxGeometry(0.5, 0.12, 2.1), mt, n * 2), o = new T.Object3D();
+  const mt = grey(), g = group(slab(w, h, 0.12, 0.03, mt, [0, 0, 0], [], 0.02)), n = Math.floor(w / 0.8), I = new T.InstancedMesh(new T.BoxGeometry(0.32, 0.12, 2.1), mt, n * 2), o = new T.Object3D();
   for (let i = 0; i < n * 2; i++) { o.position.set(-w / 2 + 0.4 + (i % n) * 0.8, (i < n ? 1 : -1) * h / 2, 1.1); o.updateMatrix(); I.setMatrixAt(i, o.matrix); } I.castShadow = I.receiveShadow = true;
   g.add(I); g.position.set(0, y, 0.3); return g;
 }
@@ -43,6 +43,26 @@ export function cabinet(S) {
   const door = group(slab(26, 46, 0.5, 0.3, box, [-13, 0, 0]), slab(24, 44, 0.05, 0.2, std(0xb4b9bb), [-13, 0, 0.5], [], 0.01)); door.position.set(-13.4, -6, 5); door.rotation.y = 1.25; S.add(door);
   for (const x of [-6, -2, 2, 6]) S.add(rod(0.9, 0.6, M.dark(), [x, -29.2, 2.4], 'y'), rod(0.6, 0.7, M.steel(), [x, -29.4, 2.4], 'y'));
   return { RY, DY, door };
+}
+
+/** المصدر: ثلاثة أطوار تدخل أعلى القاطع الثلاثي، وبجانبه روزتات المحايد يجمعها مشط. */
+function supply(S, C) {
+  const Q1 = breaker3('C16'); Q1.position.set(-6.7, C.RY[0], 0.75); S.add(Q1);
+  // تدخل من جلبة أعلى اللوحة، وتعبر المجرى العلوي من فتحاته
+  const blk = std(0x23262c, { roughness: 0.45 }); S.add(rod(1, 0.7, M.dark(), [-6.6, 16.7, 1.7], 'y'), rod(0.75, 0.9, M.steel(), [-6.6, 16.6, 1.7], 'y'));
+  S.add(tube([[-7.1, 16.6, 1.7], [-7.6, 15.4, 1.6], [-7.6, 14, 1.4], [-8.4, 12.4, 1.4], [-8.4, 11, 1.6], [-8.1, 10.2, 1.8], [-8.1, 9.1, 1.8]], 0.19, blk), tube([[-6.7, 16.6, 1.7], [-6.8, 15.4, 1.6], [-6.8, 14, 1.4], [-6.8, 12.4, 1.4], [-6.8, 11, 1.6], [-6.7, 10.2, 1.8], [-6.7, 9.1, 1.8]], 0.19, blk), tube([[-6.4, 16.6, 1.7], [-6, 15.4, 1.6], [-6, 14, 1.4], [-5.2, 12.4, 1.4], [-5.2, 11, 1.6], [-5.3, 10.2, 1.8], [-5.3, 9.1, 1.8]], 0.19, blk));
+  S.add(tube([[-6.1, 16.6, 1.7], [-5.2, 15.4, 1.6], [-5.2, 14.2, 1.4], [-4.6, 13.4, 1.1], [-3, 13.2, 1], [0, 13.2, 1], [1.4, 13, 1.1], [2, 12.2, 1.4], [2, 11.1, 1.6]], 0.15, std(0x2a62c8, { roughness: 0.4 })));
+  const terms = [1.9, 2.95, 4].map(x => { const q = terminal(0x2a62c8, 'N'); q.position.set(x, C.RY[0], 0.75); S.add(q); return q; }); S.add(slab(0.5, 3.4, 1.6, 0.08, grey(), [4.95, C.RY[0], 0.9]), slab(2.7, 0.22, 0.12, 0.03, M.brass(), [2.95, C.RY[0] - 0.55, 2.95], [], 0.02));
+  return { Q1, terms };
+}
+/** كونتاكتور ثلاثي: أطراف القدرة والمساعد في الواجهة، وطرفا الملف على كتف خلفي أعلاه، وA2 مكرر أسفله. */
+export function contactor(volt = '230V~') {
+  const cream = std(0xe9e6dc, { roughness: 0.45 }), dark = std(0x2b2f35, { roughness: 0.6 }), g = group(slab(3.7, 6.6, 1.6, 0.1, dark, [0, 0, 0.2]), slab(3.6, 4.9, 1.3, 0.1, cream, [0, 0, 1.75]), slab(3.6, 2.1, 0.55, 0.1, cream, [0, 0, 3]), slab(1.1, 0.62, 0.05, 0.04, M.dark(), [0, 0.15, 3.52], [], 0.01)), screws = {};
+  const T4 = [['1/L1', '2/T1'], ['3/L2', '4/T2'], ['5/L3', '6/T3'], ['13NO', '14NO']], XS = [-1.32, -0.44, 0.44, 1.32];
+  T4.forEach((n, i) => [1, -1].forEach((s, j) => { const x = XS[i], q = screw([x, s * 1.6, 3.06], 0.25, 0.12); g.add(rod(0.32, 0.03, M.dark(), [x, s * 1.6, 3.03]), q, rod(0.2, 0.06, M.dark(), [x, s * 2.44, 2.45], 'y'), words(n[j], 0.78, [x, s * 2.13, 3.07], '#1d3a63', 150)); screws[n[j]] = q; }));
+  for (const [n, x, s] of [['A1', -1.2, 1], ['A2', 1.2, 1], ['A2b', 1.2, -1]]) { const q = screw([x, s * 2.88, 1.86], 0.24, 0.12); g.add(rod(0.31, 0.03, M.brass(), [x, s * 2.88, 1.82]), q, rod(0.19, 0.06, M.dark(), [x, s * 3.3, 1.1], 'y'), words(n.slice(0, 2), 0.7, [x + (x < 0 ? 0.62 : -0.62), s * 2.88, 1.84], '#ffffff', 128)); screws[n] = q; }
+  const flag = slab(0.9, 0.42, 0.3, 0.05, M.orange(), [0, 0.15, 3.5]); g.add(flag, words('9A  AC-3', 1.3, [-1, 0.72, 3.57], '#1d3a63', 200)); const coil = words(volt, 1.1, [1.1, 0.72, 3.57], '#b3261e', 180); g.add(coil);
+  g.screws = screws; g.pull = k => { g.on = k > 0.9; flag.position.z = 3.5 - 0.24 * k; }; g.pull(0); return g;
 }
 
 /* ---------- القاطع من الداخل ---------- */
@@ -84,15 +104,11 @@ const PARTS = [
 ];
 
 function cbGame(g, w) {
-  const S = w.S, C = cabinet(S), CB = [-3, C.RY[0], 0.75], cb = breaker('C6'), Q1 = breaker3('C16'), IN = inside(S, 60), pr = probe(); Q1.position.set(-6.7, C.RY[0], 0.75); S.add(cb, Q1, pr);
-  // المصدر: ثلاثة أطوار تدخل أعلى القاطع الثلاثي، ومن L3 يخرج الكبري إلى قاطع التحكم
-  for (const x of [-8.1, -6.7, -5.3]) S.add(tube([[x, 12.6, 1.2], [x, 11.6, 1.5], [x, 10.4, 1.8], [x, 9.1, 1.8]], 0.2, std(0x23262c, { roughness: 0.45 }))); w.probe = pr;
+  const S = w.S, C = cabinet(S), CB = [-3, C.RY[0], 0.75], cb = breaker('C6'), { terms } = supply(S, C), IN = inside(S, 60), pr = probe(); S.add(cb, pr); w.probe = pr;
   g.room = { live() {}, view() {} };
-  // روزتات المحايد بجانب القاطع، ومشط نحاسي يجمعها في نقطة واحدة
-  const terms = [1.9, 2.95, 4].map(x => { const q = terminal(0x2a62c8, 'N'); q.position.set(x, C.RY[0], 0.75); S.add(q); return q; }); S.add(slab(0.5, 3.4, 1.6, 0.08, grey(), [4.95, C.RY[0], 0.9]), slab(2.7, 0.22, 0.12, 0.03, M.brass(), [2.95, C.RY[0] - 0.55, 2.95], [], 0.02));
-  const red = std(0xc62f2b, { roughness: 0.4 }), END = v3(0.3, 3, 2.2), stub = tube([[0.3, 2.7, 2.2], [0.3, 1.4, 1.8], [0.2, 0, 1.4], [-0.5, -0.9, 1.2], [-1.6, -0.9, 1.2], [-2.9, -0.4, 1.3], [-3, 0.6, 1.5]], 0.13, red); S.add(stub, rod(0.09, 0.5, M.steel(), [0.3, 2.95, 2.2], 'y'), rod(0.19, 0.3, std(0xc62f2b), [0.3, 2.65, 2.2], 'y'));
+  const red = std(0xc62f2b, { roughness: 0.4 }), END = v3(0.4, 3, 2.2), stub = tube([[0.4, 2.7, 2.2], [0.4, 1.3, 1.8], [0.4, 0, 1.4], [-0.1, -0.9, 1.1], [-1.2, -1.1, 1], [-2.3, -0.9, 1.1], [-2.8, 0, 1.4], [-2.8, 0.9, 1.6]], 0.13, red); S.add(stub, rod(0.09, 0.5, M.steel(), [0.4, 2.95, 2.2], 'y'), rod(0.19, 0.3, std(0xc62f2b), [0.4, 2.65, 2.2], 'y'));
   const T1 = v3(-3, C.RY[0] + 3.25, 1.8), T2 = v3(-3, C.RY[0] - 3.25, 1.8), mk = (id, k, hue, root, home, lead, free, name) => Object.assign(cord(S, { root, home, hue, lead, free, r: 0.15 }), { id, k, name });
-  const cords = [mk('L', 'P', 'B', [-5.08, 9.15, 1.9], [-3.9, 10.9, 3.6], [0.1, 1, 0.35], [0.5, -0.8, 0.1], 'كبري الطور L3'), mk('CT', 'C', 'R', [-3, 0.6, 1.5], [-5.6, 1.5, 3.4], [0, 1, 0.3], [-0.2, 1, 0.1], 'الأحمر الذاهب إلى التحكم'), mk('N', 'N', 'N', [1.9, 11.6, 1.5], [3.9, 10.7, 3.2], [0, -1, 0.3], [-0.2, -1, 0.1], 'الأزرق القادم من المصدر')];
+  const cords = [mk('L', 'P', 'B', [-5.08, 9.15, 1.9], [-3.9, 10.9, 3.6], [0.1, 1, 0.35], [0.5, -0.8, 0.1], 'كبري الطور L3'), mk('CT', 'C', 'R', [-2.8, 0.8, 1.6], [-5.6, 1.5, 3.4], [0, 1, 0.3], [-0.2, 1, 0.1], 'الأحمر الذاهب إلى التحكم'), mk('N', 'N', 'N', [2, 11.2, 1.6], [3.9, 10.7, 3.2], [0, -1, 0.3], [-0.2, -1, 0.1], 'الأزرق القادم من المصدر')];
   const holes = [{ id: 'T1', tag: '1', label: 'الطرف 1 أعلى القاطع', dir: DN, at: () => T1.clone() }, { id: 'T2', tag: '2', label: 'الطرف 2 أسفل القاطع', dir: UP, at: () => T2.clone() }, { id: 'NT', tag: 'N', label: 'روزتة المحايد', dir: DN, at: () => v3(1.9, C.RY[0] + 2.25, 1.8) }], OK = { L: 'T1', CT: 'T2', N: 'NT' };
   g.why = { 'L>T1': 'التحكم يحتاج طورًا واحدًا، فنأخذه بكبري قصير من أحد الأطوار الثلاثة، ويدخل من أعلى القاطع. هكذا يعرف كل فني يفتح اللوحة أن الأعلى حي دائمًا، والأسفل يموت عند الفصل.', 'C>T2': 'الخارج من أسفل القاطع هو كهرباء محمية. كل ما بعدها من ضواغط وكونتاكتور يأخذ منها.', 'N>NT': 'المحايد لا يمر بهذا القاطع الأحادي. يُثبَّت على الروزتات الزرقاء بجانبه، وهي موصولة ببعضها، ومنها تأخذ كل الملفات واللمبات محايدها.' };
   g.home = [-1.1, 6.2, 17, 13.4]; const FULL = [0, -6, 27, 47], lids = C.DY.map(y => { const o = group(slab(20, 3.1, 0.14, 0.05, grey(), [0, 0, 0], [], 0.03)); o.position.set(0, y, 2.6); S.add(o); return o; });
@@ -134,18 +150,114 @@ function cbGame(g, w) {
   const wire = wiring(g, w, cords, holes, at => {
     const v = ctlCbVerdict(at); if (v.kind === 'ok') { g.sound('ok'); w.wait(0.4, g.next); return; }
     g.say('لو وصلت الكهرباء هكذا…'); g.targets([]); w.wait(1, () => { const p = holes.find(h => h.id === v.at).at(); if (v.kind === 'trip') { if (v.live) cb.set(true); g.sound('bang'); g.flash(); w.spark(p, 'bang'); w.wait(0.3, () => cb.set(false)); } else { g.sound('warn'); w.spark(p); } g.fail(v, 4); });
-  }, { name: 'التوصيل' }); const go = wire.enter; wire.enter = () => { go(); g.notes(tag('المصدر: 3 أطوار', -4.4, 13, 'src'), tag('إلى دائرة التحكم', 1.4, 2.6, 'org')); };
+  }, { name: 'التوصيل' }); const go = wire.enter; wire.enter = () => { go(); g.notes(tag('المصدر: 3 أطوار', -4.2, 13.2, 'src'), tag('إلى دائرة التحكم', 1.4, 2.6, 'org')); };
   const tight = tighten(g, w, 'شدّ الأطراف', 'اسحب كل سلك برفق للتأكد، ثم شدّ برغيه.', [...cb.screws, terms[0].screws[0]], () => [0.8, 6.2, 12.5, 10]), tgo = tight.enter; tight.enter = () => { reset(2); tgo(); };
   const shut = { name: 'غطاء المجرى', enter() { reset(2); cover(g, w, '', 'الأسلاك مرتبة داخل المجرى. اسحب غطاءه وأغلقه.', lids[1], [1.5, -6.5, 5], [0, C.DY[1], 2.6], () => [0, -0.6, 17, 15]).enter(); } };
   const run = { name: 'التشغيل', enter() {
     reset(3); w.view(-2.4, 6, 14, 11.5); const once = (id, label, at, tap) => g.targets([{ id, label, at, tap() { g.targets([]); tap(); } }]), lev = () => v3(-3, 6, 4.2), read = (p, v, t, f) => { pr.visible = true; w.anim(0.6, k => pr.position.copy(p).add(v3(1.5 * (1 - k), -0.3 - 2 * (1 - k), 0.5 + 2 * (1 - k))), () => { g.sound('beep'); g.meter(`${v} V`, v ? 'يوجد جهد' : 'لا يوجد جهد', !!v); g.say(t, ['التالي', () => { pr.visible = false; g.meter(); f(); }]); }); };
     const top = v3(-3, 8.35, 2.9), bot = v3(-3, 3.65, 2.9), x1 = END.clone().add(v3(0, 0.1, 0.1));
     g.say('وصل المصدر، والقاطعان مفصولان. قِس الطرف العلوي أولًا.'); once('m1', 'الطرف العلوي', () => top, () => read(top, 230, 'العلوي حي مع أن القاطعين مفصولان! الكبري مأخوذ من أعلى الثلاثي، أي قبل القاطعين. فإيقاف الثلاثي لا يفصل التحكم، ولا بد من فصل المصدر نفسه قبل لمس الكبري.', () => { g.say('والآن الطرف السفلي.'); once('m2', 'الطرف السفلي', () => bot, () => read(bot, 0, 'السفلي ميت، ومثله كل دائرة التحكم. هذا ما نريده قبل العمل عليها.', () => { g.say('ارفع القاطع.'); once('breaker', 'مقبض القاطع', lev, () => { g.sound('breaker'); cb.set(true); g.say('قِس نهاية السلك الأحمر، حيث ستبدأ دائرة التحكم.'); w.wait(0.4, () => once('m3', 'نهاية السلك الأحمر', () => x1, () => read(x1, 230, 'وصلت الكهرباء المحمية. هذا السلك سيذهب في المراحل القادمة إلى ضاغط الإيقاف، ثم التشغيل، ثم ملف الكونتاكتور.', fault))); }); })); }));
-    const link = tube([[0.3, 3.1, 2.3], [0.7, 2.7, 3], [1.5, 2.8, 3], [1.9, 3.8, 2.3]], 0.12, std(0x23262c)); S.add(link); link.visible = false; const go2 = () => { const f = () => { g.sound('breaker'); cb.set(true); w.wait(0.25, () => { if (link.visible) { g.sound('bang'); g.flash(); w.spark(v3(1.1, 2.8, 3.1), 'bang'); drop(() => g.say('فصل مرة أخرى في لحظته، ومع كل محاولة شرارة جديدة تتلف التلامس والسلك. ما الذي يجب فعله؟', ['أبحث عن السبب', find])); } else { g.sound('ok'); w.wait(0.7, () => g.win({ title: 'قاطع التحكم جاهز', text: 'المصدر على الأطوار الثلاثة، والكبري من أحدها إلى قاطع التحكم، والمصدر من فوق، والمحمي من تحت، والقاطع مناسب للسلك. المرحلة القادمة: الكونتاكتور، يُعلَّق على السكة الثانية ويأخذ ملفه كهرباءه من هذا القاطع.' })); } }); }; f(); };
+    const link = tube([[0.4, 3.1, 2.3], [0.7, 2.7, 3], [1.5, 2.8, 3], [1.9, 3.8, 2.3]], 0.12, std(0x23262c)); S.add(link); link.visible = false; const go2 = () => { const f = () => { g.sound('breaker'); cb.set(true); w.wait(0.25, () => { if (link.visible) { g.sound('bang'); g.flash(); w.spark(v3(1.1, 2.8, 3.1), 'bang'); drop(() => g.say('فصل مرة أخرى في لحظته، ومع كل محاولة شرارة جديدة تتلف التلامس والسلك. ما الذي يجب فعله؟', ['أبحث عن السبب', find])); } else { g.sound('ok'); w.wait(0.7, () => g.win({ title: 'قاطع التحكم جاهز', text: 'المصدر على الأطوار الثلاثة، والكبري من أحدها إلى قاطع التحكم، والمصدر من فوق، والمحمي من تحت، والقاطع مناسب للسلك. المرحلة القادمة: الكونتاكتور، يُعلَّق على السكة الثانية ويأخذ ملفه كهرباءه من هذا القاطع.' })); } }); }; f(); };
     const find = () => { g.say('سلك أسود عارٍ يصل الأحمر بالمحايد. القاطع مفصول، فأزله بأمان.'); once('link', 'السلك العاري', () => v3(1.1, 2.8, 3.1), () => { g.sound('pick'); w.anim(0.4, k => { link.position.set(0, -3 * k, 2 * k); }, () => { link.visible = false; g.say('زال السبب. الآن ارفع القاطع.'); once('breaker', 'مقبض القاطع', lev, go2); }); }); };
     const fault = () => { g.say('بقي اختبار أخير: ماذا لو لمس سلك عارٍ الأحمر والمحايد معًا؟', ['جرّب القصر', () => { link.position.set(0, 0, 0); link.visible = true; g.say('…'); w.wait(0.4, () => { g.sound('bang'); g.flash(); w.spark(v3(1.1, 2.8, 3.1), 'bang'); drop(); w.wait(1.1, () => g.say('فصل القاطع وحده فورًا، ونزل مقبضه. ماذا تفعل الآن؟', ['أبحث عن السبب', find], ['أرفعه فورًا', go2])); }); }]); };
   } };
   const plain = s => { const f = s.enter; s.enter = () => { g.notes(); w.tick = null; f(); }; return s; };
   return [intro, open, pick, mount, wire, tight, shut, run].map(s => s === wire ? s : plain(s));
 }
-export const CONTROL = { cbreaker: { holes: [], build: cbGame } };
+
+/* ---------- المرحلة 2: الكونتاكتور ---------- */
+/** مقطع يبيّن المغناطيس والتلامسات. set(k): من 0 مفتوح إلى 1 مغلق. */
+function magnet(S, X) {
+  const g = group(), iron = () => std(0x8d949b, { metalness: 0.75, roughness: 0.42 }), cu = M.copper(), rim = std(0xf0eee7); g.position.set(X, 0, 0); S.add(g);
+  g.add(slab(15, 18, 0.1, 0.4, std(0x202a3a), [0, 0, 0.05]), slab(12.8, 14.4, 0.25, 0.3, std(0xdedbd2, { roughness: 0.6 }), [0, 0, 0.2]), ...[-6.3, 6.3].map(x => slab(0.25, 14.4, 1.8, 0.08, rim, [x, 0, 0.2])), ...[-7.1, 7.1].map(y => slab(12.8, 0.25, 1.8, 0.08, rim, [0, y, 0.2])));
+  // القلب الثابت على شكل E، وصفائحه، وحلقتا النحاس على طرفيه
+  g.add(slab(8.6, 1.3, 1.3, 0.05, iron(), [0, -5.6, 0.5]), ...[-3.5, 0, 3.5].map(x => slab(1.5, 3.6, 1.3, 0.05, iron(), [x, -3.4, 0.5]))); for (const x of [-3.5, 3.5]) g.add(slab(1.62, 0.16, 1.42, 0.03, cu, [x, -1.85, 0.45], [], 0.01));
+  const coilM = M.copper(), wind = new T.Curve(); wind.getPoint = (q, o = v3()) => { const a = q * Math.PI * 2 * 11; return o.set(Math.cos(a) * 1.32, -4.75 + q * 2.7, 1.15 + Math.sin(a) * 0.85); };
+  const coil = new T.Mesh(new T.TubeGeometry(wind, 330, 0.115, 8), coilM); coil.castShadow = true; g.add(coil, slab(3, 0.16, 1.9, 0.04, M.dark(), [0, -4.9, 0.3]), slab(3, 0.16, 1.9, 0.04, M.dark(), [0, -1.9, 0.3]));
+  for (const s of [-1, 1]) g.add(slab(1, 1, 0.9, 0.06, M.brass(), [s * 5.5, -3.4, 0.5]), screw([s * 5.5, -3.4, 1.42], 0.3, 0.12), words(s < 0 ? 'A1' : 'A2', 1.3, [s * 5.4, -2.35, 2.4], '#b3261e', 128));
+  g.add(tube([[-5.1, -3.4, 1.6], [-4.4, -4.3, 2.2], [-2.4, -4.7, 2.2], [-1.3, -4.7, 1.6]], 0.1, cu), tube([[5.1, -3.4, 1.6], [4.4, -2.5, 2.2], [2.4, -2.1, 2.2], [1.3, -2.1, 1.6]], 0.1, cu));
+  // المتحرك: القلب العلوي وحامل بلاستيكي يحمل الجسور
+  const mv = group(slab(8.6, 1.1, 1.3, 0.05, iron(), [0, 0.35, 0.5]), ...[-3.5, 0, 3.5].map(x => slab(1.5, 0.8, 1.3, 0.05, iron(), [x, -0.45, 0.5])), ...[-5.3, 5.3].map(x => slab(0.5, 6.6, 0.8, 0.08, M.navy(), [x, 3.6, 0.6])), slab(11.1, 0.7, 0.8, 0.08, M.navy(), [0, 6.2, 0.6]), slab(11.1, 0.5, 0.9, 0.08, M.navy(), [0, 0.95, 0.55])); g.add(mv);
+  const P = [-3.75, -1.25, 1.25, 3.75], names = [['1', '2'], ['3', '4'], ['5', '6'], ['13', '14']];
+  P.forEach((x, i) => {
+    const aux = i === 3; mv.add(slab(1.9, 0.22, 0.7, 0.04, cu, [x, 4.6, 0.7]), rod(0.1, 1.2, M.steel(), [x, 5.3, 1], 'y'), ...[-0.7, 0.7].map(d => slab(0.42, 0.16, 0.6, 0.03, M.steel(), [x + d, 4.42, 0.75])));
+    [-0.7, 0.7].forEach((d, j) => g.add(slab(0.55, 0.2, 0.7, 0.04, cu, [x + d, 3.35, 0.7]), slab(0.42, 0.16, 0.6, 0.03, M.steel(), [x + d, 3.52, 0.75]), slab(0.24, 1.2, 0.3, 0.03, cu, [x + d, 2.75, 0.7]), words(names[i][j], 0.95, [x + d, 1.8, 1.7], aux ? '#0f7a4a' : '#1d3a63', 128)));
+  });
+  const springs = [-4.85, 4.85].map(x => { const m = new T.Mesh(new T.BufferGeometry(), M.steel()); m.castShadow = true; g.add(m); return [m, x]; });
+  const flux = [-1, 1].map(s => { const m = new T.Mesh(new T.TubeGeometry(new T.CatmullRomCurve3([[0, -5.5], [0, -2.5], [0, 0], [s * 0.7, 0.4], [s * 2.9, 0.4], [s * 3.5, 0], [s * 3.5, -2.5], [s * 3.5, -5], [s * 2.9, -5.6], [s * 0.7, -5.6]].map(p => v3(p[0], p[1], 2)), true, 'centripetal'), 120, 0.09, 8), new T.MeshBasicMaterial({ color: 0x4aa3ff, transparent: true, opacity: 0, depthTest: false, toneMapped: false })); g.add(m); return m; });
+  const dots = P.flatMap((x, i) => Array.from({ length: 6 }, (_, j) => { const o = new T.Mesh(new T.SphereGeometry(0.13, 10, 8), new T.MeshBasicMaterial({ color: i === 3 ? 0x35d07f : 0xffc93a, toneMapped: false })); o.visible = false; g.add(o); return [o, new T.CatmullRomCurve3([v3(x - 0.7, 2.2, 1.4), v3(x - 0.7, 3.5, 1.6), v3(x, 3.8, 1.7), v3(x + 0.7, 3.5, 1.6), v3(x + 0.7, 2.2, 1.4)]), j / 6]; }));
+  let at = 0, on = 0, hum = 0; const DROP = 0.92;
+  const set = k => { at = k; mv.position.y = -DROP * k; springs.forEach(([m, x]) => { const top = -0.2 - DROP * k, c = new T.Curve(); c.getPoint = (q, o = v3()) => { const a = q * Math.PI * 14; return o.set(x + Math.cos(a) * 0.36, -6.2 + (top + 6.2) * q, 1.1 + Math.sin(a) * 0.36); }; m.geometry.dispose(); m.geometry = new T.TubeGeometry(c, 110, 0.07, 6); }); }; set(0);
+  return { set, get at() { return at; }, power(k, h = 0) { on = k; hum = h; coilM.emissive.set(0xff7a1a); coilM.emissiveIntensity = 0.55 * k; flux.forEach(m => { m.material.opacity = 0.85 * k; }); }, tick: t => { if (hum) set(0.3 + 0.16 * Math.sin(t * 60)); const go = at > 0.97 && on; dots.forEach(([o, c, j]) => { o.visible = !!go; if (go) c.getPointAt((j + t * 0.5) % 1, o.position); }); }, p: (x, y) => v3(X + x, y, 2) };
+}
+const CPARTS = [
+  ['الملف', 'سلك نحاسي طويل ملفوف حول قلب حديدي. طرفاه A1 وA2. إذا وصلته الكهرباء صار مغناطيسًا.', 0, -3.3],
+  ['القلب الثابت', 'حديد من صفائح على شكل حرف E. يجمع قوة المغناطيس ويوجهها إلى أعلى.', -3.5, -4.6],
+  ['القلب المتحرك', 'حديد ينجذب إلى الأسفل عند تشغيل الملف، ويسحب معه كل التلامسات دفعة واحدة.', 0, 0.4],
+  ['النابض', 'يعيد القلب المتحرك إلى مكانه حين تنقطع الكهرباء، فتنفتح التلامسات وحدها.', 4.7, -2],
+  ['حلقة النحاس', 'التيار المتردد يمر بالصفر مرات كثيرة في الثانية. هذه الحلقة تُبقي جزءًا من الجذب في تلك اللحظات، فلا يهتز ولا يطن.', 3.5, -1.7],
+  ['تلامسات القدرة', 'ثلاثة جسور للأطوار الثلاثة: 1-2 و⁦3-4⁩ و⁦5-6⁩. تحمل تيار المحرك الكبير.', -1.25, 4.5],
+  ['التلامس المساعد ⁦13-14⁩', 'صغير، لدائرة التحكم فقط. حروفه NO تعني: مفتوح في الراحة. به سنجعل المحرك يستمر بعد رفع إصبعك عن الزر.', 3.75, 4.5],
+];
+
+function kGame(g, w) {
+  const S = w.S, C = cabinet(S), { terms } = supply(S, C), cb = breaker('C6'), K = [-4.5, C.RY[1], 0.75], km = contactor(), IN = magnet(S, 60), pr = probe(); cb.position.set(-3, C.RY[0], 0.75); S.add(cb, km, pr); w.probe = pr; g.room = { live() {}, view() {} };
+  const blk = std(0x23262c, { roughness: 0.45 }), blu = std(0x2a62c8, { roughness: 0.4 }), red = std(0xc62f2b, { roughness: 0.4 });
+  // المنجز في المرحلة الأولى، ومسار السلكين في المجرى حتى يخرجا فوق الكونتاكتور
+  S.add(tube([[-5.08, 9.2, 1.9], [-4.9, 10.6, 2.4], [-3.5, 10.7, 2.3], [-3, 9.2, 1.8]], 0.15, blk), tube([[2, 11.3, 1.6], [2, 10.2, 1.8], [1.9, 9.2, 1.8], [1.9, 8.2, 1.8]], 0.15, blu));
+  S.add(tube([[-3, 2.8, 1.8], [-2.9, 1.8, 1.8], [-2.8, 0.9, 1.6], [-2.8, 0, 1.4], [-3.3, -0.6, 1.1], [-4.4, -0.7, 1], [-5.5, -0.9, 1.1], [-6, -1.8, 1.4], [-6, -2.9, 1.6]], 0.15, red), tube([[2.95, 3.8, 1.8], [2.9, 1.8, 1.8], [2.8, 0.9, 1.6], [2.8, 0, 1.4], [2.2, -1, 1.1], [0.8, -1.3, 1], [-2, -1.3, 1], [-3.1, -1.4, 1.1], [-3.6, -2, 1.4], [-3.6, -2.9, 1.6]], 0.15, blu));
+  const lid = group(slab(20, 3.1, 0.14, 0.05, grey(), [0, 0, 0], [], 0.03)); lid.position.set(0, C.DY[1], 2.6); S.add(lid);
+  const P = (x, y, z = 1.85) => v3(K[0] + x, K[1] + y, z), mk = (id, hue, root, home, name) => { const c = cord(S, { root, home, hue, lead: [0, -1, 0.15], free: [0, -1, 0.1], r: 0.15 }), show = c.show; return Object.assign(c, { id, k: id, name, show(k) { show(k); c.slack = 0.42; } }); };
+  const cords = [mk('C', 'R', [-6, -2.8, 1.6], [-8.4, -5.4, 3.6], 'الأحمر القادم من القاطع'), mk('N', 'N', [-3.6, -2.8, 1.6], [-0.6, -5.4, 3.6], 'الأزرق القادم من المحايد')];
+  const holes = [['A1', 'A1', 'الطرف A1', -1.2, 3.35, DN], ['A2', 'A2', 'الطرف A2', 1.2, 3.35, DN], ['T1', '2/T1', 'الطرف ⁦2/T1⁩', -1.32, -2.5, UP, 3.2], ['X14', '14', 'الطرف 14NO', 1.32, -2.5, UP, 3.2]].map(([id, tag, label, x, y, dir, z]) => ({ id, tag, label, dir, at: () => P(x, y, z) })), OK = { C: 'A1', N: 'A2' };
+  g.why = { 'C>A1': 'هذا سلك مؤقت يأخذ الكهرباء المحمية من القاطع إلى الملف مباشرة. في المرحلة القادمة نفكه، ونضع في طريقه ضاغط الإيقاف ثم ضاغط التشغيل.', 'N>A2': 'المحايد يذهب إلى A2 مباشرة ويبقى موصولًا دائمًا. كل الضواغط توضع في طريق A1، أي في جهة الطور، فيموت الملف كله عند الإيقاف.' };
+  g.home = [K[0], -6.4, 11.4, 11]; const V = [-3.4, -0.6, 14.5, 23], cw = [km.screws.A1, km.screws.A2];
+  const reset = (n, on = false) => { w.lights(1); w.dimTo(0); w.tick = null; pr.visible = false; km.visible = n > 0; km.position.set(...K); km.rotation.x = 0; km.pull(on ? 1 : 0); cb.set(on); lid.visible = n > 2; cords.forEach(c => { c.at = n > 1 ? OK[c.id] : ''; c.show(n > 1); if (n > 1) { const h = holes.find(q => q.id === c.at); c.tip.copy(h.at()); c.dir.copy(h.dir); c.draw(1); } }); [...cb.screws, ...Object.values(km.screws), ...terms.flatMap(t => t.screws)].forEach(s => s.turn(1)); };
+  g.reset = () => { reset(1); cw.forEach(s => s.turn(0)); };
+  const tag = (t, p, k) => [t, () => p.clone().setZ(3.4), k], once = (id, label, at, tap) => g.targets([{ id, label, at, tap() { g.targets([]); tap(); } }]);
+
+  const intro = { name: 'مكانه في الدائرة', enter() {
+    reset(0); w.view(...V, g.first);
+    const L = [['من أين نبدأ؟', 'هذه لوحتك من المرحلة الأولى: قاطع التحكم موصول، ومنه سلك أحمر محمي. مسار التيار في الدائرة النهائية: القاطع، ثم ضاغط الإيقاف، ثم ضاغط التشغيل، ثم ملف الكونتاكتور، ثم المحايد.', [tag('قاطع التحكم', v3(-0.6, 6.4, 0)), tag('المحايد', v3(2.6, 2.6, 0), 'src')]],
+      ['لماذا الكونتاكتور أولًا؟', 'لأنه القطعة التي تتحكم بها الضواغط. نوصّله اليوم بالقاطع مؤقتًا لنفهم كيف يعمل. وفي المرحلة القادمة نضع الإيقاف ثم التشغيل بين القاطع وبينه، بالترتيب الصحيح.', [tag('مكان الكونتاكتور', v3(K[0], K[1], 0), 'org')]],
+      ['ما فائدته؟', 'مفتاح كبير تشغّله كهرباء صغيرة. ملفه يحتاج جزءًا صغيرًا من الأمبير، وتلامساته تحمل تيار المحرك كله. فتضغط زرًا خفيفًا وآمنًا، وهو يقوم بالعمل الثقيل بعيدًا عن يدك.', []]];
+    const step = i => { if (i === L.length) { g.next(); return; } const [n, x, q] = L[i]; g.notes(...q); g.say(`${i + 1} من ${L.length} · ${n}\n${x}`, ['التالي', () => step(i + 1)]); }; step(0);
+  } };
+  const open = { name: 'داخل الكونتاكتور', enter() {
+    reset(0); w.view(60, 0, 13.6, 16, true); IN.set(0); IN.power(0); w.tick = IN.tick; const seen = new Set();
+    const tour = i => { if (i === CPARTS.length) { menu(); return; } const [n, x, a, b] = CPARTS[i]; g.notes([n, () => IN.p(a, b), 'org']); g.say(`${i + 1} من ${CPARTS.length} · ${n}\n${x}`, ['التالي', () => tour(i + 1)]); };
+    const off = f => { const a = IN.at; IN.power(0); if (a < 0.01) { f(); return; } w.anim(0.16, k => IN.set(a * (1 - k)), () => { g.sound('clack'); f(); }); }, end = (id, t) => { seen.add(id); g.say(t, ['التالي', menu]); };
+    const menu = () => { g.notes(); const T3 = [['on', 'وصّل الكهرباء', () => { IN.power(1); g.meter('230 V', 'على الملف', 1); w.anim(0.14, k => IN.set(k), () => { g.sound('clack'); w.wait(1.4, () => end('on', 'جذب الملف القلب المتحرك في جزء صغير من الثانية، فأغلقت التلامسات كلها معًا. الأصفر تيار المحرك، والأخضر تيار التحكم. ولا اتصال كهربائيًا بين الملف وتلامسات القدرة: حركة فقط.')); }); }], ['off', 'اقطع الكهرباء', () => { IN.power(1); IN.set(1); g.meter('230 V', 'على الملف', 1); w.wait(0.9, () => { g.meter('0 V', 'انقطعت', 0); off(() => w.wait(0.5, () => end('off', 'اختفى المغناطيس، فدفع النابض القلب إلى أعلى وانفتحت التلامسات وحدها. لذلك إذا انقطعت كهرباء المكان توقف المحرك.'))); }); }], ['low', 'جهد ضعيف', () => { IN.power(0.45, 1); g.meter('120 V', 'أقل من المطلوب', 0); g.sound('hum'); w.wait(1.8, () => { IN.power(0); end('low', 'الجذب ضعيف: القلب يهتز ولا يصل، فتسمع طنينًا، وتشرر التلامسات. والملف يسحب تيارًا أكبر من المعتاد لأن الفجوة لم تُغلق، فيسخن وقد يحترق. وتسمع الطنين أيضًا إذا اتسخ وجه القلب أو انكسرت حلقة النحاس.'); }); }]].filter(q => !seen.has(q[0]));
+      g.meter(); g.say(T3.length ? `جرّب الحالات الثلاث. (${seen.size} من 3)` : 'الكونتاكتور مغناطيس يحرّك مفاتيح. هذا كل ما فيه.', ...T3.map(q => [q[1], () => { g.say('…'); off(q[2]); }]), ...(T3.length ? [] : [['إلى الواجهة', g.next]])); };
+    tour(0);
+  } };
+  const pick = { name: 'قراءة الواجهة واختيار الملف', enter() {
+    reset(1); const near = now => w.view(K[0], K[1], 5.6, 8.4, now); near(true);
+    const R = [['الأطراف العليا ⁦1/L1⁩ و⁦3/L2⁩ و⁦5/L3⁩', 'يدخل منها المصدر: ثلاثة أطوار. هذه دائرة القدرة، ونوصّلها في مرحلة المحرك.', 0, 2.1], ['الأطراف السفلى ⁦2/T1⁩ و⁦4/T2⁩ و⁦6/T3⁩', 'تخرج إلى المحرك. كل رقم فردي في الأعلى يقابله رقم زوجي تحته.', -0.4, -2.1], ['13NO و14NO', 'التلامس المساعد لدائرة التحكم. إن رأيت 21NC و22NC فهو مغلق في الراحة ويفتح عند التشغيل. وإذا كبرت الدائرة واحتجت نقاطًا أكثر، تُركَّب كتلة نقاط مساعدة على واجهته، وسنضيفها حينها.', 1, -2.1], ['A1 وA2', 'طرفا الملف، على كتف خلفي. وA2 مكرر أعلى القطعة وأسفلها: نقطة واحدة، فاستعمل الأقرب.', 0, 2.9], ['9A AC-3', 'AC-3 تعني تشغيل محرك عادي وإيقافه. فهذا الكونتاكتور لمحرك تياره 9 أمبير أو أقل. ومع حمل آخر يختلف الرقم، فاقرأ البطاقة.', -1, 0.7], ['230V~', 'جهد الملف وحده، لا جهد المحرك. هذا أهم رقم قبل التوصيل.', 1, 0.7]];
+    const read = i => { if (i === R.length) { ask(); return; } const [n, x, a, b] = R[i]; g.notes([n.length > 18 ? n.slice(0, 14).trim() : n, () => P(a, b > 0 ? b + 0.75 : b - 0.75, 4), 'org']); g.say(`${i + 1} من ${R.length} · ${n}\n${x}`, ['التالي', () => read(i + 1)]); };
+    const ask = () => { g.notes(); near(); g.say('دائرة التحكم في لوحتك طور ومحايد: 230 فولت. أمامك ثلاثة كونتاكتورات متشابهة، والفرق جهد الملف. أيها تختار؟', ['24V~', low], ['230V~', yes], ['400V~', high]); };
+    const low = () => { g.say('ملف 24 فولت على 230…'); w.wait(0.6, () => { km.pull(1); g.sound('clack'); w.wait(0.5, () => { g.sound('zap'); w.spark(P(0, 2.4, 3)); km.pull(0); g.say('جذب لحظة ثم احترق. وصله جهد يقارب عشرة أضعاف جهده، فمر فيه تيار كبير وذاب عازله. الشكل واحد، فاقرأ جهد الملف دائمًا.', ['اختر من جديد', ask]); }); }); };
+    const high = () => { g.say('ملف 400 فولت على 230…'); g.sound('hum'); w.anim(1.8, k => km.pull(0.35 + 0.2 * Math.sin(k * 90)), () => { km.pull(0); g.say('يطن ولا يغلق. وصله أقل من 60% من جهده، والمطلوب عادة 85% على الأقل. ولو تركته هكذا سخن الملف.', ['اختر من جديد', ask]); }); };
+    const yes = () => { g.sound('ok'); g.say('صحيح. جهد الملف يساوي جهد دائرة التحكم. وفي مصانع كثيرة تكون الدائرة 24 فولت لأنها أأمن، فيُختار ملف 24.', ['ثبّته على السكة', g.next]); }; read(0);
+  } };
+  const mount = { name: 'التثبيت على السكة', enter() {
+    reset(1); w.view(K[0], -8.6, 11, 15); const lift = k => { km.rotation.x = 0.36 * k; km.position.set(K[0], K[1] - 0.25 * k, K[2] + 1.6 * k); }; km.position.set(K[0], -10.5, 5.2); km.rotation.x = 0.2;
+    g.say('السكة الثانية أسفل القاطع. يُعلَّق الكونتاكتور مثل القاطع: من أعلى أولًا. وليكن A1 إلى أعلى.'); once('top', 'علّقه من أعلى', () => v3(K[0], km.position.y + 2.6, km.position.z + 1.5), () => { const p = km.position.clone(), a = km.rotation.x; lift(1); const q = km.position.clone(); w.anim(0.6, k => { km.position.lerpVectors(p, q, k); km.rotation.x = a + (0.36 - a) * k; }, () => { g.sound('connect'); g.say('تعلّق. اضغط أسفله حتى يطق.'); once('press', 'اضغط أسفله', () => v3(K[0], km.position.y - 2.4, km.position.z + 2.4), () => w.anim(0.35, k => lift(1 - k), () => { g.sound('snap'); g.say('ثبت. واترك حوله فراغًا بحسب تعليماته، لأن الملف يسخن قليلًا أثناء العمل.', ['إلى التوصيل', g.next]); })); }); });
+  } };
+  const wire = wiring(g, w, cords, holes, at => {
+    const v = coilVerdict(at); if (v.kind === 'ok') { g.sound('ok'); w.wait(0.4, g.next); return; }
+    g.targets([]); g.say('ارفع القاطع ولنرَ…'); w.wait(0.8, () => { g.sound('breaker'); cb.set(true); w.wait(0.5, () => { if (v.kind === 'warn') { km.pull(1); g.sound('clack'); } else g.sound('dead'); w.wait(0.9, () => g.fail(v, 4)); }); });
+  }, { name: 'توصيل الملف' }), go = wire.enter; wire.enter = () => { go(); g.notes(tag('من القاطع C6', v3(-7, -1, 0), 'org'), tag('من المحايد N', v3(-1.8, -1, 0), 'src')); };
+  const tight = tighten(g, w, 'شدّ طرفي الملف', 'اسحب كل سلك برفق، ثم شدّ برغيه. الطرف المرتخي يجعل الملف يطن ويفصل ويعود.', cw, () => [K[0], -5.4, 8.4, 9]), tgo = tight.enter; tight.enter = () => { reset(2); tgo(); };
+  const run = { name: 'التشغيل', enter() {
+    reset(3); w.view(...V); const lev = () => v3(-3, 6, 4.2), near = () => w.view(K[0], -6.6, 10, 11), top = P(-1.32, 1.6, 4.1), aux = P(1.32, 1.6, 4.1);
+    const read = (p, ok, t, f) => { pr.visible = true; w.anim(0.6, k => pr.position.copy(p).add(v3(1.5 * (1 - k), -0.3 - 2 * (1 - k), 0.2 + 2 * (1 - k))), () => { g.sound(ok ? 'beep' : 'pick'); g.meter(ok ? '0 Ω' : 'OL', ok ? 'متصل' : 'مفتوح', ok); g.say(t, ['التالي', () => { pr.visible = false; g.meter(); f(); }]); }); };
+    const flip = (k, f) => { w.view(...V); once('breaker', 'مقبض القاطع', lev, () => { g.sound('breaker'); cb.set(k); w.wait(0.12, () => w.anim(0.12, q => km.pull(k ? q : 1 - q), () => { g.sound('clack'); w.wait(0.8, f); })); }); };
+    near(); g.say('أطراف القدرة غير موصولة بشيء بعد، فنستطيع قياس الاستمرارية عليها. ابدأ بين ⁦1/L1⁩ و⁦2/T1⁩ والملف بلا كهرباء.');
+    once('m1', 'بين 1 و2', () => top, () => read(top, false, 'مفتوح. في الراحة لا يمر شيء إلى المحرك.', () => { g.say('ارفع القاطع لتصل الكهرباء إلى الملف، واستمع.'); flip(true, () => { near(); g.say('طقّة واحدة، وغاصت العلامة البرتقالية في الوسط: الملف جاذب. قِس مرة أخرى.'); once('m2', 'بين 1 و2', () => top, () => read(top, true, 'أُغلق. ومثله ⁦3-4⁩ و⁦5-6⁩ في اللحظة نفسها، فتصل الأطوار الثلاثة إلى المحرك معًا.', () => { g.say('والآن التلامس المساعد.'); once('m3', 'بين 13 و14', () => aux, () => read(aux, true, 'أُغلق أيضًا. احفظ هذا: سنستعمله في المرحلة القادمة ليبقى الكونتاكتور عاملًا بعد رفع إصبعك.', () => { g.say('أنزل القاطع.'); flip(false, () => { g.sound('ok'); g.say('انفتح وحده بالنابض. لكن هل يصح أن نشغّل محركًا بمقبض قاطع كل مرة؟', ['لا، نحتاج ضواغط', done], ['نعم', () => g.say('القاطع صُنع للحماية، لا للتشغيل المتكرر. وإذا عادت الكهرباء بعد انقطاعها عاد المحرك وحده فجأة، وهذا خطر.', ['فهمت', done])]); }); })); })); }); }));
+    const done = () => g.win({ title: 'الكونتاكتور يعمل', text: 'ملف صغير يحرّك تلامسات كبيرة. السلك الأحمر إلى A1 مؤقت: في المرحلة القادمة نفكه، ونمرّ أولًا بضاغط الإيقاف، ثم ضاغط التشغيل، ثم A1. ومع التلامس ⁦13-14⁩ يثبت التشغيل.' });
+  } };
+  const plain = s => { const f = s.enter; s.enter = () => { g.notes(); w.tick = null; f(); }; return s; };
+  return [intro, open, pick, mount, wire, tight, run].map(s => s === wire ? s : plain(s));
+}
+export const CONTROL = { cbreaker: { holes: [], build: cbGame }, contactor: { holes: [], build: kGame } };
