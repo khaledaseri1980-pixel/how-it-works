@@ -1,7 +1,7 @@
 import { IF, TEACH } from '../js/games/teach.js';
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { HOLD, holdVerdict, coilVerdict, ctlCbVerdict, faultRead, feedVerdict, FIT, fitVerdict, guardVerdict, linesVerdict, phoneVerdict, returnVerdict, lanVerdict, tvVerdict, chandVerdict, dimVerdict, earthed, supply, tubeVerdict, chainVerdict, fanVerdict, pullState, pullVerdict, bellVerdict, double, doubleVerdict, lampRow, lampVerdict, parallelVerdict, seriesVerdict, socket, stairVerdict } from '../js/games/rules.js';
+import { LAMP, pilotVerdict, HOLD, holdVerdict, coilVerdict, ctlCbVerdict, faultRead, feedVerdict, FIT, fitVerdict, guardVerdict, linesVerdict, phoneVerdict, returnVerdict, lanVerdict, tvVerdict, chandVerdict, dimVerdict, earthed, supply, tubeVerdict, chainVerdict, fanVerdict, pullState, pullVerdict, bellVerdict, double, doubleVerdict, lampRow, lampVerdict, parallelVerdict, seriesVerdict, socket, stairVerdict } from '../js/games/rules.js';
 
 test('المقبس: كل توصيل خاطئ يحاكي عطله', () => {
   const k = (L, N, E) => socket({ L, N, E }).kind;
@@ -82,4 +82,10 @@ test('الإيقاف والتشغيل: كل التوصيلات الممكنة', 
   const perm = a => a.length < 2 ? [a] : a.flatMap((x, i) => perm([...a.slice(0, i), ...a.slice(i + 1)]).map(p => [x, ...p])), H = Object.keys(D);
   const good = perm(Object.values(D)).map(p => Object.fromEntries(H.map((h, i) => [h, p[i]]))).filter(d => holdVerdict(d, C).kind === 'ok');
   for (const d of good) assert.equal(d.S11, 'W1', JSON.stringify(d));   // كل ما يُقبل يمر بالإيقاف أولًا
+});
+test('لمبات البيان: كل التوصيلات الممكنة', () => {
+  const { cab: C, door: D } = LAMP, v = (c, d) => pilotVerdict({ ...C, ...c }, { ...D, ...d }); assert.equal(v().kind, 'ok');
+  assert.equal(v({ A54: 'R5', A62: 'R4' }).title, 'اللمبتان معكوستان'); assert.equal(v({}, { GX1: 'D5', RX1: 'D4' }).title, 'اللمبتان معكوستان'); assert.equal(v({ A61: 'R5', A62: 'B1' }).kind, 'ok');
+  const perm = a => a.length < 2 ? [a] : a.flatMap((x, i) => perm([...a.slice(0, i), ...a.slice(i + 1)]).map(p => [x, ...p]));
+  for (const [ref, k] of [[C, 0], [D, 1]]) { const H = Object.keys(ref); for (const p of perm(Object.values(ref))) { const m = Object.fromEntries(H.map((h, i) => [h, p[i]])), q = k ? pilotVerdict(C, m) : pilotVerdict(m, D); assert.ok(['ok', 'warn', 'bad', 'dead', 'trip'].includes(q.kind) && (q.kind === 'ok' || q.text)); } }
 });

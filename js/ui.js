@@ -96,6 +96,7 @@ export function loop(el, frame) {
 const I = {
   contactor: '<rect x="5" y="3" width="14" height="18" rx="1.500"/><path d="M8.500 6.500v.010M12 6.500v.010M15.500 6.500v.010M8.500 17.500v.010M12 17.500v.010M15.500 17.500v.010M5 9.500h14M5 14.500h14M10 12h4"/>',
   startstop: '<rect x="6" y="2.500" width="12" height="19" rx="2"/><circle cx="12" cy="8" r="2.800"/><circle cx="12" cy="16" r="2.800"/><path d="M10.800 8h2.400M12 14.800v2.400"/>',
+  signal: '<circle cx="12" cy="13" r="5"/><circle cx="12" cy="13" r="8.500"/><path d="M12 1.500v1.500M4.500 4.500l1 1M19.500 4.500l-1 1"/>',
   games: '<path d="M7 8h10a5 5 0 0 1 4.500 7c-1 3-3 2-5 0H7.500c-2 2-4 3-5 0A5 5 0 0 1 7 8zM8 10v4M6 12h4M16 11v.010M18 13v.010"/>',
   about: '<circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.500v.010"/>', updates: '<path d="M20 12a8 8 0 1 1-2.500-5.800M20 3.500v4h-4M12 8v4.500l3 1.800"/>', web: '<circle cx="12" cy="12" r="3"/><circle cx="5" cy="5" r="2"/><circle cx="19" cy="5" r="2"/><circle cx="5" cy="19" r="2"/><circle cx="19" cy="19" r="2"/><path d="M6.500 6.500l3.300 3.300M17.500 6.500l-3.300 3.300M6.500 17.500l3.300-3.300M17.500 17.500l-3.300-3.300"/>',
   share: '<circle cx="6" cy="12" r="2.500"/><circle cx="17" cy="5.500" r="2.500"/><circle cx="17" cy="18.500" r="2.500"/><path d="M8.200 10.700l6.600-3.900M8.200 13.300l6.600 3.900"/>',

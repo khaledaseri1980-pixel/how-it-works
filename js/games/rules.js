@@ -238,3 +238,20 @@ export function holdVerdict(d, c) {
   if (go({}) || !go({ start: 1 }) || go({ start: 1, stop: 1 })) return { kind: 'warn', title: 'الإيقاف ليس الأقوى', text: 'يعمل ويتوقف، لكن إذا ضُغط الزران معًا غلب التشغيل. الكهرباء تصل إلى التشغيل من غير أن تمر بالإيقاف. ضع السلك 1 على 11، وخذ كل ما بعده من 12.' };
   return okay;
 }
+/** لمبتا البيان: التوصيل الصحيح على كتلة النقاط وعلى الباب. */
+export const LAMP = { cab: { A53: 'F1', A61: 'B1', A54: 'R4', A62: 'R5' }, door: { GX1: 'D4', RX1: 'D5', GX2: 'DN', RX2: 'JN' } };
+/** أي لمبة تضيء والكونتاكتور في حالة km؟ يتبع الأسلاك كما وُصلت. */
+export function pilotState(c, d, km) {
+  const end = { F1: 'L', B1: 'A53', R4: 'n4', R5: 'n5', D4: 'n4', D5: 'n5', DN: 'N', JN: 'GX2' }, E = [...Object.entries(c), ...Object.entries(d)].map(([h, w]) => [h, end[w]]); E.push(km ? ['A53', 'A54'] : ['A61', 'A62']);
+  const from = s => { const on = new Set([s]); for (let i = 0; i < E.length; i++) for (const [a, b] of E) { if (on.has(a)) on.add(b); if (on.has(b)) on.add(a); } return on; }, L = from('L'), N = from('N'), lit = (a, b) => (L.has(a) && N.has(b)) || (L.has(b) && N.has(a));
+  return { short: L.has('N'), green: lit('GX1', 'GX2'), red: lit('RX1', 'RX2') };
+}
+export function pilotVerdict(c, d) {
+  const off = pilotState(c, d, false), on = pilotState(c, d, true), G = [off.green, on.green], R = [off.red, on.red];
+  if (off.short || on.short) return { kind: 'trip', title: 'قصر: فصل القاطع', text: 'وصل الطور إلى المحايد مباشرة من غير أن يمر بلمبة.' };
+  if (!G[0] && G[1] && R[0] && !R[1]) return okay;
+  if (G[0] && !G[1] && !R[0] && R[1]) return { kind: 'warn', title: 'اللمبتان معكوستان', text: 'الخضراء تضيء والمحرك متوقف، والحمراء تضيء وهو يعمل. هذا أخطر من لمبة مطفأة، لأنها تكذب عليك. السلك 4 من 54 إلى الخضراء، والسلك 5 من 62 إلى الحمراء.' };
+  if ((G[0] && G[1]) || (R[0] && R[1])) return { kind: 'bad', title: 'لمبة تضيء دائمًا', text: 'لا تتغير مع الكونتاكتور، فلا تفيدك بشيء. سلكها أخذ الكهرباء من قبل النقطة المساعدة لا من بعدها. يجب أن يخرج من 54 أو 62.' };
+  if (!G[0] && !G[1] && !R[0] && !R[1]) return { kind: 'dead', title: 'اللمبتان مطفأتان دائمًا', text: 'الدائرة مفتوحة في مكان مشترك. تأكد أن السلك 1 وصل إلى 53، والكبري إلى 61، والمحايد إلى X2.' };
+  return { kind: 'dead', title: 'لمبة واحدة لا تضيء كما يجب', text: `${!G[1] ? 'الخضراء لا تضيء عند التشغيل' : 'الحمراء لا تضيء عند التوقف'}. تتبّع طريقها: 1، ثم النقطة المساعدة، ثم X1، ثم X2، ثم المحايد.` };
+}
