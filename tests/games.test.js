@@ -1,6 +1,7 @@
+import { IF, TEACH } from '../js/games/teach.js';
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { chandVerdict, dimVerdict, earthed, supply, tubeVerdict, chainVerdict, fanVerdict, pullState, pullVerdict, bellVerdict, double, doubleVerdict, lampRow, lampVerdict, parallelVerdict, seriesVerdict, socket, stairVerdict } from '../js/games/rules.js';
+import { lanVerdict, tvVerdict, chandVerdict, dimVerdict, earthed, supply, tubeVerdict, chainVerdict, fanVerdict, pullState, pullVerdict, bellVerdict, double, doubleVerdict, lampRow, lampVerdict, parallelVerdict, seriesVerdict, socket, stairVerdict } from '../js/games/rules.js';
 
 test('المقبس: كل توصيل خاطئ يحاكي عطله', () => {
   const k = (L, N, E) => socket({ L, N, E }).kind;
@@ -51,4 +52,11 @@ test('الإضاءة والمقابس الخاصة', () => {
   assert.equal(k(tubeVerdict({ a0: 'K', a1: 'N', e: 'E' })), 'ok'); assert.equal(k(tubeVerdict({ a0: 'K', b0: 'N', e: 'E' })), 'dead');
   const c = { c0: 'K', c1: 'M', c2: 'N', c3: 'E' }; assert.equal(k(chandVerdict(c)), 'ok'); assert.equal(k(chandVerdict({ ...c, c0: 'M', c1: 'K' })), 'ok'); assert.equal(k(chandVerdict({ ...c, c1: 'E', c3: 'M' })), 'shock');
   const d = { q0: 'L', q1: 'K', J: 'N' }; assert.equal(k(dimVerdict(d)), 'ok'); assert.equal(k(dimVerdict({ q0: 'L', q2: 'K', J: 'N' })), 'dead'); assert.equal(k(dimVerdict({ q0: 'N', q1: 'L', J: 'K' })), 'bang');
+});
+test('مقابس الإشارة', () => {
+  assert.equal(tvVerdict({ c: 'CO', s: 'BR' }).kind, 'ok'); assert.equal(tvVerdict({ c: 'BR', s: 'CO' }).kind, 'dead');
+  const ok = { jo: 'PO', jg: 'PG', jb: 'PB', jw: 'PW' }; assert.equal(lanVerdict(ok).kind, 'ok'); assert.equal(lanVerdict({ ...ok, jo: 'PG', jg: 'PO' }).kind, 'warn'); assert.equal(lanVerdict({ ...ok, jo: 'PB', jb: 'PO' }).kind, 'dead');
+});
+test('كل سلك في الشرح له: ماذا لو أخطأت', () => {
+  const K = { RD: 'R', BK: 'D' }; for (const [g, list] of Object.entries(TEACH)) for (const s of list) { assert.ok(s.about && s.end, g); for (const [id, to, , text] of s.wires) { assert.ok(text, g + id); assert.ok(IF[g][to] || IF[g][id] || IF[g][K[id] || id[0]], `${g} ${id}`); } }
 });

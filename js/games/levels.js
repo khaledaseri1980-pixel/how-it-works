@@ -39,6 +39,7 @@ const probe = () => { const p = group(rod(0.05, 0.6, M.steel(), [0, 0, 0.1]), ro
 
 /** سحب الأسلاك إلى الثقوب. holes: ‏[{id, label, at()}]. عند امتلائها كلها يُستدعى full(at). */
 function wiring(g, w, cords, holes, full, { name = 'التوصيل', view = () => g.home, reset = () => g.reset() } = {}) {
+  const lesson = g.teach?.[g.lessons = (g.lessons ?? -1) + 1]; let taught = false;
   const dir = v3(0, -1, 0); let picked = null; const zed = Math.max(...holes.map(h => h.at().z)) + 0.4;
   const on = id => cords.find(c => c.at === id), left = () => cords.filter(c => !c.at).length;
   const go = (c, to, d, end) => { const a = c.tip.clone(), b = c.dir.clone(); w.anim(0.28, k => { c.tip.lerpVectors(a, to, k); c.tip.z += Math.sin(k * Math.PI) * 0.35; c.dir.lerpVectors(b, d, k).normalize(); c.draw(); }, end); };
@@ -47,9 +48,24 @@ function wiring(g, w, cords, holes, full, { name = 'التوصيل', view = () =
   const redo = ['أعد الأسلاك', () => { cords.forEach(home); picked = null; w.wait(0.3, list); }];
   // بعد كل توصيلة: سبب المكان إن صحّ، وإلا فالتجربة تكشفه
   const told = c => g.why[`${c.k || c.id[0]}>${c.at}`] || `وضعت ${nm(c)} في ${holes.find(h => h.id === c.at).label}. أكمل لترى ما يحدث.`;
+  /** الشرح قبل التوصيل: القطعة، ثم الألوان، ثم كل سلك (من أين وإلى أين، لماذا هنا، ماذا لو أخطأت)، ثم رحلة التيار كاملة. */
+  const teach = () => {
+    const R = g.room, W = lesson.wires, first = lesson === g.teach[0], near = () => { R.live([]); w.xray(0); w.view(...view()); g.targets(holes.map(h => ({ id: h.id, label: h.label, cls: 'hole', tag: h.tag || TAG[h.id], at: h.at, tap() {} }))); };
+    const start = () => { taught = true; near(); cords.forEach(home); g.targets([]); g.say('…'); w.wait(0.35, () => { g.veil(false); list(); }); }, skip = ['ابدأ التوصيل', start], next = f => ['التالي', f], far = way => { g.targets([]); w.xray(1); R.live(way); R.view(); };
+    const last = () => { near(); g.say('هكذا يكون شكلها بعد التوصيل. الآن سأعيد الأسلاك إلى مكانها، والدور عليك.', skip); };
+    const step = i => {
+      if (i === W.length) { const all = [...new Set(W.flatMap(q => q[2] || []))].filter(q => !q.endsWith('-E')); if (all.length) far(all); g.say(`الخلاصة: رحلة التيار\n${lesson.end}`, next(last), skip); return; }
+      const [id, to, way, text] = W[i], c = cords.find(q => q.id === id), h = holes.find(q => q.id === to), head = `${i + 1} من ${W.length} · ${nm(c)}`, k = c.k || c.id[0], why = g.why[`${k}>${to}`], what = g.what[to] || g.what[id] || g.what[k];
+      const wrong = () => g.say(`${head}: ماذا لو أخطأت؟\n${what}`, next(() => step(i + 1)), skip);
+      const place = () => { near(); g.sound('pick'); c.at = to; go(c, h.at(), (typeof h.dir === 'function' ? h.dir() : h.dir) || dir, () => g.sound('connect')); g.say(way ? `${head}: لماذا هنا؟\n${why}` : `${head}\n${text} ${why}`, next(wrong), skip); };
+      if (!way) { place(); return; } far(way); g.say(`${head}: من أين جاء وإلى أين يذهب؟\n${text}`, next(place), skip);
+    };
+    const tints = [...new Set(cords.map(c => g.tint[c.k || c.id[0]]).filter(Boolean))], colours = () => g.say(`ألوان الأسلاك في هذه المرحلة\n${tints.join('\n')}\nتختلف الألوان بين البلدان والبيوت القديمة، فلا تثق باللون وحده: افحص أولًا.`, next(() => step(0)), skip);
+    g.veil(true); near(); g.say(lesson.about, next(first && tints.length ? colours : () => step(0)), skip);
+  };
   const list = last => {
     if (last && !left()) { g.targets([]); g.say(told(last), ['تابع', () => { g.say('…'); full(Object.fromEntries(cords.map(x => [x.at, x.id]))); }], redo); return; }
-    g.say(last ? `${told(last)} (بقي ${left()})` : picked ? `أمسكت ${nm(picked)}. اختر له طرفًا.` : `${g.hint || ''}اسحب كل سلك إلى طرفه. بقي ${left()}.`, redo);
+    g.say(last ? `${told(last)} (بقي ${left()})` : picked ? `أمسكت ${nm(picked)}. اختر له طرفًا.` : `${g.hint || ''}اسحب كل سلك إلى طرفه. بقي ${left()}.`, lesson && !picked && left() === cords.length ? ['اشرح لي أولًا', teach] : redo);
     g.targets([
       ...holes.map(h => ({ id: h.id, label: h.label, cls: 'hole', tag: h.tag || TAG[h.id], at: h.at, tap() { if (picked) put(picked, h); else g.say('اختر سلكًا أولًا، ثم الطرف.'); } })),
       ...cords.filter(c => !c.at || !left()).map(c => ({ id: c.id, label: nm(c), on: c === picked, at: () => c.tip.clone().addScaledVector(c.dir, 0.3), tap() { picked = picked === c ? null : c; g.sound('pick'); list(); },
@@ -57,7 +73,7 @@ function wiring(g, w, cords, holes, full, { name = 'التوصيل', view = () =
         drop() { const near = holes.map(h => [h.at().setZ(0).distanceTo(c.tip.clone().setZ(0)), h]).sort((a, b) => a[0] - b[0])[0]; if (near[0] < 0.85) put(c, near[1]); else home(c); } })),
     ]);
   };
-  return { name, enter() { w.lights(1); reset(); cords.forEach(c => { c.show(true); c.at = ''; c.tip.copy(c.home); c.dir.copy(c.free); c.draw(); }); picked = null; w.view(...view()); list(); } };
+  return { name, enter() { w.lights(1); reset(); cords.forEach(c => { c.show(true); c.at = ''; c.tip.copy(c.home); c.dir.copy(c.free); c.draw(); }); picked = null; w.view(...view()); g.veil(false); if (lesson && !taught) teach(); else list(); } };
 }
 /** قلب القطعة وإدخالها في علبتها والأسلاك موصولة بها: تُسحب للأمام وتُقلب، ثم تُدفع فتنطوي الأسلاك خلفها.
  *  ends: ‏[[سلك، موضع طرفه()]]، spin(k): الدوران من 0 إلى 1، side: وصلة تُدفع إلى قاع العلبة أولًا. */
@@ -105,6 +121,7 @@ function gear(kind) {
   if (link) { term('COM', -0.6, 1); const c = new T.CubicBezierCurve3(v3(-0.6, 0.93, F - 0.1), v3(-0.5, 0.8, F + 0.75), v3(0.42, 0.8, F + 0.75), v3(0.52, 0.93, F - 0.1)), o = new T.Mesh(new T.TubeGeometry(c, 30, 0.1, 12), M.std(0x7a4326)); o.castShadow = true; g.add(o); }
   return { g, holes, screws, dirs };
 }
+const YEL = 0xffd23f, BLU = 0x8fe3ff, GRN = 0x7dffa8;
 const std0 = () => M.std(0x07080a);
 /** طرف: موضعه واتجاه دخول السلك فيه الآن، ولو كانت القطعة تدور. */
 const spot = (b, i) => { b.g.updateWorldMatrix(true, false); return b.g.localToWorld(b.holes[i].clone()); }, aim = (b, i) => { b.g.updateWorldMatrix(true, false); return b.dirs ? b.dirs[i].clone().transformDirection(b.g.matrixWorld) : v3(0, -1, 0); };
@@ -142,10 +159,11 @@ function room(w, o, k, has = {}) {
   // تغذية الطبلون من العداد
   [['L', -2.6], ['N', -2]].forEach(([h, d]) => run(0.28, M.std(HUES[h]), [[P0[0] + d, 0, -0.8], [P0[0] + d, FY - 1, -0.8]]));
   // ما رُكّب في المراحل السابقة
-  const bulbAt = (x, z = LZ) => { const L = bulbOf(), t = group(rod(1.4, 1.5, M.white(), [0, 0.75, 0.4], 'y', 1.25), L.g), light = new T.PointLight(0xffd08a, 0, 90 * k, 1.4); L.g.scale.setScalar(1.6); L.g.position.set(0, 0.15, -0.72); t.position.set(x, CY - 1.52, z); light.position.set(x, 12.5, z + 3); add(t, light); return n => { L.lit(n); light.intensity = n ? 420 * k : 0; }; };
+  const bulbAt = (x, z = LZ) => { const L = bulbOf(), t = group(rod(1.4, 1.5, M.white(), [0, 0.75, 0.4], 'y', 1.25), L.g), light = new T.PointLight(0xffd08a, 0, 90 * k, 1.4); L.g.scale.setScalar(1.6); L.g.position.set(0, 0.15, -0.72); t.position.set(x, CY - 1.52, z); light.position.set(x, 12.5, z + 3); add(t, light); return n => { L.lit(n); light.intensity = n ? 420 * k * n * n : 0; }; };
   let lamp = () => {};
   // نقاط التيار: الأصفر طور ذاهب، والأزرق الفاتح محايد راجع
-  const flows = [], stream = (name, color, pts, back) => { const way = pts.map(q => v3(...q)); if (back) way.reverse(); const len = way.map((q, i) => i ? q.distanceTo(way[i - 1]) : 0), sum = len.reduce((x, y) => x + y), m = new T.MeshBasicMaterial({ color, toneMapped: false }), dots = Array.from({ length: Math.round(sum / 2) }, () => { const d = new T.Mesh(new T.SphereGeometry(0.28, 10, 8), m); d.visible = false; add(d); return d; }); flows.push({ name, way, len, sum, dots, on: false }); };
+  // rest: الأرضي، نقاطه ثابتة لأنه لا يحمل تيارًا، ولا يظهر إلا بطلبه صراحةً (name-E)
+  const flows = [], stream = (name, color, pts, back, rest) => { const way = pts.map(q => v3(...q)); if (back) way.reverse(); const len = way.map((q, i) => i ? q.distanceTo(way[i - 1]) : 0), sum = len.reduce((x, y) => x + y), m = new T.MeshBasicMaterial({ color, toneMapped: false }), dots = Array.from({ length: Math.round(sum / 2) }, () => { const d = new T.Mesh(new T.SphereGeometry(0.28, 10, 8), m); d.visible = false; add(d); return d; }); flows.push({ name, sub: `${name}-${rest ? 'E' : back ? 'N' : 'L'}`, rest, way, len, sum, dots, on: false }); };
   if (plan) lamp = plan.build({ add, run, from, stream, flat, door, bulbAt, glassy: m => { w.glassy.push(m); return m; } }) || lamp;
   else {
     run(0.55, pipe(), from(-0.55, -0.6, 14.6, -1.75)); run(0.55, pipe(), to(0.6, CY + 1.5, 0, -1.75).slice(0, 3)); run(0.7, pipe(), from(1.6, SOCK[0], 12.4, -2.1, sy));
@@ -154,16 +172,16 @@ function room(w, o, k, has = {}) {
     if (has.lamp) { lamp = bulbAt(LX); add(slab(2.9, 3.2, 0.95, 0.3, M.white(), [0, 0, 0], [], 0.1), slab(1.35, 1.2, 0.2, 0.1, M.white(), [0, -0.55, 0.92]), slab(0.5, 0.08, 0.02, 0.03, M.orange(), [0, -0.2, 1.12], [], 0.005)); } else add(slab(3.5, 3.5, 0.5, 0.26, M.white(), [...SOCK, 0], [], 0.1));
     stream('lamp', 0xffd23f, [...from(-0.8, -0.85, 14.85, -0.4), [-0.85, -0.3, 1.2], [0.35, -0.3, 1.2], ...to(0.35, CY + 1.2, -0.3, -0.4), [LX - 0.3, 13.5, LZ + 1.6]]);
     stream('lamp', 0x8fe3ff, [...from(-0.3, -0.35, 14.35, -0.4), [0.85, 1.25, -0.4], ...to(0.85, CY + 0.7, 0.3, -0.4), [LX + 0.3, 13.5, LZ + 1.6]], true);
-    stream('socket', 0xffd23f, from(1.15, SOCK[0] - 0.45, 12.85, -0.9, sy)); stream('socket', 0x8fe3ff, from(1.6, SOCK[0], 12.4, -0.9, sy), true);
+    stream('socket', 0xffd23f, from(1.15, SOCK[0] - 0.45, 12.85, -0.9, sy)); stream('socket', 0x8fe3ff, from(1.6, SOCK[0], 12.4, -0.9, sy), true); stream('socket', GRN, from(2.05, SOCK[0] + 0.45, 11.95, -0.9, sy), false, true);
   }
-  w.tick = t => flows.forEach(f => f.dots.forEach((d, i) => { d.visible = f.on; if (!f.on) return; let q = ((i / f.dots.length + (w.still ? 0 : t * 5 / f.sum)) % 1) * f.sum, n = 1; while (n < f.way.length - 1 && q > f.len[n]) q -= f.len[n++]; d.position.lerpVectors(f.way[n - 1], f.way[n], Math.min(1, q / f.len[n])); }));
+  w.tick = t => flows.forEach(f => f.dots.forEach((d, i) => { d.visible = f.on; if (!f.on) return; let q = ((i / f.dots.length + (w.still || f.rest ? 0 : t * 5 / f.sum)) % 1) * f.sum, n = 1; while (n < f.way.length - 1 && q > f.len[n]) q -= f.len[n++]; d.position.lerpVectors(f.way[n - 1], f.way[n], Math.min(1, q / f.len[n])); }));
   const at = (x, y, z = 0) => v3((x - o[0]) * k, (y - o[1]) * k, z * k), frame = ([x, y, a, b]) => [(x - o[0]) * k, (y - o[1]) * k, a * k, b * k], P = frame([...P0, 1, 1]).slice(0, 2), box = panel(...P, has.feed || 0); w.S.add(box);
-  return { at, frame, P, box, lamp, view: (...n) => w.view(...frame(plan?.frame || ROOM), ...n), glow(n) { shade.emissiveIntensity = n ? 1.1 : 0; glow.intensity = n ? 160 * k : 0; }, flow(name, n) { flows.forEach(f => { f.on = n && f.name === name; }); }, live(names) { flows.forEach(f => { f.on = names.includes(f.name); }); }, foot: at(F[0], FY + 0.3, F[1]) };
+  return { at, frame, P, box, lamp, view: (...n) => w.view(...frame(plan?.frame || ROOM), ...n), glow(n) { shade.emissiveIntensity = n ? 1.1 : 0; glow.intensity = n ? 160 * k : 0; }, flow(name, n) { flows.forEach(f => { f.on = n && !f.rest && f.name === name; }); }, live(names) { flows.forEach(f => { f.on = names.includes(f.sub) || (!f.rest && names.includes(f.name)); }); }, foot: at(F[0], FY + 0.3, F[1]) };
 }
 
 /* ================= القابس (الفيش) ================= */
 function plugGame(g, w) {
-  const O = [4.4, SOCK[1]], R = room(w, O, 1.6, { lamp: true }), all = group(); w.S.add(all);
+  const O = [4.4, SOCK[1]], R = g.room = room(w, O, 1.6, { lamp: true }), all = group(); w.S.add(all);
   // من الداخل والأرجل بعيدة عنك: الأرضي فوق، والمحايد يسار، والطور يمين عند الفيوز
   const T0 = { E: [0.05, 1.75], N: [-1.4, -0.85], L: [0.62, 0.5] }, into = { E: v3(1, 0.25, 0).normalize(), N: v3(0, -1, 0), L: v3(0.35, 1, 0).normalize() }, screws = [], post = (id, x, y, a, b) => { const s = screw([x, y, 1.04], 0.23, 0.16); screws.push(s); all.add(slab(a + 0.34, b + 0.34, 0.5, 0.1, M.white(), [x, y, 0.2]), slab(a, b, 0.75, 0.05, M.brass(), [x, y, 0.28]), s, mark(id === 'E' ? 'EARTH' : id, 0.42, id === 'E' ? [x + 0.85, y + 0.2, 0.3] : id === 'N' ? [x, y - 0.75, 0.3] : [x - 0.1, y + 0.72, 0.3], '#1d3a63')); };
   all.add(slab(4.9, 5.5, 0.24, 1, M.white(), [0, 0, 0.02]), slab(4.9, 5.5, 1.25, 1, M.white(), [0, 0, 0.02], [[0, 0, 4.45, 5.05, 0.8]], 0.07), slab(0.75, 3, 0.8, 0.36, M.white(), [-2.62, -0.5, 0.01], [], 0.12), slab(0.75, 3, 0.8, 0.36, M.white(), [2.62, -0.5, 0.01], [], 0.12));
@@ -223,7 +241,7 @@ function outlet(two) {
   return { b, slots, fix, back, mod, lid, leds, plug };
 }
 const socketGame = two => (g, w) => {
-  const S = w.S, R = room(w, SOCK, 1.6, { lamp: true, feed: 1 }), { P, box } = R, H = two ? [-1.95, 1.95] : [0], X = two ? 1.8 : 0; S.add(backbox(two ? 6.9 : 3.5, 3.5, 1.7));   // H: مركز كل مقبس، وX: نصف الزيادة في العرض
+  const S = w.S, R = g.room = room(w, SOCK, 1.6, { lamp: true, feed: 1 }), { P, box } = R, H = two ? [-1.95, 1.95] : [0], X = two ? 1.8 : 0; S.add(backbox(two ? 6.9 : 3.5, 3.5, 1.7));   // H: مركز كل مقبس، وX: نصف الزيادة في العرض
   w.probe = probe(); S.add(w.probe);
   const cords = [['L', [-0.35, 0.65, -1.6], [-1.75, -1.35, 1]], ['E', [0, 0.6, -1.6], [0.1, -1.65, 1.25]], ['N', [0.35, 0.65, -1.6], [1.85, -1.3, 0.95]]].map(([id, root, home], i) => Object.assign(cord(S, { root, home, hue: id, lead: [(i - 1) * 0.35, 0.25, 1] }), { id }));
   const { b, slots, fix, back, mod, lid, leds, plug } = outlet(two); S.add(lid, plug);
@@ -272,7 +290,7 @@ const socketGame = two => (g, w) => {
 
 /* ================= المفتاح واللمبة ================= */
 function switchGame(g, w) {
-  const S = w.S, R = room(w, [0, 0], 1), { P, box } = R; S.add(backbox(2.4, 2.5, 1.7)); w.probe = probe(); S.add(w.probe);
+  const S = w.S, R = g.room = room(w, [0, 0], 1), { P, box } = R; S.add(backbox(2.4, 2.5, 1.7)); w.probe = probe(); S.add(w.probe);
   /* الأسلاك الخارجة: ثلاثة من علبة المفتاح، واثنان من السقف */
   const mk = ([id, root, home, lead]) => Object.assign(cord(S, { root, home, hue: id[0], lead }), { id });
   const near = [['K1', [-0.45, 0.45, -1.6], [-1.9, -0.95, 0.95], [-0.3, 0.22, 1]], ['L', [-0.12, 0.4, -1.6], [-0.1, -1.2, 1.25], [0, 0.22, 1]], ['N', [0.3, 0.45, -1.6], [2.1, -0.95, 0.95], [0.3, 0.22, 1]]].map(mk), high = [['K2', [LX - 0.25, CY + 0.2, LZ], [LX - 1.3, 14.7, LZ + 0.7], [-0.25, -1, 0.1]], ['N2', [LX + 0.25, CY + 0.2, LZ], [LX + 1.3, 14.7, LZ + 0.7], [0.25, -1, 0.1]]].map(mk), cords = [...near, ...high];
@@ -359,20 +377,20 @@ function device(S, { kind, x, y, terms, cords, joint, name, notes }) {
 }
 /** cfg: ‏{plan, feed, stations, why, intro, notes, judge(at), fault(api, v), test(api)}. */
 function circuit(g, w, cfg) {
-  const S = w.S, R = room(w, cfg.o || [0, 0], cfg.k || 1, { plan: cfg.plan, feed: cfg.feed }), { P, box } = R, ds = cfg.stations.map(q => ({ lamps: holders, pull: pullDev, fan: fanDev, outlet: outletDev }[q.kind] || q.make || device)(S, q)); w.probe = probe(); S.add(w.probe); let at = {};
+  const S = w.S, R = g.room = room(w, cfg.o || [0, 0], cfg.k || 1, { plan: cfg.plan, feed: cfg.feed }), { P, box } = R, ds = cfg.stations.map(q => ({ lamps: holders, pull: pullDev, fan: fanDev, outlet: outletDev }[q.kind] || q.make || device)(S, q)); w.probe = probe(); S.add(w.probe); let at = {};
   g.home = ds[0].view; g.why = cfg.why; g.reset = () => { at = {}; ds.forEach(d => d.reset()); R.lamp(false); R.live([]); };
-  const api = { g, w, R, ds, get at() { return at; }, back: 3 }, each = (make, i = 0) => () => { if (i === ds.length) g.next(); else make(ds[i], each(make, i + 1)).enter(); };
+  const api = { g, w, R, ds, get at() { return at; }, back: cfg.signal ? 2 : 3 }, each = (make, i = 0) => () => { if (i === ds.length) g.next(); else make(ds[i], each(make, i + 1)).enter(); };
   return [
     { name: 'المسار', enter() { w.lights(1); g.reset(); box.set(true); R.view(g.first); w.xray(1); R.live(cfg.show); g.notes(...cfg.notes.map(([t, x, y, z = 0, k = '']) => [t, () => R.at(x, y, z), k])); g.say(cfg.intro, ['ابدأ', () => { R.live([]); g.next(); }]); } },
-    ...safety(g, w, box, ds[0].cords, P, 1),
-    ...ds.map((d, i) => { const q = wiring(g, w, d.cords, d.holes, x => { Object.assign(at, x); if (i < ds.length - 1) { g.sound('ok'); g.next(); return; } const v = cfg.judge(at); if (v.kind === 'ok') { g.sound('ok'); w.wait(0.4, g.next); } else { g.notes(); g.say('لو شغّلت القاطع على هذا التوصيل…'); cfg.fault(api, v); } }, { name: d.name, view: () => d.view, reset: i ? () => {} : () => g.reset() }), go = q.enter; q.enter = () => { go(); g.notes(...d.notes.map(([t, x, y, k]) => [t, () => v3(d.x + x, d.y + y, d.nz ?? 0.8), k])); }; return q; }),
-    { name: 'شدّ الأطراف', enter: each((d, done) => !d.screws.length ? { enter: done } : tighten(g, w, '', `${d.name}: شدّ البراغي، فالسلك الرخو يسخن ويحترق.`, d.screws, () => d.view, done)) },
+    ...(cfg.signal ? [cfg.prep(api)] : safety(g, w, box, ds[0].cords, P, 1)),
+    ...ds.map((d, i) => { const q = wiring(g, w, d.cords, d.holes, x => { Object.assign(at, x); if (i < ds.length - 1) { g.sound('ok'); g.next(); return; } const v = cfg.judge(at); if (v.kind === 'ok') { g.sound('ok'); w.wait(0.4, g.next); } else { g.notes(); g.say(cfg.signal ? 'لو وصّلنا الجهاز على هذا التوصيل…' : 'لو شغّلت القاطع على هذا التوصيل…'); cfg.fault(api, v); } }, { name: d.name, view: () => d.view, reset: i ? () => {} : () => g.reset() }), go = q.enter; q.enter = () => { go(); g.notes(...d.notes.map(([t, x, y, k]) => [t, () => v3(d.x + x, d.y + y, d.nz ?? 0.8), k])); }; return q; }),
+    { name: cfg.fixName || 'شدّ الأطراف', enter: each((d, done) => d.fix ? { enter: () => d.fix(g, w, done) } : !d.screws.length ? { enter: done } : tighten(g, w, '', `${d.name}: شدّ البراغي، فالسلك الرخو يسخن ويحترق.`, d.screws, () => d.view, done)) },
     { name: 'الأغطية', enter: each((d, done) => d.lid(g, w, done)) },
-    power(g, w, box, () => { w.dimTo(0.6); g.next(); }, P),
+    ...(cfg.signal ? [] : [power(g, w, box, () => { w.dimTo(0.6); g.next(); }, P)]),
     { name: 'التجربة', enter() { R.view(); cfg.test(api); } },
   ];
 }
-const YEL = 0xffd23f, BLU = 0x8fe3ff;
+
 /* ---------- الدرج: طرف السلم، ومعه الوسط ---------- */
 const DN = [-11, 0], MD = [0, 6.4], UP = [11, 12.8];
 const stairPlan = mid => ({ frame: [-0.8, 1.6, 32, 32], build({ add, run, from, stream, bulbAt }) {
@@ -577,7 +595,7 @@ function outletDev(S, { name, notes, x, two, ready, n, usb }) {
   return d;
 }
 const SX = [1, 8.5, 16], chainPlan = { frame: [6.6, 1.6, 28, 32], build({ add, run, from, stream, door }) {
-  door(-10.6); ['L', 'N', 'E'].forEach((h, i) => { const pts = [from(1.15 + i * 0.45, SX[0] - 0.45 + i * 0.45, 12.85 - i * 0.45, -1.2, -4.4), ...[0, 1].map(j => [[SX[j] + 1.3, -5.6 - i * 0.45, -1], [SX[j + 1] - 1.3, -5.6 - i * 0.45, -1]])]; pts.forEach((p, j) => { run(0.2, M.std(HUES[h]), p); if (h !== 'E') stream('s' + (j + 1), h === 'N' ? BLU : YEL, p.map(q => [q[0], q[1], q[2] + 0.4]), h === 'N'); }); });
+  door(-10.6); ['L', 'N', 'E'].forEach((h, i) => { const pts = [from(1.15 + i * 0.45, SX[0] - 0.45 + i * 0.45, 12.85 - i * 0.45, -1.2, -4.4), ...[0, 1].map(j => [[SX[j] + 1.3, -5.6 - i * 0.45, -1], [SX[j + 1] - 1.3, -5.6 - i * 0.45, -1]])]; pts.forEach((p, j) => { run(0.2, M.std(HUES[h]), p); stream('s' + (j + 1), h === 'N' ? BLU : h === 'E' ? GRN : YEL, p.map(q => [q[0], q[1], q[2] + 0.4]), h === 'N', h === 'E'); }); });
 } };
 const chainGame = (g, w) => { const ORD = ['الأول', 'الثاني', 'الثالث'], at3 = i => (SX[i] - SX[1]) * 1.6; return circuit(g, w, {
   plan: chainPlan, feed: 1, o: [SX[1], SOCK[1]], k: 1.6, show: ['s1', 's2', 's3'],
@@ -625,4 +643,4 @@ const bellGame = (g, w) => circuit(g, w, {
   },
 });
 export const LEVELS = { plug: { holes: [], build: plugGame }, socket: { holes: [[0, 0, 3.5, 3.5, 0.12]], build: socketGame(false) }, twin: { holes: [[0, 0, 6.9, 3.5, 0.12]], build: socketGame(true) }, pull: { holes: [], build: pullGame }, fan: { holes: [], build: fanGame }, chain: { holes: [-12, 0, 12].map(x => [x, 0, 3.5, 3.5, 0.12]), build: chainGame }, parallel: { holes: [], build: rowGame(false) }, series: { holes: [], build: rowGame(true) }, switch: { holes: [[0, 0, 2.4, 2.5, 0.12]], build: switchGame }, double: { holes: [[0, 0, 2.4, 2.5, 0.12]], build: doubleGame }, stairs: { holes: [DN, UP].map(q => [...q, 2.4, 2.5, 0.12]), build: stairs(false) }, middle: { holes: [DN, MD, UP].map(q => [...q, 2.4, 2.5, 0.12]), build: stairs(true) }, bell: { holes: [[0, 0, 2.4, 2.5, 0.12]], build: bellGame } };
-export { BLU, CORD, CY, HUES, LZ, P0, SOCK, YEL, aim, block, circuit, cover, lookUp, outletDev, spot };
+export { BLU, CORD, GRN, CY, HUES, LZ, P0, SOCK, YEL, aim, block, circuit, cover, lookUp, outletDev, spot, tuck };

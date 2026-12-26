@@ -1,7 +1,7 @@
 // مراحل الإضاءة والمقابس الخاصة. تستعمل محرك levels.js، والأحكام في rules.js.
 import { M, T, cord, group, mark, orb, rod, screw, slab, v3, words } from './scene.js';
 import { chandVerdict, dimVerdict, earthed, supply, tubeVerdict } from './rules.js';
-import { BLU, CORD, CY, HUES, LZ, P0, SOCK, YEL, aim, block, circuit, cover, lookUp, outletDev, spot } from './levels.js';
+import { BLU, CORD, CY, GRN, HUES, LZ, P0, SOCK, YEL, aim, block, circuit, cover, lookUp, outletDev, spot } from './levels.js';
 
 const Z = -0.8, C = CY + 0.1, FRAME = [3.6, 1.6, 31, 32];
 const lum = (color, dim = 0x000000) => { const m = M.std(color, { emissive: color, emissiveIntensity: 0, roughness: 0.5 }); m.on = k => { m.emissiveIntensity = 1.6 * k; }; m.off = dim; return m; };
@@ -32,7 +32,7 @@ function unit(S, { name, notes, x, y = 13, z, terms, cords, part: p, view, rise,
 function kit({ A, W, keys = 1, earth, device: own, more, split }) {
   const plan = { frame: FRAME, build(k) {
     const { add, run, from, stream, door } = k, [ax, b] = A || W, end = (y, q) => A ? [[ax + q, y, Z], [ax + q, y, b], [ax + q, C, b]] : [[ax + q, y, Z], [ax + q, b, Z]]; door(-10.6);
-    const way = (n, h, pts) => { run(0.2, M.std(HUES[h]), pts); if (h !== 'E') stream(n, h === 'N' ? BLU : YEL, pts.map(q => [q[0], q[1], q[2] + 0.4]), h === 'N'); }, down = (d, y, q) => [[P0[0] + d, 0, Z], [P0[0] + d, y, Z], ...end(y, q)]; plan.way = way;
+    const way = (n, h, pts) => { run(0.2, M.std(HUES[h]), pts); stream(n, h === 'N' ? BLU : h === 'E' ? GRN : YEL, pts.map(q => [q[0], q[1], q[2] + 0.4]), h === 'N', h === 'E'); }, down = (d, y, q) => [[P0[0] + d, 0, Z], [P0[0] + d, y, Z], ...end(y, q)]; plan.way = way;
     if (keys) {
       const rocks = Array.from({ length: keys }, (_, i) => { const r = group(slab(keys > 1 ? 0.67 : 1.35, 1.2, 0.34, 0.1, M.white()), slab(0.4, 0.08, 0.02, 0.03, i ? M.std(0x8450c0) : M.orange(), [0, 0.35, 0.34], [], 0.005)); r.position.set(keys > 1 ? (i ? 0.36 : -0.36) : 0, -0.2, 0.85); return r; });
       add(slab(2.9, 3.2, 0.95, 0.3, M.white(), [0, 0, 0], [], 0.1), ...rocks); plan.knob = (i = 0) => v3(rocks[i].position.x + (keys > 1 ? (i ? 1.2 : -1.2) : 0), -0.2, 1.5); plan.press = (v, i = 0) => { rocks[i].rotation.x = v ? 0.13 : -0.13; };
@@ -159,9 +159,15 @@ const dimGame = (g, w) => { const plan = kit({ A: SA, keys: 0, device: 1, more: 
   why: { 'L>q0': 'البني في L: الطور الدائم يغذي إلكترونيات الديمر.', 'K>q1': 'البرتقالي في LOAD، أي الحمل: منه يخرج الطور المقطّع إلى اللمبة. وقد يُكتب بدله سهم أو موجة.', 'N>J': 'هذا الديمر بلا طرف N، فيمر المحايد في كونكتور داخل العلبة إلى اللمبة. وبعض الأنواع الذكية تحتاج N.', 'K>q2': 'البرتقالي في L1: هذا الطرف للتحكم من مكانين. أكمل لترى ما يحدث.' },
   judge: dimVerdict,
   fault: ({ g, w, R, ds: [d], back }, v) => broke({}, [0, -2.6, 2], 'نشغّل الديمر ونلفّه…')({ g, w, R: { ...R, lamp: k => { R.lamp(k); d.turn(1); } }, back }, v),
-  test({ g, w, R, ds: [d] }) { const LV = [0.25, 0.55, 1], T3 = ['خافت: معظم الموجة مقطوع. لفّه أكثر.', 'متوسط: نصف الموجة تقريبًا يصل إلى اللمبة. لفّه إلى آخره.', 'كاملة. ماذا لو ركّبت لمبة LED غير قابلة للتعتيم؟']; let n = -1; w.xray(1); g.say('لفّ مقبض الديمر.');
-    const bad = () => { g.say('ركّبنا لمبة لا يُكتب عليها Dimmable وخفضنا الشدة…'); d.turn(0.3); g.sound('turn'); if (w.still) R.lamp(0.4); else [0.5, 0.2, 0.55, 0.15, 0.45, 0.25].forEach((k, i) => w.wait(0.45 * (i + 1), () => R.lamp(k))); w.wait(3.4, () => { R.lamp(1); d.turn(1); w.xray(0); R.live([]); g.win({ title: 'الديمر جاهز', text: 'اللمبة غير المناسبة ترتعش أو تئز وقد تتلف. اختر لمبة Dimmable، وديمرًا مخصصًا لـLED، ومجموع أحماله بين الأدنى والأقصى المكتوبين عليه.' }); }); };
-    g.targets([{ id: 'knob', label: 'مقبض الديمر', big: true, at: d.knob, tap() { n++; d.turn(LV[n]); g.sound(n ? 'turn' : 'rocker'); R.lamp(LV[n]); R.live(['L', 'K', 'N']); if (n < 2) g.say(T3[n]); else { g.targets([]); g.say(T3[2], ['جرّبها', bad]); } } }]); },
+  /* المقبض يدور مع الإصبع، وشدة اللمبة تتبعه لحظة بلحظة. واللمسة تنقله خطوة */
+  test({ g, w, R, ds: [d] }) {
+    const LV = [0.25, 0.55, 1], T3 = ['مطفأ. لفّ المقبض باتجاه عقارب الساعة.', 'خافت: معظم الموجة مقطوع. لفّه أكثر.', 'متوسط: نصف الموجة تقريبًا يصل إلى اللمبة. لفّه إلى آخره.', 'كاملة. لفّه كما تشاء، ثم جرّب: ماذا لو ركّبت لمبة LED غير قابلة للتعتيم؟']; let k = 0, zone = 0, tick = 0, was = null, full = false, hub = [0, 0];
+    const bad = () => { g.targets([]); g.say('ركّبنا لمبة لا يُكتب عليها Dimmable وخفضنا الشدة…'); d.turn(0.3); g.sound('turn'); if (w.still) R.lamp(0.4); else [0.5, 0.2, 0.55, 0.15, 0.45, 0.25].forEach((q, i) => w.wait(0.45 * (i + 1), () => R.lamp(q))); w.wait(3.4, () => { R.lamp(1); d.turn(1); w.xray(0); R.live([]); g.win({ title: 'الديمر جاهز', text: 'اللمبة غير المناسبة ترتعش أو تئز وقد تتلف. اختر لمبة Dimmable، وديمرًا مخصصًا لـLED، ومجموع أحماله بين الأدنى والأقصى المكتوبين عليه.' }); }); };
+    const set = q => { k = Math.max(0, Math.min(1, q)); d.turn(k); R.lamp(k < 0.04 ? 0 : k); g.meter(`${Math.round(k * 100)}%`, 'شدة الإضاءة', k > 0.85); const n = Math.round(k * 12), z = k < 0.04 ? 0 : k < 0.4 ? 1 : k < 0.9 ? 2 : 3; if (n !== tick) { tick = n; g.sound('turn'); }
+      if (z === zone) return; zone = z; R.live(z ? ['L', 'K', 'N'] : []); full ||= z === 3; g.say(T3[z], full && ['جرّبها', bad]); };
+    w.xray(1); w.view(SA[0] / 2, 7.9, 13, 23); d.turn(0); g.say('ضع إصبعك على مقبض الديمر ولفّه في دائرة باتجاه عقارب الساعة.');
+    g.targets([{ id: 'knob', label: 'مقبض الديمر', big: true, cls: 'grab', z: 1.2, at: d.knob, tap() { set(LV.find(q => q > k + 0.02) ?? 1); }, down() { was = null; hub = w.screen(d.knob()); }, drop() { was = null; },
+      drag(p) { const [a1, b1] = w.screen(p), x = a1 - hub[0], y = hub[1] - b1; if (Math.hypot(x, y) < 8) { was = null; return; } const a = Math.atan2(y, x); if (was !== null) { const q = Math.atan2(Math.sin(was - a), Math.cos(was - a)); set(k + q / 4.6); } was = a; } }]); },
 }); };
 
 /* ---------- شريط LED ---------- */
@@ -183,7 +189,7 @@ const stripGame = (g, w) => { const plan = kit({ W: [PS[0] - 2, PS[1] - 2.5], ea
   }); };
 
 /* ---------- مقبس بمنافذ USB ومقبس الأحمال العالية ---------- */
-const wallPlan = { frame: [4, 1.6, 27, 32], build({ add, run, from, stream, door }) { door(-10.6); ['L', 'N', 'E'].forEach((h, i) => { const p = from(1.15 + i * 0.45, SOCK[0] - 0.45 + i * 0.45, 12.85 - i * 0.45, Z, -4.6); run(h === 'E' ? 0.18 : 0.22, M.std(HUES[h]), p); if (h !== 'E') stream('s', h === 'N' ? BLU : YEL, p.map(q => [q[0], q[1], q[2] + 0.4]), h === 'N'); }); } };
+const wallPlan = { frame: [4, 1.6, 27, 32], build({ add, run, from, stream, door }) { door(-10.6); ['L', 'N', 'E'].forEach((h, i) => { const p = from(1.15 + i * 0.45, SOCK[0] - 0.45 + i * 0.45, 12.85 - i * 0.45, Z, -4.6); run(h === 'E' ? 0.18 : 0.22, M.std(HUES[h]), p); stream('s', h === 'N' ? BLU : h === 'E' ? GRN : YEL, p.map(q => [q[0], q[1], q[2] + 0.4]), h === 'N', h === 'E'); }); } };
 const wallNote = t => [['من الطبلون', -3.4, 9.6, 0, 'src'], [t, SOCK[0], -10]];
 const atDevice = (view, pt) => ({ g, w, back }, v) => { w.view(...view); w.wait(1.4, () => { const P = v3(...pt); if (v.kind === 'shock') { g.sound('zap'); g.flash(); w.dimTo(0.75); w.spark(P, 'arc', P.clone().add(v3(0.4, -3, 0.4))); } else if (v.kind === 'bang' || v.kind === 'trip') { if (v.kind === 'bang') { g.sound('bang'); g.flash(); w.spark(P, 'bang'); } w.lights(0); w.wait(0.4, () => g.sound('breaker')); } else { g.sound('warn'); w.dimTo(0.35); } g.fail(v, back); }); };
 const usbGame = (g, w) => circuit(g, w, {
