@@ -322,9 +322,9 @@ const FILES = {
  "content/simple.json": "b54096a8be",
  "content/start.json": "782c5ffad6",
  "content/tasks.json": "e114f43483",
- "content/updates.json": "e24971f512",
+ "content/updates.json": "f6ec1ac806",
  "content/zero.json": "8a18acc775",
- "css/app.css": "9800398a93",
+ "css/app.css": "e133bde97c",
  "css/figures.css": "77fe9bab93",
  "css/fonts.css": "a8f01111c5",
  "fonts/alexandria-arabic-500.woff2": "376f66859e",
@@ -739,7 +739,7 @@ const FILES = {
  "img/real/wire.webp": "a4994a2bf2",
  "index.html": "0b0040eb41",
  "js/ads.js": "83077f3b04",
- "js/app.js": "6a1fef6b54",
+ "js/app.js": "bb442e7f31",
  "js/boot.js": "7f83e3deb5",
  "js/brand.js": "bbeeb9943b",
  "js/card.js": "1c0275f96e",
@@ -777,7 +777,7 @@ const FILES = {
  "js/lab/faults.js": "ca6439eed7",
  "js/lab/formulas.js": "cc3d82d82f",
  "js/lab/ladder.js": "2d18f7c1bf",
- "js/lab/models.js": "5f96a90744",
+ "js/lab/models.js": "2e76e6b311",
  "js/lab/models3d/basic.js": "1ca232e546",
  "js/lab/models3d/control.js": "29de8ba4ad",
  "js/lab/models3d/energy.js": "c8258628a1",
@@ -824,7 +824,7 @@ const FILES = {
  "js/pages/lives-art.js": "b6df18b0b2",
  "js/pages/lives.js": "6c5662420d",
  "js/pages/more.js": "d0f5ab7659",
- "js/pages/parts.js": "cd92ca3019",
+ "js/pages/parts.js": "56616ef9c8",
  "js/pages/path.js": "b34999b64a",
  "js/pages/pic.js": "fd4b1ffe56",
  "js/pages/preferences.js": "e87146573b",
@@ -848,7 +848,7 @@ const FILES = {
  "js/print.js": "13eb66b643",
  "js/pull.js": "7b3b8d48c5",
  "js/pwa.js": "316aa875fd",
- "js/site.js": "67a7c93a19",
+ "js/site.js": "30ef4e69a0",
  "js/spell-words.js": "d03ce6a5a3",
  "js/spell.js": "9e4b8896d6",
  "js/step.js": "ea5201c06b",
@@ -874,7 +874,7 @@ const FILES = {
  "js/tools/smart.js": "dc81a1b112",
  "js/tools/solar.js": "399c7bee28",
  "js/tools/star.js": "262872f43e",
- "js/tools/voltage.js": "6613725e1f",
+ "js/tools/voltage.js": "d39b5b9d44",
  "js/tools/walk.js": "ee0273bc4e",
  "js/tools/wiring.js": "864cdf7e3e",
  "js/ui.js": "3dd8621edd",
@@ -1092,7 +1092,7 @@ const FILES = {
  "vendor/three.module.min.js": "3e690ac7d1"
 };
 const CORE = ["index.html","manifest.json","css/fonts.css","css/app.css","css/figures.css","js/boot.js","js/app.js","js/ui.js","js/content.js","js/nav.js","js/firebase-config.js","js/spell.js","js/site.js","js/store.js","js/pwa.js","js/pull.js","js/pages/parts.js","js/count.js","js/visuals/index.js","js/ads.js","js/step.js","js/visuals/real-map.js","js/visuals/real.js","js/gloss.js","js/spell-words.js","js/cloud.js","js/merge.js","js/plans.js","js/live.js","js/pages/home.js","js/pages/glyph.js","js/engine/symbols.js","js/pages/path.js","js/pages/tour.js","js/pages/scene.js","content/index.json","content/path.json","content/ads.json","content/simple.json","content/gen/find.json","content/gen/words.json","fonts/alexandria-arabic-500.woff2","fonts/alexandria-arabic-700.woff2","fonts/alexandria-latin-500.woff2","fonts/alexandria-latin-700.woff2","fonts/ibm-plex-sans-arabic-arabic-400.woff2","fonts/ibm-plex-sans-arabic-arabic-500.woff2","fonts/ibm-plex-sans-arabic-arabic-600.woff2","fonts/ibm-plex-sans-arabic-latin-400.woff2","fonts/ibm-plex-sans-arabic-latin-500.woff2","fonts/ibm-plex-sans-arabic-latin-600.woff2","icons/icon.svg"];
-const VERSION = '8c1c4eb0bd';
+const VERSION = '22ac126cc5';
 const PREFIX = 'hiw-', CACHE = PREFIX + VERSION, META = '__files', MAP = '__map';   // MAP بصمات الإصدار، وMETA تعني أن الحفظ اكتمل
 const at = path => new URL(path, self.registration.scope).href;
 

@@ -126,7 +126,7 @@ async function route() {
 
 /** تدرّج عند حافة كل صف يُسحب أفقيًا ما دام وراءها شيء لم يظهر. */
 function edges() {
-  for (const x of main.querySelectorAll('.gtabs,.palette')) {
+  for (const x of main.querySelectorAll('.gtabs,.palette,.tabs3')) {
     const see = () => { const at = Math.abs(x.scrollLeft), rest = x.scrollWidth - x.clientWidth - at; x.classList.toggle('moreL', rest > 8); x.classList.toggle('moreR', at > 8); };
     x.addEventListener('scroll', see, { passive: true }); new ResizeObserver(see).observe(x); see();
   }
