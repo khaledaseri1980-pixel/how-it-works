@@ -1,4 +1,4 @@
-// العب وتعلّم: ألعاب توصيل بعين اللاعب. المراحل في games/levels.js وmore.js وsignal.js وhunt.js وboard.js، والأحكام في games/rules.js.
+// العب وتعلّم: ألعاب توصيل بعين اللاعب. المراحل في games/levels.js وmore.js وsignal.js وhunt.js وboard.js وcontrol.js، والأحكام في games/rules.js.
 import { $, esc, icon, loop, make, onLeave } from '../ui.js';
 import { pageHead } from './parts.js';
 import { store } from '../store.js';
@@ -11,22 +11,25 @@ const GROUPS = [
   ['أجهزة البيت', [['bell', 'الجرس', 'وصّل مفتاح الجرس خارج الباب بالجرس في السيب، ثم اضغطه.', 'bell'], ['fan', 'مروحة الشفط', 'مروحة حمام بمؤقت تبقى تدور بعد إطفاء اللمبة.', 'fan']]],
   ['الهاتف والتلفزيون والإنترنت', [['phone', 'مقبس الهاتف', 'خط من سلكين: وصّله، ثم اسمع النغمة والرنين.', 'phone'], ['tv', 'مقبس التلفزيون', 'كيبل الهوائي: جهّز طبقاته، وثبّت قلبه وشبكته.', 'tv'], ['lan', 'مقبس الإنترنت', 'أربعة أزواج ملونة: وزّعها، واكبسها، وافحصها.', 'lan']]],
   ['تحديات', [['hunt', 'ابحث عن العطل', 'اللمبة لا تضيء، ولها أربعة أسباب. قِس حتى تجد السبب، ثم أصلحه.', 'hunt'], ['board', 'ركّب لوحة البيت', 'رئيسي وحماية تسرب وأربعة قواطع. اختر السلك والقاطع لكل دائرة.', 'board']]],
-], GAMES = GROUPS.flatMap(q => q[1]);
+];
+/** قسم التحكم: مراحل متتابعة على اللوحة نفسها. NEXT ما سيُضاف إليها. */
+const CONTROL = [['لوحة واحدة تكبر معك', [['cbreaker', 'القاطع', 'شاهد داخله، وعلّقه على السكة، ووصّله. ثم جرّب القصر.', 'mcb']]]], NEXT = ['الكونتاكتور', 'التشغيل والإيقاف', 'لمبات البيان', 'محرك بكونتاكتور', 'الريليه', 'نهاية المشوار', 'الحساس الحثي', 'الحساس السعوي', 'تحكم بحساس', 'تحكم بمؤقت', 'محركان: الثاني بعد الأول', 'تتابع بمؤقت', 'دائرة تتابع كاملة'];
+const SECTIONS = [['', 'داخل البيت', 'house', GROUPS], ['control', 'دوائر التحكم', 'board', CONTROL]], of = id => SECTIONS.find(s => s[3].some(q => q[1].some(x => x[0] === id)));
 
 export default async function (id = '') {
-  const game = GAMES.find(x => x[0] === id);
+  const sec = of(id) || SECTIONS.find(s => s[0] === id) || SECTIONS[0], GAMES = sec[3].flatMap(q => q[1]), game = GAMES.find(x => x[0] === id);
   if (!game) {
-    const el = make(`<div>${pageHead({ title: 'العب وتعلّم', desc: 'وصّل بيدك، وشاهد ماذا يحدث إن أخطأت، دون أي خطر.' })}<section><div class="wrap"><p class="gsum"><b>${GAMES.filter(x => store.won(x[0])).length} من ${GAMES.length}</b> ألعاب أنهيتها. يُحفظ تقدمك على جهازك فقط.</p>${GROUPS.map(([name, L]) => `<h2>${name}</h2><div class="gcards">${L.map(([k, t, d, i]) => `<a href="#games-${k}"${store.won(k) ? ' class="won"' : ''}>${icon(i)}<b>${GAMES.findIndex(x => x[0] === k) + 1}. ${t}</b><span>${d}</span>${store.won(k) ? '<em>✓ أنهيتها</em>' : ''}</a>`).join('')}</div>`).join('')}<p class="hint">للتعلّم فقط. التمديدات الحقيقية يعملها فني مرخص. ألوان الأسلاك هنا: البني للطور، والأزرق للمحايد، والأخضر مع الأصفر للأرضي، وقد تختلف في بلدك.</p></div></section></div>`);
+    const el = make(`<div>${pageHead({ title: 'العب وتعلّم', desc: 'وصّل بيدك، وشاهد ماذا يحدث إن أخطأت، دون أي خطر.' })}<section><div class="wrap"><nav class="gsec" aria-label="أقسام الألعاب">${SECTIONS.map(s => `<a href="#games${s[0] && '-' + s[0]}"${s === sec ? ' aria-current="page"' : ''}>${icon(s[2])}<b>${s[1]}</b></a>`).join('')}</nav><p class="gsum"><b>${GAMES.filter(x => store.won(x[0])).length} من ${GAMES.length}</b> أنهيتها. يُحفظ تقدمك على جهازك فقط.</p>${sec[3].map(([name, L]) => `<h2>${name}</h2><div class="gcards">${L.map(([k, t, d, i]) => `<a href="#games-${k}"${store.won(k) ? ' class="won"' : ''}>${icon(i)}<b>${GAMES.findIndex(x => x[0] === k) + 1}. ${t}</b><span>${d}</span>${store.won(k) ? '<em>✓ أنهيتها</em>' : ''}</a>`).join('')}</div>`).join('')}${sec[0] ? `<h2>المراحل القادمة</h2><ol class="gnext" start="${GAMES.length + 1}">${NEXT.map(x => `<li>${x}</li>`).join('')}</ol>` : ''}<p class="hint">للتعلّم فقط. التمديدات الحقيقية يعملها فني مرخص. ألوان الأسلاك هنا: ${sec[0] ? 'الأسود للقدرة، والأحمر للتحكم، والأزرق للمحايد' : 'البني للطور، والأزرق للمحايد، والأخضر مع الأصفر للأرضي'}، وقد تختلف في بلدك.</p></div></section></div>`);
     return { el, title: 'العب وتعلّم' };
   }
   const other = GAMES[(GAMES.indexOf(game) + 1) % GAMES.length], still = matchMedia('(prefers-reduced-motion: reduce)').matches;
   const el = make(`<div class="gplay"><h1 class="sr">${game[1]}</h1><canvas aria-hidden="true"></canvas><div class="gpl"></div><div class="gpt"></div><div class="gpflash" aria-hidden="true"></div>
-    <div class="gptop"><a class="gpb" href="#games" aria-label="رجوع">${icon('x')}</a><p class="gpstage"><b></b><i><span></span></i></p><button type="button" class="gpb gpsnd" aria-pressed="false">الصوت</button></div>
+    <div class="gptop"><a class="gpb" href="#games${sec[0] && '-' + sec[0]}" aria-label="رجوع">${icon('x')}</a><p class="gpstage"><b></b><i><span></span></i></p><button type="button" class="gpb gpsnd" aria-pressed="false">الصوت</button></div>
     <div class="gpmeter" hidden></div><div class="gpdock"><p role="status"></p><div class="gpact"></div></div></div>`);
-  let mod; try { mod = await Promise.all([import('../games/scene.js'), import('../games/levels.js'), import('../games/more.js'), import('../games/signal.js'), import('../games/teach.js'), import('../games/hunt.js'), import('../games/board.js')]); } catch { mod = null; }
+  let mod; try { mod = await Promise.all([import('../games/scene.js'), import('../games/levels.js'), import('../games/more.js'), import('../games/signal.js'), import('../games/teach.js'), import('../games/hunt.js'), import('../games/board.js'), import('../games/control.js')]); } catch { mod = null; }
   const box = $('.gpt', el), dock = $('.gpdock', el), text = $('p', dock), act = $('.gpact', dock), meter = $('.gpmeter', el), btn = (t, f, hot) => { const b = make(`<button type="button" class="btn ${hot ? 'hot' : 'quiet'}">${esc(t)}</button>`); b.addEventListener('click', f); return b; };
   let w, stages, now = 0, over = false, list = [], notes = [];
-  try { const L = mod[1].LEVELS[id] || mod[2].MORE[id] || mod[3].SIGNAL[id] || mod[5].HUNT[id] || mod[6].BOARD[id]; w = mod[0].world($('canvas', el), { still, holes: L.holes }); } catch { text.textContent = 'متصفحك لا يعرض الرسوم ثلاثية الأبعاد، فلا تعمل اللعبة عليه.'; act.append(make('<a class="btn" href="#games">رجوع</a>')); return { el, title: game[1] }; }
+  try { const L = mod[1].LEVELS[id] || mod[2].MORE[id] || mod[3].SIGNAL[id] || mod[5].HUNT[id] || mod[6].BOARD[id] || mod[7].CONTROL[id]; w = mod[0].world($('canvas', el), { still, holes: L.holes }); } catch { text.textContent = 'متصفحك لا يعرض الرسوم ثلاثية الأبعاد، فلا تعمل اللعبة عليه.'; act.append(make('<a class="btn" href="#games">رجوع</a>')); return { el, title: game[1] }; }
   const g = {
     first: true, sound: play,
     say(t, ...acts) { dock.className = 'gpdock'; text.textContent = t; act.replaceChildren(...acts.filter(Boolean).map(([l, f]) => btn(l, f))); },
@@ -40,7 +43,7 @@ export default async function (id = '') {
       over = true; g.targets([]); g.meter(); navigator.vibrate?.(200);
       w.wait(still ? 0.1 : 1.1, () => { dock.className = `gpdock end ${v.kind === 'warn' ? 'mid' : 'bad'}`; text.innerHTML = `<b>${esc(v.title)}</b>${esc(v.text)}`; act.replaceChildren(btn('حاول من جديد', () => go(back), true)); });
     },
-    win(v) { over = true; store.win(id); g.targets([]); g.sound('ok'); dock.className = 'gpdock end ok'; text.innerHTML = `<b>${esc(v.title)}</b>${esc(v.text)}`; act.replaceChildren(make(`<a class="btn hot" href="#games-${other[0]}">${game === GAMES.at(-1) ? 'من البداية' : `التالي: ${other[1]}`}</a>`), btn('العب مرة أخرى', () => go(0))); },
+    win(v) { over = true; store.win(id); g.targets([]); g.sound('ok'); dock.className = 'gpdock end ok'; text.innerHTML = `<b>${esc(v.title)}</b>${esc(v.text)}`; act.replaceChildren(make(`<a class="btn hot" href="#games-${other === game ? sec[0] : other[0]}">${other === game ? 'إلى القسم' : game === GAMES.at(-1) ? 'من البداية' : `التالي: ${other[1]}`}</a>`), btn('العب مرة أخرى', () => go(0))); },
     /** أهداف اللمس: {id, label, at(), tap, drag(p), drop, down, z}. */
     targets(l) {
       const key = document.activeElement?.dataset?.k; box.replaceChildren(); list = l;
@@ -57,7 +60,7 @@ export default async function (id = '') {
   };
   g.teach = mod[4].TEACH[id]; g.what = mod[4].IF[id] || {}; g.tint = mod[4].TINT;
   function go(n) { now = n; over = false; w.clear(); g.meter(); g.targets([]); g.notes(); g.veil(false); w.xray(0); $('.gpstage b', el).textContent = `${n + 1} من ${stages.length} · ${stages[n].name}`; $('.gpstage span', el).style.width = `${(n + 1) / stages.length * 100}%`; stages[n].enter(); g.first = false; }
-  try { stages = (mod[1].LEVELS[id] || mod[2].MORE[id] || mod[3].SIGNAL[id] || mod[5].HUNT[id] || mod[6].BOARD[id]).build(g, w); go(0); } catch (e) { w.dispose(); throw e; }
+  try { stages = (mod[1].LEVELS[id] || mod[2].MORE[id] || mod[3].SIGNAL[id] || mod[5].HUNT[id] || mod[6].BOARD[id] || mod[7].CONTROL[id]).build(g, w); go(0); } catch (e) { w.dispose(); throw e; }
   $('.gpsnd', el).addEventListener('click', e => { const b = e.currentTarget, m = b.getAttribute('aria-pressed') !== 'true'; mute(m); b.setAttribute('aria-pressed', m); });
   const place = () => { for (const x of [...notes, ...list]) if (x.el) { const [a, b] = w.screen(x.at()); x.el.style.transform = `translate(${a.toFixed(1)}px,${b.toFixed(1)}px)`; } };
   loop(el, dt => { w.frame(dt, dock.offsetHeight + 24); place(); });

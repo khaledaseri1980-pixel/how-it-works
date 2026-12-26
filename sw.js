@@ -322,9 +322,9 @@ const FILES = {
  "content/simple.json": "7df4b0e524",
  "content/start.json": "782c5ffad6",
  "content/tasks.json": "551c41bf33",
- "content/updates.json": "c5618cc18a",
+ "content/updates.json": "646a8178cd",
  "content/zero.json": "50521d345c",
- "css/app.css": "2021f5c293",
+ "css/app.css": "0c09277fca",
  "css/figures.css": "77fe9bab93",
  "css/fonts.css": "a8f01111c5",
  "fonts/alexandria-arabic-500.woff2": "376f66859e",
@@ -739,7 +739,7 @@ const FILES = {
  "img/real/wire.webp": "a4994a2bf2",
  "index.html": "11d703f9eb",
  "js/ads.js": "83077f3b04",
- "js/app.js": "2d6653afe1",
+ "js/app.js": "bfd8ec917f",
  "js/boot.js": "7f83e3deb5",
  "js/brand.js": "bbeeb9943b",
  "js/card.js": "1c0275f96e",
@@ -752,14 +752,15 @@ const FILES = {
  "js/engine/view.js": "4805314132",
  "js/figures.js": "5628ffd365",
  "js/games/board.js": "8613cb420f",
+ "js/games/control.js": "290cbcfb5a",
  "js/games/hunt.js": "b2b6d346af",
  "js/games/levels.js": "fbd1d4b939",
  "js/games/more.js": "112a96f686",
- "js/games/rules.js": "7a5c4970a2",
+ "js/games/rules.js": "7e5c581961",
  "js/games/scene.js": "07aff2c796",
  "js/games/signal.js": "7abe2ce0a5",
  "js/games/sound.js": "2569b06f98",
- "js/games/teach.js": "1e40457c37",
+ "js/games/teach.js": "1a6b91e01f",
  "js/gloss.js": "68620273b7",
  "js/lab/builder.js": "b73911233c",
  "js/lab/control-data.js": "7c5b1942da",
@@ -793,7 +794,7 @@ const FILES = {
  "js/lab/three-d.js": "a58e324e6c",
  "js/lab/units.js": "063b82f525",
  "js/lab/values.js": "196f83a4c3",
- "js/nav.js": "cf5ed7789d",
+ "js/nav.js": "be34f171f2",
  "js/pages/about.js": "4f7680565b",
  "js/pages/apply.js": "ada2dd455f",
  "js/pages/cards.js": "a6aeb20624",
@@ -802,7 +803,7 @@ const FILES = {
  "js/pages/explore.js": "67603ef8bb",
  "js/pages/faq.js": "43c77993c0",
  "js/pages/favorites.js": "6ba454187b",
- "js/pages/games.js": "8a3b81bca5",
+ "js/pages/games.js": "a50f83558c",
  "js/pages/glyph.js": "f14f9a8262",
  "js/pages/history.js": "040cd8313e",
  "js/pages/home.js": "f5f23ee369",
@@ -1077,7 +1078,7 @@ const FILES = {
  "vendor/three.module.min.js": "3e690ac7d1"
 };
 const CORE = ["index.html","manifest.json","css/fonts.css","css/app.css","css/figures.css","js/boot.js","js/app.js","js/ui.js","js/content.js","js/nav.js","js/spell.js","js/site.js","js/store.js","js/pwa.js","js/pull.js","js/pages/parts.js","js/count.js","js/visuals/index.js","js/ads.js","js/step.js","js/visuals/real-map.js","js/visuals/real.js","js/gloss.js","js/spell-words.js","js/pages/home.js","js/pages/glyph.js","js/engine/symbols.js","js/pages/path.js","js/pages/tour.js","js/pages/scene.js","content/index.json","content/path.json","content/ads.json","content/simple.json","content/gen/find.json","content/gen/words.json","fonts/alexandria-arabic-500.woff2","fonts/alexandria-arabic-700.woff2","fonts/alexandria-latin-500.woff2","fonts/alexandria-latin-700.woff2","fonts/ibm-plex-sans-arabic-arabic-400.woff2","fonts/ibm-plex-sans-arabic-arabic-500.woff2","fonts/ibm-plex-sans-arabic-arabic-600.woff2","fonts/ibm-plex-sans-arabic-latin-400.woff2","fonts/ibm-plex-sans-arabic-latin-500.woff2","fonts/ibm-plex-sans-arabic-latin-600.woff2","icons/icon.svg"];
-const VERSION = 'eb27a25286';
+const VERSION = 'f445f59980';
 const PREFIX = 'hiw-', CACHE = PREFIX + VERSION, META = '__files', MAP = '__map';   // MAP بصمات الإصدار، وMETA تعني أن الحفظ اكتمل
 const at = path => new URL(path, self.registration.scope).href;
 
