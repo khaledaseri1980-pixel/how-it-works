@@ -1,7 +1,7 @@
 // المفضلة والسجل والإعدادات. كل الواجهة تمر من هنا، فاستبدال التخزين المحلي
 // بـ Firestore لاحقًا يعني تعديل load/save فقط. المفاتيح القديمة تبقى مقروءة.
 const KEY = 'hiw.v1';
-const blank = () => ({ fav: [], views: {}, seen: {}, last: null, at: null, theme: null, motion: null, text: null, nocount: null, lab: null, toured: false, goal: null, done: [] });
+const blank = () => ({ fav: [], views: {}, seen: {}, last: null, at: null, theme: null, motion: null, text: null, nocount: null, lab: null, toured: false, goal: null, done: [], games: [] });
 let state = load();
 
 function load() {
@@ -12,7 +12,7 @@ function load() {
 function clean(old) {
   const obj = o => o && typeof o === 'object' && !Array.isArray(o) ? Object.fromEntries(Object.entries(o).filter(([, v]) => Number.isFinite(v))) : {};
   const pick = (v, ok) => ok.includes(v) ? v : null;
-  return { ...blank(), fav: Array.isArray(old.fav) ? old.fav.filter(x => typeof x === 'string') : [], goal: pick(old.goal, ['home', 'elec', 'tech', 'all']), done: Array.isArray(old.done) ? old.done.filter(x => typeof x === 'string') : [], views: obj(old.views), seen: obj(old.seen),
+  return { ...blank(), fav: Array.isArray(old.fav) ? old.fav.filter(x => typeof x === 'string') : [], goal: pick(old.goal, ['home', 'elec', 'tech', 'all']), games: Array.isArray(old.games) ? old.games.filter(x => typeof x === 'string') : [], done: Array.isArray(old.done) ? old.done.filter(x => typeof x === 'string') : [], views: obj(old.views), seen: obj(old.seen),
     last: typeof old.last === 'string' ? old.last : null, at: /^[a-z]+$/.test(old.at) ? old.at : null, theme: pick(old.theme, ['light', 'dark']), motion: pick(old.motion, ['on', 'off']), text: pick(old.text, ['lg', 'xl']), nocount: pick(old.nocount, ['on']), lab: Array.isArray(old.lab) && old.lab.every(p => p && typeof p === 'object') ? old.lab : null, toured: old.toured === true };
 }
 function save() { try { localStorage.setItem(KEY, JSON.stringify(state)); } catch { /* التخزين غير متاح */ } }
@@ -48,6 +48,9 @@ export const store = {
   isDone: h => state.done.includes(h),
   setDone(h, on) { state.done = on ? [...new Set([...state.done, h])] : state.done.filter(x => x !== h); save(); },
   clearPath() { state.goal = null; state.done = []; save(); },
+  /** الألعاب التي أنهاها الزائر. */
+  won: id => state.games.includes(id),
+  win(id) { if (!state.games.includes(id)) { state.games.push(id); save(); } },
   setting: k => state[k],
   set(k, v) { state[k] = v || null; save(); apply(); },
   toured: () => state.toured,

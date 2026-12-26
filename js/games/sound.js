@@ -31,6 +31,8 @@ const FX = {
   ok: () => [523, 659, 784, 1047].forEach((f, i) => tone(f, i * 0.09, 0.3, { vol: 0.22 })),
   warn: () => [440, 330].forEach((f, i) => tone(f, i * 0.2, 0.22, { type: 'triangle', vol: 0.3 })),
   dead: () => tone(160, 0, 0.3, { type: 'triangle', vol: 0.25, to: 90 }),
+  dial: () => [350, 440].forEach(f => { const t = ac.currentTime, o = ac.createOscillator(), g = ac.createGain(); o.frequency.value = f; g.gain.setValueAtTime(0.12, t); g.gain.setValueAtTime(0.12, t + 1.5); g.gain.linearRampToValueAtTime(0.001, t + 1.6); o.connect(g).connect(out); o.start(t); o.stop(t + 1.65); }),
+  ring: () => { for (let i = 0; i < 16; i++) tone(i % 2 ? 1180 : 940, i * 0.07, 0.12, { type: 'triangle', vol: 0.18 }); },
   bell: () => { for (const [f, t] of [[988, 0], [784, 0.42]]) { tone(f, t, 0.9, { vol: 0.32 }); tone(f * 2.76, t, 0.35, { vol: 0.07 }); noise(t, 0.015, 0.4, 4000); } },
   fan: () => { noise(0, 2.4, 0.5, 420, 'lowpass'); tone(70, 0, 2, { type: 'triangle', vol: 0.12, to: 95 }); },
   zap: () => { for (let i = 0; i < 9; i++) noise(i * 0.07 + Math.random() * 0.03, 0.05, 0.9, 1800); tone(100, 0, 0.65, { type: 'sawtooth', vol: 0.3 }); },

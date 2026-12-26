@@ -68,7 +68,7 @@ function wiring(g, w, cords, holes, full, { name = 'التوصيل', view = () =
     g.say(last ? `${told(last)} (بقي ${left()})` : picked ? `أمسكت ${nm(picked)}. اختر له طرفًا.` : `${g.hint || ''}اسحب كل سلك إلى طرفه. بقي ${left()}.`, lesson && !picked && left() === cords.length ? ['اشرح لي أولًا', teach] : redo);
     g.targets([
       ...holes.map(h => ({ id: h.id, label: h.label, cls: 'hole', tag: h.tag || TAG[h.id], at: h.at, tap() { if (picked) put(picked, h); else g.say('اختر سلكًا أولًا، ثم الطرف.'); } })),
-      ...cords.filter(c => !c.at || !left()).map(c => ({ id: c.id, label: nm(c), on: c === picked, at: () => c.tip.clone().addScaledVector(c.dir, 0.3), tap() { picked = picked === c ? null : c; g.sound('pick'); list(); },
+      ...cords.filter(c => !c.at || !left()).map(c => ({ id: c.id, label: nm(c), tag: c.tag, on: c === picked, at: () => c.tip.clone().addScaledVector(c.dir, 0.3), tap() { picked = picked === c ? null : c; g.sound('pick'); list(); },
         drag(p) { c.tip.lerp(p, 0.75); c.dir.lerp(c.free, 0.3).normalize(); c.draw(); }, z: zed,
         drop() { const near = holes.map(h => [h.at().setZ(0).distanceTo(c.tip.clone().setZ(0)), h]).sort((a, b) => a[0] - b[0])[0]; if (near[0] < 0.85) put(c, near[1]); else home(c); } })),
     ]);
@@ -643,4 +643,4 @@ const bellGame = (g, w) => circuit(g, w, {
   },
 });
 export const LEVELS = { plug: { holes: [], build: plugGame }, socket: { holes: [[0, 0, 3.5, 3.5, 0.12]], build: socketGame(false) }, twin: { holes: [[0, 0, 6.9, 3.5, 0.12]], build: socketGame(true) }, pull: { holes: [], build: pullGame }, fan: { holes: [], build: fanGame }, chain: { holes: [-12, 0, 12].map(x => [x, 0, 3.5, 3.5, 0.12]), build: chainGame }, parallel: { holes: [], build: rowGame(false) }, series: { holes: [], build: rowGame(true) }, switch: { holes: [[0, 0, 2.4, 2.5, 0.12]], build: switchGame }, double: { holes: [[0, 0, 2.4, 2.5, 0.12]], build: doubleGame }, stairs: { holes: [DN, UP].map(q => [...q, 2.4, 2.5, 0.12]), build: stairs(false) }, middle: { holes: [DN, MD, UP].map(q => [...q, 2.4, 2.5, 0.12]), build: stairs(true) }, bell: { holes: [[0, 0, 2.4, 2.5, 0.12]], build: bellGame } };
-export { BLU, CORD, GRN, CY, HUES, LZ, P0, SOCK, YEL, aim, block, circuit, cover, lookUp, outletDev, spot, tuck };
+export { BLU, CORD, GRN, CY, HUES, LX, LZ, P0, SOCK, YEL, aim, block, circuit, cover, device, holders, lookUp, outletDev, probe, room, spot, tighten, tuck, wiring };

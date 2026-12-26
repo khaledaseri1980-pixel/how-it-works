@@ -1,7 +1,7 @@
 import { IF, TEACH } from '../js/games/teach.js';
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { lanVerdict, tvVerdict, chandVerdict, dimVerdict, earthed, supply, tubeVerdict, chainVerdict, fanVerdict, pullState, pullVerdict, bellVerdict, double, doubleVerdict, lampRow, lampVerdict, parallelVerdict, seriesVerdict, socket, stairVerdict } from '../js/games/rules.js';
+import { faultRead, feedVerdict, FIT, fitVerdict, guardVerdict, linesVerdict, phoneVerdict, returnVerdict, lanVerdict, tvVerdict, chandVerdict, dimVerdict, earthed, supply, tubeVerdict, chainVerdict, fanVerdict, pullState, pullVerdict, bellVerdict, double, doubleVerdict, lampRow, lampVerdict, parallelVerdict, seriesVerdict, socket, stairVerdict } from '../js/games/rules.js';
 
 test('المقبس: كل توصيل خاطئ يحاكي عطله', () => {
   const k = (L, N, E) => socket({ L, N, E }).kind;
@@ -59,4 +59,13 @@ test('مقابس الإشارة', () => {
 });
 test('كل سلك في الشرح له: ماذا لو أخطأت', () => {
   const K = { RD: 'R', BK: 'D' }; for (const [g, list] of Object.entries(TEACH)) for (const s of list) { assert.ok(s.about && s.end, g); for (const [id, to, , text] of s.wires) { assert.ok(text, g + id); assert.ok(IF[g][to] || IF[g][id] || IF[g][K[id] || id[0]], `${g} ${id}`); } }
+});
+test('الهاتف وكشف العطل ولوحة البيت', () => {
+  const p = { rr: 'BU', gg: 'WB', kk: 'WO', yy: 'OR' }; assert.equal(phoneVerdict(p).kind, 'ok'); assert.equal(phoneVerdict({ ...p, rr: 'WB', gg: 'BU' }).kind, 'warn'); assert.equal(phoneVerdict({ ...p, gg: 'WO', kk: 'WB' }).kind, 'dead');
+  const sign = f => ['mcb', 'com', 'l1', 'ab', 'nb'].map(s => faultRead(f, s)).join(); assert.equal(sign(null), sign('bulb')); assert.equal(new Set(['loose', 'sw', 'bulb', 'neutral'].map(sign)).size, 4);   // لكل عطل قراءات تميّزه
+  assert.equal(fitVerdict(FIT).kind, 'ok'); assert.equal(fitVerdict([16, 10, 20, 32]).at, 0); assert.equal(fitVerdict([10, 16, 32, 20]).kind, 'bad');
+  assert.equal(feedVerdict({ ML: 'L', MN: 'N', EB: 'E' }).kind, 'ok'); assert.equal(feedVerdict({ ML: 'N', MN: 'L', EB: 'E' }).kind, 'warn'); assert.equal(feedVerdict({ ML: 'L', MN: 'E', EB: 'N' }).kind, 'trip');
+  assert.equal(guardVerdict({ RL: 'A', RN: 'B', NB: 'C' }).kind, 'ok'); assert.equal(guardVerdict({ RL: 'A', RN: 'B', EB2: 'C' }).kind, 'trip');
+  assert.equal(linesVerdict({ Q0: 'C0', Q1: 'C1', Q2: 'C2', Q3: 'C3' }).kind, 'ok'); assert.equal(linesVerdict({ Q0: 'C3', Q1: 'C1', Q2: 'C2', Q3: 'C0' }).at, 0);
+  assert.equal(returnVerdict({ NB2: 'N', EB3: 'E' }).kind, 'ok'); assert.equal(returnVerdict({ MX: 'N', EB3: 'E' }).kind, 'trip');
 });
