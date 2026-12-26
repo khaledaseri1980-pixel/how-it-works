@@ -257,6 +257,28 @@ export function twoVerdict(c) {
   if (go({ stop2: 1, start1: 1 }) || go({ stop2: 1, start2: 1 }) || go({ stop1: 1, start2: 1 })) return { kind: 'warn', title: 'الإيقاف ليس الأقوى', text: 'يعمل ويتوقف، لكن ضغط التشغيل يغلب الإيقاف. الإيقافان يجب أن يسبقا كل ضواغط التشغيل.' };
   return okay;
 }
+/** التتابع اليدوي: أسلاك دائرة المحرك 2. C1 من القاطع، وJ4 وH4 من الطرف 2 للإيقاف، وP5 من 4 للتشغيل، وJ5 من 14، وC6 من 54 في K1. */
+export const SEQ = { S1: 'C1', P3: 'J4', X13: 'H4', X14: 'P5', K53: 'J5', A1: 'C6' };
+/** هل يصل الطور إلى ملف K2؟ s: ‏{stop, start, k1, k2}. */
+export function seqCoil(c, s) {
+  const end = { C1: 'L', J4: 'S2', H4: 'S2', P5: 'P4', J5: 'X14', C6: 'K54' }, E = Object.entries(c).map(([h, w]) => [h, end[w]]);
+  if (!s.stop) E.push(['S1', 'S2']); if (s.start) E.push(['P3', 'P4']); if (s.k2) E.push(['X13', 'X14']); if (s.k1) E.push(['K53', 'K54']);
+  const on = new Set(['L']); for (let i = 0; i < E.length; i++) for (const [a, b] of E) { if (on.has(a)) on.add(b); if (on.has(b)) on.add(a); } return on.has('A1');
+}
+export function seqVerdict(c) {
+  let k2 = false; const go = s => { for (let i = 0; i < 4; i++) k2 = seqCoil(c, { ...s, k2 }); return k2; };
+  if (go({})) return { kind: 'bad', title: 'المحرك 2 يعمل وحده', text: 'ما إن رُفع القاطع حتى جذب K2 دون أن يضغط أحد. سلك أوصل الكهرباء إلى A1 دون أن يمر بالتشغيل.' };
+  if (go({ start: 1 })) return { kind: 'bad', title: 'يعمل قبل المحرك 1', text: 'ضغطت تشغيل 2 والأول واقف، فعمل! الطريق إلى A1 يجب أن يمر بالنقطة ⁦53-54⁩ من K1.' };
+  k2 = false; go({ k1: 1 });
+  if (k2) return { kind: 'bad', title: 'يعمل مع المحرك 1 دون ضغط', text: 'ما إن عمل الأول حتى عمل الثاني دون ضغطة. السلك تجاوز ضاغط التشغيل.' };
+  if (!go({ k1: 1, start: 1 })) return { kind: 'dead', title: 'المحرك 2 لا يستجيب', text: 'الأول يعمل وضغطت تشغيل 2 ولم يحدث شيء. تتبّع: 1 إلى الإيقاف، ثم 4 إلى التشغيل، ثم 5 إلى 53، ثم 54 إلى A1.' };
+  if (!go({ k1: 1 })) return { kind: 'warn', title: 'يتوقف حين تترك الزر', text: 'التثبيت ناقص: السلك 4 إلى 13 في K2، و5 بين 14 وضاغط التشغيل و53.' };
+  if (go({ k1: 1, stop: 1 })) return { kind: 'bad', title: 'إيقاف 2 لا يوقفه', text: 'ضغطت إيقاف المحرك 2 وبقي يعمل. التثبيت أخذ كهرباءه من قبل الإيقاف.' };
+  if (go({ k1: 1, stop: 1, start: 1 })) return { kind: 'warn', title: 'الإيقاف ليس الأقوى', text: 'ضغط التشغيل يغلب الإيقاف. ضع السلك 1 على الطرف 1 في الإيقاف، وخذ ما بعده من طرفه الثاني.' };
+  go({ k1: 1, start: 1 }); go({ k1: 1 });
+  if (go({})) return { kind: 'bad', title: 'يبقى بعد توقف المحرك 1', text: 'توقف الأول وبقي الثاني يعمل! تلامس ⁦53-54⁩ يجب أن يكون بعد التقاء التشغيل والتثبيت، مباشرة قبل A1.' };
+  return okay;
+}
 /** لمبتا البيان: التوصيل الصحيح على كتلة النقاط وعلى الباب. */
 export const LAMP = { cab: { A53: 'F1', A61: 'B1', A54: 'R4', A62: 'R5' }, door: { GX1: 'D4', RX1: 'D5', GX2: 'DN', RX2: 'JN' } };
 /** أي لمبة تضيء والكونتاكتور في حالة km؟ يتبع الأسلاك كما وُصلت. */

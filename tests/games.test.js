@@ -1,7 +1,7 @@
 import { IF, TEACH } from '../js/games/teach.js';
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { OVER, overPower, overState, overVerdict, TWO, twoCoil, twoVerdict, POWER, powerVerdict, LAMP, pilotVerdict, HOLD, holdVerdict, coilVerdict, ctlCbVerdict, faultRead, feedVerdict, FIT, fitVerdict, guardVerdict, linesVerdict, phoneVerdict, returnVerdict, lanVerdict, tvVerdict, chandVerdict, dimVerdict, earthed, supply, tubeVerdict, chainVerdict, fanVerdict, pullState, pullVerdict, bellVerdict, double, doubleVerdict, lampRow, lampVerdict, parallelVerdict, seriesVerdict, socket, stairVerdict } from '../js/games/rules.js';
+import { OVER, overPower, overState, overVerdict, TWO, twoCoil, twoVerdict, SEQ, seqCoil, seqVerdict, POWER, powerVerdict, LAMP, pilotVerdict, HOLD, holdVerdict, coilVerdict, ctlCbVerdict, faultRead, feedVerdict, FIT, fitVerdict, guardVerdict, linesVerdict, phoneVerdict, returnVerdict, lanVerdict, tvVerdict, chandVerdict, dimVerdict, earthed, supply, tubeVerdict, chainVerdict, fanVerdict, pullState, pullVerdict, bellVerdict, double, doubleVerdict, lampRow, lampVerdict, parallelVerdict, seriesVerdict, socket, stairVerdict } from '../js/games/rules.js';
 
 test('المقبس: كل توصيل خاطئ يحاكي عطله', () => {
   const k = (L, N, E) => socket({ L, N, E }).kind;
@@ -110,4 +110,12 @@ test('التشغيل من مكانين: توصيلة صحيحة واحدة، و�
   assert.equal(all.filter(c => twoVerdict(c).kind === 'ok').length, 2); // طرفا تلامس التشغيل يتبادلان
   for (const c of all) assert.ok(twoVerdict(c).kind === 'ok' || twoVerdict(c).text);
   assert.equal(twoCoil(TWO, { stop2: 1, start1: 1 }), false);
+});
+
+test('التتابع اليدوي: المحرك 2 لا يعمل إلا والأول يعمل', () => {
+  const perm = a => a.length < 2 ? [a] : a.flatMap((x, i) => perm([...a.slice(0, i), ...a.slice(i + 1)]).map(p => [x, ...p]));
+  const all = perm(Object.values(SEQ)).map(p => Object.fromEntries(Object.keys(SEQ).map((h, i) => [h, p[i]])));
+  assert.equal(seqVerdict(SEQ).kind, 'ok');
+  for (const c of all) { const v = seqVerdict(c); if (v.kind === 'ok') { assert.equal(seqCoil(c, { start: 1 }), false); assert.equal(seqCoil(c, { start: 1, k1: 1 }), true); } else assert.ok(v.text); }
+  assert.equal(all.filter(c => seqVerdict(c).kind === 'ok').length, 4);   // سلكا 4 يتبادلان، ونقطة K1 تصح أيضًا قبل الإيقاف
 });
