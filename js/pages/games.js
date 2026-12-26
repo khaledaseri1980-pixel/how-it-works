@@ -2,7 +2,7 @@
 import { $, esc, icon, loop, make, onLeave } from '../ui.js';
 import { pageHead } from './parts.js';
 import { store } from '../store.js';
-import { mute, play } from '../games/sound.js';
+import { drone, mute, play } from '../games/sound.js';
 
 const GROUPS = [
   ['الإضاءة والمفاتيح', [['switch', 'المفتاح واللمبة', 'تتبّع الكهرباء من المصدر، ووصّل المفتاح ثم اللمبة حتى تكتمل الدائرة.', 'mcb'], ['double', 'المفتاح المزدوج', 'مفتاح واحد بزرّين: وصّله ليشغّل كل زر لمبة وحدها.', 'double'], ['dimmer', 'الديمر', 'وصّل ضابط الإضاءة، ولفّه، ثم جرّب لمبة لا تناسبه.', 'dimmer'], ['stairs', 'طرف سلم', 'لمبة الدرج من مكانين: وصّل المفتاح السفلي ثم العلوي بسلكي الوصل.', 'stairs'], ['middle', 'وسط سلم', 'ثلاثة أماكن للمبة واحدة: أضف مفتاح الوسط بين الطرفين.', 'middle'], ['pull', 'مفتاح السحب', 'مفتاح الحمام في السقف: وصّله باللمبة، ثم شدّ حبله.', 'pull']]],
@@ -13,7 +13,7 @@ const GROUPS = [
   ['تحديات', [['hunt', 'ابحث عن العطل', 'اللمبة لا تضيء، ولها أربعة أسباب. قِس حتى تجد السبب، ثم أصلحه.', 'hunt'], ['board', 'ركّب لوحة البيت', 'رئيسي وحماية تسرب وأربعة قواطع. اختر السلك والقاطع لكل دائرة.', 'board']]],
 ];
 /** قسم التحكم: مراحل متتابعة على اللوحة نفسها. NEXT ما سيُضاف إليها. */
-const CONTROL = [['لوحة واحدة تكبر معك', [['cbreaker', 'القاطع', 'شاهد داخله، وعلّقه على السكة، ووصّله. ثم جرّب القصر.', 'mcb'], ['contactor', 'الكونتاكتور', 'شاهد مغناطيسه يجذب، واختر ملفه، ووصّل A1 وA2.', 'contactor']]]], NEXT = ['التشغيل والإيقاف', 'لمبات البيان', 'محرك بكونتاكتور', 'الريليه', 'نهاية المشوار', 'الحساس الحثي', 'الحساس السعوي', 'تحكم بحساس', 'تحكم بمؤقت', 'محركان: الثاني بعد الأول', 'تتابع بمؤقت', 'دائرة تتابع كاملة'];
+const CONTROL = [['لوحة واحدة تكبر معك', [['cbreaker', 'القاطع', 'شاهد داخله، وعلّقه على السكة، ووصّله. ثم جرّب القصر.', 'mcb'], ['contactor', 'الكونتاكتور', 'شاهد مغناطيسه يجذب، واختر ملفه، ووصّل A1 وA2.', 'contactor'], ['startstop', 'الإيقاف والتشغيل', 'ركّب الضاغطين على الباب، ووصّلهما، ودع الكونتاكتور يثبّت نفسه.', 'startstop']]]], NEXT = ['لمبات البيان', 'محرك بكونتاكتور', 'الريليه', 'نهاية المشوار', 'الحساس الحثي', 'الحساس السعوي', 'تحكم بحساس', 'تحكم بمؤقت', 'محركان: الثاني بعد الأول', 'تتابع بمؤقت', 'دائرة تتابع كاملة'];
 const SECTIONS = [['', 'داخل البيت', 'house', GROUPS], ['control', 'دوائر التحكم', 'board', CONTROL]], of = id => SECTIONS.find(s => s[3].some(q => q[1].some(x => x[0] === id)));
 
 export default async function (id = '') {
@@ -31,7 +31,7 @@ export default async function (id = '') {
   let w, stages, now = 0, over = false, list = [], notes = [];
   try { const L = mod[1].LEVELS[id] || mod[2].MORE[id] || mod[3].SIGNAL[id] || mod[5].HUNT[id] || mod[6].BOARD[id] || mod[7].CONTROL[id]; w = mod[0].world($('canvas', el), { still, holes: L.holes }); } catch { text.textContent = 'متصفحك لا يعرض الرسوم ثلاثية الأبعاد، فلا تعمل اللعبة عليه.'; act.append(make('<a class="btn" href="#games">رجوع</a>')); return { el, title: game[1] }; }
   const g = {
-    first: true, sound: play,
+    first: true, sound: play, hum: drone,
     say(t, ...acts) { dock.className = 'gpdock'; text.textContent = t; act.replaceChildren(...acts.filter(Boolean).map(([l, f]) => btn(l, f))); },
     flash() { if (still) return; const f = $('.gpflash', el); f.classList.remove('go'); void f.offsetWidth; f.classList.add('go'); },
     meter(v, t, ok, tilt) { meter.hidden = v === undefined; if (v !== undefined) meter.innerHTML = `${tilt === undefined ? '' : `<span class="gpvial"><i style="left:${50 + Math.max(-42, Math.min(42, tilt * 180))}%"></i></span>`}<b dir="ltr">${v}</b><span class="${ok ? 'good' : ''}">${t}</span>`; },
@@ -40,10 +40,10 @@ export default async function (id = '') {
     veil(k) { $('.gpl', el).hidden = k; },
     next() { go(now + 1); },
     fail(v, back) {
-      over = true; g.targets([]); g.meter(); navigator.vibrate?.(200);
+      over = true; drone(0); g.targets([]); g.meter(); navigator.vibrate?.(200);
       w.wait(still ? 0.1 : 1.1, () => { dock.className = `gpdock end ${v.kind === 'warn' ? 'mid' : 'bad'}`; text.innerHTML = `<b>${esc(v.title)}</b>${esc(v.text)}`; act.replaceChildren(btn('حاول من جديد', () => go(back), true)); });
     },
-    win(v) { over = true; store.win(id); g.targets([]); g.sound('ok'); dock.className = 'gpdock end ok'; text.innerHTML = `<b>${esc(v.title)}</b>${esc(v.text)}`; act.replaceChildren(make(`<a class="btn hot" href="#games-${other === game ? sec[0] : other[0]}">${other === game ? 'إلى القسم' : game === GAMES.at(-1) ? 'من البداية' : `التالي: ${other[1]}`}</a>`), btn('العب مرة أخرى', () => go(0))); },
+    win(v) { over = true; drone(0); store.win(id); g.targets([]); g.sound('ok'); dock.className = 'gpdock end ok'; text.innerHTML = `<b>${esc(v.title)}</b>${esc(v.text)}`; act.replaceChildren(make(`<a class="btn hot" href="#games-${other === game ? sec[0] : other[0]}">${other === game ? 'إلى القسم' : game === GAMES.at(-1) ? 'من البداية' : `التالي: ${other[1]}`}</a>`), btn('العب مرة أخرى', () => go(0))); },
     /** أهداف اللمس: {id, label, at(), tap, drag(p), drop, down, z}. */
     targets(l) {
       const key = document.activeElement?.dataset?.k; box.replaceChildren(); list = l;
@@ -59,13 +59,14 @@ export default async function (id = '') {
     },
   };
   g.teach = mod[4].TEACH[id]; g.what = mod[4].IF[id] || {}; g.tint = mod[4].TINT;
-  function go(n) { now = n; over = false; w.clear(); g.meter(); g.targets([]); g.notes(); g.veil(false); w.xray(0); $('.gpstage b', el).textContent = `${n + 1} من ${stages.length} · ${stages[n].name}`; $('.gpstage span', el).style.width = `${(n + 1) / stages.length * 100}%`; stages[n].enter(); g.first = false; }
+  function go(n) { now = n; over = false; drone(0); w.clear(); g.meter(); g.targets([]); g.notes(); g.veil(false); w.xray(0); $('.gpstage b', el).textContent = `${n + 1} من ${stages.length} · ${stages[n].name}`; $('.gpstage span', el).style.width = `${(n + 1) / stages.length * 100}%`; stages[n].enter(); g.first = false; }
   try { stages = (mod[1].LEVELS[id] || mod[2].MORE[id] || mod[3].SIGNAL[id] || mod[5].HUNT[id] || mod[6].BOARD[id] || mod[7].CONTROL[id]).build(g, w); go(0); } catch (e) { w.dispose(); throw e; }
+  act.addEventListener('click', e => { if (e.target.closest('.btn')) play('tap'); }, true);
   $('.gpsnd', el).addEventListener('click', e => { const b = e.currentTarget, m = b.getAttribute('aria-pressed') !== 'true'; mute(m); b.setAttribute('aria-pressed', m); });
   const place = () => { for (const x of [...notes, ...list]) if (x.el) { const [a, b] = w.screen(x.at()); x.el.style.transform = `translate(${a.toFixed(1)}px,${b.toFixed(1)}px)`; } };
   loop(el, dt => { w.frame(dt, dock.offsetHeight + 24); place(); });
   el.addEventListener('touchmove', e => e.cancelable && e.preventDefault(), { passive: false });   // السحب للعب، لا لتحديث الصفحة
   document.documentElement.classList.add('playing');
-  onLeave(() => { document.documentElement.classList.remove('playing'); w.dispose(); });
+  onLeave(() => { drone(0); document.documentElement.classList.remove('playing'); w.dispose(); });
   return { el, title: game[1] };
 }

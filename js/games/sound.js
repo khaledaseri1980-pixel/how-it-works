@@ -20,7 +20,9 @@ function noise(at, len, vol, freq, type = 'highpass') {
 }
 const FX = {
   hum: () => [100, 200, 300].forEach((f, i) => tone(f, 0, 1.7, { type: 'sawtooth', vol: 0.12 / (i + 1) })),
-  clack: () => { tone(170, 0, 0.07, { type: 'square', vol: 0.22 }); tone(85, 0.012, 0.1, { type: 'triangle', vol: 0.4 }); },
+  tap: () => { tone(620, 0, 0.045, { type: 'triangle', vol: 0.16, to: 880 }); noise(0, 0.012, 0.18, 3000); },
+  contact: () => { noise(0, 0.018, 0.7, 4200); tone(2300, 0, 0.05, { type: 'triangle', vol: 0.12, to: 1900 }); tone(3400, 0.012, 0.035, { vol: 0.07 }); },
+  clack: () => { noise(0, 0.03, 0.8, 2600); tone(2100, 0.02, 0.045, { type: 'triangle', vol: 0.1 }); tone(170, 0, 0.07, { type: 'square', vol: 0.22 }); tone(85, 0.012, 0.1, { type: 'triangle', vol: 0.4 }); },
   pick: () => tone(900, 0, 0.05, { type: 'triangle', vol: 0.2 }),
   connect: () => { noise(0, 0.04, 0.6, 2500); tone(220, 0.02, 0.09, { type: 'square', vol: 0.15, to: 160 }); noise(0.11, 0.03, 0.4, 3500); },
   turn: () => { noise(0, 0.03, 0.35, 3200); tone(340 + Math.random() * 60, 0, 0.035, { type: 'square', vol: 0.05 }); },
@@ -40,4 +42,12 @@ const FX = {
   zap: () => { for (let i = 0; i < 9; i++) noise(i * 0.07 + Math.random() * 0.03, 0.05, 0.9, 1800); tone(100, 0, 0.65, { type: 'sawtooth', vol: 0.3 }); },
   bang: () => { noise(0, 0.55, 1.4, 1200, 'lowpass'); tone(90, 0, 0.45, { vol: 0.7, to: 35 }); noise(0.02, 0.12, 1, 3000); tone(100, 0.3, 0.3, { type: 'sawtooth', vol: 0.12 }); },
 };
+/** طنين الملف وهو جاذب: خافت ومستمر حتى يُطلب إيقافه. */
+let coil = null;
+export function drone(on) {
+  if (!on) { if (coil) { const c = coil; coil = null; c.g.gain.setTargetAtTime(0, ac.currentTime, 0.03); c.o.forEach(o => o.stop(ac.currentTime + 0.25)); } return; }
+  if (coil || !ctx()) return; const g = ac.createGain(); g.gain.setValueAtTime(0, ac.currentTime); g.gain.setTargetAtTime(1, ac.currentTime + 0.05, 0.05); g.connect(out);
+  coil = { g, o: [[100, 0.07], [200, 0.045], [300, 0.02], [400, 0.012]].map(([f, v]) => { const o = ac.createOscillator(), q = ac.createGain(); o.type = 'triangle'; o.frequency.value = f; q.gain.value = v; o.connect(q).connect(g); o.start(); return o; }) };
+}
+if (typeof document !== 'undefined') document.addEventListener('visibilitychange', () => { if (ac && coil) document.hidden ? ac.suspend() : ac.resume(); });
 export const play = n => { if (ctx()) FX[n](); };

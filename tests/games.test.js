@@ -1,7 +1,7 @@
 import { IF, TEACH } from '../js/games/teach.js';
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { coilVerdict, ctlCbVerdict, faultRead, feedVerdict, FIT, fitVerdict, guardVerdict, linesVerdict, phoneVerdict, returnVerdict, lanVerdict, tvVerdict, chandVerdict, dimVerdict, earthed, supply, tubeVerdict, chainVerdict, fanVerdict, pullState, pullVerdict, bellVerdict, double, doubleVerdict, lampRow, lampVerdict, parallelVerdict, seriesVerdict, socket, stairVerdict } from '../js/games/rules.js';
+import { HOLD, holdVerdict, coilVerdict, ctlCbVerdict, faultRead, feedVerdict, FIT, fitVerdict, guardVerdict, linesVerdict, phoneVerdict, returnVerdict, lanVerdict, tvVerdict, chandVerdict, dimVerdict, earthed, supply, tubeVerdict, chainVerdict, fanVerdict, pullState, pullVerdict, bellVerdict, double, doubleVerdict, lampRow, lampVerdict, parallelVerdict, seriesVerdict, socket, stairVerdict } from '../js/games/rules.js';
 
 test('المقبس: كل توصيل خاطئ يحاكي عطله', () => {
   const k = (L, N, E) => socket({ L, N, E }).kind;
@@ -75,4 +75,11 @@ test('قاطع لوحة التحكم', () => {
 });
 test('ملف الكونتاكتور', () => {
   const k = at => coilVerdict(at).kind; assert.equal(k({ A1: 'C', A2: 'N' }), 'ok'); assert.equal(k({ A1: 'N', A2: 'C' }), 'warn'); assert.equal(k({ A1: 'C', X14: 'N' }), 'dead'); assert.equal(k({ T1: 'C', X14: 'N' }), 'dead');
+});
+test('الإيقاف والتشغيل: كل التوصيلات الممكنة', () => {
+  const { door: D, cab: C } = HOLD, k = (d, c) => holdVerdict({ ...D, ...d }, { ...C, ...c }).kind, t = (d, c) => holdVerdict({ ...D, ...d }, { ...C, ...c }).title; assert.equal(k(), 'ok');
+  assert.equal(t({ S12: 'W1', S11: 'W2' }), 'الإيقاف ليس الأقوى'); assert.equal(k({ P13: 'W3', P14: 'J2' }), 'ok'); assert.equal(t({ S12: 'W3', P14: 'W2' }), 'اشتغل وحده'); assert.equal(t({}, { A1: 'V2', X13: 'V3' }), 'اشتغل وحده'); assert.equal(t({}, { X14: 'V3', A1: 'G3' }), 'لا يستجيب للتشغيل');
+  const perm = a => a.length < 2 ? [a] : a.flatMap((x, i) => perm([...a.slice(0, i), ...a.slice(i + 1)]).map(p => [x, ...p])), H = Object.keys(D);
+  const good = perm(Object.values(D)).map(p => Object.fromEntries(H.map((h, i) => [h, p[i]]))).filter(d => holdVerdict(d, C).kind === 'ok');
+  for (const d of good) assert.equal(d.S11, 'W1', JSON.stringify(d));   // كل ما يُقبل يمر بالإيقاف أولًا
 });
