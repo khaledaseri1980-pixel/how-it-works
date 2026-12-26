@@ -81,7 +81,7 @@ export async function startPwa() {
   addEventListener('online', connection); addEventListener('offline', connection); connection();
   if (!usable) return;
   try {
-    let had = !!nav.serviceWorker.controller;   // أول تفعيل في أول زيارة لا يحتاج إعادة تحميل
+    const back = !!nav.serviceWorker.controller; let had = back;   // أول تفعيل في أول زيارة لا يحتاج إعادة تحميل
     nav.serviceWorker.addEventListener('controllerchange', () => { if (!had) { had = true; return; } if (!reloading) { reloading = true; location.reload(); } });
     reg = await nav.serviceWorker.register(new URL('../sw.js', import.meta.url), { updateViaCache: 'none' });
     asked = Date.now();
@@ -92,8 +92,8 @@ export async function startPwa() {
     document.addEventListener('visibilitychange', () => { if (!document.hidden && nav.onLine && Date.now() - asked > 36e5) checkUpdate(); });
     if (installed()) nav.storage?.persist?.();
     const active = (await nav.serviceWorker.ready).active; connection();
-    // باقي الموقع يُحفظ بعد هدوء الصفحة، ولا يُحفظ تلقائيًا مع توفير البيانات أو الشبكة البطيئة إلا إن ثُبّت التطبيق
+    // باقي الموقع (نحو 6 ميجابايت) يُحفظ بعد هدوء الصفحة لمن عاد إلى الموقع، لا في أول زيارة، ولا مع توفير البيانات أو الشبكة البطيئة. التطبيق المثبّت يحفظه دائمًا
     const net = nav.connection, thrifty = net && (net.saveData || /2g/.test(net.effectiveType));
-    if (!thrifty || installed()) setTimeout(() => (window.requestIdleCallback || setTimeout)(() => active.postMessage('fill')), 8000);
+    if ((back && !thrifty) || installed()) setTimeout(() => (window.requestIdleCallback || setTimeout)(() => active.postMessage('fill')), 8000);
   } catch (e) { console.warn('تعذّر تفعيل الحفظ دون اتصال', e.message); }
 }

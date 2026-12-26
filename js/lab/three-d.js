@@ -76,8 +76,8 @@ export default async function (id) {
   const ro = new ResizeObserver(size); ro.observe(stage);
   let last = 0;
   const tick = now => {
-    if (!el.isConnected) { ro.disconnect(); root.traverse(o => { if (o.isMesh) { o.geometry.dispose(); o.material.dispose(); } }); gl.dispose(); gl.forceContextLoss(); return; }
-    requestAnimationFrame(tick); const dt = Math.min(0.05, (now - last) / 1000); last = now;
+    if (!el.isConnected) { ro.disconnect(); root.traverse(o => { if (o.isMesh) { o.geometry.dispose(); [o.material].flat().forEach(x => x.dispose()); } }); gl.dispose(); gl.forceContextLoss(); return; }
+    requestAnimationFrame(tick); const dt = Math.max(0, Math.min(0.05, (now - last) / 1000)); last = now;
     if (ex !== target) { ex = reduced() || Math.abs(target - ex) < 0.002 ? target : ex + (target - ex) * Math.min(1, dt * 7); explode(); clampBox(); dirty = true; }
     if (Math.abs(aimR - R) > 0.004 * R || c.distanceTo(aim) > 0.004 * R) { const f = reduced() ? 1 : Math.min(1, dt * 7); R += (aimR - R) * f; c.lerp(aim, f); dirty = true; }
     if (turn) { const f = reduced() ? 1 : Math.min(1, dt * 5); yaw += (turn[0] - yaw) * f; pitch += (turn[1] - pitch) * f; if (Math.abs(turn[0] - yaw) < 0.003) turn = null; dirty = true; }

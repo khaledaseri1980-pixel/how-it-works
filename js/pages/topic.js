@@ -73,7 +73,7 @@ export default async function (id) {
 function spy(el, sec, onSec) {
   const links = $$('.toc ol button', el), now = $('.toc .fold b', el), secs = links.map(b => $(`[data-sec="${b.dataset.to}"]`, el));
   let hold = 0;
-  const mark = i => { links.forEach((b, k) => k === i ? b.setAttribute('aria-current', 'true') : b.removeAttribute('aria-current')); now.textContent = links[i].textContent; };
+  const mark = i => { links.forEach((b, k) => k === i ? b.setAttribute('aria-current', 'true') : b.removeAttribute('aria-current')); now.textContent = links[i].lastChild.textContent; };
   links.forEach((b, i) => b.addEventListener('click', () => { hold = performance.now() + 900; mark(i); onSec(b.dataset.to, true); secs[i].scrollIntoView({ behavior: 'smooth', block: 'start' }); }));
   let was = 0;
   const onScroll = () => {

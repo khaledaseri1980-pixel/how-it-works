@@ -205,7 +205,7 @@ footer{background:var(--navy);color:#cfdaeb;font-size:.9375rem;padding-block:36p
 
 @media(min-width:760px){.gal{grid-template-columns:repeat(4,minmax(0,1fr));gap:24px 20px}}
 @media(min-width:1240px){.gal{grid-template-columns:repeat(5,minmax(0,1fr))}}
-@media(min-width:760px) and (max-width:1060px){.trig .caret{display:none}.logo{font-size:1rem}.logo svg{width:30px}#site .menu{gap:0}.trig{padding-inline:4px}.trig::after{inset-inline:4px}}
+@media(min-width:760px) and (max-width:1060px){.trig .caret{display:none}.logo{font-size:1rem}.logo svg{width:30px}#site{flex:1;min-width:0;max-width:720px}#site .menu{gap:0;justify-content:space-between}.trig{padding-inline:4px}.trig::after{inset-inline:4px}}
 @media(max-width:759px){.stage3{height:min(380px,48vh)}}
 /* الشرح المفتوح: تعريف ثم مثال ثم تخيّل، والصورة بجانب النص على الشاشات الواسعة */
 .lib article:has(>.more[open]),.lib article:has(>div>.more[open]){grid-column:1/-1}

@@ -147,7 +147,7 @@ export class CircuitView {
 
 /** لوحة كاملة: الدائرة + منزلقات + قراءة العنصر المحدد + راسم إشارة عند الحاجة. */
 export function circuitPanel(def) {
-  const el = make(`<div class="cpanel"><div class="sheet"></div><div class="cside"><h3>${esc(def.title)}</h3><p>${rich(def.desc)}</p>
+  const el = make(`<div class="cpanel"><div class="sheet"></div><div class="cside"><h3>${esc(def.title)}</h3>${def.desc ? `<p>${rich(def.desc)}</p>` : ''}
     <div class="ctrls"></div><div class="readout" aria-live="off"></div><p class="short" role="status" hidden>قصر في الدائرة: التيار لا يحدّه إلا المقاومة الداخلية للمصدر.</p>
     <button class="btn quiet reset" type="button">إعادة ضبط الدائرة</button></div></div>`);
   const sheet = $('.sheet', el), ro = $('.readout', el), short = $('.short', el);

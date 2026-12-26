@@ -33,7 +33,7 @@ function open(el, id, { SCENES, about, act, actOf, apart, partsOf, T }, items) {
   const clamp = (x, a, b) => Math.max(a, Math.min(b, x));
   const tell = () => { const f = tags.contains(document.activeElement) && document.activeElement.dataset.i; names = m.labels(s); tags.innerHTML = names.map(([n, , k], i) => `<button type="button" data-i="${i}" class="${k ? 'num' : m === home && actOf(id, n) ? 'act' : ''}${(k ? s.k === k : on === n && (names.findIndex(a => a[0] === n) === i) === side) ? ' sel' : ''}">${units(n)}</button>`).join(''); if (f) tags.children[f]?.focus({ preventScroll: true }); const h = m.live ? m.head() : on, d = m.live ? '' : on && about(id, on); say.innerHTML = (h ? `<b class="rh">${units(h)}</b>` : '') + (d ? `${units(d)}${actOf(id, on) ? `<br>${units(m.say(s))}` : ''}` : units(m.say(s))); dirty = true; if (m === home) el.onState?.(s, on); };
   const set = first => { m.set(s); tell(); if (m.views && !first) turn = m.views(s); };
-  const free = g => g.traverse(o => { if (o.isMesh) { o.geometry.dispose(); o.material.dispose(); } });
+  const free = g => g.traverse(o => { if (o.isMesh) { o.geometry.dispose(); [o.material].flat().forEach(x => x.dispose()); } });
   const ctl = $('.rctl', el), own = make('<div class="rown"></div>');
   const controls = () => { own.replaceChildren(...m.ctl.flatMap(([k, label, opts]) => [make(`<p class="zlab">${label}</p>`), grid(label, opts, s[k], x => { s[k] = x; on = ''; if (m.pair && k !== 'in' && s.in) { s.in = ''; controls(); } if (k === 'k') s.tag = ''; if (k === 'in') sway = false; set(k !== 'in'); })])); };
   // رسم الدرس فوق المجسم يحركه معه
@@ -73,7 +73,7 @@ function open(el, id, { SCENES, about, act, actOf, apart, partsOf, T }, items) {
   let last = performance.now();
   const frame = now => {
     if (!el.isConnected) { ro.disconnect(); io.disconnect(); free(home.g); if (m !== home) free(m.g); gl.dispose(); gl.forceContextLoss(); return; }
-    requestAnimationFrame(frame); const dt = Math.min(0.05, (now - last) / 1000); last = now; if (!seen) return; t += dt;
+    requestAnimationFrame(frame); const dt = Math.max(0, Math.min(0.05, (now - last) / 1000)); last = now; if (!seen) return; t += dt;
     if (m.tick(reduced() ? (dirty ? 1 : 0) : dt)) dirty ||= !reduced();
     if (m.again) { m.again = false; set(true); } if (m.re) { m.re = false; tell(); }
     if (R !== m.R || c.distanceTo(v.set(...m.c)) > 0) { const f = reduced() ? 1 : Math.min(1, dt * 6); R += (m.R - R) * f; c.lerp(v, f); if (Math.abs(m.R - R) < 0.003 && c.distanceTo(v) < 0.003) { R = m.R; c.copy(v); } dirty = true; }

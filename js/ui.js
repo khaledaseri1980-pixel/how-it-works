@@ -42,7 +42,13 @@ export const rich = s => String(s).split(MATH).map((x, i) => {
 }).join('');
 
 let uid = 0;
-export function slider({ label, min, max, step, value, unit = '', format }, onInput) {
+/** slider({label, min, max, step, value, unit, format}, onInput)، أو بالترتيب: slider(label, unit, min, max, step, value, onInput). الثانية تعرض الرقم مع وحدته كما هي، بلا بادئة. */
+export const sliderArgs = (o, ...rest) => {
+  if (typeof o !== 'string') return [o, rest[0]];
+  const [unit, min, max, step, value, onInput] = rest; return [{ label: o, unit, min, max, step, value, format: v => `${+(+v).toFixed(3)} ${unit}`.trim() }, onInput];
+};
+export function slider(...args) {
+  const [{ label, min, max, step, value, unit = '', format }, onInput] = sliderArgs(...args);
   const id = 'sl' + ++uid, show = format || (v => fmt(v, unit));
   const el = make(`<div class="slider"><label for="${id}">${esc(label)}</label><output for="${id}" dir="ltr">${show(value)}</output>
     <input id="${id}" type="range" min="${min}" max="${max}" step="${step}" value="${value}"></div>`);
