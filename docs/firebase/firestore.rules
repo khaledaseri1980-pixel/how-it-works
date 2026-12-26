@@ -1,0 +1,37 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{db}/documents {
+    function me(uid) { return request.auth != null && request.auth.uid == uid; }
+    // المطور: من له مستند في admins. يُضاف من لوحة Firebase وحدها، ولا يكتبه أي متصفح.
+    function dev() { return request.auth != null && exists(/databases/$(db)/documents/admins/$(request.auth.uid)); }
+    function paid() {
+      return request.auth != null && exists(/databases/$(db)/documents/subs/$(request.auth.uid))
+        && get(/databases/$(db)/documents/subs/$(request.auth.uid)).data.until > request.time;
+    }
+    function goodUser(d) {
+      return d.keys().hasOnly(['email', 'sure', 'fav', 'done', 'games', 'goal', 'at']) && d.keys().hasAll(['email', 'sure', 'fav', 'done', 'games', 'at'])
+        && d.email == request.auth.token.email && d.sure == request.auth.token.email_verified && d.at == request.time
+        && d.fav is list && d.fav.size() <= 500 && d.done is list && d.done.size() <= 1000 && d.games is list && d.games.size() <= 200
+        && (!('goal' in d) || d.goal == null || (d.goal is string && d.goal.size() <= 20));
+    }
+
+    match /admins/{uid} { allow get: if me(uid); }
+    match /users/{uid} {
+      allow get: if me(uid) || dev();
+      allow list: if dev();
+      allow create, update: if me(uid) && goodUser(request.resource.data);
+      allow delete: if me(uid);
+    }
+    match /subs/{uid} {
+      allow get: if me(uid) || dev();
+      allow list: if dev();
+      allow create, update: if dev() && request.resource.data.keys().hasOnly(['until', 'by', 'at']) && request.resource.data.until is timestamp
+        && request.resource.data.by == request.auth.uid && request.resource.data.at == request.time;
+      allow delete: if me(uid) || dev();
+    }
+    match /stages/{id} {
+      allow get: if dev() || paid();
+      allow list, write: if dev();
+    }
+  }
+}

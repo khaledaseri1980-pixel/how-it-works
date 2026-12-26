@@ -9,7 +9,8 @@ test('سياسة الأمان تسمح بالسكربت المضمّن الحا�
   const inline = [...html.matchAll(/<script>([\s\S]*?)<\/script>/g)].map(m => m[1]);
   assert.equal(inline.length, 1);
   assert.ok(csp.includes(`'sha256-${createHash('sha256').update(inline[0]).digest('base64')}'`), 'تغيّر السكربت المضمّن: حدّث بصمته في index.html');
-  assert.doesNotMatch(csp.match(/script-src[^;]+/)[0], /unsafe|\*|https?:/);
+  // apis.google.com وحده: نافذة الدخول بحساب Google
+  assert.doesNotMatch(csp.match(/script-src[^;]+/)[0].replace(' https://apis.google.com ', ' '), /unsafe|\*|https?:/);
 });
 test('لا تنفيذ نصوص ولا سكربت خارجي ولا معالجات مضمّنة', () => {
   for (const f of readdirSync(new URL('js', root), { recursive: true })) if (f.endsWith('.js')) {

@@ -15,7 +15,8 @@ function clean(old) {
   return { ...blank(), fav: Array.isArray(old.fav) ? old.fav.filter(x => typeof x === 'string') : [], goal: pick(old.goal, ['home', 'elec', 'tech', 'all']), games: Array.isArray(old.games) ? old.games.filter(x => typeof x === 'string') : [], done: Array.isArray(old.done) ? old.done.filter(x => typeof x === 'string') : [], views: obj(old.views), seen: obj(old.seen),
     last: typeof old.last === 'string' ? old.last : null, at: /^[a-z]+$/.test(old.at) ? old.at : null, theme: pick(old.theme, ['light', 'dark']), motion: pick(old.motion, ['on', 'off']), text: pick(old.text, ['lg', 'xl']), nocount: pick(old.nocount, ['on']), lab: Array.isArray(old.lab) && old.lab.every(p => p && typeof p === 'object') ? old.lab : null, toured: old.toured === true };
 }
-function save() { try { localStorage.setItem(KEY, JSON.stringify(state)); } catch { /* التخزين غير متاح */ } }
+let onSave = null;
+function save() { try { localStorage.setItem(KEY, JSON.stringify(state)); } catch { /* التخزين غير متاح */ } onSave?.(); }
 
 /** يطبّق الإعدادات على الصفحة. نسخة مختصرة منه في index.html لمنع الوميض. */
 function apply() {
@@ -33,6 +34,10 @@ export const store = {
   /** القسم الذي بلغه القارئ في آخر موضوع. */
   at: () => state.at,
   setAt(k) { state.at = k === 'overview' ? null : k; save(); },
+  /** ما يُحفظ في الحساب: المفضلة والمحطات والألعاب والمسار. لا سجل المشاهدة. */
+  progress: () => ({ fav: [...state.fav], done: [...state.done], games: [...state.games], goal: state.goal }),
+  setProgress(p) { state = clean({ ...state, fav: p.fav, done: p.done, games: p.games, goal: p.goal }); save(); },
+  onSave(f) { onSave = f; },
   dump: () => JSON.stringify(state, null, 1),
   /** يستعيد نسخة صدّرها الزائر بعد تنقيتها. يعيد false إن لم تكن نسخة صالحة. */
   restore(text) { try { const o = JSON.parse(text); if (!o || typeof o !== 'object' || !Array.isArray(o.fav) || !Array.isArray(o.done)) return false; const { quiz, exp, ...rest } = o; state = clean(rest); save(); apply(); return true; } catch { return false; } },

@@ -10,6 +10,7 @@ import { store } from './store.js';
 import { placeStep } from './step.js';
 import { countPage } from './count.js';
 import { gloss } from './gloss.js';
+import { enabled, resume } from './cloud.js';
 
 const main = $('#main'), finder = $('#finder');
 const ROUTES = [
@@ -62,6 +63,7 @@ const ROUTES = [
   [/^cards$/, () => import('./pages/cards.js')],
   [/^history$/, () => import('./pages/history.js')],
   [/^preferences$/, () => import('./pages/preferences.js')],
+  ...(enabled ? [[/^account$/, () => import('./pages/account.js')], [/^admin$/, () => import('./pages/admin.js')]] : []),
   [/^privacy$/, () => import('./pages/privacy.js')],
   [/^(?:home)?$/, () => import('./pages/home.js')],
 ];
@@ -154,5 +156,6 @@ finder.addEventListener('click', e => { if (e.target === finder || e.target.clos
 startPwa(); startPull();
 try {
   await init(); mark = buildSite(); addEventListener('hashchange', route); await route(); window.hiwReady = true;
+  (window.requestIdleCallback || setTimeout)(resume);
   (window.requestIdleCallback || setTimeout)(() => Promise.all([loadLibraryIndex(), fillLibraryMenu()]).catch(console.error));
 } catch (e) { console.error(e); if (e.name === 'Error' || !await window.hiwFresh?.()) { const s = $('#slow'); if (s) s.hidden = false; } }
