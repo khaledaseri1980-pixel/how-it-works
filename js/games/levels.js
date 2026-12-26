@@ -43,21 +43,27 @@ function wiring(g, w, cords, holes, full, { name = 'التوصيل', view = () =
   const dir = v3(0, -1, 0); let picked = null; const zed = Math.max(...holes.map(h => h.at().z)) + 0.4;
   const on = id => cords.find(c => c.at === id), left = () => cords.filter(c => !c.at).length;
   const go = (c, to, d, end) => { const a = c.tip.clone(), b = c.dir.clone(); w.anim(0.28, k => { c.tip.lerpVectors(a, to, k); c.tip.z += Math.sin(k * Math.PI) * 0.35; c.dir.lerpVectors(b, d, k).normalize(); c.draw(); }, end); };
+  // مصدر السلك البعيد: c.from إن حُدّد، وإلا أوله. إن بعُد عن أطرافه تتسع الكاميرا لتشمل الاثنين
+  const origin = c => c.from ? c.from() : c.body.parent.localToWorld(c.root.clone());
+  const wide = (c, ends) => { const a = origin(c), far = ends.map(h => h.at()).filter(b => Math.hypot(b.x - a.x, b.y - a.y) > 6); if (!far.length) return false;
+    const P = [a, ...ends.map(h => h.at())], X = P.map(q => q.x), Y = P.map(q => q.y), x0 = Math.min(...X), x1 = Math.max(...X), y0 = Math.min(...Y), y1 = Math.max(...Y);
+    w.view((x0 + x1) / 2, (y0 + y1) / 2, (x1 - x0) * 1.45 + 17, (y1 - y0) * 1.15 + 10); g.notes(['من هنا يأتي السلك', () => a, 'src'], ...ends.length === 1 ? [['وإلى هنا يذهب', () => ends[0].at(), 'org']] : []); return true; };
+  const back = () => { g.notes(); w.view(...view()); };
   const home = c => { c.at = ''; go(c, c.home, c.free); };
-  const put = (c, h) => { const o = on(h.id); if (o && o !== c) home(o); c.at = h.id; picked = null; go(c, h.at(), (typeof h.dir === 'function' ? h.dir() : h.dir) || dir, () => { g.sound('connect'); list(c); }); };
+  const put = (c, h) => { if (c === picked && c.spread) { c.spread = false; back(); } const o = on(h.id); if (o && o !== c) home(o); c.at = h.id; picked = null; go(c, h.at(), (typeof h.dir === 'function' ? h.dir() : h.dir) || dir, () => { g.sound('connect'); list(c); }); };
   const redo = ['أعد الأسلاك', () => { cords.forEach(home); picked = null; w.wait(0.3, list); }];
   // بعد كل توصيلة: سبب المكان إن صحّ، وإلا فالتجربة تكشفه
   const told = c => g.why[`${c.k || c.id[0]}>${c.at}`] || `وضعت ${nm(c)} في ${holes.find(h => h.id === c.at).label}. أكمل لترى ما يحدث.`;
   /** الشرح قبل التوصيل: القطعة، ثم الألوان، ثم كل سلك (من أين وإلى أين، لماذا هنا، ماذا لو أخطأت)، ثم رحلة التيار كاملة. */
   const teach = () => {
     const R = g.room, W = lesson.wires, first = lesson === g.teach[0], near = () => { R.live([]); w.xray(0); w.view(...view()); g.targets(holes.map(h => ({ id: h.id, label: h.label, cls: 'hole', tag: h.tag || TAG[h.id], at: h.mark || h.at, tap() {} }))); };
-    const start = () => { taught = true; near(); cords.forEach(home); g.targets([]); g.say('…'); w.wait(0.35, () => { g.veil(false); list(); }); }, skip = ['ابدأ التوصيل', start], next = f => ['التالي', f], far = way => { g.targets([]); w.xray(1); R.live(way); R.view(); };
+    const start = () => { taught = true; g.notes(); near(); cords.forEach(home); g.targets([]); g.say('…'); w.wait(0.35, () => { g.veil(false); list(); }); }, skip = ['ابدأ التوصيل', start], next = f => ['التالي', f], far = way => { g.targets([]); w.xray(1); R.live(way); R.view(); };
     const last = () => { near(); g.say('هكذا يكون شكلها بعد التوصيل. الآن سأعيد الأسلاك إلى مكانها، والدور عليك.', skip); };
     const step = i => {
       if (i === W.length) { const all = [...new Set(W.flatMap(q => q[2] || []))].filter(q => !q.endsWith('-E')); if (all.length) far(all); g.say(`الخلاصة: رحلة التيار\n${lesson.end}`, next(last), skip); return; }
       const [id, to, way, text] = W[i], c = cords.find(q => q.id === id), h = holes.find(q => q.id === to), head = `${i + 1} من ${W.length} · ${nm(c)}`, k = c.k || c.id[0], why = g.why[`${k}>${to}`], what = g.what[to] || g.what[id] || g.what[k];
-      const wrong = () => g.say(`${head}: ماذا لو أخطأت؟\n${what}`, next(() => step(i + 1)), skip);
-      const place = () => { near(); g.sound('pick'); c.at = to; go(c, h.at(), (typeof h.dir === 'function' ? h.dir() : h.dir) || dir, () => g.sound('connect')); g.say(way ? `${head}: لماذا هنا؟\n${why}` : `${head}\n${text} ${why}`, next(wrong), skip); };
+      const wrong = () => { g.notes(); near(); g.say(`${head}: ماذا لو أخطأت؟\n${what}`, next(() => step(i + 1)), skip); };
+      const place = () => { g.notes(); near(); if (!way) wide(c, [h]); g.sound('pick'); c.at = to; go(c, h.at(), (typeof h.dir === 'function' ? h.dir() : h.dir) || dir, () => g.sound('connect')); g.say(way ? `${head}: لماذا هنا؟\n${why}` : `${head}\n${text} ${why}`, next(wrong), skip); };
       if (!way) { place(); return; } far(way); g.say(`${head}: من أين جاء وإلى أين يذهب؟\n${text}`, next(place), skip);
     };
     const tints = [...new Set(cords.map(c => g.tint[c.k || c.id[0]]).filter(Boolean))], colours = () => g.say(`ألوان الأسلاك في هذه المرحلة\n${tints.join('\n')}\nتختلف الألوان بين البلدان والبيوت القديمة، فلا تثق باللون وحده: افحص أولًا.`, next(() => step(0)), skip);
@@ -68,7 +74,7 @@ function wiring(g, w, cords, holes, full, { name = 'التوصيل', view = () =
     g.say(last ? `${told(last)} (بقي ${left()})` : picked ? `أمسكت ${nm(picked)}. اختر له طرفًا.` : `${g.hint || ''}اسحب كل سلك إلى طرفه. بقي ${left()}.`, lesson && !picked && left() === cords.length ? ['اشرح لي أولًا', teach] : redo);
     g.targets([
       ...holes.map(h => ({ id: h.id, label: h.label, cls: 'hole', tag: h.tag || TAG[h.id], at: h.mark || h.at, tap() { if (picked) put(picked, h); else g.say('اختر سلكًا أولًا، ثم الطرف.'); } })),
-      ...cords.filter(c => !c.at || !left()).map(c => ({ id: c.id, label: nm(c), tag: c.tag, on: c === picked, at: () => c.tip.clone().addScaledVector(c.dir, 0.3), tap() { picked = picked === c ? null : c; g.sound('pick'); list(); },
+      ...cords.filter(c => !c.at || !left()).map(c => ({ id: c.id, label: nm(c), tag: c.tag, on: c === picked, at: () => c.tip.clone().addScaledVector(c.dir, 0.3), tap() { picked = picked === c ? null : c; g.sound('pick'); if (picked && wide(c, holes)) { c.spread = true; w.wait(3, () => { if (c.spread && picked === c) { c.spread = false; back(); } }); } else if (c.spread || cords.some(q => q.spread)) back(); cords.forEach(q => { q.spread = q === picked && !!q.spread; }); list(); },
         drag(p) { c.tip.lerp(p, 0.75); c.dir.lerp(c.free, 0.3).normalize(); c.draw(); }, z: zed,
         drop() { const near = holes.map(h => [h.at().setZ(0).distanceTo(c.tip.clone().setZ(0)), h]).sort((a, b) => a[0] - b[0])[0]; if (near[0] < 0.85) put(c, near[1]); else home(c); } })),
     ]);
