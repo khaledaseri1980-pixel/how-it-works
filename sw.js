@@ -17,7 +17,7 @@ const FILES = {
  "content/gen/e-symbols.json": "d4f6d5a93d",
  "content/gen/e-terms.json": "98bb72c012",
  "content/gen/e-units.json": "d2a522ed18",
- "content/gen/find.json": "67968434b7",
+ "content/gen/find.json": "70bf6ce44f",
  "content/gen/m-airfryer.json": "e8f8006b94",
  "content/gen/m-battery.json": "7664f8c614",
  "content/gen/m-bell.json": "c2f5ee50f2",
@@ -115,7 +115,7 @@ const FILES = {
  "content/gen/models.json": "c31f7e79c0",
  "content/gen/t-ac-dc.json": "82d790614a",
  "content/gen/t-adc-dac.json": "bf83ef7572",
- "content/gen/t-advanced-control.json": "6acbcacac6",
+ "content/gen/t-advanced-control.json": "9d726802a8",
  "content/gen/t-airport-power.json": "a2806b1a58",
  "content/gen/t-antennas-radar.json": "a56efee803",
  "content/gen/t-arc-fault.json": "43d2e8df39",
@@ -218,7 +218,7 @@ const FILES = {
  "content/gen/t-microgrid.json": "78463df9e5",
  "content/gen/t-mine-power.json": "03f2cb17fb",
  "content/gen/t-modbus-scada.json": "828d65aba2",
- "content/gen/t-motor-starters.json": "cbc13d6040",
+ "content/gen/t-motor-starters.json": "60fee9fa20",
  "content/gen/t-multimeter.json": "997368e346",
  "content/gen/t-nature-electricity.json": "f70f2bcb22",
  "content/gen/t-nuclear-plant.json": "8d86832e3d",
@@ -276,7 +276,7 @@ const FILES = {
  "content/gen/t-stage-stadium.json": "b8415b0ca8",
  "content/gen/t-standards.json": "96deada984",
  "content/gen/t-standby-power.json": "4a03e08d90",
- "content/gen/t-start-stop.json": "a07388d6ee",
+ "content/gen/t-start-stop.json": "100c6f11ad",
  "content/gen/t-static.json": "fc3b62e008",
  "content/gen/t-station-grounding.json": "6589c9d10e",
  "content/gen/t-street-traffic.json": "af53c30414",
@@ -311,7 +311,7 @@ const FILES = {
  "content/library/devices.json": "d57b4daffd",
  "content/library/laws.json": "80df90c951",
  "content/library/parts.json": "b81ec62179",
- "content/library/sources.json": "d82df90b8c",
+ "content/library/sources.json": "158d48ae84",
  "content/library/symbols.json": "e21b7661d4",
  "content/library/terms.json": "09fcd76836",
  "content/library/units.json": "4399087e27",
@@ -322,7 +322,7 @@ const FILES = {
  "content/simple.json": "b54096a8be",
  "content/start.json": "782c5ffad6",
  "content/tasks.json": "e114f43483",
- "content/updates.json": "f6ec1ac806",
+ "content/updates.json": "d067a83421",
  "content/zero.json": "8a18acc775",
  "css/app.css": "8cf48f1bf7",
  "css/figures.css": "77fe9bab93",
@@ -1092,7 +1092,7 @@ const FILES = {
  "vendor/three.module.min.js": "3e690ac7d1"
 };
 const CORE = ["index.html","manifest.json","css/fonts.css","css/app.css","css/figures.css","js/boot.js","js/app.js","js/ui.js","js/content.js","js/nav.js","js/firebase-config.js","js/spell.js","js/site.js","js/store.js","js/pwa.js","js/pull.js","js/pages/parts.js","js/count.js","js/visuals/index.js","js/ads.js","js/step.js","js/visuals/real-map.js","js/visuals/real.js","js/gloss.js","js/spell-words.js","js/cloud.js","js/merge.js","js/plans.js","js/live.js","js/pages/home.js","js/pages/glyph.js","js/engine/symbols.js","js/pages/path.js","js/pages/tour.js","js/pages/scene.js","content/index.json","content/path.json","content/ads.json","content/simple.json","content/gen/find.json","content/gen/words.json","fonts/alexandria-arabic-500.woff2","fonts/alexandria-arabic-700.woff2","fonts/alexandria-latin-500.woff2","fonts/alexandria-latin-700.woff2","fonts/ibm-plex-sans-arabic-arabic-400.woff2","fonts/ibm-plex-sans-arabic-arabic-500.woff2","fonts/ibm-plex-sans-arabic-arabic-600.woff2","fonts/ibm-plex-sans-arabic-latin-400.woff2","fonts/ibm-plex-sans-arabic-latin-500.woff2","fonts/ibm-plex-sans-arabic-latin-600.woff2","icons/icon.svg"];
-const VERSION = '1723fe51be';
+const VERSION = 'eae4c1ed90';
 const PREFIX = 'hiw-', CACHE = PREFIX + VERSION, META = '__files', MAP = '__map';   // MAP بصمات الإصدار، وMETA تعني أن الحفظ اكتمل
 const at = path => new URL(path, self.registration.scope).href;
 
