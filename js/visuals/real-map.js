@@ -94,6 +94,7 @@ export const REAL_AT = {
   '#topic-arc-fault': ['m-arc', 'مقبس خلفه وصلة رخوة'],
   '#topic-car-electrics': ['m-car12', 'تحت غطاء السيارة'],
   '#topic-lockout': ['m-loto', 'قفل على باب اللوحة'],
+  '#topic-electric-safety': ['m-wet', 'كهرباء قرب الماء'],
   '#topic-wet-areas': ['m-wet', 'حمام ومناطقه'],
   '#topic-home-network': ['m-homenet', 'بيت بكاميرات ومسجل'],
   '#topic-substation': ['m-subst', 'ساحة محطة فرعية'],

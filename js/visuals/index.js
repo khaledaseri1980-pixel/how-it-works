@@ -40,6 +40,7 @@ const REG = {
   car12: () => import('./car12.js'),
   loto: () => import('./loto.js'),
   wetz: () => import('./wetz.js'),
+  rescue: () => import('./rescue.js'),
   homenet: () => import('./homenet.js'),
   subst: () => import('./subst.js'),
   prel: () => import('./prel.js'),
