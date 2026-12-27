@@ -479,3 +479,10 @@ export const devWatts = (i, fault) => (i === 1 && fault ? 500 : DEV[i][1]);
 export function tripState(on, fault, max = 16) { const amps = DEV.reduce((a, d, i) => a + (on[i] ? devWatts(i, fault) : 0), 0) / 230; return { amps, kind: fault && on[fault.i] ? fault.kind : amps > max ? 'over' : '' }; }
 /** إيقاع الضغط على الصدر من أوقات الضغطات (ms). المطلوب 100 إلى 120 في الدقيقة، ونسمح هنا بفارق 8 لخطأ اللمس. */
 export function cprRate(t) { if (t.length < 3) return { rate: 0, ok: false }; const rate = Math.round(60000 * (t.length - 1) / (t.at(-1) - t[0])); return { rate, ok: rate >= 92 && rate <= 128 }; }
+/** «أصلح الجهاز»: قطع الطريق بالترتيب، وقراءة المقاومة لكل نقطة. fault: قطعة مقطوعة، أو leak، أو null. */
+export const PARTS = ['fuse', 'cord', 'sw', 'cut', 'heat', 'back'];
+export function fixRead(fault, spot, ohms) {
+  if (spot === 'earth') return fault === 'leak' ? 1200 : Infinity;
+  if (spot === 'all') return PARTS.includes(fault) ? Infinity : ohms;
+  return spot === fault ? Infinity : spot === 'heat' ? ohms : 0.2;
+}

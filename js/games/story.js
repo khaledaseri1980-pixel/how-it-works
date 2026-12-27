@@ -47,3 +47,5 @@ export const kit = {
 /** وجه مقبس على الجدار. */
 export const face = (x, y, s = 1) => { const g = group(slab(2.6, 2.6, 0.45, 0.2, M.white()), ...[[0, 0.45, 0.2, 0.4], [-0.45, -0.25, 0.38, 0.18], [0.45, -0.25, 0.38, 0.18]].map(([a, b, c, d]) => slab(c, d, 0.03, 0.02, M.dark(), [a, b, 0.44], [], 0.005))); g.position.set(x, y, 0); g.scale.setScalar(s); return g; };
 export const plug = (m = M.dark()) => group(slab(1.5, 1.5, 0.8, 0.25, m), rod(0.17, 0.6, m, [0, -0.9, 0.4], 'y'));
+/** مجسّا جهاز القياس: touch(a, b) يضعهما على نقطتين، وhide() يخفيهما. */
+export function probes(S) { const [a, b] = [0xc62f2b, 0x23262c].map((c, i) => { const q = group(rod(0.07, 0.9, M.steel(), [0, 0, 0.45]), rod(0.2, 2.6, M.std(c), [0, 0, 2.2], 'z', 0.24)); q.rotation.set(i ? 0.75 : -0.75, i ? 0.35 : -0.35, 0); q.visible = false; S.add(q); return q; }); return { touch(p, q) { a.position.copy(p); b.position.copy(q); a.visible = b.visible = true; }, hide() { a.visible = b.visible = false; } }; }
