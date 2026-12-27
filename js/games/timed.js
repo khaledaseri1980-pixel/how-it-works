@@ -1,8 +1,8 @@
 // المرحلة 9 من دوائر التحكم: التتابع الآلي. ضغطة واحدة تشغّل المحرك 1، والمؤقت يشغّل المحرك 2 بعده. الأحكام في rules.js.
 import { power, sheet } from './plan.js';
 import { M, T, cord, group, rod, screw, slab, v3, words } from './scene.js';
-import { ctl, RED, tube } from './control.js';
-import { board, neutrals, route, station, wired } from './sequence.js';
+import { ctl, RED, route, tube } from './control.js';
+import { board, neutrals, station, wired } from './sequence.js';
 import { TIMED, timedState, timedVerdict } from './rules.js';
 import { tighten, wiring } from './levels.js';
 
@@ -40,10 +40,11 @@ const aGame = (g, w) => {
   const Mw = [ctl(), ctl(), std(0x2a62c8, { roughness: 0.4 }), ctl()], Q = (x, y, z) => v3(K[0][0] + x, K[0][1] + y, z), P = (x, y, z) => v3(K[1][0] + x, K[1][1] + y, z);
   const mk = (id, k, m, root, home, lead, free, tag, name) => { const c = cord(S, { root, home, hue: 'R', lead, free, r: 0.15 }); c.body.material = m; return Object.assign(c, { id, k, tag, name }); };
   const wires = [mk('C3', 'CK', Mw[0], [-7.2, -4.12, 2.3], [-10, -1, 5], [1, 0.4, 0.6], [0.3, -1, 0.1], '3', 'الأسود 3 من A1 في K1'), mk('B3', 'CK', Mw[1], [-6.9, -4.12, 2.5], [-10, -2.8, 5], [1, 0.4, 0.6], [0.4, -1, 0.1], '3', 'كبري أسود 3 من العقدة نفسها'), mk('CN', 'NU', Mw[2], [4, 3.8, 1.8], [1.2, -1, 5], [0, -1, 0.6], [0, -1, 0.1], 'N', 'الأزرق المحايد'), mk('C4', 'K4', Mw[3], [2.8, -4.12, 2.3], [-1, -2, 5], [0, 0.6, 1], [0.2, -1, 0.1], '4', 'الأسود 4 من A1 في K2')];
-  const at = (id, label, dir) => ({ id, tag: PT[id][0], label, dir, at: () => v3(TX + PT[id][1], TY + PT[id][2], 2), mark: () => v3(TX + PT[id][1], TY + PT[id][2] + Math.sign(PT[id][2]) * 1.6, 2) });
+  const at = (id, label, dir) => ({ id, tag: PT[id][0], label, dir, at: () => v3(TX + PT[id][1], TY + PT[id][2], 2), mark: () => v3(TX + PT[id][1], TY + PT[id][2] + Math.sign(PT[id][2]) * (id === 'K18' || id === 'K15' ? 3.2 : 1.6), 2) });
   const holes = [at('KA1', 'طرف ملف المؤقت A1', DN), at('K15', 'الطرف المشترك 15 في المؤقت', DN), at('K16', 'الطرف 16 في المؤقت', UP), at('K18', 'الطرف 18 في المؤقت', UP), at('KA2', 'طرف ملف المؤقت A2', UP)];
   // بعد وصول السلك إلى طرفه يمشي في المجاري: العلوية من المجرى العلوي، والسفلية من المجرى السفلي
-  const way = (c, h) => { const [, x, y] = PT[h], n = wires.indexOf(c), d = n * 0.35, z = 1 + d, from = [[[-7.2, -1 - d, z]], [[-6.9, -1 - d, z]], [[4, -1 - d, z]], [[2.8, -1 - d, z]]][n];
+  const RIGHT = { C3: [[-7.2, -3.7, 2.1], [-8.1, -3.7, 2.1], [-8.1, -1.4, 1.2], [8.3, -1.4, 1.2], [8.3, -1.4, 2]], B3: [[-6.9, -3.3, 2.3], [-7.7, -3.3, 1.6], [-7.7, -1.8, 1.2], [10.9, -1.8, 1.2], [10.9, -2.8, 2]], CN: [[4, 1.4, 1.5], [4, 0.35, 1.2], [12.7, 0.35, 1.2], [12.7, -11.3, 1.4], [11.2, -11.3, 2]], C4: [[2.8, -3.2, 1.7], [2.35, -2.2, 1.2], [6.7, -2.2, 1.2], [6.7, -11.3, 1.4], [9.6, -11.3, 2]] };
+  const way = (c, h) => { if (TIMED[h] === c.id) return RIGHT[c.id]; const [, x, y] = PT[h], n = wires.indexOf(c), d = n * 0.35, z = 1 + d, from = [[[-7.2, -1 - d, z]], [[-6.9, -1 - d, z]], [[4, -1 - d, z]], [[2.8, -1 - d, z]]][n];
     return y > 0 ? [...from, [TX + x, -1 - d, z], [TX + x, -2.8, 2]] : [...from, [12.7 + d, -1 - d, z], [12.7 + d, -12.2 - d, z], [TX + x, -12.2 - d, z], [TX + x, -10.9, 2]]; };
   wires.forEach(c => { const plain = c.draw; let shown = ''; c.draw = force => { const h = holes.find(q => q.id === c.at), done = h && c.tip.distanceTo(h.at()) < 0.05; if (!done) { plain(force || !!shown); shown = ''; return; } if (shown === h.id) return; shown = h.id; const end = c.tip.clone().addScaledVector(c.dir, -0.8); c.body.geometry.dispose(); c.body.geometry = new T.TubeGeometry(c.curve = route([c.root.clone(), ...way(c, h.id), end, c.tip.clone()]), 260, 0.15, 8); c.end.position.copy(c.tip).addScaledVector(c.dir, 0.24); c.end.quaternion.setFromUnitVectors(UP, c.dir); }; });
   g.why = { 'CK>KA1': 'ملف المؤقت يأخذ من العقدة نفسها التي تغذي K1، فيبدأ العد لحظة عمل المحرك 1.', 'NU>KA2': 'الملف لا يعمل إلا بطرفين: الطور على A1 والمحايد على A2.', 'CK>K15': '15 هو المشترك، تدخل إليه الكهرباء وتنتظر انتهاء العد.', 'K4>K18': '18 لا يتصل بالمشترك إلا بعد انتهاء الزمن، ومنه إلى ملف K2.' };
