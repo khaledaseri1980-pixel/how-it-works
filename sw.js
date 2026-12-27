@@ -342,9 +342,9 @@ const FILES = {
  "content/simple.json": "f8cf7f008a",
  "content/start.json": "0ba558544d",
  "content/tasks.json": "8ef274d894",
- "content/updates.json": "fa74175e03",
+ "content/updates.json": "46f823baf7",
  "content/zero.json": "8a18acc775",
- "css/app.css": "fd4d7dfacc",
+ "css/app.css": "c9c51134d0",
  "css/figures.css": "77fe9bab93",
  "css/fonts.css": "a8f01111c5",
  "fonts/alexandria-arabic-500.woff2": "376f66859e",
@@ -471,6 +471,7 @@ const FILES = {
  "img/people/charles-eugene-lancelot-brown.webp": "d68b14deda",
  "img/people/charles-proteus-steinmetz.webp": "a08c0ab935",
  "img/people/edwin-hall.webp": "3d46d59ca3",
+ "img/people/electric-boy-1746.webp": "347fd8a710",
  "img/people/emil-lenz.webp": "9810c8b847",
  "img/people/gaston-plante.webp": "8a9cf26082",
  "img/people/georg-ohm.webp": "f8a1d24dcf",
@@ -482,6 +483,7 @@ const FILES = {
  "img/people/isamu-akasaki.webp": "f4606ce9b3",
  "img/people/j-j-thomson.webp": "8369ca3352",
  "img/people/jack-kilby.webp": "0b794a37a5",
+ "img/people/jacques-curie.webp": "2e5cfa8d14",
  "img/people/james-clerk-maxwell.webp": "7886bcd969",
  "img/people/james-prescott-joule.webp": "dd0368ad37",
  "img/people/john-ambrose-fleming.webp": "65431674d7",
@@ -501,6 +503,7 @@ const FILES = {
  "img/people/thales-of-miletus.webp": "6aba5cfebf",
  "img/people/thomas-edison.webp": "f19f808406",
  "img/people/thomas-johann-seebeck.webp": "334cff270d",
+ "img/people/von-kleist-memorial.webp": "37231080da",
  "img/people/walter-brattain.webp": "eb1be17f2f",
  "img/people/werner-von-siemens.webp": "e91096963f",
  "img/people/william-gilbert.webp": "85fcb1203a",
@@ -898,8 +901,9 @@ const FILES = {
  "js/pages/level.js": "48f341fe25",
  "js/pages/library.js": "28f2307de7",
  "js/pages/lives-art.js": "b6df18b0b2",
- "js/pages/lives-people.js": "a2c8b95f1d",
- "js/pages/lives.js": "aab9e35611",
+ "js/pages/lives-more.js": "de8861867c",
+ "js/pages/lives-people.js": "243ef88e09",
+ "js/pages/lives.js": "ec7682ed7a",
  "js/pages/more.js": "bb0e70b741",
  "js/pages/parts.js": "56616ef9c8",
  "js/pages/path.js": "b34999b64a",
@@ -912,7 +916,7 @@ const FILES = {
  "js/pages/section.js": "fe2df2f016",
  "js/pages/start.js": "381b19a945",
  "js/pages/stats.js": "59a4348f29",
- "js/pages/timeline.js": "7a096c486b",
+ "js/pages/timeline.js": "a6827a73a7",
  "js/pages/tools.js": "a3163e807f",
  "js/pages/topic-tabs.js": "f86c1f6730",
  "js/pages/topic.js": "dbeacfa420",
@@ -1187,7 +1191,7 @@ const FILES = {
  "vendor/three.module.min.js": "3e690ac7d1"
 };
 const CORE = ["index.html","manifest.json","css/fonts.css","css/app.css","css/figures.css","js/boot.js","js/app.js","js/ui.js","js/content.js","js/nav.js","js/firebase-config.js","js/spell.js","js/site.js","js/store.js","js/pwa.js","js/pull.js","js/pages/parts.js","js/count.js","js/visuals/index.js","js/ads.js","js/step.js","js/visuals/real-map.js","js/visuals/real.js","js/gloss.js","js/spell-words.js","js/cloud.js","js/merge.js","js/plans.js","js/live.js","js/pages/home.js","js/pages/glyph.js","js/engine/symbols.js","js/pages/path.js","js/pages/tour.js","js/pages/scene.js","content/index.json","content/path.json","content/ads.json","content/simple.json","content/gen/find.json","content/gen/words.json","fonts/alexandria-arabic-500.woff2","fonts/alexandria-arabic-700.woff2","fonts/alexandria-latin-500.woff2","fonts/alexandria-latin-700.woff2","fonts/ibm-plex-sans-arabic-arabic-400.woff2","fonts/ibm-plex-sans-arabic-arabic-500.woff2","fonts/ibm-plex-sans-arabic-arabic-600.woff2","fonts/ibm-plex-sans-arabic-latin-400.woff2","fonts/ibm-plex-sans-arabic-latin-500.woff2","fonts/ibm-plex-sans-arabic-latin-600.woff2","icons/icon.svg"];
-const VERSION = 'd2dd320f97';
+const VERSION = 'c5f1d9220c';
 const PREFIX = 'hiw-', CACHE = PREFIX + VERSION, META = '__files', MAP = '__map';   // MAP بصمات الإصدار، وMETA تعني أن الحفظ اكتمل
 const at = path => new URL(path, self.registration.scope).href;
 
