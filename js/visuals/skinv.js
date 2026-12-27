@@ -2,7 +2,7 @@
 import { $, choice, slider } from '../ui.js';
 import { board, text } from './kit.js';
 
-const F = [0, 60, 400, 5000, 100000, 1e7], N = ['مستمر', '60 Hz', '400 Hz', '5 kHz', '100 kHz', '10 MHz'];
+const F = [0, 50, 400, 5000, 100000, 1e7], N = ['مستمر', '50 Hz', '400 Hz', '5 kHz', '100 kHz', '10 MHz'];
 export default function () {
   const s = { m: 'skin', f: 2, d: 15, v: 30 }; let t = 0, st = 0;
   const el = board('لماذا يترك التيار قلب السلك؟', `

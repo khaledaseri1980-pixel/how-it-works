@@ -21,7 +21,7 @@ export default function () {
       t += dt; for (const k of ['sst', 'twin', 'ai']) $('.v-' + k, el).style.display = s.m === k ? '' : 'none'; $('.m1', el).style.fill = '';
       if (s.m === 'sst') {
         const z = [92, 60, 34, 20][s.k], n = $('.cz', el); n.setAttribute('x', 320 - z / 2 * 1.2); n.setAttribute('y', 110 - z); n.setAttribute('width', z * 1.2); n.setAttribute('height', z - 6); n.style.strokeWidth = z / 5;
-        text(el, { '.m1': `قلب عند ${['60 Hz', '1 kHz', '10 kHz', '50 kHz'][s.k]}: ${['كبير وثقيل', 'أصغر', 'صغير', 'بحجم الكف'][s.k]}`, '.m2': 'نقطع التيار سريعًا فيصغر القلب، ونتحكم بالجهد معه', '.m3': 'ثمنه أعلى وعمر إلكترونياته أقصر. الأحجام للتوضيح' });
+        text(el, { '.m1': `قلب عند ${['50 Hz', '1 kHz', '10 kHz', '50 kHz'][s.k]}: ${['كبير وثقيل', 'أصغر', 'صغير', 'بحجم الكف'][s.k]}`, '.m2': 'نقطع التيار سريعًا فيصغر القلب، ونتحكم بالجهد معه', '.m3': 'ثمنه أعلى وعمر إلكترونياته أقصر. الأحجام للتوضيح' });
       } else if (s.m === 'twin') {
         const b = s.w === '1'; $('.ht', el).style.opacity = b ? 0.75 + 0.2 * Math.sin(t * 5) : 0.15; $('.h2', el).style.opacity = b ? 0.9 : 0.15; el.querySelectorAll('.lk circle').forEach((n, i) => { const p = (t * 0.5 + i / 5) % 1; n.setAttribute('cx', 226 + p * 168); n.setAttribute('cy', 130 - Math.sin(p * 3.14) * 30); }); if (b) $('.m1', el).style.fill = 'var(--bad)';
         text(el, { '.tt': b ? '⁦+14°⁩ عن المتوقع' : 'مطابق', '.m1': b ? 'الحقيقي أسخن من توأمه: مروحة تالفة؟' : 'النسخة والأصل يقولان الشيء نفسه', '.m2': 'نموذج على الحاسوب يتغذى من حساسات الجهاز لحظة بلحظة', '.m3': 'الفرق بينهما هو الإنذار، قبل أن يصل الخطر إلى حده' });

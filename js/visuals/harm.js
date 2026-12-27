@@ -1,4 +1,4 @@
-// موجة أساس 60Hz مع التوافقية الثالثة والخامسة. في حمل متوازن: تيار التعادل = 3 × الثالثة.
+// موجة أساس 50Hz مع التوافقية الثالثة والخامسة. في حمل متوازن: تيار التعادل = 3 × الثالثة.
 import { choice, slider } from '../ui.js';
 import { TAU, board, curve, put, sin, text } from './kit.js';
 
@@ -9,7 +9,7 @@ export default function () {
   const bar = (k, x, n) => `<rect x="${x}" y="250" width="54" height="120" fill="var(--steel2)"/><rect class="b${k}" x="${x}" width="54" fill="var(${k === 1 ? '--or' : k === 3 ? '--blue' : '--ok'})"/><text class="sm" x="${x + 27}" y="394" text-anchor="middle">${n}</text>`;
   const el = board('موجة تيار مشوهة ومكوناتها وتيار التعادل', `
     <g data-part="wave" class="waves"><path class="ax" d="M${G.x} 20V206M${G.x} ${G.y}H${G.x + G.w}"/><path class="w f1" stroke="var(--or)" stroke-dasharray="3 7"/><path class="w f3" stroke="var(--blue)" style="stroke-width:2"/><path class="w sum" stroke="var(--draw)" style="stroke-width:5"/></g>
-    <g data-part="spectrum">${bar(1, 40, '60 Hz')}${bar(3, 120, '180 Hz')}${bar(5, 200, '300 Hz')}</g>
+    <g data-part="spectrum">${bar(1, 40, '50 Hz')}${bar(3, 120, '150 Hz')}${bar(5, 200, '250 Hz')}</g>
     <g data-part="neutral"><text class="sm" x="310" y="256">كابل واحد من لوحة ثلاثية</text>${[0, 1, 2].map(k => `<path stroke="var(--p${k})" stroke-width="10" d="M310 ${282 + k * 24}H600"/>`).join('')}<path class="nn" d="M310 358H600" stroke="var(--copper)"/><text class="mid ni" x="310" y="396"></text></g>
     <g data-part="thd"><text class="mid td" x="40" y="428"></text><text class="mid st" x="310" y="428"></text></g>`);
   const cl = choice('الحمل', [['heat', 'سخان'], ['led', 'حواسيب وLED'], ['vfd', 'مغيّر تردد']], 'led', v => { [s.h3, s.h5] = LOAD[v]; c3.set(s.h3); c5.set(s.h5); }), c3 = slider({ label: 'التوافقية الثالثة', min: 0, max: 90, step: 5, value: s.h3, format: v => v + ' %' }, v => { s.h3 = v; cl.set(''); }), c5 = slider({ label: 'التوافقية الخامسة', min: 0, max: 60, step: 5, value: s.h5, format: v => v + ' %' }, v => { s.h5 = v; cl.set(''); });
