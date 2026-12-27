@@ -24,10 +24,17 @@ const ICON = {
 
 /** اللوحة الحية: الدائرة ومنزلقاتها وجدول «قبل والآن». set تغيّر الإضافات. */
 export function lampBoard(first = []) {
-  const el = make(`<div class="board"><div class="sheet lampbox"></div><p class="short" role="status" hidden></p><div class="ctrls"></div><div class="readout"></div>
+  const el = make(`<div class="board"><div class="sheet lampbox"><div class="zscroll"></div><div class="zbar" role="group" aria-label="تكبير الدائرة وتصغيرها"><button type="button" data-z="1.25" aria-label="تكبير">+</button><button type="button" data-z="0.8" aria-label="تصغير">−</button><button type="button" data-z="0">ملاءمة</button></div></div><p class="short" role="status" hidden></p><div class="ctrls"></div><div class="readout"></div>
     <table class="ba"><caption class="vh">أثر آخر تغيير</caption><thead><tr><th scope="col">أثر آخر تغيير</th><th scope="col">قبل</th><th scope="col">الآن</th></tr></thead><tbody>
     ${[['i', 'تيار المصدر'], ['u', 'جهد الحمل الأول'], ['p', 'قدرته (السطوع)']].map(([k, n]) => `<tr data-k="${k}"><th scope="row">${n}</th><td></td><td></td></tr>`).join('')}</tbody></table></div>`);
-  const sheet = $('.sheet', el), note = $('.short', el), ro = $('.readout', el);
+  const sheet = $('.zscroll', el), note = $('.short', el), ro = $('.readout', el);
+  let zoom = 0;
+  const applyZoom = () => { const s = $('svg.circuit', sheet); if (!s) return; s.classList.toggle('zoomed', !!zoom); s.style.setProperty('--z', zoom || 1); };
+  $$('.zbar button', el).forEach(b => b.addEventListener('click', () => {
+    const k = +b.dataset.z, s = $('svg.circuit', sheet), w = parseFloat(s.style.getPropertyValue('--w'));
+    // التكبير يبدأ من الحجم المعروض الآن
+    zoom = k ? Math.min(3, Math.max(0.3, (zoom || s.getBoundingClientRect().width / w) * k)) : 0; applyZoom();
+  }));
   let set = clean(first), n = {}, v = 12, r = 30, view, now = null, old = null, main;
   const val = p => p.rms || { v: Math.abs(p.u), i: Math.abs(p.i), p: Math.abs(p.u * p.i) };
   const cell = (k, n, t) => { const td = $$('td', $(`[data-k=${k}]`, el))[n]; if (td.textContent !== t) td.textContent = t; };
@@ -46,7 +53,7 @@ export function lampBoard(first = []) {
       const f = c.part('F1'), t = f?.s.blown ? 'انصهر الفيوز F1 فحمى الدائرة. اضغط عليه لاستبداله.' : c.part('Q1')?.s.tripped ? 'فصل القاطع Q1 لأن التيار زاد. خفف الأحمال ثم اضغط عليه.' : c.shorted() ? 'قصر: التيار لا يحدّه إلا المقاومة الداخلية للمصدر.' : c.parts.some(p => p.s.burnt) ? 'احترقت لمبة من زيادة الجهد. اضغط عليها لاستبدالها.' : '';
       if (note.textContent !== t) { note.textContent = t; note.hidden = !t; }
     };
-    sheet.replaceChildren(view.el); if (sc) sheet.append(sc.el);
+    sheet.replaceChildren(view.el); if (sc) sheet.append(sc.el); applyZoom();
     if (def.speed) sheet.append(make(`<span class="tag">الزمن مبطّأ ${Math.round(1 / def.speed)} مرة</span>`));
     $('.ctrls', el).replaceChildren(slider({ label: 'جهد المصدر', min: 0, max: 16, step: 0.5, unit: 'V', value: v }, x => { v = x; view.c.part('V1').v = x; }),
       ...(set.includes('res') ? [slider({ label: 'المقاومة R1', min: 1, max: 100, step: 1, unit: 'Ω', value: r }, x => { r = x; view.c.parts.filter(q => q.t === 'resistor' && q.r !== 1000).forEach(q => { q.r = x; }); })] : []));

@@ -37,8 +37,11 @@ export function grow(list, { v = 12, r = 30, off, n = {} } = {}) {
   const half = Math.max(3, Math.ceil(line.length / 2)), top = line.slice(0, half), low = line.slice(half), X = Math.max(3, top.length * 2 + 1);
   top.forEach((q, i) => parts.push({ ...q, p: [i * 2, 0, i * 2 + 2, 0] }));
   wires.push([top.length * 2, 0, X, 0]);
-  low.forEach((q, i) => parts.push({ ...q, p: [X - i * 2, 4, X - i * 2 - 2, 4] }));
-  wires.push([X - low.length * 2, 4, 0, 4]);
+  // الصف السفلي يبتعد خانة عن أول فرع كي لا يتداخل معه
+  const end = low.length ? X - 1 : X;
+  if (low.length) wires.push([X, 4, end, 4]);
+  low.forEach((q, i) => parts.push({ ...q, p: [end - i * 2, 4, end - i * 2 - 2, 4] }));
+  if (end - low.length * 2 > 0) wires.push([end - low.length * 2, 4, 0, 4]);
   let x = X;
   const next = (d = 2) => { x += d; wires.push([x - d, 0, x, 0], [x - d, 4, x, 4]); return x; };
   const lamp = (id, s) => { const load = o.has('motor') && id === 'H1' ? { id: 'M1', t: 'motor' } : { id, t: 'lamp', v: 12, pw: 5 };
