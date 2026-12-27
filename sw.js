@@ -17,7 +17,7 @@ const FILES = {
  "content/gen/e-symbols.json": "d4f6d5a93d",
  "content/gen/e-terms.json": "12dc9abb96",
  "content/gen/e-units.json": "d2a522ed18",
- "content/gen/find.json": "8ed232ed8e",
+ "content/gen/find.json": "eb0d63f522",
  "content/gen/m-airfryer.json": "e8f8006b94",
  "content/gen/m-battery.json": "7664f8c614",
  "content/gen/m-bell.json": "c2f5ee50f2",
@@ -144,7 +144,7 @@ const FILES = {
  "content/gen/t-clamp-meter.json": "e947cdd1dd",
  "content/gen/t-comm-cables.json": "29471aa0d5",
  "content/gen/t-commissioning.json": "471a72235d",
- "content/gen/t-conduit-wiring.json": "3a6aedd870",
+ "content/gen/t-conduit-wiring.json": "ea0f21740f",
  "content/gen/t-contactor.json": "ebdb53f39a",
  "content/gen/t-control-circuits.json": "075a7f83ae",
  "content/gen/t-control-security.json": "66e22826df",
@@ -164,9 +164,9 @@ const FILES = {
  "content/gen/t-electric-field.json": "03e2061156",
  "content/gen/t-electric-heating.json": "2c189de929",
  "content/gen/t-electric-making.json": "7313535bf3",
- "content/gen/t-electric-safety.json": "b7143aa16b",
+ "content/gen/t-electric-safety.json": "a66b309316",
  "content/gen/t-electrical-materials.json": "8d39c57672",
- "content/gen/t-electrician-tools.json": "c95d80f047",
+ "content/gen/t-electrician-tools.json": "ea38d0a394",
  "content/gen/t-electricity-market.json": "5e76e7668f",
  "content/gen/t-electrochemistry.json": "3d613218fb",
  "content/gen/t-electromagnetism.json": "4c19e05e09",
@@ -228,7 +228,7 @@ const FILES = {
  "content/gen/t-microgrid.json": "78463df9e5",
  "content/gen/t-mine-power.json": "03f2cb17fb",
  "content/gen/t-modbus-scada.json": "828d65aba2",
- "content/gen/t-motor-rewinding.json": "deb5e0c7e9",
+ "content/gen/t-motor-rewinding.json": "d29eb89d43",
  "content/gen/t-motor-starters.json": "60fee9fa20",
  "content/gen/t-multimeter.json": "997368e346",
  "content/gen/t-nature-electricity.json": "f70f2bcb22",
@@ -323,13 +323,13 @@ const FILES = {
  "content/library/devices.json": "854122b6e5",
  "content/library/laws.json": "80df90c951",
  "content/library/parts.json": "b81ec62179",
- "content/library/sources.json": "cf88f8a401",
+ "content/library/sources.json": "fc8b208462",
  "content/library/symbols.json": "e21b7661d4",
  "content/library/terms.json": "40d079ece3",
  "content/library/units.json": "4399087e27",
  "content/models3d.json": "6e4882b9af",
  "content/path.json": "c151907e70",
- "content/quiz.json": "b2e6edf895",
+ "content/quiz.json": "9ee1a1a5e9",
  "content/relations.json": "cf66fb366e",
  "content/simple.json": "5debdba34d",
  "content/start.json": "782c5ffad6",
@@ -1122,7 +1122,7 @@ const FILES = {
  "vendor/three.module.min.js": "3e690ac7d1"
 };
 const CORE = ["index.html","manifest.json","css/fonts.css","css/app.css","css/figures.css","js/boot.js","js/app.js","js/ui.js","js/content.js","js/nav.js","js/firebase-config.js","js/spell.js","js/site.js","js/store.js","js/pwa.js","js/pull.js","js/pages/parts.js","js/count.js","js/visuals/index.js","js/ads.js","js/step.js","js/visuals/real-map.js","js/visuals/real.js","js/gloss.js","js/spell-words.js","js/cloud.js","js/merge.js","js/plans.js","js/live.js","js/pages/home.js","js/pages/glyph.js","js/engine/symbols.js","js/pages/path.js","js/pages/tour.js","js/pages/scene.js","content/index.json","content/path.json","content/ads.json","content/simple.json","content/gen/find.json","content/gen/words.json","fonts/alexandria-arabic-500.woff2","fonts/alexandria-arabic-700.woff2","fonts/alexandria-latin-500.woff2","fonts/alexandria-latin-700.woff2","fonts/ibm-plex-sans-arabic-arabic-400.woff2","fonts/ibm-plex-sans-arabic-arabic-500.woff2","fonts/ibm-plex-sans-arabic-arabic-600.woff2","fonts/ibm-plex-sans-arabic-latin-400.woff2","fonts/ibm-plex-sans-arabic-latin-500.woff2","fonts/ibm-plex-sans-arabic-latin-600.woff2","icons/icon.svg"];
-const VERSION = '9789f132f5';
+const VERSION = '056ea6edb3';
 const PREFIX = 'hiw-', CACHE = PREFIX + VERSION, META = '__files', MAP = '__map';   // MAP بصمات الإصدار، وMETA تعني أن الحفظ اكتمل
 const at = path => new URL(path, self.registration.scope).href;
 
