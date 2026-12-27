@@ -75,8 +75,10 @@ export default async function (id = '') {
   try { stages = (mod[1].LEVELS[id] || mod[2].MORE[id] || mod[3].SIGNAL[id] || mod[5].HUNT[id] || mod[6].BOARD[id] || mod[7].CONTROL[id] || mod[8].OVERLOAD[id] || mod[9].TWOPLACE[id] || mod[10].SEQUENCE[id] || mod[11].TIMER[id] || mod[12].SENSORS[id]).build(g, w); go(0); } catch (e) { w.dispose(); throw e; }
   act.addEventListener('click', e => { if (e.target.closest('.btn')) play('tap'); }, true);
   $('.gpsnd', el).addEventListener('click', e => { const b = e.currentTarget, m = b.getAttribute('aria-pressed') !== 'true'; mute(m); b.setAttribute('aria-pressed', m); });
-  const place = () => { for (const x of [...notes, ...list]) if (x.el) { let [a, b] = w.screen(x.at()); if (x.el.classList.contains('gnote')) { const W = el.clientWidth, h = x.el.firstChild.offsetWidth / 2 + 6; if (a > -90 && a < W + 90) a = Math.max(h, Math.min(W - h, a)); } x.el.style.transform = `translate(${a.toFixed(1)}px,${b.toFixed(1)}px)`; } };
-  loop(el, dt => { w.frame(dt, dock.offsetHeight + 24); place(); });
+  // على الحاسوب النص لوحة جانبية (app.css)، فلا يأخذ من ارتفاع المشهد
+  const cv = $('canvas', el), aside = matchMedia('(min-width:1000px)'), low = () => aside.matches ? 0.16 * el.clientHeight : dock.offsetHeight + 24;
+  const place = () => { for (const x of [...notes, ...list]) if (x.el) { let [a, b] = w.screen(x.at()); if (x.el.classList.contains('gnote')) { const W = cv.clientWidth, h = x.el.firstChild.offsetWidth / 2 + 6; if (a > -90 && a < W + 90) a = Math.max(h, Math.min(W - h, a)); } x.el.style.transform = `translate(${a.toFixed(1)}px,${b.toFixed(1)}px)`; } };
+  loop(el, dt => { w.frame(dt, low()); place(); });
   // التكبير: إصبعان أو عجلة الفأرة أو الزران، ثم إصبع واحدة على المشهد لتحريكه
   const pts = new Map(), at = e => { const r = el.getBoundingClientRect(); return [e.clientX - r.left, e.clientY - r.top]; }, zoomed = () => { el.classList.toggle('zoomed', w.mag > 1.01); }; let two = false;
   el.addEventListener('pointerdown', e => { if (e.isPrimary) { pts.clear(); two = false; } pts.set(e.pointerId, at(e)); if (pts.size > 1) { two = true; e.stopPropagation(); } }, true);
@@ -87,7 +89,7 @@ export default async function (id = '') {
   for (const n of ['pointerup', 'pointercancel']) el.addEventListener(n, e => pts.delete(e.pointerId), true);
   el.addEventListener('click', e => { if (two && e.detail) { two = false; e.stopPropagation(); e.preventDefault(); } }, true);
   el.addEventListener('wheel', e => { if (e.target.closest('.gpdock')) return; e.preventDefault(); w.zoom(Math.exp(-e.deltaY * 0.0015), ...at(e)); zoomed(); }, { passive: false });
-  $('.gpzoom', el).querySelectorAll('button').forEach((b, i) => b.addEventListener('click', () => { w.zoom(i ? 1 / 1.5 : 1.5, el.clientWidth / 2, (el.clientHeight - dock.offsetHeight) / 2 + 20); zoomed(); }));
+  $('.gpzoom', el).querySelectorAll('button').forEach((b, i) => b.addEventListener('click', () => { w.zoom(i ? 1 / 1.5 : 1.5, cv.clientWidth / 2, (el.clientHeight - low()) / 2 + 32); zoomed(); }));
   el.addEventListener('touchmove', e => e.cancelable && e.preventDefault(), { passive: false });   // السحب للعب، لا لتحديث الصفحة
   document.documentElement.classList.add('playing');
   onLeave(() => { drone(0); document.documentElement.classList.remove('playing'); w.dispose(); });
