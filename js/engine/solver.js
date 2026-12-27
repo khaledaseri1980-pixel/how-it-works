@@ -26,6 +26,8 @@ export const DEFAULTS = {
   motor: { ra: 2, k: 0.05, j: 6e-4, b: 2.2e-5 }, // محرك تيار مستمر بمغناطيس دائم
   ammeter: {},
   voltmeter: { r: 1e7 },
+  buzzer: { r: 150 },
+  heater: { v: 12, pw: 18 },
 };
 
 const JUNCTION = new Set(['diode', 'led']), NONLINEAR = new Set([...JUNCTION, 'nmos']);
@@ -120,7 +122,8 @@ export class Circuit {
       case 'battery': return [1 / p.rint, p.duty && this.t * p.f % 1 >= p.duty ? 0 : -p.v / p.rint]; // duty: مصدر نبضات
       case 'ac': return [1 / p.rint, -p.v * Math.SQRT2 * Math.sin(2 * Math.PI * p.f * this.t - (p.ph || 0) * Math.PI / 180) / p.rint];
       case 'resistor': return [1 / Math.max(p.r, 1e-3), 0];
-      case 'lamp': return [p.pw / p.v ** 2, 0];
+      case 'lamp': case 'heater': return [p.pw / p.v ** 2, 0];
+      case 'buzzer': return [1 / p.r, 0];
       case 'coil': return [1 / p.r, 0];
       case 'voltmeter': return [1 / p.r, 0];
       case 'capacitor': { const g = p.c / dt; return [g, -g * (p.s.vc || 0)]; }

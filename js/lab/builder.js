@@ -6,15 +6,17 @@ import { SYMBOLS } from '../engine/symbols.js';
 import { DEFAULTS, expand } from '../engine/solver.js';
 import { CircuitView, NAMES } from '../engine/view.js';
 import { scope } from '../engine/scope.js';
+import { handoff } from '../engine/grow.js';
 import { pageHead } from '../pages/parts.js';
 
 const U = 40, COLS = 15, ROWS = 10, BOX = [-30, -50, COLS * U + 60, ROWS * U + 90];
-const PALETTE = [['مصادر', ['battery', 'ac']], ['أحمال', ['resistor', 'lamp', 'led', 'motor']], ['تخزين وتقويم', ['capacitor', 'inductor', 'diode']], ['تحكم', ['switch', 'button', 'coil', 'contact']], ['حماية وقياس', ['fuse', 'breaker', 'ammeter', 'voltmeter']]];
-const PREFIX = { battery: 'V', ac: 'V', resistor: 'R', lamp: 'H', led: 'D', diode: 'D', motor: 'M', capacitor: 'C', inductor: 'L', switch: 'S', button: 'S', coil: 'K', contact: 'X', fuse: 'F', breaker: 'Q', ammeter: 'P', voltmeter: 'P', wire: 'w' };
+const PALETTE = [['مصادر', ['battery', 'ac']], ['أحمال', ['resistor', 'lamp', 'led', 'motor', 'buzzer', 'heater']], ['تخزين وتقويم', ['capacitor', 'inductor', 'diode']], ['تحكم', ['switch', 'button', 'coil', 'contact']], ['حماية وقياس', ['fuse', 'breaker', 'overload', 'ammeter', 'voltmeter']]];
+const PREFIX = { battery: 'V', ac: 'V', resistor: 'R', lamp: 'H', led: 'D', diode: 'D', motor: 'M', capacitor: 'C', inductor: 'L', switch: 'S', button: 'S', coil: 'K', contact: 'X', fuse: 'F', breaker: 'Q', ammeter: 'P', voltmeter: 'P', buzzer: 'B', heater: 'E', overload: 'F', wire: 'w' };
 // [المفتاح، الاسم، الوحدة، أدنى، أعلى، معامل العرض]
 const FIELDS = {
   battery: [['v', 'الجهد', 'V', 0, 48, 1]], ac: [['v', 'الجهد الفعّال', 'V', 0, 48, 1], ['f', 'التردد', 'Hz', 1, 400, 1]], resistor: [['r', 'المقاومة', 'Ω', 0.1, 1e7, 1]],
   lamp: [['v', 'الجهد الاسمي', 'V', 1, 48, 1], ['pw', 'القدرة الاسمية', 'W', 0.1, 100, 1]], capacitor: [['c', 'السعة', 'µF', 0.1, 1e5, 1e-6]], inductor: [['l', 'الحث', 'mH', 0.1, 1e5, 1e-3]],
+  buzzer: [['r', 'المقاومة', 'Ω', 10, 1e4, 1]], heater: [['v', 'الجهد الاسمي', 'V', 1, 48, 1], ['pw', 'القدرة الاسمية', 'W', 1, 200, 1]],
   coil: [['r', 'مقاومة الملف', 'Ω', 10, 1e5, 1], ['v', 'الجهد الاسمي', 'V', 3, 48, 1], ['delay', 'تأخير التشغيل', 's', 0, 60, 1]], fuse: [['in', 'التيار الاسمي', 'A', 0.05, 32, 1]], breaker: [['in', 'التيار الاسمي', 'A', 0.05, 32, 1]],
 };
 const thumb = t => `<svg viewBox="-34 -26 68 52" class="circuit" aria-hidden="true"><g class="sym"><path d="M-34 0H${-SYMBOLS[t].h}M${SYMBOLS[t].h} 0H34"/>${SYMBOLS[t].draw({}, false, 0)}</g></svg>`;
@@ -205,6 +207,8 @@ export default async function () {
 
   const saved = store.lab();
   parts = Array.isArray(saved) && saved.length && saved.every(p => Object.hasOwn(DEFAULTS, p.t) && Array.isArray(p.p) && p.p.every(Number.isFinite)) ? saved : strip(lib.ohm);
+  // دائرة قادمة من «ابدأ من هنا»: «تراجع» يعيد ما كان على اللوحة قبلها
+  if (handoff.parts) { past.push(JSON.stringify(parts)); parts = handoff.parts; delete handoff.parts; store.saveLab(parts); if (innerWidth < 700) $('.zoom', el).click(); }
   rebuild(false); setTool('select'); buttons();
   return { el, title: 'محاكاة الدوائر' };
 }

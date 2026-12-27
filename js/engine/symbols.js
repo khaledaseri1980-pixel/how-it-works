@@ -24,6 +24,8 @@ export const SYMBOLS = {
   breaker: { h: 16, draw: (p, on) => arm(on) + line('M12 -4l8 8M12 4l8 -8') },
   fuse: { h: 22, draw: p => '<rect x="-22" y="-8" width="44" height="16"/>' + (p.s?.blown ? line('M-22 0h14M8 0h14M-5 -5l4 4M5 5l-4 -4') : line('M-22 0H22')) },
   coil: { h: 10, draw: p => '<rect x="-10" y="-20" width="20" height="40"/>' + (p.delay ? '<path d="M-10 20h20v12h-20zM-10 20l20 12M10 20l-20 12"/>' : '') },
+  buzzer: { h: 16, draw: () => '<path d="M-16 8A16 16 0 0 1 16 8Z"/>' + line('M-16 0V8M16 0V8M-16 0h0') },
+  heater: { h: 22, draw: () => '<rect x="-22" y="-9" width="44" height="18"/>' + line('M-11 -9V9M0 -9V9M11 -9V9') },
   motor: { h: 18, draw: (p, on, a) => '<circle r="18"/>' + up(a, 'M') },
   ammeter: { h: 15, draw: (p, on, a) => '<circle r="15"/>' + up(a, 'A') },
   voltmeter: { h: 15, draw: (p, on, a) => '<circle r="15"/>' + up(a, 'V') },
