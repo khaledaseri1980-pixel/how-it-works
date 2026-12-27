@@ -25,7 +25,7 @@ function plan(S, X) {
 }
 
 /** مؤقت يُركّب على وجه الكونتاكتور: قرص للزمن، وتلامس مغلق 55-56، وتلامس مفتوح 67-68. لا ملف له: يدفعه الكونتاكتور نفسه. */
-function headTimer() {
+export function headTimer() {
   const g = group(slab(3.6, 2.5, 2.3, 0.1, std(0xe9e6dc, { roughness: 0.45 }), [0, 0, 0]), rod(0.74, 0.12, std(0xffffff), [0, 0, 2.34]), words('ON DELAY', 1.05, [0, 1.02, 2.32], '#1d3a63', 170), ...[-1, 1].map(s => slab(0.12, 0.8, 0.5, 0.03, M.dark(), [s * 1.84, 0, 0.1]))), knob = group(rod(0.52, 0.45, std(0x2f6db5, { roughness: 0.4 }), [0, 0, 2.55]), slab(0.1, 0.42, 0.04, 0.02, std(0xffffff), [0, 0.25, 2.78], [], 0.005)), scr = {}, m = M.orange(), flag = slab(0.26, 0.26, 0.2, 0.04, m, [-0.55, -1, 2.2]);
   for (let i = 0; i < 9; i++) { const a = 2.36 - i * 0.59; g.add(rod(0.035, 0.03, M.dark(), [0.65 * Math.sin(-a), 0.65 * Math.cos(a), 2.41])); }
   [['55', 'NC', -1.3, 1], ['56', 'NC', -1.3, -1], ['67', 'NO', 1.3, 1], ['68', 'NO', 1.3, -1]].forEach(([n, k, x, y]) => { const q = screw([x, y * 0.84, 2.36], 0.24, 0.12); scr[n] = q; g.add(rod(0.3, 0.03, M.dark(), [x, y * 0.84, 2.33]), q, rod(0.2, 0.06, M.dark(), [x, y * 1.24, 1.5], 'y'), words(n + k, 0.86, [x, y * 0.32, 2.32], k === 'NC' ? '#b3261e' : '#1d3a63', 150)); });

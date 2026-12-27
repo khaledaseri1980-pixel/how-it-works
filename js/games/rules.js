@@ -370,3 +370,34 @@ export function sortVerdict(c) {
   if (pl.plastic && !pl.metal && me.metal && !me.plastic) return okay;
   return { kind: 'dead', title: 'الفرز لا يعمل', text: 'لمبة على الأقل لا تضيء حين يجب. الطريق: 1 إلى 11 في KA2، ومن 14 السلك 2 إلى 11 في KA1. ثم 14 للمعدن و12 للبلاستيك.' };
 }
+
+/* محركان يتناوبان: ka الريليه، وone طريق K1 ومؤقته (P)، وtwo طريق K2 ومؤقته (H) */
+export const ALT = { ka: { R11: 'W2', RA1: 'W3', R14: 'J3' }, one: { S21: 'B3', S22: 'C4', P67: 'D3', P68: 'D5' }, two: { X13: 'E3', X14: 'E5', H55: 'F5', H56: 'G6' } };
+/** يحاكي الدائرة: c التوصيل، وs حالة القطع، وo ‏{start, stop, t1: انتهى عد مؤقت K1، t2: انتهى عد مؤقت K2}. يعيد الحالة بعد الاستقرار. */
+export function altRun(c, s, o = {}) {
+  // الطرف الآخر لكل سلك
+  const end = { W2: 'n2', W3: 'n3', J3: 'RA1', B3: 'R14', C4: 'K1', D3: 'X13', D5: 'n5', E3: 'S21', E5: 'n5', F5: 'X14', G6: 'K2' }; let q = { ka: 0, k1: 0, k2: 0, ...s };
+  for (let i = 0; i < 12; i++) {
+    const E = Object.entries(c).filter(e => e[1]).map(([h, id]) => [h, end[id]]); if (!o.stop) E.push(['L', 'n2']); if (o.start) E.push(['n2', 'n3']);
+    E.push(['R11', q.ka ? 'R14' : 'R12'], q.k1 && o.t1 ? ['P67', 'P68'] : ['P55', 'P56'], q.k2 && o.t2 ? ['H67', 'H68'] : ['H55', 'H56'], q.k2 ? ['X13', 'X14'] : ['S21', 'S22']);
+    const on = new Set(['L']); for (let j = 0; j < E.length; j++) for (const [a, b] of E) { if (on.has(a)) on.add(b); if (on.has(b)) on.add(a); }
+    const n = { ka: +on.has('RA1'), k1: +on.has('K1'), k2: +on.has('K2') }; if (Object.keys(n).every(x => n[x] === q[x])) return q; q = n;
+  }
+  return { ...q, loop: 1 };
+}
+export function altVerdict(c) {
+  const rest = altRun(c, {}), any = q => q.k1 || q.k2 || q.loop, flap = { kind: 'bad', title: 'الكونتاكتور يرتجف', text: 'يجذب ويسقط بلا توقف، لأنه يفتح طريق ملفه بنفسه. راجع 21-22 و13-14: السلك 4 من 22 إلى K1، والسلك 5 على 14.' };
+  if (any(rest)) return { kind: 'bad', title: 'يعمل دون أن تضغط', text: 'ما إن رُفع القاطع حتى دار محرك. الكهرباء وصلت إلى السلك 3 دون أن تمر بالتشغيل. السلك 2 مكانه المشترك 11 في KA.' };
+  const p = altRun(c, rest, { start: 1 }), r = altRun(c, p);
+  if (!any(p)) return { kind: 'dead', title: 'لا يعمل أي محرك', text: 'ضغطت التشغيل ولم يدر محرك. تتبّع: 3 إلى A1 في KA، ومن 14 السلك 3 إلى 21، ثم من 22 السلك 4 إلى K1.' };
+  if (p.loop || r.loop) return flap;
+  if (!any(r)) return { kind: 'warn', title: 'يتوقف حين تترك الزر', text: 'KA لم يثبّت نفسه. السلك 2 إلى 11، والكبري 3 من A1 إلى 14.' };
+  if (any(altRun(c, r, { stop: 1 }))) return { kind: 'bad', title: 'الإيقاف لا يوقف', text: 'ضغطت الإيقاف وبقي محرك يعمل. كل ما بعد KA يجب أن يأتي من السلك 3.' };
+  if (r.k1 && r.k2) return { kind: 'bad', title: 'المحركان يعملان معًا', text: 'لا ينتظر أحدهما الآخر. طريق K1 يمر بـ21-22 في K2، وطريق K2 يبدأ من 67-68 في مؤقت K1.' };
+  if (r.k2) return { kind: 'warn', title: 'المحرك 2 يبدأ أولًا', text: 'وصلت الكهرباء إلى K2 دون أن تنتظر مؤقت K1. السلك 3 إلى 67، والسلك 5 من 68.' };
+  const a = altRun(c, r, { t1: 1 }); if (a.loop) return flap;
+  if (a.k1 && a.k2) return { kind: 'bad', title: 'المحركان يعملان معًا', text: 'بدأ المحرك 2 ولم يتوقف الأول. طريق K1 يجب أن يمر بـ21-22 في K2: السلك 3 إلى 21، والسلك 4 من 22.' };
+  if (!a.k2) return { kind: 'dead', title: 'المحرك 2 لا يأخذ دوره', text: 'انتهى عدّ مؤقت K1 ولم يدر المحرك 2. تتبّع: 3 إلى 67، ثم 5 من 68 إلى 14 وإلى 55، ثم 6 من 56 إلى A1 في K2.' };
+  const b = altRun(c, a, { t2: 1 }); if (b.loop || b.k2 || !b.k1) return { kind: 'warn', title: 'المحرك 2 لا يسلّم الدور', text: 'انتهى عدّ مؤقت K2 وبقي K2 جاذبًا. طريق ملفه يمر بـ55-56 في مؤقته: 5 إلى 55، و6 من 56.' };
+  return okay;
+}

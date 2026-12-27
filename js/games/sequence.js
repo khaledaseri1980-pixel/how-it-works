@@ -59,7 +59,7 @@ export function doorPanel(S, C, pairs) {
   return { sets, dw, dz, zz: z => z + UPZ, rope, join, turn, glass, swing(w, a, f) { const b = Math.abs(D.rotation.y); w.anim(1.3, k => turn(b + (a - b) * k), f); } };
 }
 /** داخل اللوحة: كل سلك من المجرى إلى فتحة الكنكتور الجانبي العليا. n: موضعه في المجرى الطولي، i: فتحة الكنكتور. */
-const toStrip = (C, n, i) => { const x = 14.7 - n * 0.35, b = -14.5 - n * 0.3, a = C.down.pt(i, 3.1); return { x, way: [[x, b, 1.2], [15.4, b, 1.2], [15.4, b, a[2]], [a[0], b, a[2]]], hole: a }; };
+export const toStrip = (C, n, i) => { const x = 14.7 - n * 0.35, b = -14.5 - n * 0.3, a = C.down.pt(i, 3.1); return { x, way: [[x, b, 1.2], [15.4, b, 1.2], [15.4, b, a[2]], [a[0], b, a[2]]], hole: a }; };
 /** دائرة K1 الموصولة: 1 من القاطع إلى الكنكتور، و2 من 13، و3 من A1، كلها عبر المجاري إلى الكنكتور ثم الباب. */
 export function wired(S, C) {
   const M1 = ctl(RED), M2 = ctl(), M3 = ctl(), end = (n, i) => { const q = toStrip(C, n, i); return [...q.way, ...C.down.via(i)]; };

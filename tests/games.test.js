@@ -1,7 +1,7 @@
 import { IF, TEACH } from '../js/games/teach.js';
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { PROX, proxVerdict, SORT, sortState, sortVerdict, OVER, overPower, overState, overVerdict, TWO, twoCoil, twoVerdict, SEQ, seqCoil, seqVerdict, TIMED, timedState, timedVerdict, POWER, powerVerdict, LAMP, pilotVerdict, HOLD, holdVerdict, coilVerdict, ctlCbVerdict, faultRead, feedVerdict, FIT, fitVerdict, guardVerdict, linesVerdict, phoneVerdict, returnVerdict, lanVerdict, tvVerdict, chandVerdict, dimVerdict, earthed, supply, tubeVerdict, chainVerdict, fanVerdict, pullState, pullVerdict, bellVerdict, double, doubleVerdict, lampRow, lampVerdict, parallelVerdict, seriesVerdict, socket, stairVerdict } from '../js/games/rules.js';
+import { ALT, altRun, altVerdict, PROX, proxVerdict, SORT, sortState, sortVerdict, OVER, overPower, overState, overVerdict, TWO, twoCoil, twoVerdict, SEQ, seqCoil, seqVerdict, TIMED, timedState, timedVerdict, POWER, powerVerdict, LAMP, pilotVerdict, HOLD, holdVerdict, coilVerdict, ctlCbVerdict, faultRead, feedVerdict, FIT, fitVerdict, guardVerdict, linesVerdict, phoneVerdict, returnVerdict, lanVerdict, tvVerdict, chandVerdict, dimVerdict, earthed, supply, tubeVerdict, chainVerdict, fanVerdict, pullState, pullVerdict, bellVerdict, double, doubleVerdict, lampRow, lampVerdict, parallelVerdict, seriesVerdict, socket, stairVerdict } from '../js/games/rules.js';
 
 const perm = a => a.length < 2 ? [a] : a.flatMap((x, i) => perm([...a.slice(0, i), ...a.slice(i + 1)]).map(p => [x, ...p]));
 
@@ -140,4 +140,13 @@ test('الفرز: المعدن لمبته، والبلاستيك لمبته، و
   const H = ['C11', 'C12', 'A11', 'A12', 'A14'], all = perm(['W1', 'W2', 'W3', 'W4', '']).map(p => Object.fromEntries(H.map((h, i) => [h, p[i]]).filter(q => q[1])));
   assert.equal(all.length, 120); assert.equal(all.filter(c => sortVerdict(c).kind === 'ok').length, 2);   // لمبة البلاستيك تصح أيضًا إن رُتّب الريليهان بالعكس
   assert.match(sortVerdict({ ...SORT, A14: 'W4', A12: 'W3' }).title, /متبادلتان/); assert.match(sortVerdict({ A11: 'W1', C11: 'W2', A14: 'W3', A12: 'W4' }).title, /فارغ/);
+});
+test('تناوب محركين: دور ثم دور، ولا يعملان معًا', () => {
+  const good = Object.assign({}, ...Object.values(ALT)); assert.equal(altVerdict(good).kind, 'ok');
+  const on = altRun(good, altRun(good, {}, { start: 1 })), two = altRun(good, altRun(good, on, { t1: 1 })); assert.deepEqual([on.k1, on.k2, two.k1, two.k2], [1, 0, 0, 1]); assert.deepEqual(altRun(good, altRun(good, two, { t2: 1 })), on);
+  // كل خطوة بكل ترتيباتها، والباقي صحيح
+  for (const [part, H, n, fine] of [['ka', ['R12', 'R11', 'R14', 'RA1'], 24, 1], ['one', ['S21', 'S22', 'P55', 'P56', 'P67', 'P68'], 360, 2], ['two', ['X13', 'X14', 'H55', 'H56', 'H67', 'H68'], 360, 4]]) {
+    const ids = Object.values(ALT[part]), rest = Object.fromEntries(Object.entries(good).filter(([h]) => !(h in ALT[part]))), seen = new Set(), all = perm([...ids, ...Array(H.length - ids.length).fill('')]).map(p => Object.fromEntries(H.map((h, i) => [h, p[i]]))).filter(c => { const key = JSON.stringify(c); return !seen.has(key) && seen.add(key); });
+    assert.equal(all.length, n); const ok = all.filter(c => { const v = altVerdict({ ...rest, ...c }); if (v.kind !== 'ok') assert.ok(v.title && v.text); return v.kind === 'ok'; }); assert.equal(ok.length, fine);   // ‏55 و56 تلامس لا اتجاه له
+  }
 });
