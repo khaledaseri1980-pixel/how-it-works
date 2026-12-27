@@ -1,7 +1,7 @@
 // المرحلة 8 من دوائر التحكم: التتابع اليدوي. المحرك 2 لا يعمل إلا والمحرك 1 يعمل. لوحة مستقلة مبسّطة، والأحكام في rules.js.
 import { power, sheet } from './plan.js';
 import { M, T, cord, group, rod, screw, slab, v3, words } from './scene.js';
-import { auxBlock, breaker, cabinet, contactor, ctl, route, laid, motorUnit, RED, supply, tube } from './control.js';
+import { auxBlock, breaker, cabinet, contactor, ctl, motorStrip, route, laid, motorUnit, RED, supply, tube } from './control.js';
 import { SEQ, seqVerdict } from './rules.js';
 import { tighten, wiring } from './levels.js';
 
@@ -26,16 +26,16 @@ function plan(S, X) {
 
 /** طبلون مرحلتي التتابع، أعرض وله مجاري طولية: كل سلك يمشي أفقيًا في المجاري العرضية، ورأسيًا في الطولية (±13.6) أو بين الكونتاكتورين. */
 export function board(S) {
-  const C = cabinet(S, 10, ['U1', 'V1', 'W1', 'U2', 'V2', 'W2', 'PE']), { terms } = supply(S, C), cb = breaker('C6'); cb.position.set(-3, C.RY[0], 0.75); S.add(cb, tube([[-5.08, 9.2, 1.9], [-4.9, 10.6, 2.4], [-3.5, 10.7, 2.3], [-3, 9.2, 1.8]], 0.15, brown()), tube([[2, 11.3, 1.6], [2, 10.2, 1.8], [1.9, 9.2, 1.8], [1.9, 8.2, 1.8]], 0.15, blue()));
+  const C = cabinet(S, 10), { terms } = supply(S, C), cb = breaker('C6'); cb.position.set(-3, C.RY[0], 0.75); S.add(cb, tube([[-5.08, 9.2, 1.9], [-4.9, 10.6, 2.4], [-3.5, 10.7, 2.3], [-3, 9.2, 1.8]], 0.15, brown()), tube([[2, 11.3, 1.6], [2, 10.2, 1.8], [1.9, 9.2, 1.8], [1.9, 8.2, 1.8]], 0.15, blue()));
   const K = [[-6, C.RY[1], 0.75], [4, C.RY[1], 0.75]], km = K.map((p, i) => { const k = contactor(); k.position.set(...p); S.add(k, words(`K${i + 1}`, 1.6, [p[0] + 2.8, p[1] + 1, 1.2], '#1d3a63', 160)); return k; });
   const aux = auxBlock(); aux.position.set(K[0][0], K[0][1], K[0][2] + 3.6); S.add(aux);
   // القدرة: من الثلاثي إلى 1 و3 و5 عبر المجرى العلوي، ومن أسفل الكونتاكتور إلى المحرك عبر المجرى السفلي ثم الطولي
   // قاعدة المجاري هنا: الأفقي منخفض (z ‏0.55 أو 1.2) ولكل سلك ارتفاعه، والرأسي يعبر فوقه، فلا يتقاطع سلكان
   K.forEach((p, i) => [-1.32, -0.44, 0.44].forEach((x, j) => { const q = -8.1 + j * 1.4, y = (i ? 0.5 : -0.4) - j * 0.3, X = p[0] + x, a = q + (i ? 0.17 : -0.17); S.add(laid([[q, 2.8, 1.8], [a, 1.9, 1.9], [a, y, 1.9], [a, y, 0.55], [X, y, 0.55], [X, y, 2.3], [X, -3.2, 2.8], [X, p[1] + 1.6, 3.2]], 0.14, brown())); }));
   const mot = [-7, 7].map((x, i) => { const o = motorUnit([0, 0, 0]); o.scale.setScalar(0.55); o.position.set(x, -36, 0.5); o.link('Y'); o.lid(true); S.add(o, words(`محرك ${i + 1}`, 3, [x, -40.2, 1], '#1d3a63', 240)); return o; });
-  // من أسفل الكونتاكتورين إلى المجرى الطولي، فالكنكتور، ثم إلى جلبتي المحركين
-  K.forEach((p, i) => [-1.32, -0.44, 0.44].forEach((x, j) => { const n = i * 3 + j, y = -11.75 - n * 0.35, X = 15 - n * 0.35, ye = -15 - n * 0.22, zi = C.down.pt(n, 3.1)[2], yb = -24.2 - n * 0.36, s = i ? 1 : -1, gx = s * 6 + (j - 1) * 0.32;
-    S.add(laid([[p[0] + x, p[1] - 1.6, 3.2], [p[0] + x, -11, 2.9], [p[0] + x, y, 2.9], [p[0] + x, y, 0.55], [X, y, 0.55], [X, ye, 0.55], [15.4, ye, 0.55], [16.5, ye, zi], ...C.down.via(n), [16.5, -22.6 - n * 0.1, zi], [15.2 - n * 0.1, yb, 0.55], [gx, yb, 0.55], [gx, -27.2, 1.4], [gx, -29, 2.4]], 0.13, brown())); }));
+  // من أسفل كل كونتاكتور عبر المجرى إلى كنكتور محركه على السكة السفلية، ثم إلى الجلبة. الكنكتور الجانبي للتحكم وحده
+  K.forEach((p, i) => { const F = motorStrip(S, i ? 10.4 : -0.4, ['U', 'V', 'W'].map(t => t + (i + 1))); [-1.32, -0.44, 0.44].forEach((x, j) => { const y = (i ? -13.5 : -12.45) + j * 0.35, b = -24.3 - j * 0.35, a = p[0] + x, gx = (i ? 6 : -6) + (j - 1) * 0.32;
+    S.add(laid([[a, p[1] - 1.6, 3.2], [a, -11, 2.9], [a, y, 2.9], [a, y, 0.55], [F.x(j), y, 0.55], ...F.top(j)], 0.13, brown()), laid([...F.out(j), [F.x(j), b, 0.55], [gx, b, 0.55], [gx, -27.2, 1.4], [gx, -29, 2.4]], 0.13, brown())); }); });
   [-1, 1].forEach(s => S.add(tube([[s * 6, -29.4, 2.4], [s * 6, -31, 2.4], [s * 6.2, -33, 1.6], [s * 4.8, -34.4, 2]], 0.4, std(0x30343a, { roughness: 0.7 }))));
   return { C, cb, terms, K, km, aux, mot };
 }

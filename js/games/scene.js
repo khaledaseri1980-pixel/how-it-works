@@ -82,11 +82,11 @@ export function world(canvas, { still, holes }) {
   // المفك: رأسه عند الأصل ومقبضه نحو اللاعب
   const driver = group(rod(0.07, 1.9, M.steel(), [0, 0, 0.95]), rod(0.3, 1.9, M.orange(), [0, 0, 2.8], 'z', 0.3, 8), rod(0.2, 0.3, M.navy(), [0, 0, 1.85], 'z', 0.3), rod(0.31, 0.25, M.navy(), [0, 0, 3.8], 'z', 0.27, 8)), hand = group(driver); hand.rotation.set(0.42, 0.62, 0); hand.visible = false; S.add(hand);
 
-  const look = v3(), want = v3(), span = { w: 7, h: 10, W: 7, H: 10 }, tasks = []; let W = 1, H = 1, pad = 0, shake = 0, dark = 0, darkTo = 0, t = 0, burst = 0, puff = 0, arc = null, sun0 = 2.6, pace = 4, clear = 0, clearTo = 0, reach = 9, side = 0, sideTo = 0, mag = 1, unit = 1; const pan = { x: 0, y: 0 }; const glassy = [wall.material];
+  const look = v3(), want = v3(), span = { w: 7, h: 10, W: 7, H: 10 }, tasks = []; let W = 1, H = 1, pad = 0, shake = 0, dark = 0, darkTo = 0, t = 0, burst = 0, puff = 0, arc = null, sun0 = 2.6, pace = 4, clear = 0, clearTo = 0, reach = 9, side = 0, sideTo = 0, tilt = 0, tiltTo = 0, mag = 1, unit = 1; const pan = { x: 0, y: 0 }; const glassy = [wall.material];
   const api = {
     S, R, cam, sun, still, get dark() { return darkTo; },
     /** إطار الكاميرا: مركز على الجدار وعرض وارتفاع يجب أن يظهرا. from: ميل الكاميرا إلى اليسار ليظهر الجدار الأيمن. */
-    view(x, y, w, h, now, p = 4, from = 0) { if (Math.abs(want.x - x) + Math.abs(want.y - y) + Math.abs(span.W - w) + Math.abs(span.H - h) > 0.01) api.zoom(0); pace = p; sideTo = from; if (now) side = from; want.set(x, y, 0); span.W = w; span.H = h; if (now) { look.copy(want); span.w = w; span.h = h; } },
+    view(x, y, w, h, now, p = 4, from = 0, over = 0) { if (Math.abs(want.x - x) + Math.abs(want.y - y) + Math.abs(span.W - w) + Math.abs(span.H - h) > 0.01) api.zoom(0); pace = p; sideTo = from; tiltTo = over; if (now) { side = from; tilt = over; } want.set(x, y, 0); span.W = w; span.H = h; if (now) { look.copy(want); span.w = w; span.h = h; } },
     /** تكبير بمقدار k حول نقطة الشاشة (x, y). k = 0 يعيد الأصل. */
     zoom(k, x = W / 2, y = H / 2) { const was = mag; mag = k ? Math.min(5, Math.max(1, mag * k)) : 1; const d = 1 / was - 1 / mag; pan.x += (x - W / 2) * unit * d; pan.y -= (y - H / 2) * unit * d; api.pan(0, 0); return mag; },
     /** إزاحة المشهد المكبَّر بالبكسل. */
@@ -116,9 +116,9 @@ export function world(canvas, { still, holes }) {
     frame(dt, bottom) {
       const w = canvas.clientWidth, h = canvas.clientHeight; if (w && (w !== W || h !== H)) { W = w; H = h; R.setSize(w, h, false); cam.aspect = w / h; }
       t += dt; for (const j of [...tasks]) { j.k = Math.min(1, j.k + dt / j.s); j.f(ease(j.k)); if (j.k === 1) { tasks.splice(tasks.indexOf(j), 1); j.end?.(); } }
-      const q = 1 - Math.exp(-dt * (still ? 50 : pace)); look.lerp(want, q); span.w += (span.W - span.w) * q; span.h += (span.H - span.h) * q; pad += (bottom - pad) * q; side += (sideTo - side) * q;
+      const q = 1 - Math.exp(-dt * (still ? 50 : pace)); look.lerp(want, q); span.w += (span.W - span.w) * q; span.h += (span.H - span.h) * q; pad += (bottom - pad) * q; side += (sideTo - side) * q; tilt += (tiltTo - tilt) * q;
       const free = Math.max(0.3, (H - pad - 60) / H), tan = Math.tan(cam.fov * Math.PI / 360), D = Math.max(span.h / free / 2 / tan, span.w / 2 / tan / cam.aspect), shift = D * tan * (pad - 60) / H;
-      unit = 2 * D * tan / H; cam.zoom = mag; const lx = look.x + pan.x, ly = look.y + pan.y; cam.position.set(lx + D * (0.09 - side) + (Math.random() - 0.5) * shake, ly - shift + D * 0.05 + (Math.random() - 0.5) * shake, D); cam.lookAt(lx, ly - shift, 0); cam.updateProjectionMatrix(); cam.updateMatrixWorld();
+      unit = 2 * D * tan / H; cam.zoom = mag; const lx = look.x + pan.x, ly = look.y + pan.y; cam.position.set(lx + D * (0.09 - side) + (Math.random() - 0.5) * shake, ly - shift + D * (0.05 + tilt) + (Math.random() - 0.5) * shake, D); cam.lookAt(lx, ly - shift, 0); cam.updateProjectionMatrix(); cam.updateMatrixWorld();
       sun.position.set(look.x - 6, look.y + 9, 13).sub(look).multiplyScalar(reach / 9).add(look); sun.target.position.copy(look); shake = shake < 0.004 ? 0 : shake * Math.exp(-dt * 5);
       dark += (darkTo - dark) * (1 - Math.exp(-dt * 9)); sun.intensity = sun0 * (1 - 0.96 * dark); fill.intensity = 0.35 * (1 - 0.8 * dark); S.environmentIntensity = 0.55 * (1 - 0.86 * dark);
       burst = Math.max(0, burst - dt * 0.75); puff = Math.max(0, puff - dt * 0.35);
