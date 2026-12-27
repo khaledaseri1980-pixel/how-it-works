@@ -2,12 +2,12 @@
 // الملف sw.js مُولَّد: عدّل tools/sw-template.js ثم شغّل npm run build:sw بعد أي تعديل في الموقع.
 const FILES = {
  "content/ads.json": "bcedc7da27",
- "content/buy.json": "621a8d61e5",
+ "content/buy.json": "821e7ef945",
  "content/circuits.json": "a80a36c146",
  "content/codes.json": "472d9d7c27",
  "content/compare.json": "d3dd4898ae",
  "content/experiments.json": "85e9feeff1",
- "content/explain.json": "2e6d776f3f",
+ "content/explain.json": "926faa3f8f",
  "content/faq.json": "02856dc258",
  "content/faults.json": "c6b488d4f6",
  "content/gen/e-devices.json": "eb85e4f709",
@@ -111,12 +111,12 @@ const FILES = {
  "content/gen/m-twoway.json": "eea8d356d8",
  "content/gen/m-ups.json": "eff57fbfc5",
  "content/gen/m-vacuum.json": "e541ce3347",
- "content/gen/m-vfd.json": "6adff59864",
+ "content/gen/m-vfd.json": "6e96f8f939",
  "content/gen/m-washer.json": "e1df01d725",
  "content/gen/m-waterfilter.json": "137652a7dd",
  "content/gen/m-welder.json": "7070e6558f",
  "content/gen/models.json": "d7bd2a3a2a",
- "content/gen/t-ac-dc.json": "82d790614a",
+ "content/gen/t-ac-dc.json": "2aae00068d",
  "content/gen/t-adc-dac.json": "bf83ef7572",
  "content/gen/t-advanced-control.json": "9d726802a8",
  "content/gen/t-airport-power.json": "a2806b1a58",
@@ -145,7 +145,7 @@ const FILES = {
  "content/gen/t-comm-cables.json": "29471aa0d5",
  "content/gen/t-commissioning.json": "471a72235d",
  "content/gen/t-conduit-wiring.json": "ea0f21740f",
- "content/gen/t-contactor.json": "ebdb53f39a",
+ "content/gen/t-contactor.json": "a8206cede3",
  "content/gen/t-control-circuits.json": "075a7f83ae",
  "content/gen/t-control-security.json": "66e22826df",
  "content/gen/t-conveyors.json": "9f2cfa67a4",
@@ -258,7 +258,7 @@ const FILES = {
  "content/gen/t-rectifiers.json": "d792a91dba",
  "content/gen/t-refrigeration.json": "8d548dc4d7",
  "content/gen/t-relay-logic.json": "bf668d429d",
- "content/gen/t-relay.json": "f9e212d9f8",
+ "content/gen/t-relay.json": "ef747a7d49",
  "content/gen/t-reliability.json": "2a607e608f",
  "content/gen/t-resistors.json": "5902e35b4d",
  "content/gen/t-resonance-filters.json": "3a59cde27e",
@@ -301,7 +301,7 @@ const FILES = {
  "content/gen/t-tank-level.json": "9fb05524c6",
  "content/gen/t-thermoelectric.json": "76d475d517",
  "content/gen/t-three-phase.json": "cd417837c4",
- "content/gen/t-thyristor.json": "08e6dfbb79",
+ "content/gen/t-thyristor.json": "86e7061ba5",
  "content/gen/t-timers.json": "c10a68fed2",
  "content/gen/t-timing-circuits.json": "fedb315c4a",
  "content/gen/t-transformer-testing.json": "385da7cbef",
@@ -319,12 +319,12 @@ const FILES = {
  "content/gen/t-wireless.json": "02a9a1fded",
  "content/gen/web.json": "72640f4391",
  "content/gen/words.json": "cb0a872695",
- "content/index.json": "e42acd6c0d",
+ "content/index.json": "fa204e953f",
  "content/library/devices.json": "854122b6e5",
  "content/library/laws.json": "80df90c951",
  "content/library/parts.json": "b81ec62179",
  "content/library/sources.json": "fc8b208462",
- "content/library/symbols.json": "e21b7661d4",
+ "content/library/symbols.json": "637cb4bf08",
  "content/library/terms.json": "40d079ece3",
  "content/library/units.json": "4399087e27",
  "content/models3d.json": "6e4882b9af",
@@ -1122,7 +1122,7 @@ const FILES = {
  "vendor/three.module.min.js": "3e690ac7d1"
 };
 const CORE = ["index.html","manifest.json","css/fonts.css","css/app.css","css/figures.css","js/boot.js","js/app.js","js/ui.js","js/content.js","js/nav.js","js/firebase-config.js","js/spell.js","js/site.js","js/store.js","js/pwa.js","js/pull.js","js/pages/parts.js","js/count.js","js/visuals/index.js","js/ads.js","js/step.js","js/visuals/real-map.js","js/visuals/real.js","js/gloss.js","js/spell-words.js","js/cloud.js","js/merge.js","js/plans.js","js/live.js","js/pages/home.js","js/pages/glyph.js","js/engine/symbols.js","js/pages/path.js","js/pages/tour.js","js/pages/scene.js","content/index.json","content/path.json","content/ads.json","content/simple.json","content/gen/find.json","content/gen/words.json","fonts/alexandria-arabic-500.woff2","fonts/alexandria-arabic-700.woff2","fonts/alexandria-latin-500.woff2","fonts/alexandria-latin-700.woff2","fonts/ibm-plex-sans-arabic-arabic-400.woff2","fonts/ibm-plex-sans-arabic-arabic-500.woff2","fonts/ibm-plex-sans-arabic-arabic-600.woff2","fonts/ibm-plex-sans-arabic-latin-400.woff2","fonts/ibm-plex-sans-arabic-latin-500.woff2","fonts/ibm-plex-sans-arabic-latin-600.woff2","icons/icon.svg"];
-const VERSION = 'aeda413538';
+const VERSION = '6f20f53158';
 const PREFIX = 'hiw-', CACHE = PREFIX + VERSION, META = '__files', MAP = '__map';   // MAP بصمات الإصدار، وMETA تعني أن الحفظ اكتمل
 const at = path => new URL(path, self.registration.scope).href;
 
