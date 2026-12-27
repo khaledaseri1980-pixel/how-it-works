@@ -24,6 +24,8 @@ function plan(S, X) {
   return { show({ s1, p1, k1, t: done }) { const l1 = !s1, l3 = l1 && (p1 || k1), m = l3 && done; d.show({ L: 1, 1: 1, 2: l1, 3: l3, 4: m }, { cb: 1, s1: !s1, p1, h1: k1, kt: m }, { k1: l3, k2: m }); pw.show([l3, m]); } };
 }
 
+/** المدة المتبقية في عدّ المؤقت، من 1 إلى 10. */
+export const secs = n => n > 2 ? `${n} ثوانٍ` : n > 1 ? 'ثانيتان' : 'ثانية واحدة';
 /** مؤقت يُركّب على وجه الكونتاكتور: قرص للزمن، وتلامس مغلق 55-56، وتلامس مفتوح 67-68. لا ملف له: يدفعه الكونتاكتور نفسه. */
 export function headTimer() {
   const g = group(slab(3.6, 2.5, 2.3, 0.1, std(0xe9e6dc, { roughness: 0.45 }), [0, 0, 0]), rod(0.74, 0.12, std(0xffffff), [0, 0, 2.34]), words('ON DELAY', 1.05, [0, 1.02, 2.32], '#1d3a63', 170), ...[-1, 1].map(s => slab(0.12, 0.8, 0.5, 0.03, M.dark(), [s * 1.84, 0, 0.1]))), knob = group(rod(0.52, 0.45, std(0x2f6db5, { roughness: 0.4 }), [0, 0, 2.55]), slab(0.1, 0.42, 0.04, 0.02, std(0xffffff), [0, 0.25, 2.78], [], 0.005)), scr = {}, m = M.orange(), flag = slab(0.26, 0.26, 0.2, 0.04, m, [-0.55, -1, 2.2]);
@@ -76,7 +78,7 @@ const aGame = (g, w) => {
   const tight = { name: 'شدّ الأطراف', enter() { reset(1); all.forEach(s => s.turn(0)); tighten(g, w, '', 'شدّ طرفي المؤقت أولًا.', ts, () => [K[0][0], K[0][1], 9, 9], () => tighten(g, w, '', 'والآن طرفا الملفين A1 في K1 وK2.', as, () => [-1.5, -5, 15, 13]).enter()).enter(); } };
   const run = { name: 'التشغيل', enter() {
     reset(1); w.view(-1, -13, 35, 53); w.tick = spin;
-    const count = then => { const me = run_; const tick = left => { if (me !== run_ || !k[0]) return; if (!left) { TB.done(1); pull(1, 1, then); return; } g.sound('pick'); g.say(`المؤقت يعدّ: بقي ${left > 2 ? `${left} ثوانٍ` : left > 1 ? 'ثانيتان' : 'ثانية واحدة'}. المحرك 1 وحده يدور.`); w.wait(1, () => tick(left - 1)); }; tick(T0); };
+    const count = then => { const me = run_; const tick = left => { if (me !== run_ || !k[0]) return; if (!left) { TB.done(1); pull(1, 1, then); return; } g.sound('pick'); g.say(`المؤقت يعدّ: بقي ${secs(left)}. المحرك 1 وحده يدور.`); w.wait(1, () => tick(left - 1)); }; tick(T0); };
     const start = (say, then) => { g.say(say); g.targets([{ id: 'b1', label: 'زر التشغيل', at: heads[1].at, tap() { g.targets([]); g.sound('contact'); heads[1].push(1); pull(0, 1, () => w.wait(0.3, () => { heads[1].push(0); count(then); })); } }]); };
     const stop = (say, then) => { g.say(say); g.targets([{ id: 'b0', label: 'زر الإيقاف', at: heads[0].at, tap() { g.targets([]); g.sound('contact'); heads[0].push(1); run_++; pull(1, 0); pull(0, 0, () => w.wait(0.3, () => { heads[0].push(0); then(); })); } }]); };
     energize(g, w, B, DP, [-1, -13, 35, 53], () => { st.b = 1; lights(); }, () => a());

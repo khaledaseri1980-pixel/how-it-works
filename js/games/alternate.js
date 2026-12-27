@@ -3,7 +3,7 @@ import { power, sheet } from './plan.js';
 import { M, cord, group, rod, screw, slab, v3, words } from './scene.js';
 import { ctl, guide, laid, RED } from './control.js';
 import { board, doorPanel, energize, neutrals, toStrip } from './sequence.js';
-import { headTimer } from './timed.js';
+import { headTimer, secs } from './timed.js';
 import { ALT, altVerdict } from './rules.js';
 import { tighten, wiring } from './levels.js';
 
@@ -99,7 +99,7 @@ const nGame = (g, w) => {
   const tight = { name: 'شدّ الأطراف', enter() { reset(3); all.forEach(s => s.turn(0)); tighten(g, w, '', 'شدّ أطراف KA.', sA, () => [KX, RY, 7, 9], () => tighten(g, w, '', 'ثم النقطة الجانبية ومؤقت K1.', sB, () => [0.6, RY, 17, 10], () => tighten(g, w, '', 'ثم تثبيت K2 ومؤقته.', sC, () => [K[1][0], RY, 8, 8]).enter()).enter()).enter(); } };
   const run = { name: 'التشغيل', enter() {
     reset(3); w.view(4, -10, 40, 48); w.tick = spin;
-    const count = (n, text, then) => { const me = run_, tick = left => { if (me !== run_) return; if (!left) { then(); return; } g.sound('pick'); g.say(`${text} بقي ${left}.`); w.wait(1, () => tick(left - 1)); }; tick(n); };
+    const count = (n, text, then) => { const me = run_, tick = left => { if (me !== run_) return; if (!left) { then(); return; } g.sound('pick'); g.say(`${text} بقي ${secs(left)}.`); w.wait(1, () => tick(left - 1)); }; tick(n); };
     energize(g, w, B, DP, FV, () => { st.b = 1; lights(); }, () => start());
     const start = () => { g.say('اضغط التشغيل مرة واحدة.'); g.targets([{ id: 'b1', label: 'زر التشغيل', at: heads[1].at, tap() { g.targets([]); g.sound('contact'); heads[1].push(1); st.ka = 1; pull([1, 0], () => w.wait(0.4, () => { heads[1].push(0); one(0); })); } }]); };
     const one = again => count(5, again ? 'رجع الدور إلى المحرك 1، ومؤقته يعدّ من جديد.' : 'KA جاذب، والمحرك 1 يدور. ومؤقت K1 يعدّ.', () => { if (again) { stop(); return; } st.t1 = 1; pull([1, 1], () => { st.t1 = 0; pull([0, 1], () => g.say('أغلق مؤقت K1 ⁦67-68⁩ فجذب K2، وفتح K2 ⁦21-22⁩ فتوقف المحرك 1.', ['التالي', two])); }); });
