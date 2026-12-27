@@ -1,13 +1,17 @@
-// إسعاف المصعوق: خمس خطوات مرتبة، وتُبرز خطوة كل مرة.
-import { choice } from '../ui.js';
-import { board, text } from './kit.js';
+import { L, R, C, T, scene } from './scene9.js';
 
-const S = [['look', 'انظر', 'لا تلمسه. قد يكون ما زال موصولًا.'], ['off', 'افصل', 'القاطع الرئيسي أو القابس.'], ['call', 'اتصل', 'بالإسعاف، واطلب جهاز الصدمة.'], ['check', 'افحص', 'هل يستجيب؟ هل يتنفس طبيعيًا؟'], ['cpr', 'أنعش', '30 ضغطة ثم نفَسان.']];
-export default function () {
-  let k = 'look';
-  const el = board('خطوات إسعاف المصاب بصعقة كهربائية', S.map(([id, t], i) => { const x = 532 - i * 123;
-    return `<g data-part="${id}"><rect class="c" x="${x}" y="90" width="96" height="150" rx="12" fill="var(--sheet)" stroke="var(--draw)" stroke-width="3"/><circle cx="${x + 48}" cy="140" r="26" fill="var(--steel)" stroke="var(--draw)" stroke-width="3"/><text class="big" x="${x + 48}" y="150" text-anchor="middle">${i + 1}</text><text class="mid" x="${x + 48}" y="212" text-anchor="middle">${t}</text></g>`; }).join('') + '<text class="mid m" x="320" y="320" text-anchor="middle"></text>');
-  const show = v => { k = v; S.forEach(([id]) => { el.querySelector(`[data-part="${id}"] .c`).style.fill = id === k ? 'color-mix(in srgb,var(--or) 40%,var(--sheet))' : 'var(--sheet)'; }); text(el, { '.m': S.find(q => q[0] === k)[2] }); };
-  const c = choice('الخطوة', S.map(([a, t]) => [a, t]), k, show); show(k);
-  return { el, controls: [c], set(o) { if (o.k) { c.set(o.k); show(o.k); } }, frame() {} };
-}
+const S = [
+  ['look', 'انظر', 'لا تلمسه. قد يكون ما زال موصولًا.'],
+  ['off', 'افصل', 'القاطع الرئيسي أو القابس.'],
+  ['call', 'اتصل', 'بالإسعاف، واطلب جهاز الصدمة.'],
+  ['check', 'افحص', 'هل يستجيب؟ هل يتنفس طبيعيًا؟'],
+  ['cpr', 'أنعش', '30 ضغطة ثم نفَسان.'],
+];
+const art = {
+  look: `${C(550,190,18)}${L('M550 208v70M550 230l-30 22M550 230l30 22M550 278l-22 46M550 278l22 46')}${C(556,186,4,'var(--draw)')}${L('M525 180l-40 -20', 'stroke-dasharray="6 8"')}${T(550,370,'1 انظر')}`,
+  off: `${R(400,80,80,120,'var(--steel)')}${R(428,108,24,52,'var(--bad)',4)}${L('M440 200v60')}${T(440,292,'2 افصل')}`,
+  call: `${R(290,90,62,112,'var(--sheet)',12)}${R(298,104,46,70,'var(--blue)',4)}${C(321,188,6)}${L('M366 100q22 20 0 44M380 88q36 34 0 68')}${T(321,234,'3 اتصل')}`,
+  check: `${C(60,330,18)}${L('M78 330h90M100 330l20 -26M168 330l46 -12M168 330l46 14')}${C(200,185,18)}${L('M200 203v62M200 222l-28 20M200 222l28 20M200 265l-20 40M200 265l20 40')}${T(130,385,'4 افحص')}`,
+  cpr: `${C(40,100,18)}${L('M58 100h90M80 100l20 -26M148 100l46 -12M148 100l46 14')}${L('M80 30v44M80 74l-10 -12M80 74l10 -12', 'stroke="var(--or)"')}${L('M58 34h44', 'stroke="var(--or)"')}${T(105,160,'5 أنعش')}`,
+};
+export default () => scene('خطوات إسعاف المصاب بصعقة كهربائية', S, art);
