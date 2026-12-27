@@ -97,8 +97,7 @@ test('محرك بكونتاكتور: كل التوصيلات الممكنة', ()
 test('الأوفرلود: القدرة خلاله، ونقطتاه', () => {
   const perm = a => a.length < 2 ? [a] : a.flatMap((x, i) => perm([...a.slice(0, i), ...a.slice(i + 1)]).map(p => [x, ...p])), put = (o, p) => Object.fromEntries(Object.keys(o).map((h, i) => [h, p[i]])), P = OVER.pow, C = OVER.ctl;
   assert.equal(overPower(P).kind, 'ok'); assert.equal(overVerdict(C).kind, 'ok');
-  assert.equal(overPower({ ...P, O2: 'V', O3: 'MU' }).kind, 'trip'); assert.equal(overPower({ ...P, O1: 'V', O3: 'U' }).title, 'يدور بالعكس');
-  assert.equal(overPower({ O1: 'MU', O3: 'MV', O5: 'MW', O2: 'U', O4: 'V', O6: 'W' }).title, 'الدخول من الأسفل');
+  assert.equal(overPower({ O2: 'MV', O4: 'MU', O6: 'MW' }).title, 'يدور بالعكس'); assert.equal(overPower({ O2: 'MV', O4: 'MW', O6: 'MU' }).title, 'الأطوار في غير أقطابها');
   for (const p of perm(Object.values(P))) assert.ok(overPower(put(P, p)).text || overPower(put(P, p)).kind === 'ok');
   for (const p of perm(Object.values(C))) { const c = put(C, p), a = overState(c, false), b = overState(c, true); assert.equal(overVerdict(c).kind === 'ok', a.run && !b.run && !a.lamp && b.lamp); }
 });
