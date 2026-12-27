@@ -192,8 +192,9 @@ function room(w, o, k, has = {}) {
 }
 
 /* ================= القابس (الفيش) ================= */
-function plugGame(g, w) {
-  const O = [4.4, SOCK[1]], R = g.room = room(w, O, 1.6, { lamp: true }), all = group(); w.S.add(all);
+/** الفيش من الداخل: أطرافه وفيوزه ومشبكه وغطاؤه، وأسلاكه الثلاثة. */
+function plugKit(w) {
+  const all = group(); w.S.add(all);
   // من الداخل والأرجل بعيدة عنك: الأرضي فوق، والمحايد يسار، والطور يمين عند الفيوز
   const T0 = { E: [0.05, 1.75], N: [-1.4, -0.85], L: [0.62, 0.5] }, into = { E: v3(1, 0.25, 0).normalize(), N: v3(0, -1, 0), L: v3(0.35, 1, 0).normalize() }, screws = [], post = (id, x, y, a, b) => { const s = screw([x, y, 1.04], 0.23, 0.16); screws.push(s); all.add(slab(a + 0.34, b + 0.34, 0.5, 0.1, M.white(), [x, y, 0.2]), slab(a, b, 0.75, 0.05, M.brass(), [x, y, 0.28]), s, mark(id === 'E' ? 'EARTH' : id, 0.42, id === 'E' ? [x + 0.85, y + 0.2, 0.3] : id === 'N' ? [x, y - 0.75, 0.3] : [x - 0.1, y + 0.72, 0.3], '#1d3a63')); };
   all.add(slab(4.9, 5.5, 0.24, 1, M.white(), [0, 0, 0.02]), slab(4.9, 5.5, 1.25, 1, M.white(), [0, 0, 0.02], [[0, 0, 4.45, 5.05, 0.8]], 0.07), slab(0.75, 3, 0.8, 0.36, M.white(), [-2.62, -0.5, 0.01], [], 0.12), slab(0.75, 3, 0.8, 0.36, M.white(), [2.62, -0.5, 0.01], [], 0.12));
@@ -205,14 +206,20 @@ function plugGame(g, w) {
   const sheath = rod(0.46, 5.4, M.white(), [0, -4.55, 0.72], 'y'), grip = [screw([-0.95, -2.2, 1.3], 0.2, 0.22), screw([0.95, -2.2, 1.3], 0.2, 0.22)], clampBar = slab(2.6, 0.5, 0.2, 0.22, M.std(0xe4dccb), [0, -2.2, 1.12]); all.add(fuse, sheath, clampBar, ...grip);
   const seal = screw([-0.62, 0.62, 2.2], 0.3, 0.35), lid = group(slab(5, 5.6, 1, 1.05, M.white(), [0, 0, 0], [[-0.62, 0.62, 0.8, 0.8, 0.4]], 0.28), rod(0.6, 0.06, M.white(), [-0.62, 0.62, 0.25]), slab(1.9, 0.09, 0.03, 0.04, M.std(0xd9d5ca), [0.3, -1, 1], [], 0.01), slab(1.9, 0.09, 0.03, 0.04, M.std(0xd9d5ca), [0.3, -1.3, 1], [], 0.01), slab(1.9, 0.09, 0.03, 0.04, M.std(0xd9d5ca), [0.3, -1.6, 1], [], 0.01)); all.add(lid, seal);
   const cords = [['E', [-0.05, -1.9, 0.85], [-2.5, 3.1, 1.5], [-0.5, 1, 0.1]], ['L', [0.18, -1.9, 0.72], [2.6, 3, 1.5], [0.35, 1, 0.1]], ['N', [-0.2, -1.9, 0.72], [1.9, -3.4, 1.5], [0.25, -1, 0.1]]].map(([id, root, home, free], i) => Object.assign(cord(all, { root, home, hue: id, lead: [[-0.45, 0.6, 0.25][i], 1, 0.35], free }), { id }));
+  const spot = id => { const [x, y] = T0[id], h = id === 'L' ? 0.31 : 0.39; return v3(x, y, 0.72).addScaledVector(into[id], -h - 0.03); };
+  const clear = () => { all.position.set(0, 0, 0); all.scale.setScalar(1); screws.concat(grip, seal).forEach(s => s.turn(0)); fuse.visible = lid.visible = seal.visible = clampBar.visible = false; grip.forEach(s => { s.visible = false; }); cords.forEach(c => { c.show(true); c.at = ''; c.tip.copy(c.home); c.dir.copy(c.free); c.draw(); }); };
+  const holes = [['TE', 'E', 'طرف الأرضي، فوق'], ['TN', 'N', 'الطرف N، يسار'], ['TL', 'L', 'الطرف L عند الفيوز، يمين']].map(([id, t, label]) => ({ id, label, dir: into[t], at: () => spot(t) }));
+  return { all, T0, screws, fuse, clampBar, grip, seal, lid, cords, holes, clear };
+}
+function plugGame(g, w) {
+  const O = [4.4, SOCK[1]], R = g.room = room(w, O, 1.6, { lamp: true }), { all, T0, screws, fuse, clampBar, grip, seal, lid, cords, holes, clear } = plugKit(w);
   // المقبس الذي رُكّب في المرحلة السابقة، وسلك المصباح الأرضي
   const X = (SOCK[0] - O[0]) * 1.6, Q = 0.68, slots = [[0, 0.32, 0.4, 0.6], [-0.62, -0.42, 0.6, 0.35], [0.62, -0.42, 0.6, 0.35]], wallSocket = group(slab(6.4, 6.4, 0.6, 0.45, M.white(), [0, 0, 0], slots.map(([x, y, a, b]) => [x * 1.6, y * 1.6, a, b, 0.04]), 0.14), ...slots.map(([x, y, a, b]) => slab(a, b, 0.02, 0.01, M.dark(), [x * 1.6, y * 1.6, 0.2], [], 0.005))); wallSocket.scale.setScalar(0.875); wallSocket.position.x = X;
   const lead = new T.Mesh(new T.BufferGeometry(), M.white()); lead.castShadow = true; lead.frustumCulled = false; w.S.add(wallSocket, lead);
   const trail = () => { const a = v3(0, -7.1, 0.72).multiplyScalar(Q).add(all.position), f = R.foot; lead.geometry.dispose(); lead.geometry = new T.TubeGeometry(new T.CatmullRomCurve3([a.clone().add(v3(0, 0.6, 0)), a, v3(a.x + 0.4, f.y + 1.2, a.z + 0.8), v3(a.x + 3, f.y, a.z + 2.4), v3((a.x + f.x) / 2 + 2, f.y, f.z + 1), f]), 60, 0.46 * Q, 10); };
   g.home = [0, 0, 7, 8.6]; g.hint = 'القابس من الداخل. '; g.why = WHY.plug;
   const lit = k => R.glow(k);
-  g.reset = () => { all.position.set(0, 0, 0); all.scale.setScalar(1); lead.visible = false; R.lamp(false); screws.concat(grip, seal).forEach(s => s.turn(0)); fuse.visible = lid.visible = seal.visible = clampBar.visible = false; grip.forEach(s => { s.visible = false; }); lit(false); cords.forEach(c => { c.show(true); c.at = ''; c.tip.copy(c.home); c.dir.copy(c.free); c.draw(); }); };
-  const spot = id => { const [x, y] = T0[id], h = id === 'L' ? 0.31 : 0.39; return v3(x, y, 0.72).addScaledVector(into[id], -h - 0.03); };
+  g.reset = () => { clear(); lead.visible = false; R.lamp(false); lit(false); };
   const bad = v => { g.say('لو أدخلت القابس في المقبس الآن…'); w.wait(0.9, () => {
     const E = v3(...T0.E, 1.3);
     if (v.kind === 'shock') { g.sound('zap'); g.flash(); w.dimTo(0.75); w.spark(E, 'arc', v3(-0.6, -1.8, 1.4)); }
@@ -224,7 +231,7 @@ function plugGame(g, w) {
   const last = tighten(g, w, 'برغي الغطاء', 'أغلق القابس بالبرغي الأوسط.', [seal], near);
   return [
     { name: 'الغرفة', enter() { w.lights(1); g.reset(); all.visible = false; R.lamp(true); R.view(g.first); g.notes(['المقبس جاهز', () => R.at(SOCK[0], SOCK[1] - 3.2)], ['مصباح بلا فيش', () => R.at(13.6, 2.6, 3), 'org']); g.say('اللمبة والمقبس جاهزان. بقي هذا المصباح: سنركّب فيش سلكه، ثم ندخله في المقبس. والعمل آمن لأن السلك غير موصول.', ['ابدأ', () => { all.visible = true; g.next(); }]); } },
-    wiring(g, w, cords, [['TE', 'E', 'طرف الأرضي، فوق'], ['TN', 'N', 'الطرف N، يسار'], ['TL', 'L', 'الطرف L عند الفيوز، يمين']].map(([id, t, label]) => ({ id, label, dir: into[t], at: () => spot(t) })), x => { const v = socket({ L: x.TL, E: x.TE, N: x.TN }); if (v.kind === 'ok') { g.sound('ok'); w.wait(0.4, g.next); } else bad(v); }),
+    wiring(g, w, cords, holes, x => { const v = socket({ L: x.TL, E: x.TE, N: x.TN }); if (v.kind === 'ok') { g.sound('ok'); w.wait(0.4, g.next); } else bad(v); }),
     tighten(g, w, 'شدّ الأطراف', 'السلك الرخو يسخن ويحترق. شدّ البراغي الثلاثة.', screws, near),
     cover(g, w, 'الفيوز', 'الفيوز على الطور ويحمي سلك الجهاز. اسحبه إلى حامليه.', fuse, [2.6, 3.9, 1.6], [1.6, 0.15, 0.85], () => [0, 0.9, 6.6, 8]),
     bar,
@@ -655,4 +662,4 @@ const bellGame = (g, w) => circuit(g, w, {
   },
 });
 export const LEVELS = { plug: { holes: [], build: plugGame }, socket: { holes: [[0, 0, 3.5, 3.5, 0.12]], build: socketGame(false) }, twin: { holes: [[0, 0, 6.9, 3.5, 0.12]], build: socketGame(true) }, pull: { holes: [], build: pullGame }, fan: { holes: [], build: fanGame }, chain: { holes: [-12, 0, 12].map(x => [x, 0, 3.5, 3.5, 0.12]), build: chainGame }, parallel: { holes: [], build: rowGame(false) }, series: { holes: [], build: rowGame(true) }, switch: { holes: [[0, 0, 2.4, 2.5, 0.12]], build: switchGame }, double: { holes: [[0, 0, 2.4, 2.5, 0.12]], build: doubleGame }, stairs: { holes: [DN, UP].map(q => [...q, 2.4, 2.5, 0.12]), build: stairs(false) }, middle: { holes: [DN, MD, UP].map(q => [...q, 2.4, 2.5, 0.12]), build: stairs(true) }, bell: { holes: [[0, 0, 2.4, 2.5, 0.12]], build: bellGame } };
-export { BLU, CORD, GRN, CY, HUES, LX, LZ, P0, SOCK, YEL, aim, block, circuit, cover, device, holders, lookUp, outletDev, probe, room, spot, tighten, tuck, wiring };
+export { BLU, CORD, WHY, outlet, plugKit, GRN, CY, HUES, LX, LZ, P0, SOCK, YEL, aim, block, circuit, cover, device, holders, lookUp, outletDev, probe, room, spot, tighten, tuck, wiring };

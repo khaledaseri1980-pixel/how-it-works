@@ -1,7 +1,7 @@
 import { IF, TEACH } from '../js/games/teach.js';
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { SHUT, shutRun, shutVerdict, REV, revPower, revRun, revVerdict, ALT, altRun, altVerdict, PROX, proxVerdict, SORT, sortState, sortVerdict, OVER, overPower, overState, overVerdict, TWO, twoCoil, twoVerdict, SEQ, seqCoil, seqVerdict, TIMED, timedState, timedVerdict, POWER, powerVerdict, LAMP, pilotVerdict, HOLD, holdVerdict, coilVerdict, ctlCbVerdict, faultRead, feedVerdict, FIT, fitVerdict, guardVerdict, linesVerdict, phoneVerdict, returnVerdict, lanVerdict, tvVerdict, chandVerdict, dimVerdict, earthed, supply, tubeVerdict, chainVerdict, fanVerdict, pullState, pullVerdict, bellVerdict, double, doubleVerdict, lampRow, lampVerdict, parallelVerdict, seriesVerdict, socket, stairVerdict } from '../js/games/rules.js';
+import { SHUT, shutRun, shutVerdict, REV, revPower, revRun, revVerdict, ALT, altRun, altVerdict, PROX, proxVerdict, SORT, sortState, sortVerdict, OVER, overPower, overState, overVerdict, TWO, twoCoil, twoVerdict, SEQ, seqCoil, seqVerdict, TIMED, timedState, timedVerdict, POWER, powerVerdict, LAMP, pilotVerdict, HOLD, holdVerdict, coilVerdict, ctlCbVerdict, faultRead, feedVerdict, FIT, fitVerdict, guardVerdict, linesVerdict, phoneVerdict, returnVerdict, lanVerdict, tvVerdict, chandVerdict, dimVerdict, earthed, supply, tubeVerdict, chainVerdict, extLoad, extVerdict, fanVerdict, pullState, pullVerdict, bellVerdict, double, doubleVerdict, lampRow, lampVerdict, parallelVerdict, seriesVerdict, socket, stairVerdict } from '../js/games/rules.js';
 
 const perm = a => a.length < 2 ? [a] : a.flatMap((x, i) => perm([...a.slice(0, i), ...a.slice(i + 1)]).map(p => [x, ...p]));
 
@@ -161,4 +161,8 @@ test('نهاية المشوار: المفتاح يقطع اتجاهه ويبدأ
   const f = shutRun(good, shutRun(good, {}, { f: 1 })), r = shutRun(good, shutRun(good, f, { e1: 1 })), f2 = shutRun(good, shutRun(good, r, { e2: 1 })); assert.deepEqual([f, r, f2], [{ k1: 1, k2: 0 }, { k1: 0, k2: 1 }, { k1: 1, k2: 0 }]);
   assert.deepEqual(shutRun(good, f, { r: 1 }), f);   // «خلف» والعربة تتقدم لا يفعل شيئًا: القفل الكهربائي
   for (const [part, n] of [['cab', 4], ['l1', 4], ['l2', 4]]) { const H = Object.keys(SHUT[part]), ok = perm(Object.values(SHUT[part])).map(p => Object.fromEntries(H.map((h, i) => [h, p[i]]))).filter(c => { const v = shutVerdict({ ...good, ...c }); if (v.kind !== 'ok') assert.ok(v.title && v.text); return v.kind === 'ok'; }); assert.equal(ok.length, n); }
+});
+test('التوصيلة: كل ترتيب للأسلاك في الفيش وفي كل مقبس، وحد الحمل', () => {
+  for (const i of [-1, 0, 1, 2]) { const all = perm(['L', 'E', 'N']).map(p => extVerdict({ L: p[0], E: p[1], N: p[2] }, i)); assert.equal(all.length, 6); assert.equal(all.filter(v => v.kind === 'ok').length, 1); assert.deepEqual(['shock', 'trip', 'warn'].map(k => all.filter(v => v.kind === k).length), [2, 2, 1]); all.filter(v => v.kind !== 'ok').forEach(v => assert.match(v.text, /الخطأ في/)); }
+  assert.equal(extLoad([10, 60, 50]).ok, true); assert.equal(extLoad([2000]).amps.toFixed(1), '8.7'); assert.equal(extLoad([2000]).ok, true); assert.equal(extLoad([2000, 2200]).ok, false);
 });
