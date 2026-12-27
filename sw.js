@@ -7,7 +7,7 @@ const FILES = {
  "content/codes.json": "472d9d7c27",
  "content/compare.json": "d3dd4898ae",
  "content/experiments.json": "85e9feeff1",
- "content/explain.json": "d1bde13867",
+ "content/explain.json": "b0690283c2",
  "content/faq.json": "02856dc258",
  "content/faults.json": "c6b488d4f6",
  "content/gen/e-devices.json": "eb85e4f709",
@@ -15,9 +15,9 @@ const FILES = {
  "content/gen/e-parts.json": "cdf17c1ae7",
  "content/gen/e-sources.json": "44136fa355",
  "content/gen/e-symbols.json": "d4f6d5a93d",
- "content/gen/e-terms.json": "98bb72c012",
+ "content/gen/e-terms.json": "12dc9abb96",
  "content/gen/e-units.json": "d2a522ed18",
- "content/gen/find.json": "205b5b6a73",
+ "content/gen/find.json": "e06a18b92e",
  "content/gen/m-airfryer.json": "e8f8006b94",
  "content/gen/m-battery.json": "7664f8c614",
  "content/gen/m-bell.json": "c2f5ee50f2",
@@ -308,7 +308,7 @@ const FILES = {
  "content/gen/t-wind-power.json": "b0996b4f5c",
  "content/gen/t-wire-joints.json": "ebc908adb3",
  "content/gen/t-wireless.json": "02a9a1fded",
- "content/gen/web.json": "0f7e22168e",
+ "content/gen/web.json": "48ba5cb0d5",
  "content/gen/words.json": "cb0a872695",
  "content/index.json": "aff5b63a09",
  "content/library/devices.json": "854122b6e5",
@@ -316,7 +316,7 @@ const FILES = {
  "content/library/parts.json": "b81ec62179",
  "content/library/sources.json": "158d48ae84",
  "content/library/symbols.json": "e21b7661d4",
- "content/library/terms.json": "09fcd76836",
+ "content/library/terms.json": "40d079ece3",
  "content/library/units.json": "4399087e27",
  "content/models3d.json": "6e4882b9af",
  "content/path.json": "918b54b0c5",
@@ -1103,7 +1103,7 @@ const FILES = {
  "vendor/three.module.min.js": "3e690ac7d1"
 };
 const CORE = ["index.html","manifest.json","css/fonts.css","css/app.css","css/figures.css","js/boot.js","js/app.js","js/ui.js","js/content.js","js/nav.js","js/firebase-config.js","js/spell.js","js/site.js","js/store.js","js/pwa.js","js/pull.js","js/pages/parts.js","js/count.js","js/visuals/index.js","js/ads.js","js/step.js","js/visuals/real-map.js","js/visuals/real.js","js/gloss.js","js/spell-words.js","js/cloud.js","js/merge.js","js/plans.js","js/live.js","js/pages/home.js","js/pages/glyph.js","js/engine/symbols.js","js/pages/path.js","js/pages/tour.js","js/pages/scene.js","content/index.json","content/path.json","content/ads.json","content/simple.json","content/gen/find.json","content/gen/words.json","fonts/alexandria-arabic-500.woff2","fonts/alexandria-arabic-700.woff2","fonts/alexandria-latin-500.woff2","fonts/alexandria-latin-700.woff2","fonts/ibm-plex-sans-arabic-arabic-400.woff2","fonts/ibm-plex-sans-arabic-arabic-500.woff2","fonts/ibm-plex-sans-arabic-arabic-600.woff2","fonts/ibm-plex-sans-arabic-latin-400.woff2","fonts/ibm-plex-sans-arabic-latin-500.woff2","fonts/ibm-plex-sans-arabic-latin-600.woff2","icons/icon.svg"];
-const VERSION = '3ff1b66ec9';
+const VERSION = '8ceb7fa9dc';
 const PREFIX = 'hiw-', CACHE = PREFIX + VERSION, META = '__files', MAP = '__map';   // MAP بصمات الإصدار، وMETA تعني أن الحفظ اكتمل
 const at = path => new URL(path, self.registration.scope).href;
 
