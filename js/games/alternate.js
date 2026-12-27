@@ -2,7 +2,7 @@
 import { power, sheet } from './plan.js';
 import { M, cord, group, rod, screw, slab, v3, words } from './scene.js';
 import { ctl, guide, laid, RED } from './control.js';
-import { board, doorPanel, neutrals, toStrip } from './sequence.js';
+import { board, doorPanel, energize, neutrals, toStrip } from './sequence.js';
 import { headTimer } from './timed.js';
 import { ALT, altVerdict } from './rules.js';
 import { tighten, wiring } from './levels.js';
@@ -73,7 +73,7 @@ const nGame = (g, w) => {
   const spin = t => { const dt = Math.min(0.05, t - (spinT ?? t)); spinT = t; v = v.map((s, i) => s + ((k[i] ? 9 : 0) - s) * (1 - Math.exp(-dt * (k[i] ? 2.2 : 0.9)))); v.forEach((s, i) => { mot[i].spin.rotation.z -= s * dt; }); };
   const fix = (cs, hs, map, done, show) => cs.forEach(c => { c.show(show); c.at = done ? Object.keys(map).find(h => map[h] === c.id) : ''; if (done) { const h = hs.find(q => q.id === c.at); c.tip.copy(h.at()); c.dir.copy(h.dir); } else { c.tip.copy(c.home); c.dir.copy(c.free); } c.draw(1); });
   /** n: كم خطوة توصيل اكتملت (KA، ثم المحرك 1 ومؤقته، ثم المحرك 2 ومؤقته). mt: المؤقتان مركّبان. */
-  const reset = (n, shut, mt = n > 0) => { w.lights(1); w.dimTo(0); w.tick = null; run_++; st = {}; k = [0, 0]; v = [0, 0]; km.forEach(q => q.pull(0)); fix(wA, hA, ALT.ka, n > 0, true); fix(wB, hB, ALT.one, n > 1, n > 0); fix(wC, hC, ALT.two, n > 2, n > 1); TB.forEach((b, i) => { b.visible = mt; b.position.copy(on[i]); }); all.forEach(s => s.turn(1)); lights(); heads.forEach(h => h.push(0)); DP.turn(shut ? Math.PI : 1.25); DP.glass(shut ? 0.16 : 1); cb.set(false); };
+  const reset = (n, shut, mt = n > 0) => { w.lights(1); w.dimTo(0); w.tick = null; run_++; st = {}; k = [0, 0]; v = [0, 0]; km.forEach(q => q.pull(0)); fix(wA, hA, ALT.ka, n > 0, true); fix(wB, hB, ALT.one, n > 1, n > 0); fix(wC, hC, ALT.two, n > 2, n > 1); TB.forEach((b, i) => { b.visible = mt; b.position.copy(on[i]); }); all.forEach(s => s.turn(1)); lights(); heads.forEach(h => h.push(0)); DP.turn(shut ? Math.PI : 1.25); DP.glass(shut ? 0.16 : 1); cb.set(false); B.Q1.set(false); };
 
   const why = { name: 'لماذا التناوب؟', enter() {
     reset(0, 1); wA.forEach(c => c.show(false)); w.view(...FV); g.notes(['المحرك 1', () => v3(-7, -31.5, 4), 'src'], ['المحرك 2', () => v3(7, -31.5, 4), 'org']);
@@ -100,7 +100,7 @@ const nGame = (g, w) => {
   const run = { name: 'التشغيل', enter() {
     reset(3); w.view(4, -10, 40, 48); w.tick = spin;
     const count = (n, text, then) => { const me = run_, tick = left => { if (me !== run_) return; if (!left) { then(); return; } g.sound('pick'); g.say(`${text} بقي ${left}.`); w.wait(1, () => tick(left - 1)); }; tick(n); };
-    g.say('اكتمل التوصيل. نغلق الباب، ونراه شفافًا لتتابع ما خلفه.', ['أغلق الباب', () => { g.targets([]); g.say('…'); w.view(...FV); DP.swing(w, Math.PI, () => { DP.glass(0.16); g.sound('snap'); g.say('ارفع القاطع.'); g.targets([{ id: 'cb', label: 'مقبض القاطع', at: () => v3(-3, 6, 4), tap() { g.targets([]); cb.set(true); st.b = 1; g.sound('breaker'); lights(); start(); } }]); }); }]);
+    energize(g, w, B, DP, FV, () => { st.b = 1; lights(); }, () => start());
     const start = () => { g.say('اضغط التشغيل مرة واحدة.'); g.targets([{ id: 'b1', label: 'زر التشغيل', at: heads[1].at, tap() { g.targets([]); g.sound('contact'); heads[1].push(1); st.ka = 1; pull([1, 0], () => w.wait(0.4, () => { heads[1].push(0); one(0); })); } }]); };
     const one = again => count(5, again ? 'رجع الدور إلى المحرك 1، ومؤقته يعدّ من جديد.' : 'KA جاذب، والمحرك 1 يدور. ومؤقت K1 يعدّ.', () => { if (again) { stop(); return; } st.t1 = 1; pull([1, 1], () => { st.t1 = 0; pull([0, 1], () => g.say('أغلق مؤقت K1 ⁦67-68⁩ فجذب K2، وفتح K2 ⁦21-22⁩ فتوقف المحرك 1.', ['التالي', two])); }); });
     const two = () => count(5, 'المحرك 2 يدور، ومؤقت K2 يعدّ.', () => { st.t2 = 1; pull([0, 0], () => { st.t2 = 0; pull([1, 0], () => g.say('فتح مؤقت K2 ⁦55-56⁩ فسقط K2، وأُغلق ⁦21-22⁩ فعمل المحرك 1. لم تضغط شيئًا.', ['التالي', () => one(1)])); }); });

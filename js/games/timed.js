@@ -2,7 +2,7 @@
 import { power, sheet } from './plan.js';
 import { M, T, cord, group, rod, screw, slab, v3, words } from './scene.js';
 import { ctl, guide, RED } from './control.js';
-import { board, doorPanel, neutrals, wired } from './sequence.js';
+import { board, doorPanel, energize, neutrals, wired } from './sequence.js';
 import { TIMED, timedVerdict } from './rules.js';
 import { tighten, wiring } from './levels.js';
 
@@ -55,7 +55,7 @@ const aGame = (g, w) => {
   const pull = (i, on, f) => { if (k[i] === on) { f?.(); return; } k[i] = on; lights(); g.hum(k[0] || k[1]); w.anim(0.12, q => { km[i].pull(on ? q : 1 - q); }, () => { g.sound('clack'); f?.(); }); };
   const spin = t => { const dt = Math.min(0.05, t - (spinT ?? t)); spinT = t; v = v.map((s, i) => s + ((k[i] ? 9 : 0) - s) * (1 - Math.exp(-dt * (k[i] ? 2.2 : 0.9)))); v.forEach((s, i) => { mot[i].spin.rotation.z -= s * dt; }); };
   const fix = on => wires.forEach(c => { c.show(true); c.at = on ? Object.keys(TIMED).find(h => TIMED[h] === c.id) : ''; if (on) { const h = holes.find(q => q.id === c.at); c.tip.copy(h.at()); c.dir.copy(h.dir); } else { c.tip.copy(c.home); c.dir.copy(c.free); } c.draw(1); });
-  const reset = n => { w.lights(1); w.dimTo(0); w.tick = null; run_++; st = {}; k = [0, 0]; v = [0, 0]; km.forEach(q => q.pull(0)); fix(n > 0); TB.visible = true; TB.position.copy(on); TB.done(0); all.forEach(s => s.turn(1)); setT(5); lights(); heads.forEach(h => h.push(0)); DP.turn(1.25); DP.glass(1); cb.set(false); };
+  const reset = n => { w.lights(1); w.dimTo(0); w.tick = null; run_++; st = {}; k = [0, 0]; v = [0, 0]; km.forEach(q => q.pull(0)); fix(n > 0); TB.visible = true; TB.position.copy(on); TB.done(0); all.forEach(s => s.turn(1)); setT(5); lights(); heads.forEach(h => h.push(0)); DP.turn(1.25); DP.glass(1); cb.set(false); B.Q1.set(false); };
 
   const why = { name: 'لماذا مؤقت؟', enter() {
     reset(0); DP.turn(Math.PI); DP.glass(0.16); w.view(-1, -13, 35, 53); g.notes(['K1 · موصول', () => v3(-6, -3, 6), 'src'], ['K2 · ينتظر', () => v3(4, -3, 6), 'org']); TB.visible = false; wires.forEach(c => c.show(false));
@@ -79,8 +79,7 @@ const aGame = (g, w) => {
     const count = then => { const me = run_; const tick = left => { if (me !== run_ || !k[0]) return; if (!left) { TB.done(1); pull(1, 1, then); return; } g.sound('pick'); g.say(`المؤقت يعدّ: بقي ${left > 2 ? `${left} ثوانٍ` : left > 1 ? 'ثانيتان' : 'ثانية واحدة'}. المحرك 1 وحده يدور.`); w.wait(1, () => tick(left - 1)); }; tick(T0); };
     const start = (say, then) => { g.say(say); g.targets([{ id: 'b1', label: 'زر التشغيل', at: heads[1].at, tap() { g.targets([]); g.sound('contact'); heads[1].push(1); pull(0, 1, () => w.wait(0.3, () => { heads[1].push(0); count(then); })); } }]); };
     const stop = (say, then) => { g.say(say); g.targets([{ id: 'b0', label: 'زر الإيقاف', at: heads[0].at, tap() { g.targets([]); g.sound('contact'); heads[0].push(1); run_++; pull(1, 0); pull(0, 0, () => w.wait(0.3, () => { heads[0].push(0); then(); })); } }]); };
-    g.say('الضاغطان على الباب، وأسلاكهما تصل عبر الكنكتور الجانبي. نغلق الباب، ونراه شفافًا لتتابع ما خلفه.', ['أغلق الباب', () => { g.targets([]); g.say('…'); DP.swing(w, Math.PI, () => { DP.glass(0.16); g.sound('snap'); up(); }); }]);
-    const up = () => { g.say('ارفع القاطع.'); g.targets([{ id: 'cb', label: 'مقبض القاطع', at: () => v3(-3, 6, 4), tap() { g.targets([]); cb.set(true); st.b = 1; g.sound('breaker'); lights(); a(); } }]); };
+    energize(g, w, B, DP, [-1, -13, 35, 53], () => { st.b = 1; lights(); }, () => a());
     const a = () => start('اضغط التشغيل ضغطة واحدة، ثم راقب.', () => g.say('انتهى العد: أغلق 67-68 فجذب K2 دون أن تضغط شيئًا.', ['التالي', b]));
     const b = () => stop('اضغط الإيقاف.', () => g.say('توقف المحركان معًا.', ['التالي', c]));
     const c = () => g.say('أدر قرص المؤقت. كم تريد أن يتأخر المحرك 2؟', ['3 ثوانٍ', () => d(3)], ['8 ثوانٍ', () => d(8)]);

@@ -57,7 +57,7 @@ const tGame = (g, w) => mGame(g, w, (Z, before) => {
   const wa = wiring(g, w, wires, holes, judge, { name: 'توصيل المكان الثاني', view: () => SV, reset() { reset(1); all.forEach(s => s.turn(0)); } });
   const tight = { name: 'شدّ الأطراف', enter() { reset(2); all.forEach(s => s.turn(0)); tighten(g, w, '', 'شدّ أطراف المكان الثاني الأربعة. الباب يتحرك كل يوم، والطرف المرتخي ينفك.', all, () => [37, -14, 11, 9]).enter(); } };
   const run = { name: 'التشغيل', enter() {
-    reset(2); w.tick = spin; w.view(...RV); g.say('نغلق الباب ونرفع القاطعين.', ['أغلق وارفع', () => { g.sound('snap'); Q1.set(true); cb.set(true); m.q = 1; live({ b: 1 }); w.wait(0.4, () => swing(Math.PI, () => { glass(0.16); g.sound('breaker'); start2(); })); }]);
+    reset(2); w.tick = spin; w.view(...RV); g.say('نرفع القاطعين، ثم نغلق الباب.', ['ارفع ثم أغلق', () => { g.sound('snap'); Q1.set(true); cb.set(true); m.q = 1; live({ b: 1 }); w.wait(0.4, () => swing(Math.PI, () => { glass(0.16); g.sound('breaker'); start2(); })); }]);
     const push = (i, k) => { caps[i].position.z = k ? -0.3 : -0.55; g.sound('contact'); };
     const far = (i, label, down, up, say, after, then) => once(`s${i}`, label, () => dz.localToWorld(v3(X2[i], BY, 3.9)), () => { push(i, 1); live(down); w.wait(0.1, () => coil(() => g.say(say, ['ارفع إصبعك', () => { push(i, 0); live(up); coil(() => then(after)); }]))); });
     const on = { start: 1 }, offS = { start: 0 }, dn = { trip: 1, s2: 1 }, rel = { trip: 0, s2: 0 };

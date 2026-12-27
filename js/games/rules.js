@@ -401,3 +401,34 @@ export function altVerdict(c) {
   const b = altRun(c, a, { t2: 1 }); if (b.loop || b.k2 || !b.k1) return { kind: 'warn', title: 'المحرك 2 لا يسلّم الدور', text: 'انتهى عدّ مؤقت K2 وبقي K2 جاذبًا. طريق ملفه يمر بـ55-56 في مؤقته: 5 إلى 55، و6 من 56.' };
   return okay;
 }
+
+/* عكس الاتجاه المباشر: pow دخل K2، وcab القفل الكهربائي (A نقطة K1، وB نقطة K2)، وdoor قفل الضواغط (FC مغلق «أمام»، وRC مغلق «خلف») */
+export const REV = { pow: { Q1: 'L3', Q3: 'L2', Q5: 'L1' }, cab: { B61: 'W6', B62: 'W7', A61: 'W4', A62: 'W8' }, door: { RC1: 'J3', RC2: 'D6', FC1: 'J5', FC2: 'D4' } };
+/** تبديل أي طورين يعكس الدوران. والترتيب نفسه، أو نقل الثلاثة بالدور، يبقيه كما هو. */
+export function revPower(c) {
+  const p = ['Q1', 'Q3', 'Q5'].map(h => +c[h]?.[1]), odd = (p[0] > p[1]) + (p[0] > p[2]) + (p[1] > p[2]); if (odd % 2) return okay;
+  return odd ? { kind: 'warn', title: 'الاتجاه لم ينعكس', text: 'نقلت الأطوار الثلاثة بالدور، فبقي ترتيبها كما هو. بدّل طورين فقط، واترك الثالث في مكانه.' } : { kind: 'warn', title: 'الاتجاه لم ينعكس', text: 'K2 يوصل الأطوار بترتيب K1 نفسه، فيدور المحرك في الاتجاه نفسه. بدّل طورين: L1 إلى 5، وL3 إلى 1.' };
+}
+/** يحاكي الدائرة: s حالة القطع، وo ‏{f, r, stop: ضاغط مضغوط، weld: كونتاكتور عالق ⁦k1⁩ أو ⁦k2⁩}. */
+export function revRun(c, s, o = {}) {
+  const end = { W6: 'n6', W7: 'K1', W4: 'n4', W8: 'K2', J3: 'n3', D6: 'n6', J5: 'n5', D4: 'n4' }; let q = { k1: 0, k2: 0, ...s };
+  for (let i = 0; i < 12; i++) {
+    const E = Object.entries(c).filter(e => e[1]).map(([h, id]) => [h, end[id]]), a = q.k1 || o.weld === 'k1', b = q.k2 || o.weld === 'k2'; if (!o.stop) E.push(['L', 'n2']);
+    if (o.f || a) E.push(['n2', 'n3']); if (o.r || b) E.push(['n2', 'n5']); if (!o.f) E.push(['FC1', 'FC2']); if (!o.r) E.push(['RC1', 'RC2']); if (!a) E.push(['A61', 'A62']); if (!b) E.push(['B61', 'B62']);
+    const on = new Set(['L']); for (let j = 0; j < E.length; j++) for (const [x, y] of E) { if (on.has(x)) on.add(y); if (on.has(y)) on.add(x); }
+    const n = { k1: +on.has('K1'), k2: +on.has('K2') }; if (n.k1 === q.k1 && n.k2 === q.k2) return q; q = n;
+  }
+  return { ...q, loop: 1 };
+}
+export function revVerdict(c) {
+  const F = revRun(c, {}, { f: 1 }), R = revRun(c, {}, { r: 1 }), fh = revRun(c, F), rh = revRun(c, R), all = [F, R, fh, rh, revRun(c, fh, { r: 1 }), revRun(c, rh, { f: 1 }), revRun(c, {}, { f: 1, r: 1 })];
+  if (all.some(q => q.loop)) return { kind: 'bad', title: 'الكونتاكتور يرتجف', text: 'يجذب ويسقط بلا توقف، لأنه يفتح طريق ملفه بنفسه. نقطة K1 المغلقة في طريق K2، ونقطة K2 في طريق K1: السلكان 4 و8 على K1، و6 و7 على K2.' };
+  if (all.some(q => q.k1 && q.k2)) return { kind: 'bad', title: 'قصر بين طورين', text: 'جذب K1 وK2 معًا، فالتقى طوران مختلفان. راجع القفلين: كل طريق يمر بمغلق الآخر.' };
+  if (!F.k1 && !R.k2 && !F.k2 && !R.k1) return { kind: 'dead', title: 'لا يعمل أي اتجاه', text: 'لا يصل طريق أي ملف كاملًا. تتبّع «أمام»: 3 ثم مغلق «خلف» ثم 6 ثم ⁦61-62⁩ في K2 ثم 7 إلى ملف K1.' };
+  if (F.k2 || R.k1) return { kind: 'warn', title: 'الاتجاهان متبادلان', text: 'ضغطت اتجاهًا فعمل الآخر. الأرقام تدلّك: 3 ثم 6 ثم 7 لطريق «أمام»، و5 ثم 4 ثم 8 لطريق «خلف».' };
+  if (!F.k1 || !R.k2) return { kind: 'dead', title: `«${F.k1 ? 'خلف' : 'أمام'}» لا يعمل`, text: F.k1 ? 'تتبّع: 5 ثم مغلق «أمام» ثم 4 ثم ⁦61-62⁩ في K1 ثم 8 إلى ملف K2.' : 'تتبّع: 3 ثم مغلق «خلف» ثم 6 ثم ⁦61-62⁩ في K2 ثم 7 إلى ملف K1.' };
+  if (!fh.k1 || !rh.k2) return { kind: 'warn', title: 'يتوقف حين تترك الزر', text: 'التثبيت لا يصل إلى الملف. راجع طريق السلكين 3 و5.' };
+  if (!all[4].k2 || !all[5].k1) return { kind: 'warn', title: 'لا ينعكس مباشرة', text: 'ضغطت الاتجاه الآخر والمحرك يعمل فلم ينعكس. كل طريق يمر بمغلق ضاغط الاتجاه الآخر، لا بمغلق ضاغطه.' };
+  if (revRun(c, {}, { r: 1, weld: 'k1' }).k2 || revRun(c, {}, { f: 1, weld: 'k2' }).k1) return { kind: 'bad', title: 'لا يوجد قفل كهربائي', text: 'لو علق كونتاكتور لجذب الآخر معه، فيحدث قصر. مرّر كل ملف بنقطة ⁦61-62⁩ من الكونتاكتور الآخر.' };
+  return okay;
+}

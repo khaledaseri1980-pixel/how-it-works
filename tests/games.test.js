@@ -1,7 +1,7 @@
 import { IF, TEACH } from '../js/games/teach.js';
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { ALT, altRun, altVerdict, PROX, proxVerdict, SORT, sortState, sortVerdict, OVER, overPower, overState, overVerdict, TWO, twoCoil, twoVerdict, SEQ, seqCoil, seqVerdict, TIMED, timedState, timedVerdict, POWER, powerVerdict, LAMP, pilotVerdict, HOLD, holdVerdict, coilVerdict, ctlCbVerdict, faultRead, feedVerdict, FIT, fitVerdict, guardVerdict, linesVerdict, phoneVerdict, returnVerdict, lanVerdict, tvVerdict, chandVerdict, dimVerdict, earthed, supply, tubeVerdict, chainVerdict, fanVerdict, pullState, pullVerdict, bellVerdict, double, doubleVerdict, lampRow, lampVerdict, parallelVerdict, seriesVerdict, socket, stairVerdict } from '../js/games/rules.js';
+import { REV, revPower, revRun, revVerdict, ALT, altRun, altVerdict, PROX, proxVerdict, SORT, sortState, sortVerdict, OVER, overPower, overState, overVerdict, TWO, twoCoil, twoVerdict, SEQ, seqCoil, seqVerdict, TIMED, timedState, timedVerdict, POWER, powerVerdict, LAMP, pilotVerdict, HOLD, holdVerdict, coilVerdict, ctlCbVerdict, faultRead, feedVerdict, FIT, fitVerdict, guardVerdict, linesVerdict, phoneVerdict, returnVerdict, lanVerdict, tvVerdict, chandVerdict, dimVerdict, earthed, supply, tubeVerdict, chainVerdict, fanVerdict, pullState, pullVerdict, bellVerdict, double, doubleVerdict, lampRow, lampVerdict, parallelVerdict, seriesVerdict, socket, stairVerdict } from '../js/games/rules.js';
 
 const perm = a => a.length < 2 ? [a] : a.flatMap((x, i) => perm([...a.slice(0, i), ...a.slice(i + 1)]).map(p => [x, ...p]));
 
@@ -149,4 +149,10 @@ test('تناوب محركين: دور ثم دور، ولا يعملان معًا
     const ids = Object.values(ALT[part]), rest = Object.fromEntries(Object.entries(good).filter(([h]) => !(h in ALT[part]))), seen = new Set(), all = perm([...ids, ...Array(H.length - ids.length).fill('')]).map(p => Object.fromEntries(H.map((h, i) => [h, p[i]]))).filter(c => { const key = JSON.stringify(c); return !seen.has(key) && seen.add(key); });
     assert.equal(all.length, n); const ok = all.filter(c => { const v = altVerdict({ ...rest, ...c }); if (v.kind !== 'ok') assert.ok(v.title && v.text); return v.kind === 'ok'; }); assert.equal(ok.length, fine);   // ‏55 و56 تلامس لا اتجاه له
   }
+});
+test('عكس الاتجاه: تبديل طورين، وقفلان يمنعان جذب الاثنين', () => {
+  const good = { ...REV.cab, ...REV.door }; assert.equal(revVerdict(good).kind, 'ok'); assert.equal(revPower(REV.pow).kind, 'ok');
+  assert.equal(perm(['L1', 'L2', 'L3']).filter(p => revPower({ Q1: p[0], Q3: p[1], Q5: p[2] }).kind === 'ok').length, 3);
+  const f = revRun(good, revRun(good, {}, { f: 1 })), r = revRun(good, revRun(good, f, { r: 1 })); assert.deepEqual([f, r], [{ k1: 1, k2: 0 }, { k1: 0, k2: 1 }]);
+  for (const part of ['cab', 'door']) { const H = Object.keys(REV[part]), ok = perm(Object.values(REV[part])).map(p => Object.fromEntries(H.map((h, i) => [h, p[i]]))).filter(c => { const v = revVerdict({ ...good, ...c }); if (v.kind !== 'ok') assert.ok(v.title && v.text); return v.kind === 'ok'; }); assert.equal(ok.length, 4); }   // التلامس لا اتجاه له
 });
