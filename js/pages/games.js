@@ -75,7 +75,7 @@ export default async function (id = '') {
   try { stages = (mod[1].LEVELS[id] || mod[2].MORE[id] || mod[3].SIGNAL[id] || mod[5].HUNT[id] || mod[6].BOARD[id] || mod[7].CONTROL[id] || mod[8].OVERLOAD[id] || mod[9].TWOPLACE[id] || mod[10].SEQUENCE[id] || mod[11].TIMER[id]).build(g, w); go(0); } catch (e) { w.dispose(); throw e; }
   act.addEventListener('click', e => { if (e.target.closest('.btn')) play('tap'); }, true);
   $('.gpsnd', el).addEventListener('click', e => { const b = e.currentTarget, m = b.getAttribute('aria-pressed') !== 'true'; mute(m); b.setAttribute('aria-pressed', m); });
-  const place = () => { for (const x of [...notes, ...list]) if (x.el) { const [a, b] = w.screen(x.at()); x.el.style.transform = `translate(${a.toFixed(1)}px,${b.toFixed(1)}px)`; } };
+  const place = () => { for (const x of [...notes, ...list]) if (x.el) { let [a, b] = w.screen(x.at()); if (x.el.classList.contains('gnote')) { const W = el.clientWidth, h = x.el.firstChild.offsetWidth / 2 + 6; if (a > -90 && a < W + 90) a = Math.max(h, Math.min(W - h, a)); } x.el.style.transform = `translate(${a.toFixed(1)}px,${b.toFixed(1)}px)`; } };
   loop(el, dt => { w.frame(dt, dock.offsetHeight + 24); place(); });
   // التكبير: إصبعان أو عجلة الفأرة أو الزران، ثم إصبع واحدة على المشهد لتحريكه
   const pts = new Map(), at = e => { const r = el.getBoundingClientRect(); return [e.clientX - r.left, e.clientY - r.top]; }, zoomed = () => { el.classList.toggle('zoomed', w.mag > 1.01); }; let two = false;

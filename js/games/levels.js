@@ -81,7 +81,8 @@ function wiring(g, w, cords, holes, full, { name = 'التوصيل', view = () =
       ...holes.map(h => ({ id: h.id, label: h.label, cls: 'hole', tag: h.tag || TAG[h.id], at: h.mark || h.at, tap() { if (picked) put(picked, h); else g.say('اختر سلكًا أولًا، ثم الطرف.'); } })),
       ...cords.filter(c => !c.at || !left()).map(c => ({ id: c.id, label: nm(c), tag: c.tag, on: c === picked, at: () => c.tip.clone().addScaledVector(c.dir, 0.3), tap() { picked = picked === c ? null : c; g.sound('pick'); if (picked && wide(c, holes)) { c.spread = true; w.wait(3, () => { if (c.spread && picked === c) { c.spread = false; back(); } }); } else if (c.spread || cords.some(q => q.spread)) back(); cords.forEach(q => { q.spread = q === picked && !!q.spread; }); list(); },
         drag(p) { c.tip.lerp(p, 0.75); c.dir.lerp(c.free, 0.3).normalize(); c.draw(); }, z: zed,
-        drop() { const near = holes.map(h => [h.at().setZ(0).distanceTo(c.tip.clone().setZ(0)), h]).sort((a, b) => a[0] - b[0])[0]; if (near[0] < 0.85) put(c, near[1]); else home(c); } })),
+        // يُقبل الإفلات على الطرف نفسه أو على رقمه الظاهر، بالقياس على الشاشة
+        drop() { const px = p => { const [a, b] = w.screen(p), [x, y] = w.screen(c.tip); return Math.hypot(a - x, b - y); }, [d, h] = holes.map(q => [Math.min(px(q.at()), q.mark ? px(q.mark()) : 1e9), q]).sort((a, b) => a[0] - b[0])[0]; if (d < 40 || h.at().setZ(0).distanceTo(c.tip.clone().setZ(0)) < 0.85) put(c, h); else home(c); } })),
     ]);
   };
   return { name, enter() { unblink(); w.lights(1); reset(); cords.forEach(c => { c.show(true); c.at = ''; c.tip.copy(c.home); c.dir.copy(c.free); c.draw(); }); picked = null; w.view(...view()); g.veil(false); if (lesson && !taught) teach(); else list(); } };
