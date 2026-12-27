@@ -31,6 +31,22 @@ function sensor(kind) {
   g.lit = k => { led.emissiveIntensity = k ? 1.4 : 0; }; return g;
 }
 
+/** الريليه من الداخل: ملف يجذب ذراعًا، وطرف الذراع (11) ينتقل من 12 إلى 14. set(k): ‏0 مرتاح، 1 جاذب. */
+function relayCut(S, X) {
+  const g = group(slab(18, 19, 0.1, 0.4, std(0x202a3a), [0, 0, 0])), iron = std(0x8d949b, { metalness: 0.7, roughness: 0.4 }), hot = () => std(0xd9a441, { metalness: 0.6, roughness: 0.35, emissive: 0xff3a10, emissiveIntensity: 0 }), arm = hot(), up = hot(), low = hot(), cu = std(0xb8692e, { metalness: 0.6, roughness: 0.4, emissive: 0xffa51a, emissiveIntensity: 0 }), l12 = lamp(0xf0ead6), l14 = lamp(0x2fae5a), W = '#ffffff';
+  g.position.set(X, 0, 0); S.add(g);
+  const turns = Array.from({ length: 11 }, (_, i) => { const o = new T.Mesh(new T.TorusGeometry(1.35, 0.17, 8, 28), cu); o.rotation.x = Math.PI / 2; o.position.set(-3.4, -5.6 + i * 0.35, 1.6); return o; });
+  g.add(rod(0.85, 5, iron, [-3.4, -4, 1.6], 'y'), rod(1.25, 0.3, iron, [-3.4, -1.65, 1.6], 'y'), slab(5.6, 0.5, 1.4, 0.05, iron, [-4.9, -6.6, 0.9]), slab(0.5, 6.2, 1.4, 0.05, iron, [-7.4, -3.8, 0.9]), ...turns);
+  const lever = group(slab(6, 0.4, 1.3, 0.05, iron, [3, 0, -0.65]), slab(4.6, 0.22, 0.7, 0.03, arm, [7.6, 0.05, -0.35]), rod(0.35, 0.3, arm, [9.6, 0.25, 0], 'y'), rod(0.35, 0.3, arm, [9.6, -0.2, 0], 'y'), rod(0.3, 1.6, M.steel(), [0, 0, 0])); lever.position.set(-7.2, -0.75, 1.6); g.add(lever);
+  // النابض يرفع الذراع: من الذراع إلى حامل ثابت أعلاه
+  const helix = new T.Curve(); helix.getPoint = (t, o = v3()) => o.set(Math.cos(t * 50) * 0.36, t, Math.sin(t * 50) * 0.36); const spring = new T.Mesh(new T.TubeGeometry(helix, 160, 0.06, 6), M.steel()); spring.position.set(-5.6, 0, 1.6); g.add(spring, slab(1.6, 0.35, 1.2, 0.05, iron, [-5.6, 2.9, 1]));
+  // التلامسان الثابتان ولمبة على كل منهما
+  g.add(rod(0.35, 0.35, up, [2.4, 1.05, 1.6], 'y'), slab(3.6, 0.22, 0.7, 0.03, up, [4, 1.33, 1.25]), rod(0.35, 0.35, low, [2.4, -1.62, 1.6], 'y'), slab(3.6, 0.22, 0.7, 0.03, low, [4, -1.9, 1.25]), rod(1, 0.5, l12, [6.8, 1.33, 1.6]), rod(1, 0.5, l14, [6.8, -1.9, 1.6]));
+  g.add(words('12', 1.2, [4.2, 2.1, 1.7], '#ffb3ab', 110), words('14', 1.2, [4.2, -2.75, 1.7], '#a9f0c2', 110), words('11', 1.2, [-0.9, 0.95, 2.2], W, 110), words('ملف', 1.4, [-0.9, -4, 1.8], '#ffd9b0', 130), words('نابض', 1.6, [-3.6, 1.9, 1.8], W, 150), words('A1', 1, [-4.1, -8.4, 1.8], W, 100), words('A2', 1, [-2.7, -8.4, 1.8], W, 100), rod(0.14, 1.8, std(0x1c1f24), [-4.1, -7, 2.4], 'y'), rod(0.14, 1.8, blue(), [-2.7, -7, 2.4], 'y'));
+  const set = k => { const a = 0.095 - 0.14 * k; lever.rotation.z = a; const y = -0.55 + 1.6 * a; spring.position.y = y; spring.scale.y = 2.75 - y; cu.emissiveIntensity = 0.55 * k; const on = k > 0.95, off = k < 0.05; arm.emissiveIntensity = 0.6; up.emissiveIntensity = off ? 0.6 : 0; low.emissiveIntensity = on ? 0.6 : 0; l12.emissiveIntensity = off ? 0.9 : 0; l14.emissiveIntensity = on ? 1 : 0; };
+  set(0); return { set, at: (x, y) => v3(X + x, y, 2.4) };
+}
+
 /** رسم الداخل: أعلى الحثي بملفه ومجاله المغناطيسي، وأسفل السعوي بصفيحته ومجاله الكهربائي، وقطعة تقترب من الوجه. */
 function inside(S, X) {
   const g = group(slab(18, 19, 0.1, 0.4, std(0x202a3a), [0, 0, 0])); g.position.set(X, 0, 0); S.add(g); const U = [];
@@ -48,7 +64,7 @@ function inside(S, X) {
 }
 
 const sGame = (g, w) => {
-  const S = w.S, PL = plan(S, 200), IN = inside(S, 300); g.room = { live() {}, view() {} };
+  const S = w.S, PL = plan(S, 200), IN = inside(S, 300), RC = relayCut(S, 400); g.room = { live() {}, view() {} };
   const C = cabinet(S, 10, ['3', '4', 'N', '5', '6', '7', '8'], ['+1', '–1', 'S1', '+2', '–2', 'S2', '9']); supply(S, C); const cb = breaker('C6'); cb.position.set(-3, C.RY[0], 0.75);
   S.add(cb, tube([[-5.08, 9.2, 1.9], [-4.9, 10.6, 2.4], [-3.5, 10.7, 2.3], [-3, 9.2, 1.8]], 0.15, std(0x7b4a26, { roughness: 0.45 })), tube([[2, 11.3, 1.6], [2, 10.2, 1.8], [1.9, 9.2, 1.8], [1.9, 8.2, 1.8]], 0.15, blue()));
   /* مصدر 24 فولت: خرجه أعلاه ودخله أسفله. والريليه على قاعدته: التلامسات أعلاه والملف أسفله */
@@ -114,8 +130,14 @@ const sGame = (g, w) => {
     const ask = i => { IN.piece.visible = false; IN.U.forEach(u => u.lit(0)); const left = Object.keys(MAT).filter(k => !done.has(i + k)); if (!left.length) { if (i) { end(); return; } ask(1); return; }
       g.say(`${i ? 'السعوي: صفيحة تصنع مجالًا كهربائيًا أمام الوجه.' : 'الحثي: ملف يصنع مجالًا مغناطيسيًا أمام الوجه.'} قرّب إليه قطعة وراقب اللمبة الصغيرة.`, ...left.map(k => [MAT[k], () => { done.add(i + k); go(i, k); }])); };
     const go = (i, k) => { const [on, x, t] = TELL[i][k]; g.say('…'); IN.skin(k); IN.piece.visible = true; const y = IN.U[i].y; w.anim(1.1, q => IN.piece.position.set(8 + (x - 1.6 - 8 + 0.2) * q, y, 0.4), () => { IN.U[i].lit(on); g.sound(on ? 'beep' : 'dead'); g.say(`${MAT[k]}: ${on ? 'كُشف' : 'لم يُكشف'}\n${t}`, ['التالي', () => ask(i)]); }); };
-    const end = () => g.say('أسلاك كل حساس ثلاثة، وألوانها من المصنع:\nالبني: موجب 24 فولت.\nالأزرق: السالب.\nالأسود: الإشارة. يخرج منه موجب حين يكشف. هذا النوع اسمه PNP مفتوح في الراحة NO.', ['ولماذا الريليه؟', () => g.say('خرج الحساس ضعيف: 24 فولت ونحو 0.2 أمبير. فنجعله يشغّل ملف ريليه، وتلامس الريليه يشغّل لمبة 230 فولت. وبهذا تنفصل الدائرتان كهربائيًا.', ['إلى المخطط', g.next])]);
+    const end = () => g.say('أسلاك كل حساس ثلاثة، وألوانها من المصنع:\nالبني: موجب 24 فولت.\nالأزرق: السالب.\nالأسود: الإشارة. يخرج منه موجب حين يكشف. هذا النوع اسمه PNP مفتوح في الراحة NO.', ['ولماذا الريليه؟', () => g.say('خرج الحساس ضعيف: 24 فولت ونحو 0.2 أمبير. فنجعله يشغّل ملف ريليه، وتلامس الريليه يشغّل لمبة 230 فولت. وبهذا تنفصل الدائرتان كهربائيًا.', ['انظر داخل الريليه', g.next])]);
     ask(0);
+  } };
+  const core = { name: 'داخل الريليه', enter() {
+    reset(0); RC.set(0); w.view(400, -1.4, 18.6, 17, true);
+    const move = (a, b, f) => { g.targets([]); g.say('…'); w.anim(0.5, k => RC.set(a + (b - a) * k), () => { g.sound('clack'); f(); }); };
+    g.say('الريليه مرتاح:\nالريليه مفتاح يحرّكه مغناطيس.\nالنابض يرفع الذراع، فيلامس 11 الطرف 12.\nاللمبة الموصولة على 12 مضيئة، والتي على 14 مطفأة.', ['أعطِ الملف 24 فولت', () => move(0, 1, () => g.say('الريليه جاذب:\nمرّ التيار في الملف من A1 إلى A2، فصار مغناطيسًا وجذب الذراع.\nترك 11 الطرف 12 ولامس 14.\nانطفأت لمبة وأضاءت الأخرى.', ['اقطع عن الملف', () => move(1, 0, () => g.say('رجع إلى مكانه:\nاختفى المغناطيس، فرفع النابض الذراع إلى 12.\nالملف والتلامس لا يتصلان كهربائيًا: 24 فولت هنا، و230 فولت هناك.', ['لماذا ليس كونتاكتورًا؟', swap]))]))]);
+    const swap = () => g.say('لماذا ريليه لا كونتاكتور؟\nالملف: كونتاكتور لوحتنا ملفه 230 فولت، والحساس يخرج 24 فقط.\nالتيار: قد يسحب ملف الكونتاكتور 24 فولت أكثر مما يتحمله خرج الحساس.\nالتلامس: نحتاج طرفًا ينتقل بين 12 و14 ليختار اللمبة.\nولو كان الحمل محركًا: الحساس يشغّل الريليه، والريليه يشغّل الكونتاكتور.', ['إلى المخطط', g.next]);
   } };
   const draw = { name: 'المخطط', enter() {
     reset(0); w.view(199.8, 0, 27.6, 21, true); PL.show(0, 0);
@@ -124,8 +146,8 @@ const sGame = (g, w) => {
   } };
   const judge = (f, back, text) => c => { const r = f(c); if (r.kind === 'ok') { g.sound('ok'); w.wait(0.4, g.next); return; } g.targets([]); g.say(text); g.sound('breaker'); w.wait(1, () => { g.sound(r.kind === 'dead' ? 'dead' : 'clack'); w.wait(0.7, () => g.fail(r, back)); }); };
   const off = s => { const go = s.enter; s.enter = () => { go(); g.notes(['القاطع مفصول. تأكد بالقياس قبل اللمس', () => v3(-2, 3.6, 3), 'org']); }; return s; };
-  const wa = off(wiring(g, w, wa_, ha, judge(proxVerdict, 3, 'نشغّل مصدر 24 فولت، ونمرّر قطعة معدن…'), { name: 'توصيل الحساسين', view: () => VA, reset() { reset(0); s24.forEach(q => q.turn(0)); } }));
-  const wb = off(wiring(g, w, wb_, hb, judge(sortVerdict, 4, 'نرفع القاطع، ونمرّر القطعتين…'), { name: 'توصيل التلامسات', view: () => VB, reset() { reset(1); s230.forEach(q => q.turn(0)); } }));
+  const wa = off(wiring(g, w, wa_, ha, judge(proxVerdict, 4, 'نشغّل مصدر 24 فولت، ونمرّر قطعة معدن…'), { name: 'توصيل الحساسين', view: () => VA, reset() { reset(0); s24.forEach(q => q.turn(0)); } }));
+  const wb = off(wiring(g, w, wb_, hb, judge(sortVerdict, 5, 'نرفع القاطع، ونمرّر القطعتين…'), { name: 'توصيل التلامسات', view: () => VB, reset() { reset(1); s230.forEach(q => q.turn(0)); } }));
   const tight = { name: 'شدّ الأطراف', enter() { reset(2); [...s24, ...s230].forEach(q => q.turn(0)); tighten(g, w, '', 'شدّ أطراف 24 فولت أولًا.', s24, () => [-2.6, RY, 15.5, 11], () => tighten(g, w, '', 'والآن أطراف التلامسات.', s230, () => [2, RY + 2, 9.5, 8]).enter()).enter(); } };
   const run = { name: 'التشغيل', enter() {
     reset(2); w.tick = spin; w.view(-1, -2, 20, 22); st.wide = 1; g.say('ارفع القاطع.'); g.targets([{ id: 'cb', label: 'مقبض القاطع', at: () => v3(-3, 6, 4), tap() { g.targets([]); cb.set(true); g.sound('breaker'); st.b = 1; live(); w.wait(0.9, tune); } }]);
@@ -138,6 +160,6 @@ const sGame = (g, w) => {
   } };
   g.why = { 'PW>VP1': 'البني في الحساس يحتاج الموجب ليعمل الحساس. وطرفا +V متصلان في الداخل، فلا فرق بينهما.', 'PW>VP2': 'البني في الحساس يحتاج الموجب ليعمل الحساس. وطرفا +V متصلان في الداخل، فلا فرق بينهما.', 'M0>VN1': 'الأزرق يرجع إلى السالب، وبه تكتمل تغذية الحساس.', 'M0>VN2': 'الأزرق يرجع إلى السالب، وبه تكتمل تغذية الحساس.', 'S1>KA1': 'حين يكشف الحثي معدنًا يخرج موجب من الأسود، فيصل إلى A1 ويجذب KA1. وA2 موصول بالسالب.', 'S2>KA2': 'حين يكشف السعوي أي قطعة يخرج موجب من الأسود، فيجذب KA2.', 'W1>C11': 'الكهرباء تنتظر عند المشترك 11 في KA2، ولا تعبر حتى تأتي قطعة.', 'W2>A11': 'لا يصل السلك 2 إلى KA1 إلا وهناك قطعة. ومن المشترك 11 يختار KA1 الطريق.', 'W3>A14': '14 يُغلق حين يجذب KA1، أي حين تكون القطعة معدنًا.', 'W4>A12': '12 مغلق في الراحة. فإن جاءت قطعة ولم يجذب KA1 فهي ليست معدنًا.' };
   const plain = s => { const f = s.enter; s.enter = () => { g.notes(); g.meter(); w.tick = null; f(); }; return s; };
-  return [why, see, draw, wa, wb, tight, run].map(plain);
+  return [why, see, core, draw, wa, wb, tight, run].map(plain);
 };
 export const SENSORS = { proximity: { holes: [], build: sGame } };

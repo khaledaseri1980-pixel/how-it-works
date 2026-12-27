@@ -146,7 +146,7 @@ const PARTS = [
 ];
 
 function cbGame(g, w) {
-  const S = w.S, C = cabinet(S), CB = [-3, C.RY[0], 0.75], cb = breaker('C6'), { terms } = supply(S, C), IN = inside(S, 60), pr = probe(); S.add(cb, pr); w.probe = pr;
+  const S = w.S, C = cabinet(S), CB = [-3, C.RY[0], 0.75], cb = breaker('C6'), { terms } = supply(S, C), IN = inside(S, 660), pr = probe(); S.add(cb, pr); w.probe = pr;
   g.room = { live() {}, view() {} };
   const red = std(0xc62f2b, { roughness: 0.4 }), END = v3(0.4, 3, 2.2), stub = tube([[0.4, 2.7, 2.2], [0.4, 1.3, 1.8], [0.4, 0, 1.4], [-0.1, -0.9, 1.1], [-1.2, -1.1, 1], [-2.3, -0.9, 1.1], [-2.8, 0, 1.4], [-2.8, 0.9, 1.6]], 0.13, red); S.add(stub, rod(0.09, 0.5, M.steel(), [0.4, 2.95, 2.2], 'y'), rod(0.19, 0.3, std(0xc62f2b), [0.4, 2.65, 2.2], 'y'));
   const T1 = v3(-3, C.RY[0] + 3.25, 1.8), T2 = v3(-3, C.RY[0] - 3.25, 1.8), mk = (id, k, hue, root, home, lead, free, name) => Object.assign(cord(S, { root, home, hue, lead, free, r: 0.15 }), { id, k, name });
@@ -164,7 +164,7 @@ function cbGame(g, w) {
     const step = i => { if (i === P.length) { g.next(); return; } const [t, x, v] = P[i]; w.view(...v.slice(0, 4), !i && g.first, 4, v[6]); g.notes(...(i ? [] : [tag('سكة', 6, 6), tag('مجرى', 6, -1), tag('الباب', 17.5, -6, 'src')])); g.say(`${i + 1} من ${P.length} · ${t}\n${x}`, ['التالي', () => step(i + 1)]); }; step(0);
   } };
   const open = { name: 'داخل القاطع', enter() {
-    reset(0); const V = [60, 0, 11.4, 15]; w.view(...V, true); IN.set(1); IN.heat(0); IN.coil(0); IN.flow(0); IN.arc.forEach(a => { a.visible = false; }); w.tick = IN.tick; const seen = new Set();
+    reset(0); const V = [660, 0, 11.4, 15]; w.view(...V, true); IN.set(1); IN.heat(0); IN.coil(0); IN.flow(0); IN.arc.forEach(a => { a.visible = false; }); w.tick = IN.tick; const seen = new Set();
     const tour = i => { if (i === PARTS.length) { try3(); return; } const [t, x, a, b] = PARTS[i]; g.notes([t, () => IN.at(a, b), 'org']); g.say(`${i + 1} من ${PARTS.length} · ${t}\n${x}`, ['التالي', () => tour(i + 1)]); };
     const close = f => { IN.heat(0); IN.coil(0); IN.arc.forEach(a => { a.visible = false; }); IN.flow(0); if (IN.open < 0.01) { f(); return; } w.anim(0.35, k => IN.set(1 - k), () => { g.sound('breaker'); f(); }); };
     const part = f => { g.sound('breaker'); w.anim(0.12, k => IN.set(k), f); }, end = (id, t) => { seen.add(id); g.say(t, ['التالي', try3]); };
@@ -243,7 +243,7 @@ const CPARTS = [
 ];
 
 function kGame(g, w) {
-  const S = w.S, C = cabinet(S), { terms, Q1 } = supply(S, C), cb = breaker('C6'), K = [-4.5, C.RY[1], 0.75], km = contactor(), IN = magnet(S, 60), pr = probe(); cb.position.set(-3, C.RY[0], 0.75); S.add(cb, km, pr); w.probe = pr; g.room = { live() {}, view() {} };
+  const S = w.S, C = cabinet(S), { terms, Q1 } = supply(S, C), cb = breaker('C6'), K = [-4.5, C.RY[1], 0.75], km = contactor(), IN = magnet(S, 660), pr = probe(); cb.position.set(-3, C.RY[0], 0.75); S.add(cb, km, pr); w.probe = pr; g.room = { live() {}, view() {} };
   const blk = std(0x23262c, { roughness: 0.45 }), blu = std(0x2a62c8, { roughness: 0.4 }), red = std(0xc62f2b, { roughness: 0.4 });
   // المنجز في المرحلة الأولى، ومسار السلكين في المجرى حتى يخرجا فوق الكونتاكتور
   S.add(tube([[-5.08, 9.2, 1.9], [-4.9, 10.6, 2.4], [-3.5, 10.7, 2.3], [-3, 9.2, 1.8]], 0.15, phase(2)), tube([[2, 11.3, 1.6], [2, 10.2, 1.8], [1.9, 9.2, 1.8], [1.9, 8.2, 1.8]], 0.15, blu));
@@ -266,7 +266,7 @@ function kGame(g, w) {
     const step = i => { if (i === L.length) { g.next(); return; } const [n, x, q] = L[i]; g.notes(...q); g.say(`${i + 1} من ${L.length} · ${n}\n${x}`, ['التالي', () => step(i + 1)]); }; step(0);
   } };
   const open = { name: 'داخل الكونتاكتور', enter() {
-    reset(0); w.view(60, 0, 13.6, 16, true); IN.set(0); IN.power(0); w.tick = IN.tick; const seen = new Set(), power = (q, h) => { IN.power(q, h); g.hum(q === 1); };
+    reset(0); w.view(660, 0, 13.6, 16, true); IN.set(0); IN.power(0); w.tick = IN.tick; const seen = new Set(), power = (q, h) => { IN.power(q, h); g.hum(q === 1); };
     const tour = i => { if (i === CPARTS.length) { menu(); return; } const [n, x, a, b] = CPARTS[i]; g.notes([n, () => IN.p(a, b), 'org']); g.say(`${i + 1} من ${CPARTS.length} · ${n}\n${x}`, ['التالي', () => tour(i + 1)]); };
     const off = f => { const a = IN.at; power(0); if (a < 0.01) { f(); return; } w.anim(0.16, k => IN.set(a * (1 - k)), () => { g.sound('clack'); f(); }); }, end = (id, t) => { seen.add(id); g.say(t, ['التالي', menu]); };
     const menu = () => { g.notes(); const T3 = [['on', 'وصّل الكهرباء', () => { power(1); g.meter('230 V', 'على الملف', 1); w.anim(0.14, k => IN.set(k), () => { g.sound('clack'); w.wait(1.4, () => end('on', 'جذب الملف القلب المتحرك في جزء صغير من الثانية، فأغلقت التلامسات كلها معًا. الأصفر تيار المحرك، والأخضر تيار التحكم. ولا اتصال كهربائيًا بين الملف وتلامسات القدرة: حركة فقط.')); }); }], ['off', 'اقطع الكهرباء', () => { power(1); IN.set(1); g.meter('230 V', 'على الملف', 1); w.wait(0.9, () => { g.meter('0 V', 'انقطعت', 0); off(() => w.wait(0.5, () => end('off', 'اختفى المغناطيس، فدفع النابض القلب إلى أعلى وانفتحت التلامسات وحدها. لذلك إذا انقطعت كهرباء المكان توقف المحرك.'))); }); }], ['low', 'جهد ضعيف', () => { power(0.45, 1); g.meter('120 V', 'أقل من المطلوب', 0); g.sound('hum'); w.wait(1.8, () => { power(0); end('low', 'الجذب ضعيف: القلب يهتز ولا يصل، فتسمع طنينًا، وتشرر التلامسات. والملف يسحب تيارًا أكبر من المعتاد لأن الفجوة لم تُغلق، فيسخن وقد يحترق. وتسمع الطنين أيضًا إذا اتسخ وجه القلب أو انكسرت حلقة النحاس.'); }); }]].filter(q => !seen.has(q[0]));
@@ -337,7 +337,7 @@ function ladder(S, X) {
 export const RED = 0xc62f2b, BLACK = 0x1c1f24, ctl = (hue = BLACK) => std(hue, { roughness: 0.4, emissive: hue === BLACK ? 0x9aa4b4 : hue, emissiveIntensity: 0 });
 const HUE3 = [RED, BLACK, BLACK];
 function pGame(g, w, more) {
-  const S = w.S, C = cabinet(S), { terms, Q1 } = supply(S, C), cb = breaker('C6'), K = [-4.5, C.RY[1], 0.75], km = contactor(), CUT = buttonCut(S, 60), LAD = ladder(S, 120), pr = probe(); cb.position.set(-3, C.RY[0], 0.75); km.position.set(...K); S.add(cb, km, pr); w.probe = pr; g.room = { live() {}, view() {} };
+  const S = w.S, C = cabinet(S), { terms, Q1 } = supply(S, C), cb = breaker('C6'), K = [-4.5, C.RY[1], 0.75], km = contactor(), CUT = buttonCut(S, 660), LAD = ladder(S, 720), pr = probe(); cb.position.set(-3, C.RY[0], 0.75); km.position.set(...K); S.add(cb, km, pr); w.probe = pr; g.room = { live() {}, view() {} };
   const wireM = (c = 0) => ctl(HUE3[c]), blu = std(0x2a62c8, { roughness: 0.4 });
   S.add(tube([[-5.08, 9.2, 1.9], [-4.9, 10.6, 2.4], [-3.5, 10.7, 2.3], [-3, 9.2, 1.8]], 0.15, phase(2)), tube([[2, 11.3, 1.6], [2, 10.2, 1.8], [1.9, 9.2, 1.8], [1.9, 8.2, 1.8]], 0.15, blu), laid([[2.95, 3.8, 1.8], [2.95, 0.2, 2.1], [2.95, -2.1, 2.1], [2.3, -2.1, 0.8], [-3.6, -2.1, 0.8], [-3.6, -3, 1.6], [-3.3, -3.8, 1.85]], 0.15, blu));
   const temp = tube([[-3, 2.8, 1.8], [-2.9, 1.8, 1.8], [-2.8, 0.9, 1.6], [-2.8, 0, 1.4], [-3.3, -0.6, 1.1], [-4.4, -0.7, 1], [-5.5, -0.9, 1.1], [-6, -1.8, 1.4], [-6, -2.8, 1.6], [-5.7, -3.8, 1.85]], 0.15, wireM()); S.add(temp);
@@ -386,8 +386,8 @@ function pGame(g, w, more) {
     once('breaker', 'مقبض القاطع', lev, () => { g.sound('breaker'); cb.set(false); temp.material.emissiveIntensity = 0; g.hum(0); w.anim(0.12, k => km.pull(1 - k), () => { g.sound('clack'); g.notes(km.note(0)); w.view(K[0], -5.4, 10, 11); g.say('قبل لمس أي سلك: تأكد بالقياس على A1.'); once('m1', 'الطرف A1', () => P(-1.2, 2.88, 3), () => { pr.visible = true; pr.position.copy(P(-1.2, 2.88, 2.3)); w.wait(0.5, () => { g.sound('beep'); g.meter('0 V', 'لا يوجد جهد', false); g.say('ميت. الآن فك السلك المؤقت.', ['فكّ السلك', () => { pr.visible = false; g.meter(); w.drive(km.screws.A1, () => g.sound('turn'), () => { g.sound('pick'); w.anim(0.7, k => { temp.position.set(-2 * k, -5 * k, 9 * k); }, () => { temp.visible = false; g.notes(); g.say('رجع الملف بلا كهرباء. الطريق الجديد: القاطع، ثم الإيقاف، ثم التشغيل، ثم A1.', ['التالي', g.next]); }); }); }]); }); }); }); });
   } };
   const open = { name: 'داخل الضاغطين', enter() {
-    reset(1); const V = [60, 0.2, 14.4, 17], [a, b] = CUT.u; w.view(...V, true); a.set(0); b.set(0); w.tick = CUT.tick; const seen = new Set();
-    const T3 = [['ضاغط الإيقاف: NC', 'مغلق في الراحة: التيار يمر من 1 إلى 2 وأنت لا تلمسه. الضغط يفتحه. NC تعني Normally Closed.', () => a.mid()], ['ضاغط التشغيل: NO', 'مفتوح في الراحة: لا يمر شيء بين 3 و4. الضغط يغلقه. NO تعني Normally Open.', () => b.mid()], ['كيف تعرفهما؟', 'من رقم الطرف: 1 و2 مغلق، و3 و4 مفتوح. وقد ترى قبله رقمًا للترتيب مثل 11 و12 أو 13 و14، والمعنى واحد. وكتلة NC حمراء غالبًا، وكتلة NO خضراء.', () => v3(60, -5, 2)]];
+    reset(1); const V = [660, 0.2, 14.4, 17], [a, b] = CUT.u; w.view(...V, true); a.set(0); b.set(0); w.tick = CUT.tick; const seen = new Set();
+    const T3 = [['ضاغط الإيقاف: NC', 'مغلق في الراحة: التيار يمر من 1 إلى 2 وأنت لا تلمسه. الضغط يفتحه. NC تعني Normally Closed.', () => a.mid()], ['ضاغط التشغيل: NO', 'مفتوح في الراحة: لا يمر شيء بين 3 و4. الضغط يغلقه. NO تعني Normally Open.', () => b.mid()], ['كيف تعرفهما؟', 'من رقم الطرف: 1 و2 مغلق، و3 و4 مفتوح. وقد ترى قبله رقمًا للترتيب مثل 11 و12 أو 13 و14، والمعنى واحد. وكتلة NC حمراء غالبًا، وكتلة NO خضراء.', () => v3(660, -5, 2)]];
     const tour = i => { if (i === T3.length) { play(); return; } const [n, x, p] = T3[i]; g.notes([n.split(':')[0], p, 'org']); g.say(`${i + 1} من ${T3.length} · ${n}\n${x}`, ['التالي', () => tour(i + 1)]); };
     const hit = (u, i) => { g.targets([]); g.sound('pick'); w.anim(0.15, k => u.set(k), () => { g.sound('contact'); g.say(i ? 'أغلق ومرّ التيار، ما دمت ضاغطًا عليه.' : 'انفتح وانقطع التيار، ما دمت ضاغطًا عليه.', ['ارفع إصبعك', () => { w.anim(0.15, k => u.set(1 - k), () => { g.sound('contact'); seen.add(i); play(); }); }]); }); };
     const play = () => { g.notes(); if (seen.size === 2) { g.targets([]); why(); return; } g.say(`اضغط كل واحد وراقب الجسر النحاسي. النابض يرجعه حين تترك الزر. (${seen.size} من 2)`); g.targets([[a, 'الإيقاف', 0], [b, 'التشغيل', 1]].filter(q => !seen.has(q[2])).map(([u, n, i]) => ({ id: `b${i}`, label: `اضغط ${n}`, big: true, at: u.cap, tap: () => hit(u, i) }))); };
@@ -395,7 +395,7 @@ function pGame(g, w, more) {
     tour(0);
   } };
   const draw = { name: 'المخطط', enter() {
-    reset(1); w.view(116.5, 1.7, 21, 20, true); LAD.show({ b: 1, stop: 0, start: 0, km: 0 });
+    reset(1); w.view(716.5, 1.7, 21, 20, true); LAD.show({ b: 1, stop: 0, start: 0, km: 0 });
     const Q = [['اقرأه من أعلى إلى أسفل', 'القاطع C6، ثم الإيقاف، ثم التشغيل، ثم الملف KM، ثم المحايد. السلك الأحمر في المخطط وصلته الكهرباء، والرمادي لم تصله.', {}, ['', 'التالي']], ['أرقام الأسلاك', 'كل نقاط متصلة ببعضها لها رقم واحد. 1 بعد القاطع، و2 بعد الإيقاف، و3 بعد التشغيل. نكتب الرقم على طرفي السلك، أما الأرقام البيضاء فهي أرقام الأطراف على القطع.', {}, ['', 'التالي']], ['الفرع الثاني', '⁦KM 13-14⁩ هو التلامس المساعد في الكونتاكتور، وهو موازٍ لضاغط التشغيل: طريقان بين 2 و3.', {}, ['', 'اضغط التشغيل']], ['أنت تضغط التشغيل', 'وصلت الكهرباء إلى الملف، فجذب، فأُغلق معه ⁦13-14⁩.', { start: 1, km: 1 }, ['clack', 'ارفع إصبعك']], ['تركت الزر', 'فتح ضاغط التشغيل، لكن الكهرباء تمر من ⁦13-14⁩. الكونتاكتور يغذي نفسه: هذا هو التثبيت الذاتي (الإبقاء الذاتي).', { start: 0 }, ['pick', 'اضغط الإيقاف']], ['أنت تضغط الإيقاف', 'انقطع الطريقان معًا لأن الإيقاف قبلهما. سقط الملف، وفتح ⁦13-14⁩.', { stop: 1, km: 0 }, ['clack', 'ارفع إصبعك']], ['تركت زر الإيقاف', 'عاد الإيقاف مغلقًا، والرقم 2 حي من جديد. لكن الطريقين مفتوحان، فلا يعمل شيء حتى تضغط التشغيل.', { stop: 0 }, ['pick', 'إلى اللوحة']]];
     const step = i => { if (i === Q.length) { g.next(); return; } const [n, x, o, [snd, btn]] = Q[i]; if (snd) g.sound(snd); LAD.show(o); if ('km' in o) g.hum(o.km); g.say(`${i + 1} من ${Q.length} · ${n}\n${x}`, [btn, () => step(i + 1)]); }; step(0);
   } };

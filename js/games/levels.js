@@ -78,7 +78,7 @@ function wiring(g, w, cords, holes, full, { name = 'التوصيل', view = () =
     if (last && !left()) { g.targets([]); g.say(told(last), ['تابع', () => { g.say('…'); full(Object.fromEntries(cords.map(x => [x.at, x.id]))); }], redo); return; }
     g.say(last ? `${told(last)} (بقي ${left()})` : picked ? `أمسكت ${nm(picked)}. اختر له طرفًا.` : `${g.hint || ''}اسحب كل سلك إلى طرفه. بقي ${left()}.`, lesson && !picked && left() === cords.length ? ['اشرح لي أولًا', teach] : redo);
     g.targets([
-      ...holes.map(h => ({ id: h.id, label: h.label, cls: 'hole', tag: h.tag || TAG[h.id], at: h.mark || h.at, tap() { if (picked) put(picked, h); else g.say('اختر سلكًا أولًا، ثم الطرف.'); } })),
+      ...holes.map(h => ({ id: h.id, label: h.label, cls: 'hole', tag: h.tag || TAG[h.id], at: h.mark || h.at, tap() { if (picked) put(picked, h); else g.say('اختر سلكًا أولًا، ثم الطرف.', lesson && left() === cords.length ? ['اشرح لي أولًا', teach] : redo); } })),
       ...cords.filter(c => !c.at || !left()).map(c => ({ id: c.id, label: nm(c), tag: c.tag, on: c === picked, at: () => c.tip.clone().addScaledVector(c.dir, 0.3), tap() { picked = picked === c ? null : c; g.sound('pick'); if (picked && wide(c, holes)) { c.spread = true; w.wait(3, () => { if (c.spread && picked === c) { c.spread = false; back(); } }); } else if (c.spread || cords.some(q => q.spread)) back(); cords.forEach(q => { q.spread = q === picked && !!q.spread; }); list(); },
         drag(p) { c.tip.lerp(p, 0.75); c.dir.lerp(c.free, 0.3).normalize(); c.draw(); }, z: zed,
         // يُقبل الإفلات على الطرف نفسه أو على رقمه الظاهر، بالقياس على الشاشة
@@ -105,7 +105,7 @@ const tighten = (g, w, name, text, screws, view, done = () => g.next()) => ({ na
 } });
 /** سحب الغطاء إلى مكانه. */
 const cover = (g, w, name, text, o, from, to, view, done = () => g.next()) => ({ name, enter() {
-  o.visible = true; const a = v3(...from), b = v3(...to); o.position.copy(a); o.rotation.z = 0.28; w.view(...view());
+  o.visible = true; const a = v3(...from), b = v3(...to); if (innerWidth > innerHeight && a.y < b.y) { a.x = b.x + (b.y - a.y) * 1.3; a.y = b.y + (a.y - b.y) * 0.15; } o.position.copy(a); o.rotation.z = 0.28; w.view(...view());
   const snap = () => { g.targets([]); const p = o.position.clone(), r = o.rotation.z; o.seat?.(); w.anim(0.3, k => { o.position.lerpVectors(p, b, k); o.position.z += Math.sin(k * Math.PI) * 0.5; o.rotation.z = r * (1 - k); }, () => { g.sound('snap'); w.wait(0.5, done); }); };
   g.say(text); g.targets([{ id: 'cover', label: 'الغطاء', big: true, at: () => o.position.clone(), tap: snap, z: b.z > 2 ? b.z + 1 : 1.6, drag(p) { o.position.lerp(p, 0.6); o.rotation.z = 0.28 * Math.min(1, o.position.distanceTo(b) / 4); }, drop() { if (o.position.clone().setZ(0).distanceTo(b.clone().setZ(0)) < 1.5) snap(); else { const p = o.position.clone(); w.anim(0.3, k => { o.position.lerpVectors(p, a, k); o.rotation.z = 0.28; }); } } }]);
 } });
