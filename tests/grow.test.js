@@ -27,3 +27,9 @@ test('كل إضافة في مجموعة واحدة', async () => {
   const g = src.match(/GROUPS = (.*);/)[1], keys = [...g.matchAll(/'([a-z0-9]+)'/g)].map(m => m[1]);
   assert.deepEqual(keys.sort(), ADDONS.map(a => a[0]).sort());
 });
+test('تكرار العناصر: أسماء فريدة وتيار يتبع العدد', () => {
+  const all = ADDONS.map(a => a[0]), d = grow(all, { n: Object.fromEntries(all.map(k => [k, 9])) }), ids = d.parts.map(p => p.id);
+  assert.equal(new Set(ids).size, ids.length);
+  const i = n => Math.abs(run(['par'], 1, { n: { par: n } }).part('V1').i);
+  assert.ok(i(3) > i(1) * 1.8);
+});
