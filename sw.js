@@ -3,7 +3,7 @@
 const FILES = {
  "content/ads.json": "bcedc7da27",
  "content/buy.json": "821e7ef945",
- "content/circuits.json": "a80a36c146",
+ "content/circuits.json": "a3dd322044",
  "content/codes.json": "472d9d7c27",
  "content/compare.json": "d3dd4898ae",
  "content/experiments.json": "85e9feeff1",
@@ -187,7 +187,7 @@ const FILES = {
  "content/gen/t-fire-alarm.json": "731d3b3b6a",
  "content/gen/t-future-grid.json": "747a345517",
  "content/gen/t-gas-steam.json": "fe4daab2c2",
- "content/gen/t-generators.json": "646dcd22dd",
+ "content/gen/t-generators.json": "972b84c6b3",
  "content/gen/t-hand-auto.json": "d5b51f623c",
  "content/gen/t-harmonics.json": "f18afd7f9d",
  "content/gen/t-hazardous-areas.json": "70dbe24575",
@@ -278,7 +278,7 @@ const FILES = {
  "content/gen/t-smart-grid.json": "4e5595b0b5",
  "content/gen/t-smart-home.json": "86084d82b5",
  "content/gen/t-smart-meter.json": "b5cfd57b60",
- "content/gen/t-smps.json": "df4382e870",
+ "content/gen/t-smps.json": "9b275fd9e6",
  "content/gen/t-soft-starter.json": "4e5da222c9",
  "content/gen/t-solar.json": "c0c460351c",
  "content/gen/t-soldering-pcb.json": "35d3c41f92",
@@ -297,7 +297,7 @@ const FILES = {
  "content/gen/t-surge-lightning.json": "a60c3473e8",
  "content/gen/t-switches-sensors.json": "f6006d5594",
  "content/gen/t-switchgear.json": "9f4bbc3793",
- "content/gen/t-sync-machines.json": "190dc8b4eb",
+ "content/gen/t-sync-machines.json": "02c59d49fc",
  "content/gen/t-tank-level.json": "9fb05524c6",
  "content/gen/t-thermoelectric.json": "76d475d517",
  "content/gen/t-three-phase.json": "cd417837c4",
@@ -305,7 +305,7 @@ const FILES = {
  "content/gen/t-timers.json": "c10a68fed2",
  "content/gen/t-timing-circuits.json": "fedb315c4a",
  "content/gen/t-transformer-testing.json": "385da7cbef",
- "content/gen/t-transformers.json": "3152737e95",
+ "content/gen/t-transformers.json": "4f422cc037",
  "content/gen/t-transistor.json": "cc5060714b",
  "content/gen/t-travel-voltage.json": "56368958b7",
  "content/gen/t-ups.json": "e81d138d4d",
@@ -314,7 +314,7 @@ const FILES = {
  "content/gen/t-voltage-regulator.json": "f092b949e1",
  "content/gen/t-water-stations.json": "6750a68a44",
  "content/gen/t-wet-areas.json": "d6a8392fe4",
- "content/gen/t-wind-power.json": "b0996b4f5c",
+ "content/gen/t-wind-power.json": "c5f2b678c3",
  "content/gen/t-wire-joints.json": "729d8dee37",
  "content/gen/t-wireless.json": "02a9a1fded",
  "content/gen/web.json": "72640f4391",
@@ -966,7 +966,7 @@ const FILES = {
  "js/visuals/fridge.js": "4e3f27b15e",
  "js/visuals/futv.js": "b0ab67b459",
  "js/visuals/gates.js": "7f07310ad6",
- "js/visuals/generator.js": "a5d01a3ffc",
+ "js/visuals/generator.js": "18add1d5e0",
  "js/visuals/genv.js": "fdfbeef706",
  "js/visuals/grid.js": "0af98878d8",
  "js/visuals/gridearth.js": "e0554a2fb8",
@@ -1122,7 +1122,7 @@ const FILES = {
  "vendor/three.module.min.js": "3e690ac7d1"
 };
 const CORE = ["index.html","manifest.json","css/fonts.css","css/app.css","css/figures.css","js/boot.js","js/app.js","js/ui.js","js/content.js","js/nav.js","js/firebase-config.js","js/spell.js","js/site.js","js/store.js","js/pwa.js","js/pull.js","js/pages/parts.js","js/count.js","js/visuals/index.js","js/ads.js","js/step.js","js/visuals/real-map.js","js/visuals/real.js","js/gloss.js","js/spell-words.js","js/cloud.js","js/merge.js","js/plans.js","js/live.js","js/pages/home.js","js/pages/glyph.js","js/engine/symbols.js","js/pages/path.js","js/pages/tour.js","js/pages/scene.js","content/index.json","content/path.json","content/ads.json","content/simple.json","content/gen/find.json","content/gen/words.json","fonts/alexandria-arabic-500.woff2","fonts/alexandria-arabic-700.woff2","fonts/alexandria-latin-500.woff2","fonts/alexandria-latin-700.woff2","fonts/ibm-plex-sans-arabic-arabic-400.woff2","fonts/ibm-plex-sans-arabic-arabic-500.woff2","fonts/ibm-plex-sans-arabic-arabic-600.woff2","fonts/ibm-plex-sans-arabic-latin-400.woff2","fonts/ibm-plex-sans-arabic-latin-500.woff2","fonts/ibm-plex-sans-arabic-latin-600.woff2","icons/icon.svg"];
-const VERSION = '01969b4590';
+const VERSION = 'ff4c8f9a45';
 const PREFIX = 'hiw-', CACHE = PREFIX + VERSION, META = '__files', MAP = '__map';   // MAP بصمات الإصدار، وMETA تعني أن الحفظ اكتمل
 const at = path => new URL(path, self.registration.scope).href;
 
