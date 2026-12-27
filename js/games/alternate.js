@@ -23,7 +23,7 @@ function plan(S, X) {
   d.coil('ka', a, -6.6, 'KA'); d.coil('k1', p, -6.6, 'K1'); d.coil('k2', q, -6.6, 'K2');
   d.end('N', -7.6, -9.2); d.wire('N', [-7.4, -9.2], [q, -9.2], [q, -7.2]); [a, p].forEach(x => { d.wire('N', [x, -7.2], [x, -9.2]); d.dot('N', x, -9.2); });
   d.num('1', a - 0.7, 7.5); d.num('2', a - 0.7, 4.3); d.num('3', a - 0.7, -1.8); d.num('4', p - 0.7, -3.8); d.num('5', 5, -2); d.num('6', q + 0.8, -5.3);
-  return { show({ s1, p1, ka, k1, k2, t1, t2 }) { const l1 = !s1, l3 = l1 && (p1 || ka), m1 = l3 && !k2, n5 = l3 && (t1 || k2), m2 = n5 && !t2; d.show({ L: 1, 1: 1, 2: l1, 3: l3, 4: m1, 5: n5, 6: m2 }, { cb: 1, s1: !s1, p1, ka, n2: !k2, t1, h2: k2, t2: !t2 }, { ka: l3, k1: k1 ?? m1, k2: m2 }); pw.show([k1 ?? m1, m2]); } };
+  return { show({ s1, p1, ka, k1, k2, t1, t2 }) { const l1 = !s1, l3 = l1 && (p1 || ka), m1 = l3 && !k2, n5 = l3 && (t1 || k2), m2 = n5 && !t2; d.show({ L: 1, 1: 1, 2: l1, 3: l3, 4: m1, 5: n5, 6: m2 }, { cb: 1, s1: !s1, p1, ka, n2: !k2, t1, h2: k2, t2: !t2 }, { ka: l3, k1: k1 ?? m1, k2: m2 }); pw.show([k1 ?? m1, m2 && !k1]); } };
 }
 
 const nGame = (g, w) => {
