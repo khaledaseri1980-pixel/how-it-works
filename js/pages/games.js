@@ -37,7 +37,7 @@ export default async function (id = '') {
   const other = GAMES[(GAMES.indexOf(game) + 1) % GAMES.length], still = matchMedia('(prefers-reduced-motion: reduce)').matches;
   const el = make(`<div class="gplay"><h1 class="sr">${game[1]}</h1><canvas aria-hidden="true"></canvas><div class="gpl"></div><div class="gpt"></div><div class="gpflash" aria-hidden="true"></div>
     <div class="gptop"><a class="gpb" href="#games${sec[0] && '-' + sec[0]}" aria-label="رجوع">${icon('x')}</a><p class="gpstage"><b></b><i><span></span></i></p><button type="button" class="gpb gpsnd" aria-pressed="false" aria-label="كتم الصوت">الصوت</button></div>
-    <div class="gpmeter" hidden></div><div class="gpdock"><p role="status"></p><div class="gpact"></div></div></div>`);
+    <div class="gpzoom"><button type="button" aria-label="تكبير">+</button><button type="button" aria-label="تصغير">−</button></div><div class="gpmeter" hidden></div><div class="gpdock"><p role="status"></p><div class="gpact"></div></div></div>`);
   let mod; try { mod = await Promise.all([import('../games/scene.js'), import('../games/levels.js'), import('../games/more.js'), import('../games/signal.js'), import('../games/teach.js'), import('../games/hunt.js'), import('../games/board.js'), import('../games/control.js'), import('../games/overload.js'), import('../games/twoplace.js'), import('../games/sequence.js'), import('../games/timed.js')]); } catch { mod = null; }
   const box = $('.gpt', el), dock = $('.gpdock', el), text = $('p', dock), act = $('.gpact', dock), meter = $('.gpmeter', el), btn = (t, f, hot) => { const b = make(`<button type="button" class="btn ${hot ? 'hot' : 'quiet'}">${esc(t)}</button>`); b.addEventListener('click', f); return b; };
   let w, stages, now = 0, over = false, list = [], notes = [];
@@ -77,6 +77,17 @@ export default async function (id = '') {
   $('.gpsnd', el).addEventListener('click', e => { const b = e.currentTarget, m = b.getAttribute('aria-pressed') !== 'true'; mute(m); b.setAttribute('aria-pressed', m); });
   const place = () => { for (const x of [...notes, ...list]) if (x.el) { const [a, b] = w.screen(x.at()); x.el.style.transform = `translate(${a.toFixed(1)}px,${b.toFixed(1)}px)`; } };
   loop(el, dt => { w.frame(dt, dock.offsetHeight + 24); place(); });
+  // التكبير: إصبعان أو عجلة الفأرة أو الزران، ثم إصبع واحدة على المشهد لتحريكه
+  const pts = new Map(), at = e => { const r = el.getBoundingClientRect(); return [e.clientX - r.left, e.clientY - r.top]; }, zoomed = () => { el.classList.toggle('zoomed', w.mag > 1.01); }; let two = false;
+  el.addEventListener('pointerdown', e => { if (e.isPrimary) { pts.clear(); two = false; } pts.set(e.pointerId, at(e)); if (pts.size > 1) { two = true; e.stopPropagation(); } }, true);
+  el.addEventListener('pointermove', e => { const old = pts.get(e.pointerId); if (!old) return; const p = at(e);
+    if (pts.size === 2) { const o = [...pts].find(q => q[0] !== e.pointerId)[1], d = Math.hypot(old[0] - o[0], old[1] - o[1]); w.zoom(Math.hypot(p[0] - o[0], p[1] - o[1]) / (d || 1), (p[0] + o[0]) / 2, (p[1] + o[1]) / 2); w.pan((p[0] - old[0]) / 2, (p[1] - old[1]) / 2); zoomed(); }
+    else if (!two && w.mag > 1 && e.target.matches('canvas')) w.pan(p[0] - old[0], p[1] - old[1]);
+    pts.set(e.pointerId, p); if (two) e.stopPropagation(); }, true);
+  for (const n of ['pointerup', 'pointercancel']) el.addEventListener(n, e => pts.delete(e.pointerId), true);
+  el.addEventListener('click', e => { if (two && e.detail) { two = false; e.stopPropagation(); e.preventDefault(); } }, true);
+  el.addEventListener('wheel', e => { if (e.target.closest('.gpdock')) return; e.preventDefault(); w.zoom(Math.exp(-e.deltaY * 0.0015), ...at(e)); zoomed(); }, { passive: false });
+  $('.gpzoom', el).querySelectorAll('button').forEach((b, i) => b.addEventListener('click', () => { w.zoom(i ? 1 / 1.5 : 1.5, el.clientWidth / 2, (el.clientHeight - dock.offsetHeight) / 2 + 20); zoomed(); }));
   el.addEventListener('touchmove', e => e.cancelable && e.preventDefault(), { passive: false });   // السحب للعب، لا لتحديث الصفحة
   document.documentElement.classList.add('playing');
   onLeave(() => { drone(0); document.documentElement.classList.remove('playing'); w.dispose(); });

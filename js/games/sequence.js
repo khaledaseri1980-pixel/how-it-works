@@ -9,7 +9,7 @@ const std = M.std, UP = v3(0, 1, 0), DN = v3(0, -1, 0), box = (w, h, d, m, p) =>
 
 /** المخطط: دائرة المحرك 1 على اليسار، ودائرة المحرك 2 على اليمين وفيها تلامس 53-54 من K1. */
 function plan(S, X) {
-  const d = sheet(S, X, 17, 22), pw = power(S, X, 17, 22, 0.4, ['K1', 'K2']), a = -4.4, ah = -1.4, b = 2.4, bh = 5.8;
+  const d = sheet(S, X, 17, 22), pw = power(S, X, 17, 22, 0.4, ['K1', 'K2']), a = -5, ah = -2, b = 2.9, bh = 6;
   d.end('L', a, 10.8); d.wire('L', [a, 10.6], [a, 10.1]); d.contact('cb', a, 9.5, { act: 'cut', name: 'C6', t: ['1', '2'] });
   d.wire('1', [a, 8.9], [a, 6.6]); d.wire('1', [a, 8], [b, 8], [b, 6.6]); d.dot('1', a, 8);
   d.contact('s1', a, 6, { kind: 'nc', act: 'push', name: 'STOP 1', hue: '#ff8a8a', t: ['1', '2'] }); d.contact('s2', b, 6, { kind: 'nc', act: 'push', name: 'STOP 2', hue: '#ff8a8a', t: ['1', '2'] });
