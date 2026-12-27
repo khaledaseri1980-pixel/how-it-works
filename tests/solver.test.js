@@ -93,3 +93,11 @@ test('دايود الحماية يُبقي تيار الملف بعد فتح ا�
   const c = load('flyback'); c.part('S1').on = true; c.run(4); near(c.part('L1').i, 1);
   c.part('S1').on = false; c.run(0.05); assert.ok(c.part('L1').i > 0.8 && c.part('D1').i > 0.8); c.run(4); assert.ok(c.part('L1').i < 0.01);
 });
+test('دوائر المواضيع المقواة تعطي ما يقوله الشرح', () => {
+  const half = load('half-split'); half.part('S2').on = false; half.run(0.1); near(half.part('P1').u, 12); assert.ok(half.part('P2').u < 0.01);
+  const h = load('heater-lab').run(0.2); near(h.part('P1').rms.i, 2000 / 230, 0.02); h.part('S2').on = false; h.run(0.2); assert.ok(h.part('P1').rms.i < 0.01);
+  const w = load('winding-balance'); w.part('R2').r = 3; w.run(0.1); near(w.part('P2').i, 2 * w.part('P1').i, 0.02);
+  const rl = load('rl-triangle').run(0.6); near(rl.part('P2').rms.v, 30, 0.03); near(rl.part('P3').rms.v, 40, 0.03); near(rl.part('P1').rms.i, 1, 0.03);
+  const d = load('loaded-divider').run(0.1); near(d.part('P1').u, 6); d.part('S1').on = true; d.run(0.1); near(d.part('P1').u, 4);
+  const two = load('prove-dead'); two.part('S1').on = false; two.run(0.1); assert.ok(two.part('P1').u > 20);
+});

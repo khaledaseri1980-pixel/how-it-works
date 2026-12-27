@@ -3,7 +3,7 @@
 const FILES = {
  "content/ads.json": "bcedc7da27",
  "content/buy.json": "8be6d40fad",
- "content/circuits.json": "a3dd322044",
+ "content/circuits.json": "9b8851f40b",
  "content/codes.json": "472d9d7c27",
  "content/compare.json": "d3dd4898ae",
  "content/experiments.json": "85e9feeff1",
@@ -134,7 +134,7 @@ const FILES = {
  "content/gen/t-blackouts.json": "92342e7f19",
  "content/gen/t-board-repair.json": "786bd566c2",
  "content/gen/t-breakers-fuses.json": "92f70865ae",
- "content/gen/t-bridges-dividers.json": "3701713f54",
+ "content/gen/t-bridges-dividers.json": "af223f847c",
  "content/gen/t-broken-wire.json": "be3be83a6d",
  "content/gen/t-building-automation.json": "6ea0277c47",
  "content/gen/t-cable-size.json": "7d684ab3c1",
@@ -149,7 +149,7 @@ const FILES = {
  "content/gen/t-comm-cables.json": "29471aa0d5",
  "content/gen/t-commissioning.json": "471a72235d",
  "content/gen/t-component-test.json": "1941e7edaa",
- "content/gen/t-conduit-wiring.json": "ea0f21740f",
+ "content/gen/t-conduit-wiring.json": "b6db9fe643",
  "content/gen/t-contactor.json": "d2897c4b93",
  "content/gen/t-control-circuits.json": "075a7f83ae",
  "content/gen/t-control-security.json": "66e22826df",
@@ -169,11 +169,11 @@ const FILES = {
  "content/gen/t-earthing.json": "53fc914fdb",
  "content/gen/t-electric-car.json": "c01a51183f",
  "content/gen/t-electric-field.json": "03e2061156",
- "content/gen/t-electric-heating.json": "53e7cb32b2",
+ "content/gen/t-electric-heating.json": "05bdcc45f4",
  "content/gen/t-electric-making.json": "7313535bf3",
  "content/gen/t-electric-safety.json": "ac1d59a11c",
  "content/gen/t-electrical-materials.json": "8d39c57672",
- "content/gen/t-electrician-tools.json": "ea38d0a394",
+ "content/gen/t-electrician-tools.json": "a3b8043f0e",
  "content/gen/t-electricity-market.json": "5e76e7668f",
  "content/gen/t-electrochemistry.json": "3d613218fb",
  "content/gen/t-electromagnetism.json": "62b885dc7e",
@@ -190,7 +190,7 @@ const FILES = {
  "content/gen/t-farm-power.json": "aa8c1d6241",
  "content/gen/t-fast-charging.json": "ca2350d483",
  "content/gen/t-fault-current.json": "d52337f24e",
- "content/gen/t-fault-finding.json": "2915f06025",
+ "content/gen/t-fault-finding.json": "fa3dc64f2d",
  "content/gen/t-fire-alarm.json": "731d3b3b6a",
  "content/gen/t-future-grid.json": "747a345517",
  "content/gen/t-gas-steam.json": "fe4daab2c2",
@@ -226,7 +226,7 @@ const FILES = {
  "content/gen/t-lockout.json": "f45d902363",
  "content/gen/t-logic-gates.json": "9135ccdedd",
  "content/gen/t-loop-impedance.json": "87aa0273dd",
- "content/gen/t-magnetic-circuits.json": "d3d2181fcd",
+ "content/gen/t-magnetic-circuits.json": "5edcc18b74",
  "content/gen/t-magnetic-materials.json": "d432cf7dae",
  "content/gen/t-maintenance.json": "d6fb7d2340",
  "content/gen/t-medical-devices.json": "2bfb6c4428",
@@ -236,7 +236,7 @@ const FILES = {
  "content/gen/t-microgrid.json": "78463df9e5",
  "content/gen/t-mine-power.json": "03f2cb17fb",
  "content/gen/t-modbus-scada.json": "828d65aba2",
- "content/gen/t-motor-rewinding.json": "d29eb89d43",
+ "content/gen/t-motor-rewinding.json": "fd5e553714",
  "content/gen/t-motor-starters.json": "60fee9fa20",
  "content/gen/t-multimeter.json": "997368e346",
  "content/gen/t-nature-electricity.json": "f70f2bcb22",
@@ -270,7 +270,7 @@ const FILES = {
  "content/gen/t-reliability.json": "2a607e608f",
  "content/gen/t-resistors.json": "5902e35b4d",
  "content/gen/t-resonance-filters.json": "7ad8bece17",
- "content/gen/t-rlc-circuits.json": "79ae5ce994",
+ "content/gen/t-rlc-circuits.json": "069e7c4adc",
  "content/gen/t-satellites.json": "6afad1704a",
  "content/gen/t-sea-earth-power.json": "9fe43bae76",
  "content/gen/t-sensing.json": "ae8fa6afd7",
@@ -342,9 +342,9 @@ const FILES = {
  "content/simple.json": "f8cf7f008a",
  "content/start.json": "0ba558544d",
  "content/tasks.json": "8ef274d894",
- "content/updates.json": "46f823baf7",
+ "content/updates.json": "700f41e8b0",
  "content/zero.json": "8a18acc775",
- "css/app.css": "c9c51134d0",
+ "css/app.css": "3c84ce0b0f",
  "css/figures.css": "77fe9bab93",
  "css/fonts.css": "a8f01111c5",
  "fonts/alexandria-arabic-500.woff2": "376f66859e",
@@ -1191,7 +1191,7 @@ const FILES = {
  "vendor/three.module.min.js": "3e690ac7d1"
 };
 const CORE = ["index.html","manifest.json","css/fonts.css","css/app.css","css/figures.css","js/boot.js","js/app.js","js/ui.js","js/content.js","js/nav.js","js/firebase-config.js","js/spell.js","js/site.js","js/store.js","js/pwa.js","js/pull.js","js/pages/parts.js","js/count.js","js/visuals/index.js","js/ads.js","js/step.js","js/visuals/real-map.js","js/visuals/real.js","js/gloss.js","js/spell-words.js","js/cloud.js","js/merge.js","js/plans.js","js/live.js","js/pages/home.js","js/pages/glyph.js","js/engine/symbols.js","js/pages/path.js","js/pages/tour.js","js/pages/scene.js","content/index.json","content/path.json","content/ads.json","content/simple.json","content/gen/find.json","content/gen/words.json","fonts/alexandria-arabic-500.woff2","fonts/alexandria-arabic-700.woff2","fonts/alexandria-latin-500.woff2","fonts/alexandria-latin-700.woff2","fonts/ibm-plex-sans-arabic-arabic-400.woff2","fonts/ibm-plex-sans-arabic-arabic-500.woff2","fonts/ibm-plex-sans-arabic-arabic-600.woff2","fonts/ibm-plex-sans-arabic-latin-400.woff2","fonts/ibm-plex-sans-arabic-latin-500.woff2","fonts/ibm-plex-sans-arabic-latin-600.woff2","icons/icon.svg"];
-const VERSION = 'c5f1d9220c';
+const VERSION = 'c39b007f9d';
 const PREFIX = 'hiw-', CACHE = PREFIX + VERSION, META = '__files', MAP = '__map';   // MAP بصمات الإصدار، وMETA تعني أن الحفظ اكتمل
 const at = path => new URL(path, self.registration.scope).href;
 

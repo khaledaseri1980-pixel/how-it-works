@@ -96,6 +96,7 @@ input[type=range]::-moz-range-thumb{width:16px;height:16px;border-radius:50%;bac
 .cpanel{display:grid;gap:18px}.cpanel+.cpanel{margin-top:32px}.cpanel .sheet{display:grid;place-items:center;padding:6px}.cside{display:grid;gap:14px;align-content:start}.cside .btn{justify-self:start}.cside h3{font-size:1.1875rem}
 .readout{background:var(--tint);border-radius:var(--r);padding:14px 16px;min-height:140px}.readout b span{font-weight:400;color:var(--soft)}.readout p{line-height:1.6}.readout dl{display:flex;gap:8px;margin-top:10px}.readout dl div{flex:1}.readout dt{font-size:.875rem;color:var(--soft)}.readout dd{font-weight:600;white-space:nowrap}
 .short{background:var(--bad);color:var(--bg);padding:8px 14px;border-radius:var(--r)}.tag{position:absolute;top:8px;left:8px;background:var(--bg);border:1px solid var(--rule);border-radius:var(--r);padding:2px 10px;font-size:.875rem}
+.cpanel .sheet>.tag,.zfig .sheet>.tag{position:static;order:-1;justify-self:end;margin:2px 2px 6px}
 .eqs,.uses,.sum,.pickwhen{display:grid;gap:24px 40px}.eqs>div{border-top:1px solid var(--draw);padding-top:10px}.eqs p{color:var(--soft)}
 .eq{display:block;font:500 1.3125rem/1.5 "Cambria Math",Cambria,Georgia,serif;padding-block:10px;overflow-x:auto;overflow-y:hidden;text-align:right;white-space:nowrap}.frac{display:inline-flex;flex-direction:column;vertical-align:middle;text-align:center;line-height:1.35}.frac>span:first-child{border-bottom:1.5px solid;padding-inline:6px}.eq sub,.eq sup{font-size:.62em;line-height:0}
 .uses dt{font:500 1.0625rem var(--head);margin-bottom:4px}
