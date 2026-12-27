@@ -139,7 +139,7 @@ const FILES = {
  "content/gen/t-car-electrics.json": "c25c82f158",
  "content/gen/t-cathodic-protection.json": "ccf612a3f2",
  "content/gen/t-cctv-access.json": "62a91303b4",
- "content/gen/t-central-cooling.json": "d8a84de612",
+ "content/gen/t-central-cooling.json": "6a59683eae",
  "content/gen/t-circuit-theorems.json": "b24e03e818",
  "content/gen/t-clamp-meter.json": "e947cdd1dd",
  "content/gen/t-comm-cables.json": "29471aa0d5",
@@ -171,7 +171,7 @@ const FILES = {
  "content/gen/t-electrochemistry.json": "3d613218fb",
  "content/gen/t-electromagnetism.json": "b14e78e1c4",
  "content/gen/t-electroplating.json": "ac67015061",
- "content/gen/t-electrostatic-industry.json": "a978674904",
+ "content/gen/t-electrostatic-industry.json": "81b1039f68",
  "content/gen/t-elevators.json": "b0f29e1ac5",
  "content/gen/t-em-induction.json": "e2b2115c5d",
  "content/gen/t-em-waves.json": "b8cbdb65ff",
@@ -292,7 +292,7 @@ const FILES = {
  "content/gen/t-static.json": "fc3b62e008",
  "content/gen/t-station-grounding.json": "6589c9d10e",
  "content/gen/t-street-traffic.json": "af53c30414",
- "content/gen/t-substation.json": "72546ffedd",
+ "content/gen/t-substation.json": "80104bc8f5",
  "content/gen/t-superconductors.json": "0fd60e4842",
  "content/gen/t-surge-lightning.json": "a60c3473e8",
  "content/gen/t-switches-sensors.json": "f6006d5594",
@@ -1122,7 +1122,7 @@ const FILES = {
  "vendor/three.module.min.js": "3e690ac7d1"
 };
 const CORE = ["index.html","manifest.json","css/fonts.css","css/app.css","css/figures.css","js/boot.js","js/app.js","js/ui.js","js/content.js","js/nav.js","js/firebase-config.js","js/spell.js","js/site.js","js/store.js","js/pwa.js","js/pull.js","js/pages/parts.js","js/count.js","js/visuals/index.js","js/ads.js","js/step.js","js/visuals/real-map.js","js/visuals/real.js","js/gloss.js","js/spell-words.js","js/cloud.js","js/merge.js","js/plans.js","js/live.js","js/pages/home.js","js/pages/glyph.js","js/engine/symbols.js","js/pages/path.js","js/pages/tour.js","js/pages/scene.js","content/index.json","content/path.json","content/ads.json","content/simple.json","content/gen/find.json","content/gen/words.json","fonts/alexandria-arabic-500.woff2","fonts/alexandria-arabic-700.woff2","fonts/alexandria-latin-500.woff2","fonts/alexandria-latin-700.woff2","fonts/ibm-plex-sans-arabic-arabic-400.woff2","fonts/ibm-plex-sans-arabic-arabic-500.woff2","fonts/ibm-plex-sans-arabic-arabic-600.woff2","fonts/ibm-plex-sans-arabic-latin-400.woff2","fonts/ibm-plex-sans-arabic-latin-500.woff2","fonts/ibm-plex-sans-arabic-latin-600.woff2","icons/icon.svg"];
-const VERSION = 'ff4c8f9a45';
+const VERSION = '23c0413570';
 const PREFIX = 'hiw-', CACHE = PREFIX + VERSION, META = '__files', MAP = '__map';   // MAP بصمات الإصدار، وMETA تعني أن الحفظ اكتمل
 const at = path => new URL(path, self.registration.scope).href;
 
