@@ -25,8 +25,8 @@ function plan(S, X) {
 }
 
 /** طبلون مرحلتي التتابع، أعرض وله مجاري طولية: كل سلك يمشي أفقيًا في المجاري العرضية، ورأسيًا في الطولية (±13.6) أو بين الكونتاكتورين. */
-export function board(S, low, solo) {   // solo: محرك واحد في الوسط، وقدرة K2 تُترك للمرحلة
-  const C = cabinet(S, 10, low), { Q1, terms } = supply(S, C), cb = breaker('C6'); cb.position.set(-3, C.RY[0], 0.75); S.add(cb, tube([[-5.08, 9.2, 1.9], [-4.9, 10.6, 2.4], [-3.5, 10.7, 2.3], [-3, 9.2, 1.8]], 0.15, brown()), tube([[2, 11.3, 1.6], [2, 10.2, 1.8], [1.9, 9.2, 1.8], [1.9, 8.2, 1.8]], 0.15, blue()));
+export function board(S, low, solo, high) {   // solo: محرك واحد في الوسط، وقدرة K2 تُترك للمرحلة
+  const C = cabinet(S, 10, low, high), { Q1, terms } = supply(S, C), cb = breaker('C6'); cb.position.set(-3, C.RY[0], 0.75); S.add(cb, tube([[-5.08, 9.2, 1.9], [-4.9, 10.6, 2.4], [-3.5, 10.7, 2.3], [-3, 9.2, 1.8]], 0.15, brown()), tube([[2, 11.3, 1.6], [2, 10.2, 1.8], [1.9, 9.2, 1.8], [1.9, 8.2, 1.8]], 0.15, blue()));
   const K = [[-6, C.RY[1], 0.75], [4, C.RY[1], 0.75]], km = K.map((p, i) => { const k = contactor(); k.position.set(...p); S.add(k, words(`K${i + 1}`, 1.6, [p[0] + 2.8, p[1] + 1, 1.2], '#1d3a63', 160)); return k; });
   const aux = auxBlock(); aux.position.set(K[0][0], K[0][1], K[0][2] + 3.6); S.add(aux);
   // القدرة: من الثلاثي إلى 1 و3 و5 عبر المجرى العلوي، ومن أسفل الكونتاكتور إلى المحرك عبر المجرى السفلي ثم الطولي

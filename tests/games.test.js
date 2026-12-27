@@ -1,7 +1,7 @@
 import { IF, TEACH } from '../js/games/teach.js';
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { REV, revPower, revRun, revVerdict, ALT, altRun, altVerdict, PROX, proxVerdict, SORT, sortState, sortVerdict, OVER, overPower, overState, overVerdict, TWO, twoCoil, twoVerdict, SEQ, seqCoil, seqVerdict, TIMED, timedState, timedVerdict, POWER, powerVerdict, LAMP, pilotVerdict, HOLD, holdVerdict, coilVerdict, ctlCbVerdict, faultRead, feedVerdict, FIT, fitVerdict, guardVerdict, linesVerdict, phoneVerdict, returnVerdict, lanVerdict, tvVerdict, chandVerdict, dimVerdict, earthed, supply, tubeVerdict, chainVerdict, fanVerdict, pullState, pullVerdict, bellVerdict, double, doubleVerdict, lampRow, lampVerdict, parallelVerdict, seriesVerdict, socket, stairVerdict } from '../js/games/rules.js';
+import { SHUT, shutRun, shutVerdict, REV, revPower, revRun, revVerdict, ALT, altRun, altVerdict, PROX, proxVerdict, SORT, sortState, sortVerdict, OVER, overPower, overState, overVerdict, TWO, twoCoil, twoVerdict, SEQ, seqCoil, seqVerdict, TIMED, timedState, timedVerdict, POWER, powerVerdict, LAMP, pilotVerdict, HOLD, holdVerdict, coilVerdict, ctlCbVerdict, faultRead, feedVerdict, FIT, fitVerdict, guardVerdict, linesVerdict, phoneVerdict, returnVerdict, lanVerdict, tvVerdict, chandVerdict, dimVerdict, earthed, supply, tubeVerdict, chainVerdict, fanVerdict, pullState, pullVerdict, bellVerdict, double, doubleVerdict, lampRow, lampVerdict, parallelVerdict, seriesVerdict, socket, stairVerdict } from '../js/games/rules.js';
 
 const perm = a => a.length < 2 ? [a] : a.flatMap((x, i) => perm([...a.slice(0, i), ...a.slice(i + 1)]).map(p => [x, ...p]));
 
@@ -155,4 +155,10 @@ test('عكس الاتجاه: تبديل طورين، وقفلان يمنعان �
   assert.equal(perm(['L1', 'L2', 'L3']).filter(p => revPower({ Q1: p[0], Q3: p[1], Q5: p[2] }).kind === 'ok').length, 3);
   const f = revRun(good, revRun(good, {}, { f: 1 })), r = revRun(good, revRun(good, f, { r: 1 })); assert.deepEqual([f, r], [{ k1: 1, k2: 0 }, { k1: 0, k2: 1 }]);
   for (const part of ['cab', 'door']) { const H = Object.keys(REV[part]), ok = perm(Object.values(REV[part])).map(p => Object.fromEntries(H.map((h, i) => [h, p[i]]))).filter(c => { const v = revVerdict({ ...good, ...c }); if (v.kind !== 'ok') assert.ok(v.title && v.text); return v.kind === 'ok'; }); assert.equal(ok.length, 4); }   // التلامس لا اتجاه له
+});
+test('نهاية المشوار: المفتاح يقطع اتجاهه ويبدأ الآخر', () => {
+  const good = Object.assign({}, ...Object.values(SHUT)); assert.equal(shutVerdict(good).kind, 'ok');
+  const f = shutRun(good, shutRun(good, {}, { f: 1 })), r = shutRun(good, shutRun(good, f, { e1: 1 })), f2 = shutRun(good, shutRun(good, r, { e2: 1 })); assert.deepEqual([f, r, f2], [{ k1: 1, k2: 0 }, { k1: 0, k2: 1 }, { k1: 1, k2: 0 }]);
+  assert.deepEqual(shutRun(good, f, { r: 1 }), f);   // «خلف» والعربة تتقدم لا يفعل شيئًا: القفل الكهربائي
+  for (const [part, n] of [['cab', 4], ['l1', 4], ['l2', 4]]) { const H = Object.keys(SHUT[part]), ok = perm(Object.values(SHUT[part])).map(p => Object.fromEntries(H.map((h, i) => [h, p[i]]))).filter(c => { const v = shutVerdict({ ...good, ...c }); if (v.kind !== 'ok') assert.ok(v.title && v.text); return v.kind === 'ok'; }); assert.equal(ok.length, n); }
 });

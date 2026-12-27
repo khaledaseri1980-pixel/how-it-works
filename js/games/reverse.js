@@ -9,7 +9,7 @@ import { tighten, wiring } from './levels.js';
 const std = M.std, UP = v3(0, 1, 0), DN = v3(0, -1, 0), brown = () => std(0x7b4a26, { roughness: 0.45 });
 
 /** دائرة القدرة: قاطع واحد، وكونتاكتوران على التوازي، وK2 يأخذ L1 وL3 متبادلين، ثم محرك واحد. */
-function powerPlan(S, X, cw) {
+export function powerPlan(S, X, cw) {
   const d = sheet(S, X - cw / 2 - 5.3, 10, 22, 0.4), P = [-1, 0, 1], a = -2.4, b = 2.4, yk = 0.6;
   d.txt('دائرة القدرة', 0, 10.6, 4.6, '#ffc27a', 300);
   P.forEach((p, i) => { const x = a + p, y = 5.6 - i * 0.5; d.txt(`L${i + 1}`, x, 9.6, 0.95, '#e8eef7', 96); d.wire('PS', [x, 9.1], [x, 8.4]); d.contact(`q${i}`, x, 7.8, { act: 'cut' }); d.wire('PS', [x, 7.2], [x, yk + 0.6]); d.wire('PS', [x, y], [b - p, y], [b - p, yk + 0.6]); d.dot('PS', x, y);
@@ -29,6 +29,12 @@ function plan(S, X) {
     d.num(A, x - 0.7, 2.1); d.num(B, x - 0.7, -1.2); d.num(C, x - 0.7, -4.1); });
   d.wire('N', [-6.6, -8.4], [b, -8.4]); d.end('N', -6.8, -8.4); d.dot('N', a, -8.4); d.num('1', a - 0.7, 8.35); d.num('2', a - 0.7, 5.6);
   return { show({ s1, pf, pr, k1, k2 }) { const l = !s1, n3 = l && (pf || k1), n6 = n3 && !pr, c1 = n6 && !k2, n5 = l && (pr || k2), n4 = n5 && !pf, c2 = n4 && !k1; d.show({ L: 1, 1: 1, 2: l, 3: n3, 6: n6, 7: c1, 5: n5, 4: n4, 8: c2 }, { cb: 1, s1: l, pf, pr, h1: k1, h2: k2, n1: !pr, n2: !pf, i1: !k2, i2: !k1 }, { c1, c2 }); pw.show(k1, k2); } };
+}
+
+/** ضواغط على الباب بكتل تلامس. list: ‏[[x، لون، اسم، [[x الكتلة، NO؟]…]]…]. scr تجمع البراغي. */
+export function buttons({ dz }, list, scr) {
+  const block = (x, no) => { const hue = no ? 0x2e9e4a : 0xc62828, b = group(slab(1.9, 3.3, 1.5, 0.08, std(0x2b2f35), [0, 0, 0.6]), slab(1.3, 1, 0.3, 0.05, std(hue, { roughness: 0.45 }), [0, 0, 2.1]), words(no ? 'NO' : 'NC', 1.2, [0, 0, 2.42], '#ffffff', 128)); [1, -1].forEach((s, j) => { const q = screw([0, s * 1.15, 2.14], 0.3, 0.12); scr.push(q); b.add(rod(0.37, 0.03, M.brass(), [0, s * 1.15, 2.11]), q, words((no ? ['3', '4'] : ['1', '2'])[j], 0.75, [0.62, s * 1.15, 2.13], '#ffffff', 110)); }); b.position.set(x, BY, 6.1); dz.add(b); };
+  return list.map(([x, hue, t, bs]) => { const cap = rod(0.86, 0.75, std(hue, { roughness: 0.35 }), [0, 0, -0.55]), o = group(rod(1.2, 0.35, M.steel(), [0, 0, -0.18]), cap); o.position.set(x, BY, 5); dz.add(o, rod(1.02, 0.62, M.dark(), [x, BY, 5.25]), slab(bs.length > 1 ? 4.9 : 2.9, 3, 0.55, 0.15, std(0x3a4048), [x, BY, 5.55]), words(t, 3, [x, BY + 4.7, 5.7], '#1d3a63', 240)); const n = words(t, 2.6, [x, BY + 2.4, 4.96], '#1d3a63', 240); n.rotation.y = Math.PI; dz.add(n); bs.forEach(q => block(...q)); return { push(k) { cap.position.z = k ? -0.3 : -0.55; }, at: () => dz.localToWorld(v3(x, BY, 3.9)) }; });
 }
 
 const nGame = (g, w) => {
@@ -56,8 +62,7 @@ const nGame = (g, w) => {
   guide(wC[2], hc('A61'), [[-2.9, -1.65, 1.6], [-2.9, -4.3, 5.6], [-6.44, -4.3, 5.6]], 0.4); guide(wC[3], hc('A62'), [[-0.4, -10.4, 1.6], [-0.4, -10.4, 5.4], [-6.44, -10.2, 5.6]], 0.4);
   // الباب: إيقاف، ثم «أمام» و«خلف» ولكل منهما كتلتان: مفتوحة ومغلقة
   const DP = doorPanel(S, C, []), { dz, dw, zz } = DP, lz = (m, ...p) => dz.add(laid(p, 0.13, m)), X0 = 26.5, FO = 30.6, FC = 33.2, RO = 37.4, RC = 40, dS = [];
-  const block = (x, no) => { const hue = no ? 0x2e9e4a : 0xc62828, b = group(slab(1.9, 3.3, 1.5, 0.08, std(0x2b2f35), [0, 0, 0.6]), slab(1.3, 1, 0.3, 0.05, std(hue, { roughness: 0.45 }), [0, 0, 2.1]), words(no ? 'NO' : 'NC', 1.2, [0, 0, 2.42], '#ffffff', 128)); [1, -1].forEach((s, j) => { const q = screw([0, s * 1.15, 2.14], 0.3, 0.12); dS.push(q); b.add(rod(0.37, 0.03, M.brass(), [0, s * 1.15, 2.11]), q, words((no ? ['3', '4'] : ['1', '2'])[j], 0.75, [0.62, s * 1.15, 2.13], '#ffffff', 110)); }); b.position.set(x, BY, 6.1); dz.add(b); };
-  const heads = [[X0, 0xc62828, 'إيقاف', [[X0, 0]]], [(FO + FC) / 2, 0x2e9e4a, 'أمام', [[FO, 1], [FC, 0]]], [(RO + RC) / 2, 0x2e9e4a, 'خلف', [[RO, 1], [RC, 0]]]].map(([x, hue, t, bs]) => { const cap = rod(0.86, 0.75, std(hue, { roughness: 0.35 }), [0, 0, -0.55]), o = group(rod(1.2, 0.35, M.steel(), [0, 0, -0.18]), cap); o.position.set(x, BY, 5); dz.add(o, rod(1.02, 0.62, M.dark(), [x, BY, 5.25]), slab(bs.length > 1 ? 4.9 : 2.9, 3, 0.55, 0.15, std(0x3a4048), [x, BY, 5.55]), words(t, 3, [x, BY + 4.7, 5.7], '#1d3a63', 240)); const n = words(t, 2.6, [x, BY + 2.4, 4.96], '#1d3a63', 240); n.rotation.y = Math.PI; dz.add(n); bs.forEach(q => block(...q)); return { push(k) { cap.position.z = k ? -0.3 : -0.55; }, at: () => dz.localToWorld(v3(x, BY, 3.9)) }; });
+  const heads = buttons(DP, [[X0, 0xc62828, 'إيقاف', [[X0, 0]]], [(FO + FC) / 2, 0x2e9e4a, 'أمام', [[FO, 1], [FC, 0]]], [(RO + RC) / 2, 0x2e9e4a, 'خلف', [[RO, 1], [RC, 0]]]], dS);
   [[m1, X0 - 1.9], [m2, X0], [m3, FO], [m4, FC], [m5, RO], [m6, RC]].forEach(([m, x], i) => DP.rope(m, i, x)); const up = (m, i, x) => lz(m, [x, LANE(i), 6.2], [x, BY - 2.4, 6.5], [x, BY - 1.7, 7.1]);
   lz(m1, [X0 - 1.9, LANE(0), 6.2], [X0 - 1.9, BY + 2.6, 6.2], [X0, BY + 2.6, 6.2], [X0, BY + 1.7, 7.1]); up(m2, 1, X0); up(m3, 2, FO); up(m5, 4, RO);
   lz(m2, [X0 + 0.35, BY - 1.7, 7.2], [X0 + 0.35, BY - 2.4, 7], [28.5, BY - 2.4, 6.8], [28.5, BY + 2.6, 6.2], [RO, BY + 2.6, 6.2], [RO, BY + 1.7, 7.1]); lz(m2, [FO, BY + 2.6, 6.2], [FO, BY + 1.7, 7.1]);
@@ -103,7 +108,7 @@ const nGame = (g, w) => {
     const a = () => { g.say('اضغط «أمام».'); press(1, 'pf', [1, 0], 'جذب K1، والمحرك يدور إلى الأمام. راقب العلامة البرتقالية.', b); };
     const b = () => { g.say('والآن اضغط «خلف» مباشرة، دون إيقاف.'); press(2, 'pr', [0, 1], 'سقط K1 أولًا، ثم جذب K2. تباطأ المحرك ثم دار إلى الخلف.', c); };
     const c = () => { g.say('ارجع إلى «أمام» مباشرة.'); press(1, 'pf', [1, 0], 'سقط K2 ثم جذب K1. ولم يجذبا معًا في أي لحظة.', d); };
-    const d = () => { g.say('اضغط الإيقاف.'); press(0, 's1', [0, 0], 'توقف المحرك، ولا يعود إلا بضغطة.', () => g.win({ title: 'المحرك ينعكس مباشرة', text: 'K2 يبدّل طورين فينعكس الدوران. والقفل الكهربائي وقفل الضواغط يمنعان أن يجذبا معًا. وفي المرحلة القادمة: العكس بعد الإيقاف فقط.' })); };
+    const d = () => { g.say('اضغط الإيقاف.'); press(0, 's1', [0, 0], 'توقف المحرك، ولا يعود إلا بضغطة.', () => g.win({ title: 'المحرك ينعكس مباشرة', text: 'K2 يبدّل طورين فينعكس الدوران. والقفل الكهربائي وقفل الضواغط يمنعان أن يجذبا معًا. وفي المرحلة القادمة: مفتاح نهاية المشوار يعكس الدوران وحده.' })); };
   } };
   const plain = s => { const f = s.enter; s.enter = () => { g.notes(); g.meter(); w.tick = null; f(); }; return s; };
   return [why, draw, wa, wb, wc, tight, run].map(plain);

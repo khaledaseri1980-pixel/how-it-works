@@ -22,14 +22,15 @@ export function sheet(S, X, w, h, y = 0.4) {
     /** طرف مصدر: دائرة صغيرة باسمها. */
     end(s, x, y) { ring(x, y, 0.22); txt(s, x - 0.75, y, 1.1, '#e8eef7', 96); },
     num(s, x, y) { g.add(slab(0.95, 0.82, 0.04, 0.14, mat(lit ? 0xf6e4e1 : 0x2c3f59), [x, y, 0.24])); txt(s, x, y, 1.4, '#ffb3a8', 96); },
-    /** تلامس من y+0.6 إلى y−0.6. kind: ‏no أو nc. act: ‏push أو heat أو delay أو cut (قاطع). */
+    /** تلامس من y+0.6 إلى y−0.6. kind: ‏no أو nc. act: ‏push أو heat أو delay أو limit (نهاية مشوار) أو cut (قاطع). */
     contact(id, x, y, { kind = 'no', act, name, hue = '#e8eef7', t = [] } = {}) {
       const nc = kind === 'nc', arm = group(), head = group(), len = nc ? 1.35 : 2 * H; line([0, 0], [0, len], ink, arm, 0); arm.position.set(x, y - H, 0.34); g.add(arm, head);
       if (nc) line([x, y + H], [x + 0.62, y + H]);
       if (act === 'cut') { line([x - 0.22, y + H - 0.22], [x + 0.22, y + H + 0.22]); line([x - 0.22, y + H + 0.22], [x + 0.22, y + H - 0.22]); }
       else if (act) {
         const to = x - (nc ? -0.1 : 0.3);   // منتصف الذراع
-        if (act === 'delay') { [0.1, -0.1].forEach(d => line([x - 1.15, y + d], [to, y + d], ink, head)); ring(x - 0.85, y, 0.42, Math.PI, Math.PI / 2); }
+        if (act === 'limit') { path([[to, y + 0.02], [to - 0.62, y + 0.42], [to - 0.62, y - 0.38], [to, y + 0.02]], mat(new T.Color(tone(hue))), head); }
+        else if (act === 'delay') { [0.1, -0.1].forEach(d => line([x - 1.15, y + d], [to, y + d], ink, head)); ring(x - 0.85, y, 0.42, Math.PI, Math.PI / 2); }
         else { for (let a = x - 1.4; a < to - 0.1; a += 0.34) line([a, y], [Math.min(a + 0.18, to), y], ink, head); const c = mat(new T.Color(tone(hue))); if (act === 'push') path([[x - 1.2, y + 0.4], [x - 1.42, y + 0.4], [x - 1.42, y - 0.4], [x - 1.2, y - 0.4]], c, head); else path([[x - 1.42, y], [x - 1.42, y + 0.42], [x - 1.8, y + 0.42], [x - 1.8, y - 0.42], [x - 2.15, y - 0.42], [x - 2.15, y]], c, head); }
       }
       if (name) txt(name, x - (act ? 1.6 : 1.15), y - (act && act !== 'cut' ? 0.82 : 0), 2.2, hue, 210);

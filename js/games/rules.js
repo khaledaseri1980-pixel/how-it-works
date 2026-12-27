@@ -432,3 +432,32 @@ export function revVerdict(c) {
   if (revRun(c, {}, { r: 1, weld: 'k1' }).k2 || revRun(c, {}, { f: 1, weld: 'k2' }).k1) return { kind: 'bad', title: 'لا يوجد قفل كهربائي', text: 'لو علق كونتاكتور لجذب الآخر معه، فيحدث قصر. مرّر كل ملف بنقطة ⁦61-62⁩ من الكونتاكتور الآخر.' };
   return okay;
 }
+
+/* عكس الدوران بنهاية المشوار: cab داخل اللوحة، وl1 مفتاح طرف «أمام» (P)، وl2 مفتاح طرف «خلف» (R) */
+export const SHUT = { cab: { B61: 'W4', A61: 'W6', A14: 'W3', B14: 'W5' }, l1: { P21: 'A3', P22: 'A4', P13: 'A2', P14: 'A5' }, l2: { R21: 'B5', R22: 'B6', R13: 'B2', R14: 'B3' } };
+/** يحاكي الدائرة: s حالة القطع، وo ‏{f, r, stop: ضاغط مضغوط، e1, e2: العربة على مفتاح الطرف}. */
+export function shutRun(c, s, o = {}) {
+  const end = { W3: 's3', W4: 's4', W5: 's5', W6: 's6' }; let q = { k1: 0, k2: 0, ...s };
+  for (let i = 0; i < 14; i++) {
+    const E = Object.entries(c).filter(e => e[1]).map(([h, id]) => [h, end[id] || (id[1] === '2' ? 'n2' : 's' + id[1])]); E.push(['A14', 'n3'], ['B14', 'n5']); if (!o.stop) E.push(['L', 'n2']);
+    if (o.f || q.k1) E.push(['n2', 'n3']); if (o.r || q.k2) E.push(['n2', 'n5']); if (!q.k1) E.push(['A61', 'K2']); if (!q.k2) E.push(['B61', 'K1']);
+    E.push(o.e1 ? ['P13', 'P14'] : ['P21', 'P22'], o.e2 ? ['R13', 'R14'] : ['R21', 'R22']);
+    const on = new Set(['L']); for (let j = 0; j < E.length; j++) for (const [x, y] of E) { if (on.has(x)) on.add(y); if (on.has(y)) on.add(x); }
+    const n = { k1: +on.has('K1'), k2: +on.has('K2') }; if (n.k1 === q.k1 && n.k2 === q.k2) return q; q = n;
+  }
+  return { ...q, loop: 1 };
+}
+export function shutVerdict(c) {
+  const any = q => q.k1 || q.k2 || q.loop, F = shutRun(c, {}, { f: 1 }), R = shutRun(c, {}, { r: 1 }), fh = shutRun(c, F), rh = shutRun(c, R), a = shutRun(c, fh, { e1: 1 }), ah = shutRun(c, a), b = shutRun(c, rh, { e2: 1 }), bh = shutRun(c, b), all = [F, R, fh, rh, a, ah, b, bh];
+  if (any(shutRun(c, {}))) return { kind: 'bad', title: 'تتحرك دون أن تضغط', text: 'ما إن وصلت الكهرباء حتى تحركت العربة. وصل السلك 2 إلى نقطة مغلقة. مكانه 13، وهي مفتوحة في الراحة.' };
+  if (all.some(q => q.loop)) return { kind: 'bad', title: 'الكونتاكتور يرتجف', text: 'يجذب ويسقط بلا توقف. راجع الأرقام: 3 ثم 4 لطريق K1، و5 ثم 6 لطريق K2.' };
+  if (all.some(q => q.k1 && q.k2)) return { kind: 'bad', title: 'قصر بين طورين', text: 'جذب K1 وK2 معًا. السلك 4 يمر بـ⁦61⁩ في K2، والسلك 6 يمر بـ⁦61⁩ في K1.' };
+  if (F.k2 || R.k1) return { kind: 'warn', title: 'الاتجاهان متبادلان', text: 'ضغطت اتجاهًا فتحركت العربة في الآخر، ومفتاح الطرف لا يوقفها. السلك 4 إلى ⁦61⁩ في K2، والسلك 6 إلى ⁦61⁩ في K1.' };
+  if (!F.k1 || !R.k2) return { kind: 'dead', title: `«${F.k1 ? 'خلف' : 'أمام'}» لا يعمل`, text: F.k1 ? 'تتبّع: 5 من ⁦14⁩ في K2، ثم ⁦21-22⁩ في LS2، ثم 6 إلى ⁦61⁩ في K1.' : 'تتبّع: 3 من ⁦14⁩ في K1، ثم ⁦21-22⁩ في LS1، ثم 4 إلى ⁦61⁩ في K2.' };
+  if (!fh.k1 || !rh.k2) return { kind: 'warn', title: 'تتوقف حين تترك الزر', text: 'التثبيت لا يصل إلى الملف. راجع السلكين 3 و5 على الطرف ⁦14⁩ في K1 وK2.' };
+  if (a.k1 || b.k2) return { kind: 'bad', title: 'لم تتوقف عند الطرف', text: `اصطدمت العربة بالنهاية. مفتاح ${a.k1 ? 'LS1' : 'LS2'} يجب أن يقطع الطريق بنقطته المغلقة ⁦21-22⁩.` };
+  if (!a.k2 || !b.k1) return { kind: 'warn', title: 'توقفت ولم ترجع', text: `وصلت إلى ${a.k2 ? 'LS2' : 'LS1'} ووقفت. نقطته المفتوحة ⁦13-14⁩ توصل السلك 2 إلى السلك ${a.k2 ? 3 : 5}، فيبدأ الاتجاه الآخر.` };
+  if (!ah.k2 || !bh.k1) return { kind: 'warn', title: 'رجعت ثم توقفت', text: 'ما إن ابتعدت العربة عن المفتاح حتى توقفت. التثبيت ⁦13-14⁩ في الكونتاكتور لا يصل. راجع السلكين 3 و5.' };
+  if (any(shutRun(c, fh, { stop: 1 })) || any(shutRun(c, rh, { stop: 1 }))) return { kind: 'bad', title: 'الإيقاف لا يوقف', text: 'ضغطت الإيقاف وبقيت العربة تتحرك. كل الطرق تبدأ من السلك 2.' };
+  return okay;
+}
