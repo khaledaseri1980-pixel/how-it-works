@@ -6,17 +6,18 @@ import { SRC, broke, kit, lum, shine, unit } from './more.js';
 import { person, quiz } from './story.js';
 
 const Z = -0.8, FY = -14, TX = 9, TY = 0;
-const wallLead = (q, n) => ({ root: [q * 0.3, 2, 0], home: [q * (n > 3 ? 1.15 : 1.7), n > 3 && q % 2 ? 1.75 : 1.25, 1.8], lead: [q * 0.3, -0.1, 1], free: [0, -1, 0.1] });
+// r: ترتيب خروج السلك من الجدار، بترتيب الأطراف حتى لا تتقاطع الأسلاك بعد توصيلها
+const wallLead = (q, n, r = q) => ({ root: [r * 0.3, 2, 0], home: [q * (n > 3 ? 1.15 : 1.7), n > 3 && q % 2 ? 1.75 : 1.25, 1.8], lead: [r * 0.3, -0.1, 1], free: [0, -1, 0.1] });
 
 /* ---------- سخان الماء ---------- */
 function dpPart() {
   const b = block(['L', 'N', 'EARTH', 'L', 'N'], 0.98, -0.55, 0.35, M.std(0x59636e)), neon = lum(0x5a1512), g = group(slab(5.6, 5.4, 0.2, 0.2, M.std(0xdfe3e6)), slab(5.8, 5.6, 1.3, 0.3, M.std(0xdfe3e6), [0, 0, 0], [[0, 0, 5.3, 5.1, 0.2]], 0.06), b.g, words('IN', 1, [-1.47, -1.75, 0.24], '#1d3a63'), words('OUT', 1.2, [1.47, -1.75, 0.24], '#b8322c'));
   const key = group(slab(1.5, 2, 0.5, 0.15, M.white(), [0, 0, 0.1]), slab(0.8, 0.22, 0.05, 0.05, neon, [0, 0.6, 0.62], [], 0.01)), lid = group(slab(5.9, 5.7, 0.5, 0.35, M.white(), [0, 0, 0], [], 0.1), key, words('WATER HEATER', 2.6, [0, 2.1, 0.53], '#1d3a63')); key.position.set(0, -0.2, 0.45);
-  const leads = Object.fromEntries(['L', 'N', 'E', 'K', 'NO'].map((c, i) => [c, wallLead([-2, 0, 2, -1, 1][i], 5)])); return { g, b, fat: 0.2, leads, key, neon, on: k => neon.on(k), lids: [{ o: lid, text: 'ركّب وجه المفتاح.', from: [0.8, -6.4, 2], to: [0, 0, 1.15] }] };
+  const leads = Object.fromEntries(['L', 'N', 'E', 'K', 'NO'].map((c, i) => [c, wallLead([-2, 0, 2, -1, 1][i], 5, i - 2)])); return { g, b, fat: 0.2, leads, key, neon, on: k => neon.on(k), lids: [{ o: lid, text: 'ركّب وجه المفتاح.', from: [0.8, -5.4, 2], to: [0, 0, 1.15] }] };
 }
 function tankPart() {
-  const b = block(['L', 'EARTH', 'N'], 1.2, -0.4, 0.35, M.std(0x59636e)), g = group(slab(4.6, 4.2, 0.2, 0.3, M.std(0xcfd5da)), b.g), lid = group(slab(4.8, 4.4, 0.7, 0.4, M.white(), [0, 0, 0], [], 0.12), rod(0.75, 0.35, M.dark(), [0, -0.1, 0.85]), slab(0.1, 0.5, 0.05, 0.03, M.orange(), [0, 0.2, 1.05]), words('30   60   80', 2.4, [0, 1.15, 0.73], '#1d3a63'));
-  return { g, b, fat: 0.2, leads: { K: wallLead(-1, 3), E: wallLead(0, 3), NO: wallLead(1, 3) }, lids: [{ o: lid, text: 'ركّب غطاء السخان، وفيه قرص ضبط الحرارة.', from: [0.8, -6, 2], to: [0, 0, 0.35] }] };
+  const b = block(['L', 'EARTH', 'N'], 1.2, -0.4, 0.35, M.std(0x59636e)), g = group(slab(4.6, 4.2, 0.2, 0.3, M.std(0xcfd5da)), b.g), lid = group(slab(4.8, 4.4, 0.7, 0.4, M.white(), [0, 0, 0], [], 0.12), rod(0.75, 0.35, M.dark(), [0, -0.1, 0.85]), slab(0.1, 0.5, 0.05, 0.03, M.orange(), [0, 0.2, 1.05]), words('40   60   80', 2.4, [0, 1.15, 0.73], '#1d3a63'));
+  return { g, b, fat: 0.2, leads: { K: wallLead(-1, 3), E: wallLead(0, 3), NO: wallLead(1, 3) }, lids: [{ o: lid, text: 'ركّب غطاء السخان، وفيه قرص ضبط الحرارة.', from: [0.8, -5, 2], to: [0, 0, 0.35] }] };
 }
 const boilerGame = (g, w) => {
   const dp = dpPart(), water = M.std(0x3f8fe0, { roughness: 0.2 }), plan = { frame: [3.6, 1.6, 31, 32], build({ add, run, from, stream, door }) {
@@ -30,7 +31,7 @@ const boilerGame = (g, w) => {
   return circuit(g, w, {
     plan, feed: 4, show: ['L', 'N', 'K', 'NO'],
     stations: [
-      { make: unit, part: dp, name: 'مفتاح السخان', x: 0, y: 0, view: [0, -0.7, 8.4, 11], terms: [['iL', 'L', 'IN: ‏L'], ['iN', 'N', 'IN: ‏N'], ['e', 'EARTH', 'طرف الأرضي'], ['oL', 'L', 'OUT: ‏L'], ['oN', 'N', 'OUT: ‏N']], cords: ['L', 'N', 'E', 'K', 'NO'], notes: [['IN: من الطبلون', -1.8, -3.3, 'src'], ['OUT: إلى السخان', 1.8, -3.3, 'org']] },
+      { make: unit, part: dp, name: 'مفتاح السخان', x: 0, y: 0, view: [0, -0.7, 8.4, 9.4], terms: [['iL', 'L', 'IN: ‏L'], ['iN', 'N', 'IN: ‏N'], ['e', 'EARTH', 'طرف الأرضي'], ['oL', 'L', 'OUT: ‏L'], ['oN', 'N', 'OUT: ‏N']], cords: ['L', 'N', 'E', 'K', 'NO'], notes: [['IN: من الطبلون', -1.8, -3.3, 'src'], ['OUT: إلى السخان', 1.8, -3.3, 'org']] },
       { make: unit, part: tankPart(), name: 'أطراف السخان', x: TX, y: TY, view: [TX, -0.4, 7.4, 10], terms: [['tL', 'L', 'الطرف L'], ['tE', 'EARTH', 'طرف الأرضي'], ['tN', 'N', 'الطرف N']], cords: ['K', 'E', 'NO'], notes: [['من الثرموستات إلى عنصر التسخين\nداخل الخزان', 0.2, 2.9]] }],
     intro: 'سخان الماء يسحب نحو 13 أمبير وفيه ماء. فله قاطع وحده في الطبلون، ومفتاح خاص يقطع السلكين معًا: الطور والمحايد. اسمه مفتاح قطبين.',
     notes: [SRC, ['مفتاح القطبين', 0, 4], ['السخان', TX, 13.6, 2]],
