@@ -470,3 +470,12 @@ export function shutVerdict(c) {
   if (any(shutRun(c, fh, { stop: 1 })) || any(shutRun(c, rh, { stop: 1 }))) return { kind: 'bad', title: 'الإيقاف لا يوقف', text: 'ضغطت الإيقاف وبقيت العربة تتحرك. كل الطرق تبدأ من السلك 2.' };
   return okay;
 }
+
+/* ---------- ألعاب المواقف ---------- */
+export const DEV = [['الغلاية', 2200], ['المدفأة', 2000], ['المحمصة', 900], ['المصباح', 10]];
+/** قدرة الجهاز i. في حالتي التماس والتسرب تعمل المدفأة على وضعها المنخفض، فلا يختلط السبب بالحمل الزائد. */
+export const devWatts = (i, fault) => (i === 1 && fault ? 500 : DEV[i][1]);
+/** «القاطع يفصل»: on أي جهاز موصول، وfault {kind, i}. القاطع 16A والجهد 230V. */
+export function tripState(on, fault, max = 16) { const amps = DEV.reduce((a, d, i) => a + (on[i] ? devWatts(i, fault) : 0), 0) / 230; return { amps, kind: fault && on[fault.i] ? fault.kind : amps > max ? 'over' : '' }; }
+/** إيقاع الضغط على الصدر من أوقات الضغطات (ms). المطلوب 100 إلى 120 في الدقيقة، ونسمح هنا بفارق 8 لخطأ اللمس. */
+export function cprRate(t) { if (t.length < 3) return { rate: 0, ok: false }; const rate = Math.round(60000 * (t.length - 1) / (t.at(-1) - t[0])); return { rate, ok: rate >= 92 && rate <= 128 }; }

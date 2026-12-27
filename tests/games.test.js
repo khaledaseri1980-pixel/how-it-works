@@ -1,7 +1,7 @@
 import { IF, TEACH } from '../js/games/teach.js';
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { SHUT, shutRun, shutVerdict, REV, revPower, revRun, revVerdict, ALT, altRun, altVerdict, PROX, proxVerdict, SORT, sortState, sortVerdict, OVER, overPower, overState, overVerdict, TWO, twoCoil, twoVerdict, SEQ, seqCoil, seqVerdict, TIMED, timedState, timedVerdict, POWER, powerVerdict, LAMP, pilotVerdict, HOLD, holdVerdict, coilVerdict, ctlCbVerdict, faultRead, feedVerdict, FIT, fitVerdict, guardVerdict, linesVerdict, phoneVerdict, returnVerdict, lanVerdict, tvVerdict, chandVerdict, dimVerdict, earthed, supply, tubeVerdict, chainVerdict, extLoad, extVerdict, fanVerdict, pullState, pullVerdict, bellVerdict, double, doubleVerdict, lampRow, lampVerdict, parallelVerdict, seriesVerdict, socket, stairVerdict } from '../js/games/rules.js';
+import { SHUT, shutRun, shutVerdict, REV, revPower, revRun, revVerdict, ALT, altRun, altVerdict, PROX, proxVerdict, SORT, sortState, sortVerdict, OVER, overPower, overState, overVerdict, TWO, twoCoil, twoVerdict, SEQ, seqCoil, seqVerdict, TIMED, timedState, timedVerdict, POWER, powerVerdict, LAMP, pilotVerdict, HOLD, holdVerdict, coilVerdict, ctlCbVerdict, faultRead, feedVerdict, FIT, fitVerdict, guardVerdict, linesVerdict, phoneVerdict, returnVerdict, lanVerdict, tvVerdict, chandVerdict, dimVerdict, earthed, supply, tubeVerdict, chainVerdict, cprRate, tripState, extLoad, extVerdict, fanVerdict, pullState, pullVerdict, bellVerdict, double, doubleVerdict, lampRow, lampVerdict, parallelVerdict, seriesVerdict, socket, stairVerdict } from '../js/games/rules.js';
 
 const perm = a => a.length < 2 ? [a] : a.flatMap((x, i) => perm([...a.slice(0, i), ...a.slice(i + 1)]).map(p => [x, ...p]));
 
@@ -165,4 +165,12 @@ test('نهاية المشوار: المفتاح يقطع اتجاهه ويبدأ
 test('التوصيلة: كل ترتيب للأسلاك في الفيش وفي كل مقبس، وحد الحمل', () => {
   for (const i of [-1, 0, 1, 2]) { const all = perm(['L', 'E', 'N']).map(p => extVerdict({ L: p[0], E: p[1], N: p[2] }, i)); assert.equal(all.length, 6); assert.equal(all.filter(v => v.kind === 'ok').length, 1); assert.deepEqual(['shock', 'trip', 'warn'].map(k => all.filter(v => v.kind === k).length), [2, 2, 1]); all.filter(v => v.kind !== 'ok').forEach(v => assert.match(v.text, /الخطأ في/)); }
   assert.equal(extLoad([10, 60, 50]).ok, true); assert.equal(extLoad([2000]).amps.toFixed(1), '8.7'); assert.equal(extLoad([2000]).ok, true); assert.equal(extLoad([2000, 2200]).ok, false);
+});
+test('القاطع يفصل: كل تركيبات الأجهزة الأربعة مع كل سبب', () => {
+  for (let n = 0; n < 16; n++) { const on = [0, 1, 2, 3].map(i => n >> i & 1); assert.equal(tripState(on, null).kind, on[0] && on[1] ? 'over' : '');   // الغلاية والمدفأة معًا وحدهما فوق 16 أمبير
+    for (const kind of ['short', 'leak']) for (const i of [0, 1, 2]) assert.equal(tripState(on, { kind, i }).kind, on[i] ? kind : '');   // لا حمل زائد يخلط السبب
+  }
+});
+test('إيقاع الضغط على الصدر', () => {
+  const at = bpm => cprRate([0, 1, 2, 3, 4, 5].map(i => i * 60000 / bpm)); for (const b of [100, 110, 120]) assert.equal(at(b).ok, true); for (const b of [70, 88, 135, 200]) assert.equal(at(b).ok, false); assert.equal(at(110).rate, 110); assert.equal(cprRate([0, 500]).rate, 0);
 });

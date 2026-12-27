@@ -809,7 +809,7 @@ const FILES = {
  "img/real/wire.webp": "a4994a2bf2",
  "index.html": "0b0040eb41",
  "js/ads.js": "83077f3b04",
- "js/app.js": "697f3f5b95",
+ "js/app.js": "0f750711ad",
  "js/boot.js": "7f83e3deb5",
  "js/brand.js": "bbeeb9943b",
  "js/card.js": "1c0275f96e",
@@ -833,16 +833,19 @@ const FILES = {
  "js/games/more.js": "112a96f686",
  "js/games/overload.js": "69c5b1a2f1",
  "js/games/plan.js": "7b881bcaf3",
+ "js/games/rescue.js": "393fb3ebab",
  "js/games/reverse.js": "5e9054defc",
- "js/games/rules.js": "45d4a1f5ab",
+ "js/games/rules.js": "cd297446c3",
  "js/games/scene.js": "adb7f9e042",
  "js/games/sensors.js": "f148578fcc",
  "js/games/sequence.js": "5f09b405cb",
  "js/games/shuttle.js": "59e6d83705",
  "js/games/signal.js": "7abe2ce0a5",
  "js/games/sound.js": "ad6854d198",
+ "js/games/story.js": "c8c706e21a",
  "js/games/teach.js": "5fde699660",
  "js/games/timed.js": "0106b8f13c",
+ "js/games/tripping.js": "f685ee3fcc",
  "js/games/twoplace.js": "b942666b7b",
  "js/gloss.js": "68620273b7",
  "js/lab/builder.js": "0d51a8ea31",
@@ -880,7 +883,7 @@ const FILES = {
  "js/lab/values.js": "196f83a4c3",
  "js/live.js": "bbe03d9c52",
  "js/merge.js": "d550d5765f",
- "js/nav.js": "9da62c5661",
+ "js/nav.js": "4ff9e68234",
  "js/pages/about.js": "ec83a68b09",
  "js/pages/account.js": "2f9e86edb0",
  "js/pages/admin-tools.js": "fc02451524",
@@ -894,7 +897,7 @@ const FILES = {
  "js/pages/explore.js": "7cbf1cbb4f",
  "js/pages/faq.js": "43c77993c0",
  "js/pages/favorites.js": "f9eb303da5",
- "js/pages/games.js": "c6b62da121",
+ "js/pages/games.js": "576304a878",
  "js/pages/glyph.js": "6e9fe38333",
  "js/pages/history.js": "040cd8313e",
  "js/pages/home.js": "f5f23ee369",
@@ -1192,7 +1195,7 @@ const FILES = {
  "vendor/three.module.min.js": "3e690ac7d1"
 };
 const CORE = ["index.html","manifest.json","css/fonts.css","css/app.css","css/figures.css","js/boot.js","js/app.js","js/ui.js","js/content.js","js/nav.js","js/firebase-config.js","js/spell.js","js/site.js","js/store.js","js/pwa.js","js/pull.js","js/pages/parts.js","js/count.js","js/visuals/index.js","js/ads.js","js/step.js","js/visuals/real-map.js","js/visuals/real.js","js/gloss.js","js/spell-words.js","js/cloud.js","js/merge.js","js/plans.js","js/live.js","js/pages/home.js","js/pages/glyph.js","js/engine/symbols.js","js/pages/path.js","js/pages/tour.js","js/pages/scene.js","content/index.json","content/path.json","content/ads.json","content/simple.json","content/gen/find.json","content/gen/words.json","fonts/alexandria-arabic-500.woff2","fonts/alexandria-arabic-700.woff2","fonts/alexandria-latin-500.woff2","fonts/alexandria-latin-700.woff2","fonts/ibm-plex-sans-arabic-arabic-400.woff2","fonts/ibm-plex-sans-arabic-arabic-500.woff2","fonts/ibm-plex-sans-arabic-arabic-600.woff2","fonts/ibm-plex-sans-arabic-latin-400.woff2","fonts/ibm-plex-sans-arabic-latin-500.woff2","fonts/ibm-plex-sans-arabic-latin-600.woff2","icons/icon.svg"];
-const VERSION = '5cb2f76416';
+const VERSION = '37b4f2b505';
 const PREFIX = 'hiw-', CACHE = PREFIX + VERSION, META = '__files', MAP = '__map';   // MAP بصمات الإصدار، وMETA تعني أن الحفظ اكتمل
 const at = path => new URL(path, self.registration.scope).href;
 
