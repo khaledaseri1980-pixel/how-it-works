@@ -1,7 +1,7 @@
 import { IF, TEACH } from '../js/games/teach.js';
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { SHUT, shutRun, shutVerdict, REV, revPower, revRun, revVerdict, ALT, altRun, altVerdict, PROX, proxVerdict, SORT, sortState, sortVerdict, OVER, overPower, overState, overVerdict, TWO, twoCoil, twoVerdict, SEQ, seqCoil, seqVerdict, TIMED, timedState, timedVerdict, POWER, powerVerdict, LAMP, pilotVerdict, HOLD, holdVerdict, coilVerdict, ctlCbVerdict, faultRead, feedVerdict, FIT, fitVerdict, guardVerdict, linesVerdict, phoneVerdict, returnVerdict, lanVerdict, tvVerdict, chandVerdict, dimVerdict, earthed, supply, tubeVerdict, BILL, billSum, boilerVerdict, evVerdict, motionVerdict, solarRun, ampTxt, PARTS, fixRead, chainVerdict, cprRate, tripState, extLoad, extVerdict, fanVerdict, pullState, pullVerdict, bellVerdict, double, doubleVerdict, lampRow, lampVerdict, parallelVerdict, seriesVerdict, socket, stairVerdict } from '../js/games/rules.js';
+import { ceilVerdict, curtainVerdict, duskStep, duskVerdict, floatStep, smartPlugCheck, smartVerdict, tankVerdict, SHUT, shutRun, shutVerdict, REV, revPower, revRun, revVerdict, ALT, altRun, altVerdict, PROX, proxVerdict, SORT, sortState, sortVerdict, OVER, overPower, overState, overVerdict, TWO, twoCoil, twoVerdict, SEQ, seqCoil, seqVerdict, TIMED, timedState, timedVerdict, POWER, powerVerdict, LAMP, pilotVerdict, HOLD, holdVerdict, coilVerdict, ctlCbVerdict, faultRead, feedVerdict, FIT, fitVerdict, guardVerdict, linesVerdict, phoneVerdict, returnVerdict, lanVerdict, tvVerdict, chandVerdict, dimVerdict, earthed, supply, tubeVerdict, BILL, billSum, boilerVerdict, evVerdict, motionVerdict, solarRun, ampTxt, PARTS, fixRead, chainVerdict, cprRate, tripState, extLoad, extVerdict, fanVerdict, pullState, pullVerdict, bellVerdict, double, doubleVerdict, lampRow, lampVerdict, parallelVerdict, seriesVerdict, socket, stairVerdict } from '../js/games/rules.js';
 
 const perm = a => a.length < 2 ? [a] : a.flatMap((x, i) => perm([...a.slice(0, i), ...a.slice(i + 1)]).map(p => [x, ...p]));
 
@@ -187,4 +187,17 @@ test('شاحن السيارة والشمس والفاتورة', () => {
   assert.equal(evVerdict(40, 6, 'A6').kind, 'ok'); assert.equal(evVerdict(40, 10, 'A6').kind, 'ok'); for (const a of [16, 40, 63]) for (const m of [2.5, 6, 10]) for (const r of ['A6', 'AC', 'none']) assert.equal(evVerdict(a, m, r).kind === 'ok', a === 40 && m >= 6 && r === 'A6');
   const live = (on, s) => !solarRun(on, s).dead; assert.ok(live([1, 1, 1, 1, 0], 1)); assert.ok(!live([1, 1, 0, 0, 1], 1)); assert.ok(live([1, 1, 0, 0, 0], 0.2)); assert.ok(live([1, 1, 0, 1, 0], 0.2) || live([1, 1, 1, 0, 0], 0.2)); assert.ok(!live([1, 1, 1, 1, 0], 0.2));
   assert.equal(billSum(BILL.map(() => 0)).kwh, 780); const free = billSum([1, 1, 1, 1, 1, 1]); assert.equal(free.loss, 0); assert.ok(free.kwh > 450); assert.ok(billSum([2, 1, 1, 1, 1, 1]).kwh <= 450 && billSum([1, 2, 1, 1, 1, 1]).kwh <= 450);
+});
+test('المنزل الذكي: وحدة اللمبة والمقبس والستارة', () => {
+  let ok = 0; for (const p of perms(['N', 'L', 'L2', 'SW', 'K'])) for (const q of perms(['L2', 'SW'])) { const at = { rN: p[0], r1: p[1], r2: p[2], rS: p[3], rO: p[4], sC: q[0], s1: q[1] }, v = smartVerdict(at); assert.ok(v.kind === 'ok' || (v.title && v.text)); if (v.kind === 'ok') { ok++; assert.ok(at.rN === 'N' && at.rO === 'K' && [at.r1, at.r2].includes('L')); } }
+  assert.equal(ok, 8); assert.equal(smartVerdict({ rN: 'SW', r1: 'L', r2: 'N', rS: 'L2', rO: 'K' }).kind, 'bang'); assert.equal(smartVerdict({ rN: 'N', r1: 'L', r2: 'K', rS: 'SW', rO: 'L2' }).lit, true);
+  assert.deepEqual([50, 3000, 150, 2100].map((x, i) => smartPlugCheck(x, i !== 1).ok), [true, false, false, false]); assert.equal(smartPlugCheck(2990).ok, true);
+  let good = 0, rev = 0; for (const p of perms(['N', 'L', 'K', 'DN'])) for (const q of perms(['N', 'K', 'DN', 'E'])) { const at = { cN: p[0], cL: p[1], c1: p[2], c2: p[3], mN: q[0], mA: q[1], mB: q[2], mE: q[3] }, v = curtainVerdict(at); assert.ok(v.kind === 'ok' || (v.title && v.text)); if (v.kind === 'ok') { good++; rev += v.rev; assert.ok(at.cN === 'N' && at.cL === 'L' && at.mN === 'N' && at.mE === 'E'); } }
+  assert.equal(good, 4); assert.equal(rev, 2);
+});
+test('الظلام والمروحة والعوامة', () => {
+  assert.equal(perms(['L', 'N', 'K']).filter(p => duskVerdict({ mL: p[0], mN: p[1], mO: p[2] }).kind === 'ok').length, 1); assert.equal(duskStep(10, 20, false), true); assert.equal(duskStep(30, 20, true), true); assert.equal(duskStep(41, 20, true), false);
+  let c = 0; for (const p of perms(['L', 'K'])) for (const q of perms(['K', 'N', 'E'])) c += ceilVerdict({ gL: p[0], gO: p[1], fL: q[0], fN: q[1], fE: q[2] }).kind === 'ok'; assert.equal(c, 1);
+  const J = [['L', 'K', undefined], ['K', 'L', undefined], ['L', undefined, 'K'], ['K', undefined, 'L'], [undefined, 'L', 'K'], [undefined, 'K', 'L']].map(j => tankVerdict({ jC: j[0], jB: j[1], jN: j[2], pL: 'K', pN: 'N', pE: 'E' })); assert.deepEqual(J.map(v => v.over ? 'over' : v.kind), ['ok', 'ok', 'over', 'over', 'dead', 'dead']);
+  assert.equal(floatStep(30, false), true); assert.equal(floatStep(60, true), true); assert.equal(floatStep(60, false), false); assert.equal(floatStep(90, true), false);
 });

@@ -12,7 +12,8 @@ const GROUPS = [
   ['أجهزة البيت', [['bell', 'الجرس', 'وصّل مفتاح الجرس خارج الباب بالجرس في السيب، ثم اضغطه.', 'bell'], ['fan', 'مروحة الشفط', 'مروحة حمام بمؤقت تبقى تدور بعد إطفاء اللمبة.', 'fan']]],
   ['الهاتف والتلفزيون والإنترنت', [['phone', 'مقبس الهاتف', 'خط من سلكين: وصّله، ثم اسمع النغمة والرنين.', 'phone'], ['tv', 'مقبس التلفزيون', 'كيبل الهوائي: جهّز طبقاته، وثبّت قلبه وشبكته.', 'tv'], ['lan', 'مقبس الإنترنت', 'أربعة أزواج ملونة: وزّعها، واكبسها، وافحصها.', 'lan']]],
   ['السلامة والأعطال', [['tripping', 'القاطع يفصل', 'أربعة أجهزة وقاطع يفصل كل مرة. حمل زائد، أم تماس، أم تسرب؟', 'mcb'], ['rescue', 'إنقاذ مصعوق', 'ماذا تفعل أولًا؟ افصل، واتصل، ثم اضغط على الصدر بالإيقاع الصحيح.', 'shock'], ['inspect', 'مفتش السلامة', 'ثلاث غرف فيها أحد عشر خطرًا. اكتشفها وأصلحها قبل أن تؤذي أحدًا.', 'house'], ['repair', 'أصلح الجهاز', 'غلاية ومكواة لا تعملان. قِس قطعة قطعة حتى تجد التالفة.', 'hunt'], ['smoke', 'كاشف الدخان', 'أين تضعه؟ وكيف تربط الكاشفات معًا فتوقظ النائم؟', 'house']]],
-  ['أجهزة البيت', [['boiler', 'سخان الماء', 'وصّل مفتاحًا يقطع السلكين معًا، ثم السخان، واضبط حرارته.', 'house'], ['motion', 'حساس الحركة', 'لمبة تضيء حين تمر. وصّل الحساس، ثم اضبط الزمن والحساسية والضوء.', 'bulb']]],
+  ['أجهزة البيت', [['boiler', 'سخان الماء', 'وصّل مفتاحًا يقطع السلكين معًا، ثم السخان، واضبط حرارته.', 'house'], ['motion', 'حساس الحركة', 'لمبة تضيء حين تمر. وصّل الحساس، ثم اضبط الزمن والحساسية والضوء.', 'bulb'], ['dusk', 'إنارة تعمل عند الظلام', 'خلية ضوئية تضيء اللمبة في الغروب وتطفئها في الشروق. أين تضعها؟', 'bulb'], ['ceilfan', 'مروحة السقف', 'وصّل منظم السرعة والمروحة، ثم اكتشف لماذا تطن ولا تدور.', 'fan'], ['tank', 'خزان الماء بالعوامة', 'عوامة كهربائية تشغّل المضخة حين ينقص الماء وتوقفها حين يمتلئ.', 'motor']]],
+  ['التحكم الذكي بالمنزل', [['smartlight', 'اللمبة الذكية', 'ركّب وحدة Wi-Fi مع المفتاح، ثم شغّل اللمبة من الجوال ومن المفتاح.', 'bulb'], ['smartplug', 'المقبس الذكي', 'اختر الجهاز المناسب، واربطه بالجوال، وجرّب انقطاع الشبكة.', 'house'], ['irblaster', 'الأشعة تحت الحمراء', 'ريموت واحد في الجوال للمكيف والتلفزيون. أين تضع الوحدة؟', 'signal'], ['curtain', 'الستارة الذكية', 'وصّل المحرك ووحدته، واضبط الحدّين، ثم افتحها من الجوال.', 'motor']]],
   ['الطاقة', [['solar', 'ألواح شمسية للبيت', 'وصّل الألواح والبطارية بالترتيب، ثم مرّ بليلة ويوم غائم.', 'bulb'], ['evcharge', 'شاحن السيارة', 'اختر القاطع والسلك والحماية لشاحن 32 أمبير، ثم اشحن.', 'house'], ['bill', 'وفّر الفاتورة', 'بيت يستهلك 780 كيلوواط ساعة. أنزله إلى 450 دون أن يتعب أهله.', 'hunt']]],
   ['تحديات', [['hunt', 'ابحث عن العطل', 'اللمبة لا تضيء، ولها أربعة أسباب. قِس حتى تجد السبب، ثم أصلحه.', 'hunt'], ['board', 'ركّب لوحة البيت', 'رئيسي وحماية تسرب وأربعة قواطع. اختر السلك والقاطع لكل دائرة.', 'board']]],
 ];
@@ -21,7 +22,7 @@ const CONTROL = [['لوحة واحدة تكبر معك', [['cbreaker', 'القا
 const SECTIONS = [['', 'داخل البيت', 'house', GROUPS], ['control', 'دوائر التحكم', 'board', CONTROL]], of = id => SECTIONS.find(s => s[3].some(q => q[1].some(x => x[0] === id)));
 
 /** ألعاب المواقف: كل لعبة في ملفها، ولا يُحمّل إلا عند فتحها. */
-const OWN = { tripping: () => import('../games/tripping.js'), rescue: () => import('../games/rescue.js'), inspect: () => import('../games/inspect.js'), repair: () => import('../games/repair.js'), ...Object.fromEntries(['smoke', 'solar', 'evcharge', 'bill'].map(k => [k, () => import(`../games/${k}.js`)])), ...Object.fromEntries(['boiler', 'motion'].map(k => [k, () => import('../games/home.js').then(m => ({ default: m.HOME[k] }))])) };
+const OWN = { ...Object.fromEntries(['smartlight', 'smartplug', 'irblaster', 'curtain'].map(k => [k, () => import('../games/smart.js').then(m => ({ default: m.SMART[k] }))])), ...Object.fromEntries(['ceilfan', 'tank', 'dusk'].map(k => [k, () => import('../games/auto.js').then(m => ({ default: m.AUTO[k] }))])), tripping: () => import('../games/tripping.js'), rescue: () => import('../games/rescue.js'), inspect: () => import('../games/inspect.js'), repair: () => import('../games/repair.js'), ...Object.fromEntries(['smoke', 'solar', 'evcharge', 'bill'].map(k => [k, () => import(`../games/${k}.js`)])), ...Object.fromEntries(['boiler', 'motion'].map(k => [k, () => import('../games/home.js').then(m => ({ default: m.HOME[k] }))])) };
 
 /** [المعرّف، العنوان] لكل الألعاب، لصفحة الإحصائيات. */
 export const TITLES = SECTIONS.flatMap(s => s[3].flatMap(q => q[1].map(x => [x[0], x[1]])));
@@ -43,7 +44,7 @@ export default async function (id = '') {
   const other = GAMES[(GAMES.indexOf(game) + 1) % GAMES.length], still = matchMedia('(prefers-reduced-motion: reduce)').matches;
   const el = make(`<div class="gplay"><h1 class="sr">${game[1]}</h1><canvas aria-hidden="true"></canvas><div class="gpl"></div><div class="gpt"></div><div class="gpflash" aria-hidden="true"></div>
     <div class="gptop"><a class="gpb" href="#games${sec[0] && '-' + sec[0]}" aria-label="رجوع">${icon('x')}</a><p class="gpstage"><b></b><i><span></span></i></p><button type="button" class="gpb gpsnd" aria-pressed="false" aria-label="كتم الصوت">الصوت</button></div>
-    <div class="gpzoom"><button type="button" aria-label="تكبير">+</button><button type="button" aria-label="تصغير">−</button></div><div class="gpmeter" hidden></div><div class="gpdock"><p role="status"></p><div class="gpact"></div></div></div>`);
+    <div class="gpzoom"><button type="button" aria-label="تكبير">+</button><button type="button" aria-label="تصغير">−</button></div><div class="gpmeter" hidden></div><div class="gpdock"><p role="status"></p><div class="gpact"></div><div class="gphone" role="group" aria-label="تطبيق الجوال" hidden></div></div></div>`);
   let mod; try { mod = await Promise.all([import('../games/scene.js'), import('../games/levels.js'), import('../games/more.js'), import('../games/signal.js'), import('../games/teach.js'), import('../games/hunt.js'), import('../games/board.js'), import('../games/control.js'), import('../games/overload.js'), import('../games/twoplace.js'), import('../games/sequence.js'), import('../games/timed.js'), import('../games/sensors.js'), import('../games/alternate.js'), import('../games/reverse.js'), import('../games/shuttle.js'), import('../games/extension.js'), OWN[id]?.()]); } catch { mod = null; }
   const box = $('.gpt', el), dock = $('.gpdock', el), text = $('p', dock), act = $('.gpact', dock), meter = $('.gpmeter', el), btn = (t, f, hot) => { const b = make(`<button type="button" class="btn ${hot ? 'hot' : 'quiet'}">${esc(t)}</button>`); b.addEventListener('click', f); return b; };
   let w, stages, now = 0, over = false, list = [], notes = [];
@@ -55,13 +56,20 @@ export default async function (id = '') {
     meter(v, t, ok, tilt) { meter.hidden = v === undefined; if (v !== undefined) meter.innerHTML = `${tilt === undefined ? '' : `<span class="gpvial"><i style="left:${50 + Math.max(-42, Math.min(42, tilt * 180))}%"></i></span>`}<b dir="ltr">${v}</b><span class="${ok ? 'good' : ''}">${t}</span>`; },
     /** ملصقات تشرح أجزاء المشهد: ‏[نص، at()، صنف]. */
     notes(...l) { notes = l.map(([t, at, k]) => ({ at, el: make(`<p class="gnote ${k || ''}"><span>${esc(t).replace(/\n/g, '<br>')}</span></p>`) })); $('.gpl', el).replaceChildren(...notes.map(n => n.el)); },
+    /** شاشة الجوال داخل اللعبة: ‏{title, net, rows}. الصف: {t نص، s صغير} أو {v قيمة، s} أو {b زر، on، f، off} أو {g: [أزرار]} أو {r: 0..100، f}. بلا وسيط تختفي. */
+    phone(p) {
+      const h = $('.gphone', el), was = document.activeElement?.closest('.gphone') && document.activeElement.textContent; h.hidden = !p; if (!p) { h.replaceChildren(); return; }
+      const key = q => { const b = make(`<button type="button"${q.on === undefined ? '' : ` aria-pressed="${!!q.on}"`}${q.off ? ' disabled' : ''}>${esc(q.b)}</button>`); b.addEventListener('click', () => { play('tap'); q.f(); }); return b; };
+      const row = q => { if (q.g) { const d = make('<div class="phg"></div>'); d.append(...q.g.map(key)); return d; } if (q.b) return key(q); if (q.r !== undefined) { const i = make(`<input type="range" min="0" max="100" step="5" value="${q.r}" aria-label="${esc(q.t)}"${q.off ? ' disabled' : ''}>`); i.addEventListener('change', () => q.f(+i.value)); return i; } return make(`<p class="${q.v !== undefined ? 'phv' : 'pht'}">${q.v !== undefined ? `<b dir="ltr">${esc(q.v)}</b>` : esc(q.t)}${q.s ? `<small>${esc(q.s)}</small>` : ''}</p>`); };
+      h.replaceChildren(make(`<div class="phb"><span class="${p.net === false ? 'lost' : ''}">${p.net === false ? 'بلا شبكة' : 'Wi-Fi'}</span><i></i></div>`), make(`<strong>${esc(p.title)}</strong>`), ...p.rows.map(row)); if (was) [...h.querySelectorAll('button')].find(b => b.textContent === was)?.focus();
+    },
     veil(k) { $('.gpl', el).hidden = k; },
     next() { go(now + 1); },
     fail(v, back) {
-      over = true; drone(0); g.targets([]); g.meter(); navigator.vibrate?.(200);
+      over = true; drone(0); g.targets([]); g.meter(); g.phone(); navigator.vibrate?.(200);
       w.wait(still ? 0.1 : 1.1, () => { dock.className = `gpdock end ${v.kind === 'warn' ? 'mid' : 'bad'}`; text.innerHTML = `<b>${esc(v.title)}</b>${esc(v.text)}`; act.replaceChildren(btn('حاول من جديد', () => go(back), true)); });
     },
-    win(v) { over = true; drone(0); store.win(id); g.targets([]); g.sound('ok'); dock.className = 'gpdock end ok'; text.innerHTML = `<b>${esc(v.title)}</b>${esc(v.text)}`; act.replaceChildren(make(`<a class="btn hot" href="#games-${other === game ? sec[0] : other[0]}">${other === game ? 'إلى القسم' : game === GAMES.at(-1) ? 'من البداية' : `التالي: ${other[1]}`}</a>`), btn('العب مرة أخرى', () => go(0))); },
+    win(v) { over = true; drone(0); store.win(id); g.targets([]); g.phone(); g.sound('ok'); dock.className = 'gpdock end ok'; text.innerHTML = `<b>${esc(v.title)}</b>${esc(v.text)}`; act.replaceChildren(make(`<a class="btn hot" href="#games-${other === game ? sec[0] : other[0]}">${other === game ? 'إلى القسم' : game === GAMES.at(-1) ? 'من البداية' : `التالي: ${other[1]}`}</a>`), btn('العب مرة أخرى', () => go(0))); },
     /** أهداف اللمس: {id, label, at(), tap, drag(p), drop, down, z}. */
     targets(l) {
       const key = document.activeElement?.dataset?.k; box.replaceChildren(); list = l;
@@ -77,7 +85,7 @@ export default async function (id = '') {
     },
   };
   g.teach = mod[4].TEACH[id]; g.what = mod[4].IF[id] || {}; g.tint = mod[4].TINT;
-  function go(n) { now = n; over = false; drone(0); w.clear(); g.meter(); g.targets([]); g.notes(); g.veil(false); w.xray(0); $('.gpstage b', el).textContent = `${n + 1} من ${stages.length} · ${stages[n].name}`; $('.gpstage span', el).style.width = `${(n + 1) / stages.length * 100}%`; stages[n].enter(); g.first = false; }
+  function go(n) { now = n; over = false; drone(0); w.clear(); g.meter(); g.phone(); g.targets([]); g.notes(); g.veil(false); w.xray(0); $('.gpstage b', el).textContent = `${n + 1} من ${stages.length} · ${stages[n].name}`; $('.gpstage span', el).style.width = `${(n + 1) / stages.length * 100}%`; stages[n].enter(); g.first = false; }
   try { stages = (mod[1].LEVELS[id] || mod[2].MORE[id] || mod[3].SIGNAL[id] || mod[5].HUNT[id] || mod[6].BOARD[id] || mod[7].CONTROL[id] || mod[8].OVERLOAD[id] || mod[9].TWOPLACE[id] || mod[10].SEQUENCE[id] || mod[11].TIMER[id] || mod[12].SENSORS[id] || mod[13].ALTERNATE[id] || mod[14].REVERSE[id] || mod[15].SHUTTLE[id] || mod[16].EXTENSION[id] || mod[17].default).build(g, w); go(0); } catch (e) { w.dispose(); throw e; }
   act.addEventListener('click', e => { if (e.target.closest('.btn')) play('tap'); }, true);
   $('.gpsnd', el).addEventListener('click', e => { const b = e.currentTarget, m = b.getAttribute('aria-pressed') !== 'true'; mute(m); b.setAttribute('aria-pressed', m); });
@@ -96,7 +104,7 @@ export default async function (id = '') {
   el.addEventListener('click', e => { if (two && e.detail) { two = false; e.stopPropagation(); e.preventDefault(); } }, true);
   el.addEventListener('wheel', e => { if (e.target.closest('.gpdock')) return; e.preventDefault(); w.zoom(Math.exp(-e.deltaY * 0.0015), ...at(e)); zoomed(); }, { passive: false });
   $('.gpzoom', el).querySelectorAll('button').forEach((b, i) => b.addEventListener('click', () => { w.zoom(i ? 1 / 1.5 : 1.5, cv.clientWidth / 2, (el.clientHeight - low()) / 2 + 32); zoomed(); }));
-  el.addEventListener('touchmove', e => e.cancelable && e.preventDefault(), { passive: false });   // السحب للعب، لا لتحديث الصفحة
+  el.addEventListener('touchmove', e => e.cancelable && e.target.type !== 'range' && e.preventDefault(), { passive: false });   // السحب للعب، لا لتحديث الصفحة
   document.documentElement.classList.add('playing');
   onLeave(() => { drone(0); document.documentElement.classList.remove('playing'); w.dispose(); });
   return { el, title: game[1] };
