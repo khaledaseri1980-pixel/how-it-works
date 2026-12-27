@@ -258,10 +258,11 @@ export function twoVerdict(c) {
   return okay;
 }
 /** التتابع اليدوي: أسلاك دائرة المحرك 2. C1 من القاطع، وJ4 وH4 من الطرف 2 للإيقاف، وP5 من 4 للتشغيل، وJ5 من 14، وC6 من 54 في K1. */
-export const SEQ = { S1: 'C1', P3: 'J4', X13: 'H4', X14: 'P5', K53: 'J5', A1: 'C6' };
+// cab داخل اللوحة، وcon إلى الكنكتور الجانبي، وdoor من الكنكتور إلى ضاغطي الباب
+export const SEQ = { cab: { X13: 'W4', X14: 'W5', K53: 'J5', A1: 'C6' }, con: { T1: 'C1', T4: 'C4', T5: 'C5' }, door: { S1: 'D1', S2: 'D4', P3: 'J4', P4: 'D5' } };
 /** هل يصل الطور إلى ملف K2؟ s: ‏{stop, start, k1, k2}. */
 export function seqCoil(c, s) {
-  const end = { C1: 'L', J4: 'S2', H4: 'S2', P5: 'P4', J5: 'X14', C6: 'K54' }, E = Object.entries(c).map(([h, w]) => [h, end[w]]);
+  const end = { W4: 'C4', W5: 'C5', J5: 'X14', C6: 'K54', C1: 'L', C4: 'C4', C5: 'C5', D1: 'T1', D4: 'T4', J4: 'S2', D5: 'T5' }, E = Object.entries(c).map(([h, w]) => [h, end[w]]);
   if (!s.stop) E.push(['S1', 'S2']); if (s.start) E.push(['P3', 'P4']); if (s.k2) E.push(['X13', 'X14']); if (s.k1) E.push(['K53', 'K54']);
   const on = new Set(['L']); for (let i = 0; i < E.length; i++) for (const [a, b] of E) { if (on.has(a)) on.add(b); if (on.has(b)) on.add(a); } return on.has('A1');
 }
@@ -331,18 +332,41 @@ export function overVerdict(c) {
 }
 
 /** التتابع الآلي: أسلاك المؤقت. C3 وB3 طور من العقدة 3، وCN محايد، وC4 إلى ملف K2. */
-export const TIMED = { KA1: 'C3', KA2: 'CN', K15: 'B3', K18: 'C4' };
-/** هل يعدّ المؤقت، وهل يعمل K2 قبل انتهاء العد أو بعده؟ */
-export function timedState(c) {
-  const end = { C3: 'L', B3: 'L', CN: 'N', C4: 'K' }, t = h => end[c[h]], runs = [t('KA1'), t('KA2')].sort().join() === 'L,N';
-  const k2 = h => [t('K15'), t(h)].sort().join() === 'K,L';
-  return { runs, before: k2('K16'), after: runs && k2('K18') };
-}
+export const TIMED = { H67: 'B3', H68: 'C4' };
+/** المؤقت على وجه K1: ‏55-56 مغلق حتى ينتهي العد، و67-68 يُغلق بعده. هل يصل السلك 3 إلى 4 قبل العد أو بعده؟ */
+export function timedState(c) { const k2 = (a, b) => [c[a], c[b]].sort().join() === 'B3,C4'; return { before: k2('H55', 'H56'), after: k2('H67', 'H68') }; }
 export function timedVerdict(c) {
-  const s = timedState(c), at = h => ({ C3: 'L', B3: 'L', CN: 'N' })[c[h]];
-  if ([at('K15'), at('K16')].sort().join() === 'L,N') return { kind: 'trip', title: 'قصر: فصل القاطع', text: 'الطور والمحايد على طرفي تلامس مغلق 15-16، فالتقيا لحظة رفع القاطع. المحايد مكانه A2 في ملف المؤقت فقط.' };
-  if (s.before) return { kind: 'bad', title: s.runs ? 'يعمل فورًا ثم يتوقف' : 'المحرك 2 يعمل دون تأخير', text: 'وصلت K2 عبر 15-16، وهي مغلقة قبل انتهاء العد. استعمل 18 بدل 16: لا تُغلق إلا بعد الزمن.' };
-  if (!s.runs) return { kind: 'dead', title: 'المؤقت لا يعدّ', text: 'ملف المؤقت لم يأخذ طورًا ومحايدًا. A1 من العقدة 3، وA2 من المحايد الأزرق.' };
-  if (!s.after) return { kind: 'dead', title: 'المحرك 2 لا يعمل', text: 'انتهى العد ولم يحدث شيء. الكهرباء تدخل من المشترك 15، وتخرج من 18 إلى A1 في K2.' };
-  return okay;
+  const s = timedState(c); if (s.after) return okay;
+  if (s.before) return { kind: 'bad', title: 'يعمل فورًا ثم يتوقف', text: '55-56 مغلق قبل العد ويفتح بعده، فعمل المحرك 2 مع الأول ثم توقف: عكس المطلوب. استعمل 67-68.' };
+  return { kind: 'dead', title: 'المحرك 2 لا يعمل', text: 'انتهى العد ولم يحدث شيء. السلكان على تلامسين مختلفين. يدخل السلك 3 على 67، ويخرج 4 من 68.' };
+}
+
+/* الحساس الحثي والسعوي: خط فرز */
+/** أسلاك الحساسين: بني إلى +V، وأزرق إلى –V، وأسود إلى A1 في ريليهه. */
+export const PROX = { VP1: 'BN1', VP2: 'BN2', VN1: 'BU1', VN2: 'BU2', KA1: 'BK1', KA2: 'BK2' };
+export function proxVerdict(c) {
+  const at = id => Object.keys(c).find(h => c[h] === id) || '', side = id => ({ VP: '+', VN: '-', KA: 'K' })[at(id).slice(0, 2)], fed = i => side(`BN${i}`) === '+' && side(`BU${i}`) === '-';
+  for (const i of [1, 2]) {
+    const n = i === 1 ? 'الحثي' : 'السعوي';
+    if (side(`BN${i}`) === '-' && side(`BU${i}`) === '+') return { kind: 'dead', title: `الحساس ${n} مقلوب التغذية`, text: 'الموجب والسالب متبادلان، فلا يعمل الحساس. أغلب الحساسات الحديثة محمية من هذا الخطأ، وبعضها يتلف. البني إلى +V والأزرق إلى –V.' };
+    if (side(`BK${i}`) === '-') return { kind: 'bad', title: `قصر على خرج الحساس ${n}`, text: 'الأسود على السالب. حين يكشف يخرج منه موجب، فيلتقي بالسالب مباشرة. مكانه A1 في الريليه.' };
+    if (side(`BK${i}`) === '+') return { kind: 'dead', title: `إشارة ${n} لا تصل إلى الريليه`, text: 'الأسود خرج، لا تغذية. مكانه A1 في الريليه، لا +V.' };
+  }
+  for (const i of [1, 2]) if (!fed(i)) return { kind: 'dead', title: 'حساس بلا تغذية', text: 'يحتاج كل حساس سلكين ليعمل: البني إلى +V والأزرق إلى –V. ثم يخرج الأسود بالإشارة.' };
+  return at('BK1') === 'KA1' ? okay : { kind: 'warn', title: 'الريليهان متبادلان', text: 'الحثي يجذب KA2 والسعوي يجذب KA1، فتخالف اللوحة المخطط، وتخطئ لمبتا الفرز. أعد S1 إلى KA1 وS2 إلى KA2.' };
+}
+/** تلامسات الريليهين. C14 مخرج KA2، ومنه يبدأ السلك 2. */
+export const SORT = { C11: 'W1', A11: 'W2', A14: 'W3', A12: 'W4' };
+/** أي لمبة تضيء. k1: ‏KA1 جاذب (معدن)، وk2: ‏KA2 جاذب (أي قطعة). */
+export function sortState(c, k1, k2) {
+  const net = {}, find = a => (net[a] === undefined || net[a] === a ? a : find(net[a])), join = (a, b) => { net[find(a)] = find(b); };
+  join('W2', 'C14'); Object.entries(c).forEach(([h, id]) => join(h, id)); join('C11', k2 ? 'C14' : 'C12'); join('A11', k1 ? 'A14' : 'A12');
+  return { metal: find('W3') === find('W1'), plastic: find('W4') === find('W1') };
+}
+export function sortVerdict(c) {
+  const none = sortState(c, 0, 0), pl = sortState(c, 0, 1), me = sortState(c, 1, 1), lit = s => s.metal || s.plastic;
+  if (lit(none)) return { kind: 'bad', title: 'لمبة تضيء والسير فارغ', text: 'وصلت الكهرباء إلى لمبة بلا قطعة. يجب أن تمر أولًا بالتلامس 11-14 في KA2، فهو لا يُغلق إلا عند وصول قطعة.' };
+  if (pl.metal && !pl.plastic && me.plastic && !me.metal) return { kind: 'warn', title: 'اللمبتان متبادلتان', text: 'البلاستيك أضاء لمبة المعدن، والمعدن أضاء لمبة البلاستيك. السلك 3 إلى 14، والسلك 4 إلى 12.' };
+  if (pl.plastic && !pl.metal && me.metal && !me.plastic) return okay;
+  return { kind: 'dead', title: 'الفرز لا يعمل', text: 'لمبة على الأقل لا تضيء حين يجب. الطريق: 1 إلى 11 في KA2، ومن 14 السلك 2 إلى 11 في KA1. ثم 14 للمعدن و12 للبلاستيك.' };
 }

@@ -1,7 +1,9 @@
 import { IF, TEACH } from '../js/games/teach.js';
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { OVER, overPower, overState, overVerdict, TWO, twoCoil, twoVerdict, SEQ, seqCoil, seqVerdict, TIMED, timedState, timedVerdict, POWER, powerVerdict, LAMP, pilotVerdict, HOLD, holdVerdict, coilVerdict, ctlCbVerdict, faultRead, feedVerdict, FIT, fitVerdict, guardVerdict, linesVerdict, phoneVerdict, returnVerdict, lanVerdict, tvVerdict, chandVerdict, dimVerdict, earthed, supply, tubeVerdict, chainVerdict, fanVerdict, pullState, pullVerdict, bellVerdict, double, doubleVerdict, lampRow, lampVerdict, parallelVerdict, seriesVerdict, socket, stairVerdict } from '../js/games/rules.js';
+import { PROX, proxVerdict, SORT, sortState, sortVerdict, OVER, overPower, overState, overVerdict, TWO, twoCoil, twoVerdict, SEQ, seqCoil, seqVerdict, TIMED, timedState, timedVerdict, POWER, powerVerdict, LAMP, pilotVerdict, HOLD, holdVerdict, coilVerdict, ctlCbVerdict, faultRead, feedVerdict, FIT, fitVerdict, guardVerdict, linesVerdict, phoneVerdict, returnVerdict, lanVerdict, tvVerdict, chandVerdict, dimVerdict, earthed, supply, tubeVerdict, chainVerdict, fanVerdict, pullState, pullVerdict, bellVerdict, double, doubleVerdict, lampRow, lampVerdict, parallelVerdict, seriesVerdict, socket, stairVerdict } from '../js/games/rules.js';
+
+const perm = a => a.length < 2 ? [a] : a.flatMap((x, i) => perm([...a.slice(0, i), ...a.slice(i + 1)]).map(p => [x, ...p]));
 
 test('المقبس: كل توصيل خاطئ يحاكي عطله', () => {
   const k = (L, N, E) => socket({ L, N, E }).kind;
@@ -112,18 +114,30 @@ test('التشغيل من مكانين: توصيلة صحيحة واحدة، و�
 });
 
 test('التتابع اليدوي: المحرك 2 لا يعمل إلا والأول يعمل', () => {
-  const perm = a => a.length < 2 ? [a] : a.flatMap((x, i) => perm([...a.slice(0, i), ...a.slice(i + 1)]).map(p => [x, ...p]));
-  const all = perm(Object.values(SEQ)).map(p => Object.fromEntries(Object.keys(SEQ).map((h, i) => [h, p[i]])));
-  assert.equal(seqVerdict(SEQ).kind, 'ok');
-  for (const c of all) { const v = seqVerdict(c); if (v.kind === 'ok') { assert.equal(seqCoil(c, { start: 1 }), false); assert.equal(seqCoil(c, { start: 1, k1: 1 }), true); } else assert.ok(v.text); }
-  assert.equal(all.filter(c => seqVerdict(c).kind === 'ok').length, 4);   // سلكا 4 يتبادلان، ونقطة K1 تصح أيضًا قبل الإيقاف
+  const good = { ...SEQ.cab, ...SEQ.con, ...SEQ.door }; assert.equal(seqVerdict(good).kind, 'ok');
+  // كل خطوة وحدها بكل ترتيباتها، والباقي صحيح
+  for (const [part, n, good1] of [['cab', 24, 1], ['con', 6, 1], ['door', 24, 2]]) {
+    const H = Object.keys(SEQ[part]), all = perm(Object.values(SEQ[part])).map(p => ({ ...good, ...Object.fromEntries(H.map((h, i) => [h, p[i]])) })); assert.equal(all.length, n);
+    for (const c of all) { const v = seqVerdict(c); if (v.kind === 'ok') { assert.equal(seqCoil(c, { start: 1 }), false); assert.equal(seqCoil(c, { start: 1, k1: 1 }), true); assert.equal(seqCoil(c, { stop: 1, start: 1, k1: 1, k2: 1 }), false); } else assert.ok(v.text); }
+    assert.equal(all.filter(c => seqVerdict(c).kind === 'ok').length, good1);   // تلامس التشغيل يعمل من أي طرفيه
+  }
 });
 
 test('التتابع الآلي: المحرك 2 بعد العد فقط', () => {
-  const pick = (a, n) => n ? a.flatMap((x, i) => pick(a.filter((_, j) => j !== i), n - 1).map(p => [x, ...p])) : [[]];
-  const all = pick(['KA1', 'KA2', 'K15', 'K16', 'K18'], 4).map(h => Object.fromEntries(h.map((x, i) => [x, ['C3', 'CN', 'B3', 'C4'][i]])));
-  assert.equal(all.length, 120); assert.equal(timedVerdict(TIMED).kind, 'ok');
-  for (const c of all) { const v = timedVerdict(c), s = timedState(c); if (v.kind === 'ok') assert.ok(s.runs && s.after && !s.before); else assert.ok(v.text); }
-  assert.equal(all.filter(c => timedVerdict(c).kind === 'ok').length, 8);   // سلكا 3 يتبادلان، وطرفا الملف يعملان بالاتجاهين، و15 و18 تلامس لا اتجاه له
+  const H = ['H55', 'H56', 'H67', 'H68'], all = H.flatMap(a => H.filter(b => b !== a).map(b => ({ [a]: 'B3', [b]: 'C4' })));
+  assert.equal(all.length, 12); assert.equal(timedVerdict(TIMED).kind, 'ok'); assert.equal(timedVerdict({ H55: 'B3', H56: 'C4' }).kind, 'bad');
+  for (const c of all) { const v = timedVerdict(c), q = timedState(c); if (v.kind === 'ok') assert.ok(q.after && !q.before); else assert.ok(v.text); }
+  assert.equal(all.filter(c => timedVerdict(c).kind === 'ok').length, 2);   // 67 و68 تلامس لا اتجاه له
 });
-test('التتابع الآلي: الطور والمحايد على 15-16 قصر', () => { assert.equal(timedVerdict({ K15: 'CN', K16: 'C3', KA1: 'B3', K18: 'C4' }).kind, 'trip'); });
+test('الحساسان: المقبول وحده يغذي كل حساس ويوصل إشارته إلى ريليهه', () => {
+  const H = Object.keys(PROX), all = perm(Object.values(PROX)).map(p => Object.fromEntries(H.map((h, i) => [h, p[i]])));
+  assert.equal(all.length, 720); assert.equal(proxVerdict(PROX).kind, 'ok'); assert.equal(all.filter(c => proxVerdict(c).kind === 'ok').length, 4);   // طرفا +V واحد، وطرفا –V واحد
+  for (const c of all) { const v = proxVerdict(c); if (v.kind !== 'ok') assert.ok(v.title && v.text); }
+  assert.match(proxVerdict({ ...PROX, VN1: 'BK1', KA1: 'BU1' }).title, /قصر/); assert.match(proxVerdict({ ...PROX, VP1: 'BU1', VN1: 'BN1' }).title, /مقلوب/); assert.match(proxVerdict({ ...PROX, KA1: 'BK2', KA2: 'BK1' }).title, /متبادلان/);
+});
+test('الفرز: المعدن لمبته، والبلاستيك لمبته، ولا شيء والسير فارغ', () => {
+  assert.deepEqual([[0, 0], [0, 1], [1, 1]].map(k => sortState(SORT, ...k)), [{ metal: false, plastic: false }, { metal: false, plastic: true }, { metal: true, plastic: false }]);
+  const H = ['C11', 'C12', 'A11', 'A12', 'A14'], all = perm(['W1', 'W2', 'W3', 'W4', '']).map(p => Object.fromEntries(H.map((h, i) => [h, p[i]]).filter(q => q[1])));
+  assert.equal(all.length, 120); assert.equal(all.filter(c => sortVerdict(c).kind === 'ok').length, 2);   // لمبة البلاستيك تصح أيضًا إن رُتّب الريليهان بالعكس
+  assert.match(sortVerdict({ ...SORT, A14: 'W4', A12: 'W3' }).title, /متبادلتان/); assert.match(sortVerdict({ A11: 'W1', C11: 'W2', A14: 'W3', A12: 'W4' }).title, /فارغ/);
+});

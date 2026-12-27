@@ -43,6 +43,13 @@ export function sheet(S, X, w, h, y = 0.4) {
       txt(name, x, y, 1.6); ['A1', 'A2'].forEach((s, i) => small(s, x + 1.6, y + (i ? -0.62 : 0.62)));
       loads[id] = v => fill.color.set(v ? ON : FILL);
     },
+    /** حساس تقارب: مربع فيه رمزه، من y+1.2 إلى y−1.2، وخرجه من يمينه. kind: ‏0 حثي، 1 سعوي. */
+    sensor(id, x, y, name, kind) {
+      const fill = mat(FILL), r = 1.2, d = 0.62, cy = y - 0.3; g.add(slab(2.4, 2.4, 0.08, 0.05, ink, [x, y, 0.2]), slab(2.14, 2.14, 0.08, 0.04, fill, [x, y, 0.27])); txt(name, x, y + 0.72, 1.3);
+      path([[x, cy + d], [x + d, cy], [x, cy - d], [x - d, cy], [x, cy + d]], ink, g, 0.42);
+      if (kind) [-0.12, 0.12].forEach(q => line([x + q, cy - 0.25], [x + q, cy + 0.25], ink, g, 0.42, 0.08)); else [-0.2, 0, 0.2].forEach(q => { const o = new T.Mesh(new T.TorusGeometry(0.1, 0.035, 6, 16, Math.PI), ink); o.position.set(x + q, cy - 0.04, 0.42); g.add(o); });
+      loads[id] = v => fill.color.set(v ? ON : FILL);
+    },
     /** لمبة بيان من y+0.7 إلى y−0.7. */
     lamp(id, x, y, name, on, off) {
       if (lit) off = new T.Color(on).lerp(new T.Color(0xffffff), 0.8);
