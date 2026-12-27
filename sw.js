@@ -164,7 +164,7 @@ const FILES = {
  "content/gen/t-electric-field.json": "03e2061156",
  "content/gen/t-electric-heating.json": "2c189de929",
  "content/gen/t-electric-making.json": "7313535bf3",
- "content/gen/t-electric-safety.json": "a66b309316",
+ "content/gen/t-electric-safety.json": "721900eb9d",
  "content/gen/t-electrical-materials.json": "8d39c57672",
  "content/gen/t-electrician-tools.json": "ea38d0a394",
  "content/gen/t-electricity-market.json": "5e76e7668f",
@@ -192,7 +192,7 @@ const FILES = {
  "content/gen/t-harmonics.json": "f18afd7f9d",
  "content/gen/t-hazardous-areas.json": "70dbe24575",
  "content/gen/t-heat-pump.json": "d10a535ff9",
- "content/gen/t-home-circuits.json": "ddd8f8ca3c",
+ "content/gen/t-home-circuits.json": "f5379c1e19",
  "content/gen/t-home-network.json": "ece7eb173d",
  "content/gen/t-hospital-power.json": "f1264b11d5",
  "content/gen/t-how-its-made.json": "4875574fe7",
@@ -294,7 +294,7 @@ const FILES = {
  "content/gen/t-street-traffic.json": "af53c30414",
  "content/gen/t-substation.json": "72546ffedd",
  "content/gen/t-superconductors.json": "0fd60e4842",
- "content/gen/t-surge-lightning.json": "ef50d58fca",
+ "content/gen/t-surge-lightning.json": "a60c3473e8",
  "content/gen/t-switches-sensors.json": "f6006d5594",
  "content/gen/t-switchgear.json": "9f4bbc3793",
  "content/gen/t-sync-machines.json": "190dc8b4eb",
@@ -313,9 +313,9 @@ const FILES = {
  "content/gen/t-voltage-quality.json": "ed4b941f4a",
  "content/gen/t-voltage-regulator.json": "f092b949e1",
  "content/gen/t-water-stations.json": "6750a68a44",
- "content/gen/t-wet-areas.json": "47f40f142d",
+ "content/gen/t-wet-areas.json": "d6a8392fe4",
  "content/gen/t-wind-power.json": "b0996b4f5c",
- "content/gen/t-wire-joints.json": "ebc908adb3",
+ "content/gen/t-wire-joints.json": "729d8dee37",
  "content/gen/t-wireless.json": "02a9a1fded",
  "content/gen/web.json": "72640f4391",
  "content/gen/words.json": "cb0a872695",
@@ -1122,7 +1122,7 @@ const FILES = {
  "vendor/three.module.min.js": "3e690ac7d1"
 };
 const CORE = ["index.html","manifest.json","css/fonts.css","css/app.css","css/figures.css","js/boot.js","js/app.js","js/ui.js","js/content.js","js/nav.js","js/firebase-config.js","js/spell.js","js/site.js","js/store.js","js/pwa.js","js/pull.js","js/pages/parts.js","js/count.js","js/visuals/index.js","js/ads.js","js/step.js","js/visuals/real-map.js","js/visuals/real.js","js/gloss.js","js/spell-words.js","js/cloud.js","js/merge.js","js/plans.js","js/live.js","js/pages/home.js","js/pages/glyph.js","js/engine/symbols.js","js/pages/path.js","js/pages/tour.js","js/pages/scene.js","content/index.json","content/path.json","content/ads.json","content/simple.json","content/gen/find.json","content/gen/words.json","fonts/alexandria-arabic-500.woff2","fonts/alexandria-arabic-700.woff2","fonts/alexandria-latin-500.woff2","fonts/alexandria-latin-700.woff2","fonts/ibm-plex-sans-arabic-arabic-400.woff2","fonts/ibm-plex-sans-arabic-arabic-500.woff2","fonts/ibm-plex-sans-arabic-arabic-600.woff2","fonts/ibm-plex-sans-arabic-latin-400.woff2","fonts/ibm-plex-sans-arabic-latin-500.woff2","fonts/ibm-plex-sans-arabic-latin-600.woff2","icons/icon.svg"];
-const VERSION = '461b8d2ac2';
+const VERSION = '4f6b511854';
 const PREFIX = 'hiw-', CACHE = PREFIX + VERSION, META = '__files', MAP = '__map';   // MAP بصمات الإصدار، وMETA تعني أن الحفظ اكتمل
 const at = path => new URL(path, self.registration.scope).href;
 
