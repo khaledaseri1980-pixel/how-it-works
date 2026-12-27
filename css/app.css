@@ -201,7 +201,7 @@ footer{background:var(--navy);color:#cfdaeb;font-size:.9375rem;padding-block:36p
 :root[data-motion=off] *{transition:none!important;animation:none!important}
 @media(min-width:760px){.stages{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(min-width:1000px){.lampy{grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:28px 44px;align-items:start}.lampy .live{grid-row:span 2}.pn{grid-column:2}}
-@media(max-width:999px){.lampy{display:flex;flex-direction:column;gap:14px}.lampy .live,.lampy .board{display:contents}.lampy .lampbox{position:sticky;top:calc(var(--h) + 6px);z-index:2;box-shadow:0 -8px 0 var(--bg),0 8px 0 var(--bg)}.lampy .circuit{max-height:31vh}.lampy .scope svg{height:70px}.lampy .tell{order:1}.lampy .addons{order:2}.lampy .ba{order:3}.lampy .readout{order:4}.board .readout,.board .ba,.board .ctrls,.board .short{margin-top:0}}
+@media(max-width:999px){.lampy{display:flex;flex-direction:column;gap:14px}.lampy .live,.lampy .board{display:contents}.lampy .lampbox{position:sticky;top:calc(var(--h) + 6px);z-index:2;box-shadow:0 -8px 0 var(--bg),0 8px 0 var(--bg)}.lampy .circuit{max-height:42vh}.lampy .scope svg{height:70px}.lampy .tell{order:1}.lampy .addons{order:2}.lampy .ba{order:3}.lampy .readout{order:4}.board .readout,.board .ba,.board .ctrls,.board .short{margin-top:0}}
 
 @media(min-width:760px){.gal{grid-template-columns:repeat(4,minmax(0,1fr));gap:24px 20px}}
 @media(min-width:1240px){.gal{grid-template-columns:repeat(5,minmax(0,1fr))}}
@@ -545,4 +545,4 @@ body{background:var(--page)}@media screen{.ladder .lamp.lit,.ladder .box.lit{fil
 .gpdock.held p::before{content:"● الزر ما زال مضغوطًا";display:block;margin-bottom:6px;color:#ffb35c;font-weight:700}
 
 html:not(.dev) a[href^="#games"],html:not(.dev) li:has(>a[href^="#games"]){display:none!important}
-.lampy .lampbox{overflow-x:auto}.lampy .lampbox>svg.circuit{min-width:calc(var(--w) * .55)}
+.lampy .lampbox{display:block}.zscroll{display:grid;justify-items:safe center;overflow:auto;direction:ltr;max-height:50vh}.zscroll>*{direction:rtl}.zscroll>svg.circuit{direction:ltr;min-width:calc(var(--w) * .95);min-height:220px}.zscroll>.scope{width:100%}.zscroll>svg.circuit.zoomed{width:calc(var(--w) * var(--z));min-width:0;min-height:0;max-width:none;max-height:none}.zbar{display:flex;gap:6px;justify-content:center;direction:rtl;padding-top:4px}.zbar button{min-width:44px;min-height:36px;padding:0 10px;border:1px solid var(--rule);border-radius:var(--r);background:var(--bg);color:inherit;font:inherit;font-weight:700;cursor:pointer}

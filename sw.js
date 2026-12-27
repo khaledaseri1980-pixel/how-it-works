@@ -336,7 +336,7 @@ const FILES = {
  "content/tasks.json": "f12651b932",
  "content/updates.json": "37a57b622d",
  "content/zero.json": "8a18acc775",
- "css/app.css": "23ba0e0bb6",
+ "css/app.css": "baa6558e24",
  "css/figures.css": "77fe9bab93",
  "css/fonts.css": "a8f01111c5",
  "fonts/alexandria-arabic-500.woff2": "376f66859e",
@@ -761,7 +761,7 @@ const FILES = {
  "js/cloud.js": "72f53ef7e4",
  "js/content.js": "a99a8c9cc3",
  "js/count.js": "a926e0a00d",
- "js/engine/grow.js": "50cec9f5ba",
+ "js/engine/grow.js": "eb9d41f8d3",
  "js/engine/scope.js": "e046a419be",
  "js/engine/solver.js": "de2934af09",
  "js/engine/symbols.js": "492a6b9246",
@@ -854,7 +854,7 @@ const FILES = {
  "js/pages/rate.js": "f17ca62f51",
  "js/pages/scene.js": "af1b8b86b3",
  "js/pages/section.js": "fe2df2f016",
- "js/pages/start.js": "79592435aa",
+ "js/pages/start.js": "381b19a945",
  "js/pages/stats.js": "59a4348f29",
  "js/pages/timeline.js": "b507a825bd",
  "js/pages/tools.js": "a3163e807f",
@@ -1123,7 +1123,7 @@ const FILES = {
  "vendor/three.module.min.js": "3e690ac7d1"
 };
 const CORE = ["index.html","manifest.json","css/fonts.css","css/app.css","css/figures.css","js/boot.js","js/app.js","js/ui.js","js/content.js","js/nav.js","js/firebase-config.js","js/spell.js","js/site.js","js/store.js","js/pwa.js","js/pull.js","js/pages/parts.js","js/count.js","js/visuals/index.js","js/ads.js","js/step.js","js/visuals/real-map.js","js/visuals/real.js","js/gloss.js","js/spell-words.js","js/cloud.js","js/merge.js","js/plans.js","js/live.js","js/pages/home.js","js/pages/glyph.js","js/engine/symbols.js","js/pages/path.js","js/pages/tour.js","js/pages/scene.js","content/index.json","content/path.json","content/ads.json","content/simple.json","content/gen/find.json","content/gen/words.json","fonts/alexandria-arabic-500.woff2","fonts/alexandria-arabic-700.woff2","fonts/alexandria-latin-500.woff2","fonts/alexandria-latin-700.woff2","fonts/ibm-plex-sans-arabic-arabic-400.woff2","fonts/ibm-plex-sans-arabic-arabic-500.woff2","fonts/ibm-plex-sans-arabic-arabic-600.woff2","fonts/ibm-plex-sans-arabic-latin-400.woff2","fonts/ibm-plex-sans-arabic-latin-500.woff2","fonts/ibm-plex-sans-arabic-latin-600.woff2","icons/icon.svg"];
-const VERSION = '2774544968';
+const VERSION = '2847487fd2';
 const PREFIX = 'hiw-', CACHE = PREFIX + VERSION, META = '__files', MAP = '__map';   // MAP بصمات الإصدار، وMETA تعني أن الحفظ اكتمل
 const at = path => new URL(path, self.registration.scope).href;
 
