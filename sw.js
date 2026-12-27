@@ -169,7 +169,7 @@ const FILES = {
  "content/gen/t-electrician-tools.json": "ea38d0a394",
  "content/gen/t-electricity-market.json": "5e76e7668f",
  "content/gen/t-electrochemistry.json": "3d613218fb",
- "content/gen/t-electromagnetism.json": "4c19e05e09",
+ "content/gen/t-electromagnetism.json": "b14e78e1c4",
  "content/gen/t-electroplating.json": "ac67015061",
  "content/gen/t-electrostatic-industry.json": "a978674904",
  "content/gen/t-elevators.json": "b0f29e1ac5",
@@ -208,7 +208,7 @@ const FILES = {
  "content/gen/t-industrial-robot.json": "8d0f26c104",
  "content/gen/t-insulation-tester.json": "60322b963e",
  "content/gen/t-iot.json": "cf8e58ddec",
- "content/gen/t-kirchhoff.json": "a326661649",
+ "content/gen/t-kirchhoff.json": "954904921d",
  "content/gen/t-laser-fiber.json": "f2b0a1fcfd",
  "content/gen/t-lighting-systems.json": "0aa3f38552",
  "content/gen/t-lighting.json": "060e3797a2",
@@ -1122,7 +1122,7 @@ const FILES = {
  "vendor/three.module.min.js": "3e690ac7d1"
 };
 const CORE = ["index.html","manifest.json","css/fonts.css","css/app.css","css/figures.css","js/boot.js","js/app.js","js/ui.js","js/content.js","js/nav.js","js/firebase-config.js","js/spell.js","js/site.js","js/store.js","js/pwa.js","js/pull.js","js/pages/parts.js","js/count.js","js/visuals/index.js","js/ads.js","js/step.js","js/visuals/real-map.js","js/visuals/real.js","js/gloss.js","js/spell-words.js","js/cloud.js","js/merge.js","js/plans.js","js/live.js","js/pages/home.js","js/pages/glyph.js","js/engine/symbols.js","js/pages/path.js","js/pages/tour.js","js/pages/scene.js","content/index.json","content/path.json","content/ads.json","content/simple.json","content/gen/find.json","content/gen/words.json","fonts/alexandria-arabic-500.woff2","fonts/alexandria-arabic-700.woff2","fonts/alexandria-latin-500.woff2","fonts/alexandria-latin-700.woff2","fonts/ibm-plex-sans-arabic-arabic-400.woff2","fonts/ibm-plex-sans-arabic-arabic-500.woff2","fonts/ibm-plex-sans-arabic-arabic-600.woff2","fonts/ibm-plex-sans-arabic-latin-400.woff2","fonts/ibm-plex-sans-arabic-latin-500.woff2","fonts/ibm-plex-sans-arabic-latin-600.woff2","icons/icon.svg"];
-const VERSION = 'faf0a98a15';
+const VERSION = '461b8d2ac2';
 const PREFIX = 'hiw-', CACHE = PREFIX + VERSION, META = '__files', MAP = '__map';   // MAP بصمات الإصدار، وMETA تعني أن الحفظ اكتمل
 const at = path => new URL(path, self.registration.scope).href;
 
