@@ -325,7 +325,7 @@ const FILES = {
  "content/library/parts.json": "94004c70be",
  "content/library/sources.json": "fc8b208462",
  "content/library/symbols.json": "637cb4bf08",
- "content/library/terms.json": "b0a24ca154",
+ "content/library/terms.json": "02e6f50e5c",
  "content/library/units.json": "bda30185b1",
  "content/models3d.json": "372803506b",
  "content/path.json": "439a132c9c",
@@ -336,7 +336,7 @@ const FILES = {
  "content/tasks.json": "f12651b932",
  "content/updates.json": "37a57b622d",
  "content/zero.json": "8a18acc775",
- "css/app.css": "df5033fda5",
+ "css/app.css": "80d8df5f06",
  "css/figures.css": "77fe9bab93",
  "css/fonts.css": "a8f01111c5",
  "fonts/alexandria-arabic-500.woff2": "376f66859e",
@@ -1122,7 +1122,7 @@ const FILES = {
  "vendor/three.module.min.js": "3e690ac7d1"
 };
 const CORE = ["index.html","manifest.json","css/fonts.css","css/app.css","css/figures.css","js/boot.js","js/app.js","js/ui.js","js/content.js","js/nav.js","js/firebase-config.js","js/spell.js","js/site.js","js/store.js","js/pwa.js","js/pull.js","js/pages/parts.js","js/count.js","js/visuals/index.js","js/ads.js","js/step.js","js/visuals/real-map.js","js/visuals/real.js","js/gloss.js","js/spell-words.js","js/cloud.js","js/merge.js","js/plans.js","js/live.js","js/pages/home.js","js/pages/glyph.js","js/engine/symbols.js","js/pages/path.js","js/pages/tour.js","js/pages/scene.js","content/index.json","content/path.json","content/ads.json","content/simple.json","content/gen/find.json","content/gen/words.json","fonts/alexandria-arabic-500.woff2","fonts/alexandria-arabic-700.woff2","fonts/alexandria-latin-500.woff2","fonts/alexandria-latin-700.woff2","fonts/ibm-plex-sans-arabic-arabic-400.woff2","fonts/ibm-plex-sans-arabic-arabic-500.woff2","fonts/ibm-plex-sans-arabic-arabic-600.woff2","fonts/ibm-plex-sans-arabic-latin-400.woff2","fonts/ibm-plex-sans-arabic-latin-500.woff2","fonts/ibm-plex-sans-arabic-latin-600.woff2","icons/icon.svg"];
-const VERSION = 'afae2bd08d';
+const VERSION = '51d6ed6e18';
 const PREFIX = 'hiw-', CACHE = PREFIX + VERSION, META = '__files', MAP = '__map';   // MAP بصمات الإصدار، وMETA تعني أن الحفظ اكتمل
 const at = path => new URL(path, self.registration.scope).href;
 
