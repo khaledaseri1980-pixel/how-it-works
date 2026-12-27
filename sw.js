@@ -175,7 +175,7 @@ const FILES = {
  "content/gen/t-elevators.json": "b0f29e1ac5",
  "content/gen/t-em-induction.json": "e2b2115c5d",
  "content/gen/t-em-waves.json": "b8cbdb65ff",
- "content/gen/t-emc.json": "3b8862ef47",
+ "content/gen/t-emc.json": "4ec7e07a37",
  "content/gen/t-emf-health.json": "0f7a797dd7",
  "content/gen/t-encoders.json": "704f7fa187",
  "content/gen/t-energy-management.json": "880617474c",
@@ -202,7 +202,7 @@ const FILES = {
  "content/gen/t-hydro-plant.json": "47b2876a07",
  "content/gen/t-hydrogen-cells.json": "9c60950f07",
  "content/gen/t-induction-microwave.json": "5080b70244",
- "content/gen/t-induction-motor.json": "95ac1d4cab",
+ "content/gen/t-induction-motor.json": "ac38a71656",
  "content/gen/t-inductors.json": "8badb0c6d4",
  "content/gen/t-industrial-networks.json": "e0dce1dd16",
  "content/gen/t-industrial-robot.json": "8d0f26c104",
@@ -240,7 +240,7 @@ const FILES = {
  "content/gen/t-panel-drawings.json": "0660e4a3c5",
  "content/gen/t-pcb-design.json": "dea4023e86",
  "content/gen/t-phasors.json": "eddbaa5672",
- "content/gen/t-pid-control.json": "748f345acf",
+ "content/gen/t-pid-control.json": "3a30e8b680",
  "content/gen/t-piezo-supercap.json": "8b3171729f",
  "content/gen/t-plc.json": "4f12196ef3",
  "content/gen/t-port-power.json": "28d7ca732b",
@@ -257,8 +257,8 @@ const FILES = {
  "content/gen/t-reading-results.json": "0d99131974",
  "content/gen/t-rectifiers.json": "f213ffc0d9",
  "content/gen/t-refrigeration.json": "8d548dc4d7",
- "content/gen/t-relay-logic.json": "bf668d429d",
- "content/gen/t-relay.json": "ef747a7d49",
+ "content/gen/t-relay-logic.json": "810de8de5f",
+ "content/gen/t-relay.json": "54fc074634",
  "content/gen/t-reliability.json": "2a607e608f",
  "content/gen/t-resistors.json": "5902e35b4d",
  "content/gen/t-resonance-filters.json": "3a59cde27e",
@@ -279,7 +279,7 @@ const FILES = {
  "content/gen/t-smart-home.json": "86084d82b5",
  "content/gen/t-smart-meter.json": "b5cfd57b60",
  "content/gen/t-smps.json": "df4382e870",
- "content/gen/t-soft-starter.json": "c2a9464804",
+ "content/gen/t-soft-starter.json": "4e5da222c9",
  "content/gen/t-solar.json": "c0c460351c",
  "content/gen/t-soldering-pcb.json": "35d3c41f92",
  "content/gen/t-sound.json": "17c2e9f744",
@@ -309,7 +309,7 @@ const FILES = {
  "content/gen/t-transistor.json": "cc5060714b",
  "content/gen/t-travel-voltage.json": "56368958b7",
  "content/gen/t-ups.json": "e81d138d4d",
- "content/gen/t-vfd.json": "04b6e06f4a",
+ "content/gen/t-vfd.json": "d09d0313f3",
  "content/gen/t-voltage-quality.json": "ed4b941f4a",
  "content/gen/t-voltage-regulator.json": "f092b949e1",
  "content/gen/t-water-stations.json": "6750a68a44",
@@ -1122,7 +1122,7 @@ const FILES = {
  "vendor/three.module.min.js": "3e690ac7d1"
 };
 const CORE = ["index.html","manifest.json","css/fonts.css","css/app.css","css/figures.css","js/boot.js","js/app.js","js/ui.js","js/content.js","js/nav.js","js/firebase-config.js","js/spell.js","js/site.js","js/store.js","js/pwa.js","js/pull.js","js/pages/parts.js","js/count.js","js/visuals/index.js","js/ads.js","js/step.js","js/visuals/real-map.js","js/visuals/real.js","js/gloss.js","js/spell-words.js","js/cloud.js","js/merge.js","js/plans.js","js/live.js","js/pages/home.js","js/pages/glyph.js","js/engine/symbols.js","js/pages/path.js","js/pages/tour.js","js/pages/scene.js","content/index.json","content/path.json","content/ads.json","content/simple.json","content/gen/find.json","content/gen/words.json","fonts/alexandria-arabic-500.woff2","fonts/alexandria-arabic-700.woff2","fonts/alexandria-latin-500.woff2","fonts/alexandria-latin-700.woff2","fonts/ibm-plex-sans-arabic-arabic-400.woff2","fonts/ibm-plex-sans-arabic-arabic-500.woff2","fonts/ibm-plex-sans-arabic-arabic-600.woff2","fonts/ibm-plex-sans-arabic-latin-400.woff2","fonts/ibm-plex-sans-arabic-latin-500.woff2","fonts/ibm-plex-sans-arabic-latin-600.woff2","icons/icon.svg"];
-const VERSION = '4f6b511854';
+const VERSION = '9d3b8c03db';
 const PREFIX = 'hiw-', CACHE = PREFIX + VERSION, META = '__files', MAP = '__map';   // MAP بصمات الإصدار، وMETA تعني أن الحفظ اكتمل
 const at = path => new URL(path, self.registration.scope).href;
 
