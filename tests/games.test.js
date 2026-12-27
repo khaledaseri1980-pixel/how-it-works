@@ -1,7 +1,7 @@
 import { IF, TEACH } from '../js/games/teach.js';
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { SHUT, shutRun, shutVerdict, REV, revPower, revRun, revVerdict, ALT, altRun, altVerdict, PROX, proxVerdict, SORT, sortState, sortVerdict, OVER, overPower, overState, overVerdict, TWO, twoCoil, twoVerdict, SEQ, seqCoil, seqVerdict, TIMED, timedState, timedVerdict, POWER, powerVerdict, LAMP, pilotVerdict, HOLD, holdVerdict, coilVerdict, ctlCbVerdict, faultRead, feedVerdict, FIT, fitVerdict, guardVerdict, linesVerdict, phoneVerdict, returnVerdict, lanVerdict, tvVerdict, chandVerdict, dimVerdict, earthed, supply, tubeVerdict, PARTS, fixRead, chainVerdict, cprRate, tripState, extLoad, extVerdict, fanVerdict, pullState, pullVerdict, bellVerdict, double, doubleVerdict, lampRow, lampVerdict, parallelVerdict, seriesVerdict, socket, stairVerdict } from '../js/games/rules.js';
+import { SHUT, shutRun, shutVerdict, REV, revPower, revRun, revVerdict, ALT, altRun, altVerdict, PROX, proxVerdict, SORT, sortState, sortVerdict, OVER, overPower, overState, overVerdict, TWO, twoCoil, twoVerdict, SEQ, seqCoil, seqVerdict, TIMED, timedState, timedVerdict, POWER, powerVerdict, LAMP, pilotVerdict, HOLD, holdVerdict, coilVerdict, ctlCbVerdict, faultRead, feedVerdict, FIT, fitVerdict, guardVerdict, linesVerdict, phoneVerdict, returnVerdict, lanVerdict, tvVerdict, chandVerdict, dimVerdict, earthed, supply, tubeVerdict, BILL, billSum, boilerVerdict, evVerdict, motionVerdict, solarRun, PARTS, fixRead, chainVerdict, cprRate, tripState, extLoad, extVerdict, fanVerdict, pullState, pullVerdict, bellVerdict, double, doubleVerdict, lampRow, lampVerdict, parallelVerdict, seriesVerdict, socket, stairVerdict } from '../js/games/rules.js';
 
 const perm = a => a.length < 2 ? [a] : a.flatMap((x, i) => perm([...a.slice(0, i), ...a.slice(i + 1)]).map(p => [x, ...p]));
 
@@ -176,4 +176,15 @@ test('إيقاع الضغط على الصدر', () => {
 });
 test('أصلح الجهاز: كل عطل يظهر في قطعته وحدها، والتسرب يظهر في العزل وحده', () => {
   for (const f of [null, 'leak', ...PARTS]) { for (const p of PARTS) assert.equal(fixRead(f, p, 24) === Infinity, p === f); assert.equal(fixRead(f, 'all', 24), PARTS.includes(f) ? Infinity : 24); assert.equal(fixRead(f, 'earth', 24) === Infinity, f !== 'leak'); }
+});
+const perms = a => a.length < 2 ? [a] : a.flatMap((x, i) => perms([...a.slice(0, i), ...a.slice(i + 1)]).map(p => [x, ...p]));
+test('سخان الماء: توصيل واحد سليم، والأرضي الخاطئ لا يمر أبدًا', () => {
+  let ok = 0; for (const s of perms(['L', 'N', 'E', 'K', 'NO'])) for (const t of perms(['K', 'NO', 'E'])) { const at = { iL: s[0], iN: s[1], e: s[2], oL: s[3], oN: s[4], tL: t[0], tN: t[1], tE: t[2] }, v = boilerVerdict(at); ok += v.kind === 'ok'; assert.ok(v.kind === 'ok' || (v.title && v.text)); if (s[2] !== 'E' || t[2] !== 'E') assert.ok(!['ok', 'warn'].includes(v.kind)); }
+  assert.equal(ok, 1);
+});
+test('حساس الحركة: توصيل واحد سليم', () => { assert.deepEqual(perms(['L', 'N', 'K']).map(p => motionVerdict({ mL: p[0], mN: p[1], mO: p[2] }).kind).filter(k => k === 'ok').length, 1); assert.equal(motionVerdict({ mL: 'L', mN: 'K', mO: 'N' }).kind, 'bang'); });
+test('شاحن السيارة والشمس والفاتورة', () => {
+  assert.equal(evVerdict(40, 6, 'A6').kind, 'ok'); assert.equal(evVerdict(40, 10, 'A6').kind, 'ok'); for (const a of [16, 40, 63]) for (const m of [2.5, 6, 10]) for (const r of ['A6', 'AC', 'none']) assert.equal(evVerdict(a, m, r).kind === 'ok', a === 40 && m >= 6 && r === 'A6');
+  const live = (on, s) => !solarRun(on, s).dead; assert.ok(live([1, 1, 1, 1, 0], 1)); assert.ok(!live([1, 1, 0, 0, 1], 1)); assert.ok(live([1, 1, 0, 0, 0], 0.2)); assert.ok(live([1, 1, 0, 1, 0], 0.2) || live([1, 1, 1, 0, 0], 0.2)); assert.ok(!live([1, 1, 1, 1, 0], 0.2));
+  assert.equal(billSum(BILL.map(() => 0)).kwh, 780); const free = billSum([1, 1, 1, 1, 1, 1]); assert.equal(free.loss, 0); assert.ok(free.kwh > 450); assert.ok(billSum([2, 1, 1, 1, 1, 1]).kwh <= 450 && billSum([1, 2, 1, 1, 1, 1]).kwh <= 450);
 });

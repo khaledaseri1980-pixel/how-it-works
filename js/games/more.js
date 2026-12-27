@@ -222,4 +222,5 @@ const heavyGame = (g, w) => circuit(g, w, {
       g.meter('28 A', 'القاطع 16 والسلك 2.5 مم²', 0); g.say('التيار أكبر من طاقة القاطع والسلك، فالسلك يسخن داخل الجدار…'); g.sound('warn'); w.wait(2.6, () => { g.sound('breaker'); R.live([]); w.dimTo(0.75); g.meter('0 A', 'فصل القاطع', 0); w.wait(1.8, () => { w.xray(0); w.lights(1); g.meter(); g.win({ title: 'لكل حمل كبير دائرته', text: 'فصل القاطع ليحمي السلك. ولا تعالج ذلك بقاطع أكبر، فحينها يحترق السلك قبل أن يفصل. مقاس السلك والقاطع يحسبه كهربائي حسب التيار والطول وطريقة التمديد.' }); }); }); }]); }); }); } }]); },
 });
 const at0 = build => ({ holes: [], build }), box = [0, 0, 3.5, 3.5, 0.12];
+export { KEY, SRC, atDevice, broke, flick, id3, kit, lum, shine, stick, unit };
 export const MORE = { spot: at0(spotGame), down: at0(downGame), round: at0(roundGame), tube: at0(tubeGame), chandelier: at0(chandGame), dimmer: { holes: [[0, 0, 2.4, 2.5, 0.12]], build: dimGame }, strip: at0(stripGame), usb: { holes: [box], build: usbGame }, heavy: at0(heavyGame) };
