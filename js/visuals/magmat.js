@@ -3,7 +3,7 @@ import { $, choice, slider } from '../ui.js';
 import { board, text } from './kit.js';
 
 export default function () {
-  const s = { m: 'loop', k: 'soft', n: 1, f: 60 }; let t = 0, key = '';
+  const s = { m: 'loop', k: 'soft', n: 1, f: 50 }; let t = 0, key = '';
   const D = [...Array(24)].map((_, i) => [40 + (i % 6) * 38, 76 + Math.floor(i / 6) * 38, (i * 137) % 360, ((i * 7) % 24 + 0.5) / 24]);
   const el = board('سلوك المواد المغناطيسية', `
     <g class="v-loop"><g data-part="dom">${D.map(d => `<g class="ar"><path d="M${d[0] - 13} ${d[1]}H${d[0] + 12}M${d[0] + 4} ${d[1] - 7}L${d[0] + 13} ${d[1]}L${d[0] + 4} ${d[1] + 7}" stroke="var(--blue)" stroke-width="4" fill="none"/></g>`).join('')}</g><rect x="16" y="50" width="240" height="164" rx="8" fill="none" stroke="var(--draw)" stroke-width="4"/>
@@ -28,7 +28,7 @@ export default function () {
         text(el, { '.m1': s.n === 1 ? 'قطعة واحدة: يسخن القلب' : `الفقد ${(P * 100).toFixed(P < 0.1 ? 1 : 0)}% مما كان`, '.m2': 'المجال المتغير يولد تيارات تدور في الحديد نفسه', '.m3': 'الشرائح المعزولة تقطع طريقها، والفقد مع مربع السماكة' });
       } else {
         const d = 66 / Math.sqrt(s.f), w = Math.min(20, d) * 5.2; $('.rg', el).setAttribute('r', 104 - w / 2); $('.rg', el).setAttribute('stroke-width', w); $('.rg', el).style.opacity = 0.85 + 0.15 * Math.sin(t * 5);
-        text(el, { '.m1': `عمق التيار نحو ${d.toFixed(1)} mm`, '.m2': d >= 20 ? 'التيار يملأ السلك كله' : 'الوسط شبه فارغ من التيار', '.m3': 'للنحاس عند 60 Hz نحو 8.5 mm، ولذلك تجوف القضبان الكبيرة' });
+        text(el, { '.m1': `عمق التيار نحو ${d.toFixed(1)} mm`, '.m2': d >= 20 ? 'التيار يملأ السلك كله' : 'الوسط شبه فارغ من التيار', '.m3': 'للنحاس عند 50 Hz نحو 9.3 mm، ولذلك تجوف القضبان الكبيرة' });
       }
     },
   };

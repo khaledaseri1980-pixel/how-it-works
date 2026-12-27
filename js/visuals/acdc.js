@@ -7,7 +7,7 @@ const G = { x: 70, y: 300, w: 520, h: 90 }, WIN = 0.06, SLOW = 100, VM = 340, BA
 const along = d => d < 420 ? [110 + d, 172] : d < 530 ? [530, 592 - d] : [1060 - d, 62];
 
 export default function () {
-  const s = { mode: 'dc', v: 24, f: 60 };
+  const s = { mode: 'dc', v: 24, f: 50 };
   let t = 0, run = 0;
   const dots = Array.from({ length: 30 }, (_, i) => ({ x: (i * 97) % 520, y: 62 + (i * 37) % 76 }));
   const el = make(`<svg class="visual" viewBox="0 0 640 440" role="img" aria-label="حركة الإلكترونات في التيار المستمر والمتردد، وتحتها منحنى الجهد مع الزمن">
@@ -38,7 +38,7 @@ export default function () {
       const y0 = ac ? G.y : BASE, h = ac ? G.h / VM : 110 / [30, 60, 120, 240].find(x => s.v <= x);
       if (ac) {
         dots.forEach((d, k) => {
-          const x = 60 + (d.x + 24 * s.v / 230 * (60 / s.f) * Math.cos(w * t) + 520) % 520;
+          const x = 60 + (d.x + 24 * s.v / 230 * (50 / s.f) * Math.cos(w * t) + 520) % 520;
           es[k].setAttribute('cx', Math.max(68, Math.min(572, x)).toFixed(1)); es[k].setAttribute('cy', d.y);
         });
         const pos = v >= 0; $('.a', el).setAttribute('class', 'a ' + (pos ? 'or' : 'nv')); $('.b', el).setAttribute('class', 'b ' + (pos ? 'nv' : 'or'));
