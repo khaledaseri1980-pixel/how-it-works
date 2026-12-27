@@ -191,7 +191,7 @@ function room(w, o, k, has = {}) {
   return { at, frame, P, box, lamp, view: (...n) => w.view(...frame(plan?.frame || ROOM), ...n), glow(n) { shade.emissiveIntensity = n ? 1.1 : 0; glow.intensity = n ? 160 * k : 0; }, flow(name, n) { flows.forEach(f => { f.on = n && !f.rest && f.name === name; }); }, live(names) { flows.forEach(f => { f.on = names.includes(f.sub) || (!f.rest && names.includes(f.name)); }); }, foot: at(F[0], FY + 0.3, F[1]) };
 }
 
-/* ================= القابس (الفيش) ================= */
+/* ================= الفيش ================= */
 /** الفيش من الداخل: أطرافه وفيوزه ومشبكه وغطاؤه، وأسلاكه الثلاثة. */
 function plugKit(w) {
   const all = group(); w.S.add(all);
@@ -205,7 +205,7 @@ function plugKit(w) {
   const cer = M.std(0xf6f1ea, { roughness: 0.25 }), txt = mark('13A', 0.62, [0, 0, 0.345], '#a3262a'); txt.rotation.z = -Math.PI / 2; const fuse = group(rod(0.32, 2.3, cer, [0, 0, 0], 'y'), rod(0.345, 0.5, M.copper(), [0, 0.95, 0], 'y'), rod(0.345, 0.5, M.copper(), [0, -0.95, 0], 'y'), txt);
   const sheath = rod(0.46, 5.4, M.white(), [0, -4.55, 0.72], 'y'), grip = [screw([-0.95, -2.2, 1.3], 0.2, 0.22), screw([0.95, -2.2, 1.3], 0.2, 0.22)], clampBar = slab(2.6, 0.5, 0.2, 0.22, M.std(0xe4dccb), [0, -2.2, 1.12]); all.add(fuse, sheath, clampBar, ...grip);
   const seal = screw([-0.62, 0.62, 2.2], 0.3, 0.35), lid = group(slab(5, 5.6, 1, 1.05, M.white(), [0, 0, 0], [[-0.62, 0.62, 0.8, 0.8, 0.4]], 0.28), rod(0.6, 0.06, M.white(), [-0.62, 0.62, 0.25]), slab(1.9, 0.09, 0.03, 0.04, M.std(0xd9d5ca), [0.3, -1, 1], [], 0.01), slab(1.9, 0.09, 0.03, 0.04, M.std(0xd9d5ca), [0.3, -1.3, 1], [], 0.01), slab(1.9, 0.09, 0.03, 0.04, M.std(0xd9d5ca), [0.3, -1.6, 1], [], 0.01)); all.add(lid, seal);
-  const cords = [['E', [-0.05, -1.9, 0.85], [-2.5, 3.1, 1.5], [-0.5, 1, 0.1]], ['L', [0.18, -1.9, 0.72], [2.6, 3, 1.5], [0.35, 1, 0.1]], ['N', [-0.2, -1.9, 0.72], [1.9, -3.4, 1.5], [0.25, -1, 0.1]]].map(([id, root, home, free], i) => Object.assign(cord(all, { root, home, hue: id, lead: [[-0.45, 0.6, 0.25][i], 1, 0.35], free }), { id }));
+  const cords = [['E', [0, -1.9, 0.98], [-1.7, 3.1, 1.5], [-0.5, 1, 0.1]], ['L', [0.21, -1.9, 0.62], [2.6, 3, 1.5], [0.35, 1, 0.1]], ['N', [-0.21, -1.9, 0.62], [1.9, -3.4, 1.5], [0.25, -1, 0.1]]].map(([id, root, home, free], i) => Object.assign(cord(all, { root, home, hue: id, lead: [[-0.11, 1, -0.26], [0.11, 1, 0.04], [-0.98, 1, 0.35]][i], arch: [[-0.16, 0.62], [0.17, 0.37], [0.32, 0.59]][i], free }), { id }));
   const spot = id => { const [x, y] = T0[id], h = id === 'L' ? 0.31 : 0.39; return v3(x, y, 0.72).addScaledVector(into[id], -h - 0.03); };
   const clear = () => { all.position.set(0, 0, 0); all.scale.setScalar(1); screws.concat(grip, seal).forEach(s => s.turn(0)); fuse.visible = lid.visible = seal.visible = clampBar.visible = false; grip.forEach(s => { s.visible = false; }); cords.forEach(c => { c.show(true); c.at = ''; c.tip.copy(c.home); c.dir.copy(c.free); c.draw(); }); };
   const holes = [['TE', 'E', 'طرف الأرضي، فوق'], ['TN', 'N', 'الطرف N، يسار'], ['TL', 'L', 'الطرف L عند الفيوز، يمين']].map(([id, t, label]) => ({ id, label, dir: into[t], at: () => spot(t) }));
@@ -217,10 +217,10 @@ function plugGame(g, w) {
   const X = (SOCK[0] - O[0]) * 1.6, Q = 0.68, slots = [[0, 0.32, 0.4, 0.6], [-0.62, -0.42, 0.6, 0.35], [0.62, -0.42, 0.6, 0.35]], wallSocket = group(slab(6.4, 6.4, 0.6, 0.45, M.white(), [0, 0, 0], slots.map(([x, y, a, b]) => [x * 1.6, y * 1.6, a, b, 0.04]), 0.14), ...slots.map(([x, y, a, b]) => slab(a, b, 0.02, 0.01, M.dark(), [x * 1.6, y * 1.6, 0.2], [], 0.005))); wallSocket.scale.setScalar(0.875); wallSocket.position.x = X;
   const lead = new T.Mesh(new T.BufferGeometry(), M.white()); lead.castShadow = true; lead.frustumCulled = false; w.S.add(wallSocket, lead);
   const trail = () => { const a = v3(0, -7.1, 0.72).multiplyScalar(Q).add(all.position), f = R.foot; lead.geometry.dispose(); lead.geometry = new T.TubeGeometry(new T.CatmullRomCurve3([a.clone().add(v3(0, 0.6, 0)), a, v3(a.x + 0.4, f.y + 1.2, a.z + 0.8), v3(a.x + 3, f.y, a.z + 2.4), v3((a.x + f.x) / 2 + 2, f.y, f.z + 1), f]), 60, 0.46 * Q, 10); };
-  g.home = [0, 0, 7, 8.6]; g.hint = 'القابس من الداخل. '; g.why = WHY.plug;
+  g.home = [0, 0, 7, 8.6]; g.hint = 'الفيش من الداخل. '; g.why = WHY.plug;
   const lit = k => R.glow(k);
   g.reset = () => { clear(); lead.visible = false; R.lamp(false); lit(false); };
-  const bad = v => { g.say('لو أدخلت القابس في المقبس الآن…'); w.wait(0.9, () => {
+  const bad = v => { g.say('لو أدخلت الفيش في المقبس الآن…'); w.wait(0.9, () => {
     const E = v3(...T0.E, 1.3);
     if (v.kind === 'shock') { g.sound('zap'); g.flash(); w.dimTo(0.75); w.spark(E, 'arc', v3(-0.6, -1.8, 1.4)); }
     else if (v.kind === 'trip') { g.sound('bang'); g.flash(); w.spark(E, 'bang'); w.lights(0); w.wait(0.5, () => g.sound('breaker')); }
@@ -228,7 +228,7 @@ function plugGame(g, w) {
     g.fail(v, 1);
   }); };
   const near = () => [0, 0, 5.8, 6.4], bar = tighten(g, w, 'مشبك السلك', 'المشبك يمسك السلك من غلافه حتى لا ينخلع عند الشد. شدّ برغييه.', grip, () => [0, -0.9, 5.4, 6]), barIn = bar.enter; bar.enter = () => { clampBar.visible = true; barIn(); };
-  const last = tighten(g, w, 'برغي الغطاء', 'أغلق القابس بالبرغي الأوسط.', [seal], near);
+  const last = tighten(g, w, 'برغي الغطاء', 'أغلق الفيش بالبرغي الأوسط.', [seal], near);
   return [
     { name: 'الغرفة', enter() { w.lights(1); g.reset(); all.visible = false; R.lamp(true); R.view(g.first); g.notes(['المقبس جاهز', () => R.at(SOCK[0], SOCK[1] - 3.2)], ['مصباح بلا فيش', () => R.at(13.6, 2.6, 3), 'org']); g.say('اللمبة والمقبس جاهزان. بقي هذا المصباح: سنركّب فيش سلكه، ثم ندخله في المقبس. والعمل آمن لأن السلك غير موصول.', ['ابدأ', () => { all.visible = true; g.next(); }]); } },
     wiring(g, w, cords, holes, x => { const v = socket({ L: x.TL, E: x.TE, N: x.TN }); if (v.kind === 'ok') { g.sound('ok'); w.wait(0.4, g.next); } else bad(v); }),
@@ -240,7 +240,7 @@ function plugGame(g, w) {
     { name: 'التجربة', enter() {
       const from = v3(X - 1.5, -5.4, 4), to = v3(X, 0, 0.55), put = () => { g.targets([]); g.say('…'); const p = all.position.clone(); w.anim(0.7, k => { all.position.lerpVectors(p, to, k); trail(); }, () => { g.sound('snap'); w.wait(0.25, () => { lit(true); g.say('وصل الطور من المقبس عبر الفيوز إلى المصباح، وعاد التيار بالمحايد.'); R.view(false, 1.6); w.xray(1); R.flow('socket', true); w.wait(3.6, () => { w.xray(0); R.flow('socket', false); g.win({ title: 'اكتملت الغرفة', text: 'اللمبة والمقبس والفيش تعمل. في الفيش: الأرضي فوق، والمحايد يسار، والطور يمين عند الفيوز، والأرجل بعيدة عنك. اقرأ الحروف دائمًا، فقد يختلف الترتيب.' }); }); }); }); };
       all.scale.setScalar(Q); lead.visible = true;
-      all.position.copy(from); trail(); w.view(X, -1.5, 8.6, 13); w.dimTo(0.4); R.lamp(true); g.say('اسحب القابس إلى المقبس.'); g.targets([{ id: 'plug', label: 'القابس', big: true, at: () => all.position.clone().add(v3(0, 0, 1.6)), z: 3.4, tap: put, drag(q) { all.position.lerp(q, 0.6); trail(); }, drop() { if (Math.hypot(all.position.x - X, all.position.y) < 2) put(); else { const q = all.position.clone(); w.anim(0.3, k => { all.position.lerpVectors(q, from, k); trail(); }); } } }]);
+      all.position.copy(from); trail(); w.view(X, -1.5, 8.6, 13); w.dimTo(0.4); R.lamp(true); g.say('اسحب الفيش إلى المقبس.'); g.targets([{ id: 'plug', label: 'الفيش', big: true, at: () => all.position.clone().add(v3(0, 0, 1.6)), z: 3.4, tap: put, drag(q) { all.position.lerp(q, 0.6); trail(); }, drop() { if (Math.hypot(all.position.x - X, all.position.y) < 2) put(); else { const q = all.position.clone(); w.anim(0.3, k => { all.position.lerpVectors(q, from, k); trail(); }); } } }]);
     } },
   ];
 }

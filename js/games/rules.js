@@ -124,6 +124,8 @@ export function extVerdict(at, i) {
   return { ...v, text: `${v.text} ${here}` };
 }
 /** حمل التوصيلة: مجموع الواط على 230V، وحد فيوز الفيش 13A. */
+/** نص التيار: التيارات الصغيرة بمنزلتين حتى لا تظهر صفرًا. */
+export const ampTxt = a => (a && a < 0.1 ? a.toFixed(2) : a.toFixed(1));
 export const extLoad = (watts, max = 13) => { const amps = watts.reduce((a, b) => a + b, 0) / 230; return { amps, ok: amps <= max }; };
 /** جهاز بثلاثة أطراف L وE وN. الطور قد يصل من القاطع (L) أو من المفتاح (K). */
 export function earthed(at, body = 'هيكل المصباح المعدني') {
@@ -477,8 +479,8 @@ export const DEV = [['الغلاية', 2200], ['المدفأة', 2000], ['الم
 export const devWatts = (i, fault) => (i === 1 && fault ? 500 : DEV[i][1]);
 /** «القاطع يفصل»: on أي جهاز موصول، وfault {kind, i}. القاطع 16A والجهد 230V. */
 export function tripState(on, fault, max = 16) { const amps = DEV.reduce((a, d, i) => a + (on[i] ? devWatts(i, fault) : 0), 0) / 230; return { amps, kind: fault && on[fault.i] ? fault.kind : amps > max ? 'over' : '' }; }
-/** إيقاع الضغط على الصدر من أوقات الضغطات (ms). المطلوب 100 إلى 120 في الدقيقة، ونسمح هنا بفارق 8 لخطأ اللمس. */
-export function cprRate(t) { if (t.length < 3) return { rate: 0, ok: false }; const rate = Math.round(60000 * (t.length - 1) / (t.at(-1) - t[0])); return { rate, ok: rate >= 92 && rate <= 128 }; }
+/** إيقاع الضغط على الصدر من أوقات الضغطات (ms). المطلوب 100 إلى 120 في الدقيقة، وnear بفارق 8 لخطأ اللمس. */
+export function cprRate(t) { if (t.length < 3) return { rate: 0, ok: false, near: false }; const rate = Math.round(60000 * (t.length - 1) / (t.at(-1) - t[0])); return { rate, ok: rate >= 100 && rate <= 120, near: rate >= 92 && rate <= 128 }; }
 /** «أصلح الجهاز»: قطع الطريق بالترتيب، وقراءة المقاومة لكل نقطة. fault: قطعة مقطوعة، أو leak، أو null. */
 export const PARTS = ['fuse', 'cord', 'sw', 'cut', 'heat', 'back'];
 export function fixRead(fault, spot, ohms) {

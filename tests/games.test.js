@@ -1,7 +1,7 @@
 import { IF, TEACH } from '../js/games/teach.js';
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { SHUT, shutRun, shutVerdict, REV, revPower, revRun, revVerdict, ALT, altRun, altVerdict, PROX, proxVerdict, SORT, sortState, sortVerdict, OVER, overPower, overState, overVerdict, TWO, twoCoil, twoVerdict, SEQ, seqCoil, seqVerdict, TIMED, timedState, timedVerdict, POWER, powerVerdict, LAMP, pilotVerdict, HOLD, holdVerdict, coilVerdict, ctlCbVerdict, faultRead, feedVerdict, FIT, fitVerdict, guardVerdict, linesVerdict, phoneVerdict, returnVerdict, lanVerdict, tvVerdict, chandVerdict, dimVerdict, earthed, supply, tubeVerdict, BILL, billSum, boilerVerdict, evVerdict, motionVerdict, solarRun, PARTS, fixRead, chainVerdict, cprRate, tripState, extLoad, extVerdict, fanVerdict, pullState, pullVerdict, bellVerdict, double, doubleVerdict, lampRow, lampVerdict, parallelVerdict, seriesVerdict, socket, stairVerdict } from '../js/games/rules.js';
+import { SHUT, shutRun, shutVerdict, REV, revPower, revRun, revVerdict, ALT, altRun, altVerdict, PROX, proxVerdict, SORT, sortState, sortVerdict, OVER, overPower, overState, overVerdict, TWO, twoCoil, twoVerdict, SEQ, seqCoil, seqVerdict, TIMED, timedState, timedVerdict, POWER, powerVerdict, LAMP, pilotVerdict, HOLD, holdVerdict, coilVerdict, ctlCbVerdict, faultRead, feedVerdict, FIT, fitVerdict, guardVerdict, linesVerdict, phoneVerdict, returnVerdict, lanVerdict, tvVerdict, chandVerdict, dimVerdict, earthed, supply, tubeVerdict, BILL, billSum, boilerVerdict, evVerdict, motionVerdict, solarRun, ampTxt, PARTS, fixRead, chainVerdict, cprRate, tripState, extLoad, extVerdict, fanVerdict, pullState, pullVerdict, bellVerdict, double, doubleVerdict, lampRow, lampVerdict, parallelVerdict, seriesVerdict, socket, stairVerdict } from '../js/games/rules.js';
 
 const perm = a => a.length < 2 ? [a] : a.flatMap((x, i) => perm([...a.slice(0, i), ...a.slice(i + 1)]).map(p => [x, ...p]));
 
@@ -172,7 +172,7 @@ test('القاطع يفصل: كل تركيبات الأجهزة الأربعة �
   }
 });
 test('إيقاع الضغط على الصدر', () => {
-  const at = bpm => cprRate([0, 1, 2, 3, 4, 5].map(i => i * 60000 / bpm)); for (const b of [100, 110, 120]) assert.equal(at(b).ok, true); for (const b of [70, 88, 135, 200]) assert.equal(at(b).ok, false); assert.equal(at(110).rate, 110); assert.equal(cprRate([0, 500]).rate, 0);
+  const at = bpm => cprRate([0, 1, 2, 3, 4, 5].map(i => i * 60000 / bpm)); for (const b of [100, 110, 120]) assert.equal(at(b).ok, true); for (const b of [95, 125]) { assert.equal(at(b).ok, false); assert.equal(at(b).near, true); } assert.equal(ampTxt(10 / 230), '0.04'); assert.equal(ampTxt(8.7), '8.7'); for (const b of [70, 88, 135, 200]) assert.equal(at(b).ok, false); assert.equal(at(110).rate, 110); assert.equal(cprRate([0, 500]).rate, 0);
 });
 test('أصلح الجهاز: كل عطل يظهر في قطعته وحدها، والتسرب يظهر في العزل وحده', () => {
   for (const f of [null, 'leak', ...PARTS]) { for (const p of PARTS) assert.equal(fixRead(f, p, 24) === Infinity, p === f); assert.equal(fixRead(f, 'all', 24), PARTS.includes(f) ? Infinity : 24); assert.equal(fixRead(f, 'earth', 24) === Infinity, f !== 'leak'); }
