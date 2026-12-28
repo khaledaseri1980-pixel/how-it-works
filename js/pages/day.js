@@ -12,7 +12,7 @@ export default async function () {
   if (!isOwner() || isOff('day')) return { el: make('<div class="wrap wait"><h1>قسم قيد التطوير</h1><p>هذا القسم غير متاح حاليًا.</p><a class="btn" href="#home">العودة إلى الرئيسية</a></div>'), title: 'قيد التطوير' };
   const set = { sens: 1, vol: 0.8, left: false, big: false, still: reduced(), tier: -1, ...saved() }, keep = () => { try { localStorage.setItem(KEY, JSON.stringify(set)); } catch { /* التخزين ممنوع */ } };
   const el = make(`<div class="day"><h1 class="sr">كهربائي الحي</h1><canvas tabindex="0" aria-label="الشقة. الأسهم أو WASD للمشي، وQ وR للالتفات، وE للتنفيذ."></canvas>
-    <div class="dyspots"></div><i class="dyaim" aria-hidden="true"></i><button type="button" class="dyway" aria-hidden="true" tabindex="-1"><svg viewBox="0 0 24 24"><path d="M12 3l7 9h-4v9H9v-9H5z"/></svg></button><div class="dystick" aria-hidden="true"><i></i></div>
+    <div class="dyspots"></div><i class="dyaim" aria-hidden="true"></i><button type="button" class="dyway" aria-hidden="true" tabindex="-1"><b></b><svg viewBox="0 0 24 24"><path d="M12 21 3 11h5.5V3h7v8H21z"/></svg></button><div class="dystick" aria-hidden="true"><i></i></div>
     <div class="dytop"><a class="gpb" href="#games" aria-label="رجوع">${icon('x')}</a><p class="dygoal" role="status"></p><button type="button" class="gpb dyset" aria-expanded="false" aria-label="الإعدادات"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h10M18 7h2M4 17h2M10 17h10M14 4v6M6 14v6"/></svg></button></div>
     <p class="dyfps" dir="ltr"></p><p class="dysay" role="status" hidden></p><div class="dykeys"><button type="button" class="dyback" hidden>رجوع</button><button type="button" class="dydo" hidden></button></div>
     <div class="dymenu" hidden></div><div class="dyload"><b>كهربائي الحي</b><span>نجهّز الشقة…</span><i><em></em></i></div></div>`);
@@ -53,7 +53,21 @@ export default async function () {
     const lever = id => { const g = W.dyn['br-' + id], y = BOARD.y + (s.br[id] ? 0 : -0.013), a = g.position.y; tween('br' + id, 1, 0.07, k => { g.position.y = a + (y - a) * k; }); anim['br' + id].from = 0; };
 
     /* المهمة الحالية، والسهم الذي يدل عليها */
-    const goalAt = () => { const id = TOUR[goal]?.[1]; if (!id) return null; if (id === 'light') { const b = BREAKERS.find(x => x.id === 'light'); return focus ? [BOARD.x + 0.09, BOARD.y, b.z] : POINTS.board; } return THINGS[id].at(); };
+    /* الدليل: اسم الهدف فوقه إن رأيته، أو على حافة الشاشة من جهته، وأسهم على الأرض تأخذك إليه من الباب لا عبر الجدار */
+    const NAME = { door: 'باب الصالة', swRoom: 'مفتاح اللمبة', board: 'لوحة الكهرباء', light: 'لوحة الكهرباء' }, label = $('b', way), here = x => x > -0.06 === me.x > -0.06, trail = { m: new T.InstancedMesh(new T.ShapeGeometry(new T.Shape([[0, 0.11], [0.12, -0.03], [0.12, -0.11], [0, 0.02], [-0.12, -0.11], [-0.12, -0.03]].map(q => new T.Vector2(...q)))).rotateX(-Math.PI / 2), new T.MeshBasicMaterial({ color: 0xff8a1e, transparent: true, opacity: 0.92, depthWrite: false, toneMapped: false, side: T.DoubleSide }), 24), p: null, key: '', x: 9, z: 9, on: 0, o: new T.Object3D() };
+    trail.m.frustumCulled = false; trail.m.count = 0; W.S.add(trail.m);
+    function point(dt) {
+      const id = goal < TOUR.length && !focus && menu.hidden ? TOUR[goal][1] : null, thing = id === 'light' ? 'board' : id, a = id && THINGS[thing].at();
+      if (!id) { way.hidden = true; trail.m.count = 0; return; }
+      const key = id + s.door + goal; if (key !== trail.key || Math.hypot(me.x - trail.x, me.z - trail.z) > 0.2) { trail.key = key; trail.x = me.x; trail.z = me.z; const q = path([me.x, me.z], front(thing), walls(s.door)); trail.p = q && [[me.x, me.z], ...q]; }
+      /* أسهم الأرض: كل نصف متر، وتلمع بالتتابع نحو الهدف */
+      let n = 0; trail.on += dt; if (trail.p) { let left = 0.75; for (let i = 1; i < trail.p.length; i++) { const [x0, z0] = trail.p[i - 1], [x1, z1] = trail.p[i], l = Math.hypot(x1 - x0, z1 - z0); let d = left; for (; d < l && n < 24; d += 0.5) { const k = set.still ? 1 : 0.85 + 0.3 * Math.max(0, Math.sin(trail.on * 5 - n * 0.9)); trail.o.position.set(x0 + (x1 - x0) * d / l, 0.02, z0 + (z1 - z0) * d / l); trail.o.rotation.y = Math.atan2(x0 - x1, z0 - z1); trail.o.scale.setScalar(k); trail.o.updateMatrix(); trail.m.setMatrixAt(n++, trail.o.matrix); } left = d - l; } } trail.m.count = n; trail.m.instanceMatrix.needsUpdate = true;
+      /* العلامة: الهدف نفسه إن كان في غرفتك، وإلا فتحة الباب التي توصلك إليه */
+      const same = here(a[0]) || thing === 'door', to = same && thing !== 'door' ? a : [-0.06, 1.35, 3.7], near = target === thing; way.hidden = near; if (near) return;
+      const [x, y, ok] = screen(to), m = 74, top = 132, low = h - 190, turn = Math.atan2(Math.sin(Math.atan2(me.x - to[0], me.z - to[2]) - me.yaw), Math.cos(Math.atan2(me.x - to[0], me.z - to[2]) - me.yaw)), seenIt = ok && x > m && x < w - m, text = NAME[id] + (same ? '' : ': من هذا الباب'), side = turn > 0 ? 'left' : 'right';
+      if (label.textContent !== text) label.textContent = text; way.dataset.at = seenIt ? 'over' : side;
+      if (seenIt) way.style.cssText = `left:${x}px;top:${clamp(y - 26, top, low)}px`; else way.style.cssText = `${side}:12px;top:${h * 0.42}px`;
+    }
     const show = () => { $('.dygoal', el).innerHTML = goal < TOUR.length ? `<small>${goal + 1} من ${TOUR.length}</small>${esc(TOUR[goal][0])}` : 'تجوّل كما تحب.'; };
     function check() { while (goal < TOUR.length && TOUR[goal][2](s)) { goal++; show(); if (goal === TOUR.length) endT = setTimeout(end, 1500); else if (goal > 0) sfx('lid'); break; } }
     function end() { if (gone || finished) return; finished = true; closeBoard(); sfx('done'); const p = pace(times), good = p.avg >= 50, mid = p.avg >= 30;
@@ -90,7 +104,7 @@ export default async function () {
     const CODE = { KeyW: 'f', ArrowUp: 'f', KeyS: 'b', ArrowDown: 'b', KeyA: 'l', KeyD: 'r', KeyQ: 'ql', ArrowLeft: 'ql', KeyR: 'qr', ArrowRight: 'qr' };
     const down = e => { if (!menu.hidden) { if (e.key === 'Escape') shut(); return; } if (e.ctrlKey || e.metaKey || e.altKey) return; if (CODE[e.code]) { keys.add(CODE[e.code]); route = null; e.preventDefault(); } else if (e.code === 'KeyE' && !e.repeat) act(); else if (e.key === 'Escape') closeBoard(); }, up = e => keys.delete(CODE[e.code]), blur = () => { keys.clear(); move.x = move.y = 0; };
     addEventListener('keydown', down); addEventListener('keyup', up); addEventListener('blur', blur); el.addEventListener('touchmove', e => e.cancelable && !menu.contains(e.target) && e.preventDefault(), { passive: false });
-    kill = () => { removeEventListener('keydown', down); removeEventListener('keyup', up); removeEventListener('blur', blur); env.dispose(); W.dispose(); R.dispose(); };
+    kill = () => { removeEventListener('keydown', down); removeEventListener('keyup', up); removeEventListener('blur', blur); trail.m.geometry.dispose(); trail.m.material.dispose(); trail.m.dispose(); env.dispose(); W.dispose(); R.dispose(); };
 
     /** حركة اللاعب: من العصا أو المفاتيح أو الطريق، بتسارع ناعم وبلا اهتزاز. */
     function walk(dt) {
@@ -119,7 +133,7 @@ export default async function () {
       /* الأزرار فوق المشهد */
       const t = focus || !menu.hidden ? null : find(); target = t; doBtn.hidden = !t; if (t) { shown = t; shownT = performance.now(); const n = THINGS[t].text(); if (doBtn.textContent !== n) doBtn.textContent = n; } el.classList.toggle('near', !!focus);
       for (const b of spots.children) { const [x, y] = screen(b.at), z = Math.abs(screen([b.at[0], b.at[1], b.at[2] - 0.018])[0] - x) * 2; b.style.cssText = `left:${x}px;top:${y}px;width:${Math.max(30, z * (b.id2 === 'main' || b.id2 === 'rcd' ? 2 : 1) - 2)}px;height:${Math.max(56, z * 2.4)}px`; b.classList.toggle('hot', TOUR[goal]?.[1] === b.id2); }
-      const g = focus || !menu.hidden || goal >= TOUR.length ? null : goalAt(); way.hidden = !g; if (g) { let [x, y, ok] = screen(g); const m = 46, top = 120, low = h - 150; if (!ok) { x = w - x; y = low; } const inn = ok && x > m && x < w - m && y > top && y < low, cx = clamp(x, m, w - m), cy = clamp(y - (inn ? 34 : 0), top, low), ang = inn ? 180 : Math.atan2(x - w / 2, -(y - h / 2)) * 180 / Math.PI; way.style.transform = `translate(${cx}px,${cy}px) rotate(${ang}deg)`; }
+      point(dt);
       if (sayT > 0 && (sayT -= dt) <= 0) say.hidden = true;
       /* قياس السلاسة، وخفض الجودة وحدها إن بطؤت */
       if (menu.hidden) { played += real; if (played > 1.5 && real < 0.5) { times.push(real); if (times.length > 20000) times.shift(); } fpsN++; fpsT += real; if (fpsT > 0.5) { $('.dyfps', el).textContent = `${Math.round(fpsN / fpsT)} fps`; fpsN = fpsT = 0; } if (auto && played - checked > 2 && played > 3) { checked = played; const n = pace(times.slice(-70)).avg; if (n < 45 && tier < TIER.length - 1) { tier++; quality(); } } }
