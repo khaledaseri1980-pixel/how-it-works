@@ -1,7 +1,7 @@
 // لعبة «كهربائي الحي»: المشي والتصادم، وكهرباء الشقة، ومطابقة الضوء المحسوب للمشهد، والحجم.
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { readdirSync, readFileSync, statSync } from 'node:fs';
+import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs';
 import { BOARD, BREAKERS, DOOR, DOORS, EYE, POINTS, SOLID, START, WINS, build, zoneAt } from '../js/day/flat.js';
 import { R, path, step, walls } from '../js/day/walk.js';
 import { TOUR, fed, fresh, on, pace } from '../js/day/state.js';
@@ -31,4 +31,14 @@ test('المشهد: شكل سليم، وضوؤه مطابق له، وحجمه ض
   const b = readFileSync(new URL('img/day/flat.bin', root)); assert.equal(b.readUInt32LE(0), n, 'شغّل node tools/bake-day.js'); const n0 = parts.reduce((a, p) => a + (p.zs ? p.zs.filter(z => !z).length : p.z ? 0 : p.p.length / 3), 0); assert.equal(b.length, 32 + n * 8 + n0 * 6); assert.ok(DOORS.length === 4 && WINS.length === 5);
   const size = d => readdirSync(new URL(d, root)).reduce((a, f) => a + statSync(new URL(d + f, root)).size, 0); assert.ok(size('img/day/') + size('js/day/') < 12e6);
   assert.ok(EYE > 1.5 && EYE < 1.75 && SOLID.length > 8 && DOOR[1] - DOOR[0] >= 0.8); const w = BREAKERS.reduce((a, x) => a + x.w, 0); assert.ok(w < 0.36 && Math.abs(BOARD.y - 1.5) < 0.2); BREAKERS.slice(1).forEach((x, i) => assert.ok(Math.abs(BREAKERS[i].z - x.z - (BREAKERS[i].w + x.w) / 2) < 1e-9, 'القواطع متلاصقة'));
+});
+
+test('مهمة أم ليلى: الطريق سالك من بيت سعد إلى بابها، وكل شيء في بيتها يُوصل إليه', async () => {
+  const [S, Q, { walker }] = await Promise.all([import('../js/day/street.js'), import('../js/day/salon.js'), import('../js/day/walk.js')]);
+  const K = walker(S), W = K.walls({}), go = (a, b) => K.path(a, b, W), L = S.POINTS.layla, H = S.POINTS.home;
+  assert.ok(go([S.START.x, S.START.z], [L[0], L[2] + 0.9])); assert.ok(go([122, -9.9], [H[0], H[2] + 0.9])); for (const p of ['shop', 'grocery']) assert.ok(go([0, -7], [S.POINTS[p][0], S.POINTS[p][2] - 0.9]), p);
+  const I = walker({ ...Q, AREA: [-2.4, -0.1, 86, 53, 0.1] }), w = I.walls({}), F = { host: [-1, 0], swSalon: [1, 0], socket: [1, 0], lamp: [0, 1], board: [1, 0], swHall: [0, -1], tv: [1, 0], exit: [0, -1] }; for (const [id, f] of Object.entries(F)) { const p = Q.POINTS[id]; assert.ok(I.path([Q.START.x, Q.START.z], [p[0] + f[0] * 0.9, p[2] + f[1] * 0.9], w), id); }
+});
+test('مهمة أم ليلى: كل مقطع مذكور في الحوار موجود', () => {
+  const t = readFileSync(new URL('../js/day/story.js', import.meta.url), 'utf8') + readFileSync(new URL('../js/day/layla.js', import.meta.url), 'utf8'); const n = new Set(t.match(/\b(saad|layla)_\w+/g)); assert.ok(n.size > 25); for (const x of n) assert.ok(existsSync(new URL(`../audio/day/${x}.mp3`, import.meta.url)), x);
 });

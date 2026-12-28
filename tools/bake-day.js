@@ -1,11 +1,11 @@
-// يحسب ضوء شقة «كهربائي الحي» بتتبع المسارات، ويكتبه في img/day/flat.bin. التشغيل بعد أي تعديل في js/day/flat.js أو geo.js: node tools/bake-day.js
+// يحسب ضوء شقة «كهربائي الحي» بتتبع المسارات، ويكتبه في img/day/flat.bin. التشغيل بعد أي تعديل في js/day/flat.js أو geo.js: node tools/bake-day.js ، وبيت أم ليلى: PLACE=salon node tools/bake-day.js
 // لكل نقطة أربع قيم مستقلة: نافذة غرفتها، ولمبتها، ولمبة المدخل، وهل تصلها الشمس. ونقاط المدخل لها نافذة الصالة ولمبتها، ثم ثلاث قيم لما يصل من لمبات المطبخ والنوم والحمام. فيُطفأ كل ضوء وحده داخل اللعبة بلا حساب جديد.
 import { isMainThread, parentPort, Worker, workerData } from 'node:worker_threads';
 import { writeFileSync } from 'node:fs';
 import { cpus } from 'node:os';
-import { LAMP, LAMPS, SUN, WINS, build } from '../js/day/flat.js';
+const NAME = process.env.PLACE || 'flat', { LAMP, LAMPS, SUN, WINS, build } = await import(`../js/day/${NAME}.js`);
 
-const ALB = { floor: .36, tile: .62, ceil: .85, wall: .74, accent: .42, entry: .72, paint: .8, pvc: .8, wood: .4, darkwood: .15, front: .6, sofa: .4, rug: .4, drape: .6, black: .05, door: .7, exit: .3, leaf: .22, kwall: .7, bwall: .5, btile: .75, white: .8, linen: .75, blanket: .3, stone: .6, basin: .85, kfront: .45, mirror: .6 };
+const ALB = { floor: .36, tile: .62, ceil: .85, wall: .74, accent: .42, entry: .72, paint: .8, pvc: .8, wood: .4, darkwood: .15, front: .6, sofa: .4, rug: .4, drape: .6, black: .05, door: .7, exit: .3, leaf: .22, kwall: .7, bwall: .5, btile: .75, white: .8, linen: .75, blanket: .3, stone: .6, basin: .85, kfront: .45, mirror: .6, mosaic: .45, plaster: .72, dado: .3, stone2: .62, velvet: .14, majlis: .16, persian: .22, gold: .45, stripe: .4, teal: .2, brass: .5 };
 const FAST = +process.env.FAST || 1, DIRECT = 64 / FAST, PATHS = 96 / FAST, BOUNCE = 4;
 
 function scene() {
@@ -26,7 +26,7 @@ function trace(ox, oy, oz, dx, dy, dz, tmax, any) {
 let seed = 1; const rnd = () => { seed = (seed + 0x6D2B79F5) | 0; let t = Math.imul(seed ^ (seed >>> 15), 1 | seed); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }, vdc = (i, b) => { let r = 0, f = 1; while (i) { f /= b; r += f * (i % b); i = Math.floor(i / b); } return r; };
 const LS = LAMP.map(k => LAMPS[k]), SUNE = 7, C = 6;
 /** مصادر كل منطقة: النافذة، ثم [رقم اللمبة، خانتها]. */
-const SRC = [{ win: 1, lamps: [[1, 1], [0, 2], [2, 3], [3, 4], [4, 5]] }, ...[1, 2, 3, 4].map(z => ({ win: WINS[z] ? z : 0, lamps: [[z, 1], [0, 2]] }))];
+const SRC = [{ win: 1, lamps: [[1, 1], [0, 2], [2, 3], [3, 4], [4, 5]].filter(([i]) => LS[i]) }, ...[1, 2, 3, 4].map(z => ({ win: WINS[z] ? z : 0, lamps: [[z, 1], [0, 2]].filter(([i]) => LS[i]) }))];
 /** ضوء مباشر عند نقطة: النافذة، ثم اللمبتان. o يُجمع عليه بوزن k. */
 function direct(Q, o, k, px, py, pz, nx, ny, nz, a, b, sun) {
   const W = Q.win && WINS[Q.win], [x0, y0, x1, y1] = W ? W.w : [0, 0, 0, 0], AREA = (x1 - x0) * (y1 - y0), WZ = W ? W.z - 0.13 : 0;
@@ -60,7 +60,7 @@ else {
   await Promise.all(Array.from({ length: of }, (_, from) => new Promise((ok, no) => { const w = new Worker(new URL(import.meta.url), { workerData: { from, of } }); w.on('error', no); w.on('message', a => { for (let i = 0; i < a.length / 14; i++) F.set(a.subarray(i * 14, i * 14 + 14), (from + i * of) * 14); ok(); }); })));
   smooth(F, E, X);
   const max = [0, 1, 2, 3].map(c => { const v = []; for (let i = c; i < E.length; i += 4) v.push(E[i]); v.sort((a, b) => a - b); return c === 3 ? 1 : v[Math.floor(v.length * .9995)]; });
-  const buf = Buffer.alloc(32 + n * 8 + X.length * 2), top = [0, 1, 2].map(c => { const v = X.filter((_, i) => i % 3 === c).sort((a, b) => a - b); return v[Math.floor(v.length * .9995)]; }); buf.writeUInt32LE(n, 0); max.forEach((m, i) => buf.writeFloatLE(m, 4 + i * 4)); for (let i = 0; i < n * 4; i++) buf.writeUInt16LE(Math.round(Math.sqrt(Math.min(1, E[i] / max[i % 4])) * 65535), 20 + i * 2);
+  const buf = Buffer.alloc(32 + n * 8 + X.length * 2), top = [0, 1, 2].map(c => { const v = X.filter((_, i) => i % 3 === c).sort((a, b) => a - b); return v[Math.floor(v.length * .9995)] || 1; }); buf.writeUInt32LE(n, 0); max.forEach((m, i) => buf.writeFloatLE(m, 4 + i * 4)); for (let i = 0; i < n * 4; i++) buf.writeUInt16LE(Math.round(Math.sqrt(Math.min(1, E[i] / max[i % 4])) * 65535), 20 + i * 2);
   top.forEach((m, i) => buf.writeFloatLE(m, 20 + n * 8 + i * 4)); X.forEach((v, i) => buf.writeUInt16LE(Math.round(Math.sqrt(Math.min(1, v / top[i % 3])) * 65535), 32 + n * 8 + i * 2));
-  writeFileSync(new URL('../img/day/flat.bin', import.meta.url), buf); console.timeEnd('bake'); console.log(n, 'نقطة', max.map(m => m.toFixed(2)).join(' '), (buf.length / 1e6).toFixed(2) + ' MB');
+  writeFileSync(new URL(`../img/day/${NAME}.bin`, import.meta.url), buf); console.timeEnd('bake'); console.log(n, 'نقطة', max.map(m => m.toFixed(2)).join(' '), (buf.length / 1e6).toFixed(2) + ' MB');
 }

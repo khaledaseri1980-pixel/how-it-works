@@ -18,7 +18,20 @@ const FX = {
   swing: o => hiss(o, 0, 0.5, 0.05, 700, 'bandpass', 2),
   lid: o => { hiss(o, 0, 0.035, 0.6, 2200); tone(o, 420, 0, 0.04, 0.07, 'triangle', 260); },
   locked: o => { for (const t of [0, 0.13]) { hiss(o, t, 0.035, 0.5, 1300); tone(o, 170, t, 0.05, 0.14, 'triangle', 110); } },
+  ring: o => { for (const t of [0, 0.45]) for (let i = 0; i < 9; i++) tone(o, i % 2 ? 960 : 790, t + i * 0.04, 0.05, 0.12, 'triangle'); },
+  bell: o => { tone(o, 659, 0, 0.7, 0.3); tone(o, 523, 0.35, 0.9, 0.3); },
+  beep: o => { for (const t of [0, 0.16]) tone(o, 1760, t, 0.1, 0.14, 'square'); },
+  dull: o => tone(o, 190, 0, 0.12, 0.14, 'triangle', 150),
+  zap: o => { for (let i = 0; i < 7; i++) hiss(o, i * 0.045 + Math.random() * 0.02, 0.05, 1.4, 1800 + Math.random() * 2600); tone(o, 100, 0, 0.35, 0.35, 'sawtooth', 70); },
+  screw: o => { for (let i = 0; i < 4; i++) hiss(o, i * 0.14, 0.09, 0.22, 2600 + i * 300, 'bandpass', 3); },
+  walk: o => { const k = 0.85 + Math.random() * 0.3; hiss(o, 0, 0.06, 0.3, 700 * k); hiss(o, 0.04, 0.07, 0.12, 3200 * k); tone(o, 120 * k, 0, 0.05, 0.08, 'sine', 70); },
+  bird: o => { const f = 2600 + Math.random() * 1600, n = 2 + Math.floor(Math.random() * 4); for (let i = 0; i < n; i++) tone(o, f * (1 + Math.random() * 0.15), i * 0.13, 0.09, 0.035, 'sine', f * (0.8 + Math.random() * 0.5)); },
+  coin: o => { tone(o, 988, 0, 0.09, 0.13, 'triangle'); tone(o, 1319, 0.08, 0.28, 0.13, 'triangle'); },
   done: o => [523, 659, 784].forEach((f, i) => tone(o, f, i * 0.1, 0.32, 0.16)),
 };
 export const sfx = (n, at) => { if (ctx()) FX[n](place(at)); };
+/** كلام مسجل من audio/day. at مكان المتكلم. يرجع {level(), stop(), end} أو null إن تعذّر الصوت. */
+const clips = new Map(), clip = n => { if (!clips.has(n)) clips.set(n, fetch(new URL(`../../audio/day/${n}.mp3`, import.meta.url)).then(r => r.ok ? r.arrayBuffer() : Promise.reject(new Error(n))).then(b => ac.decodeAudioData(b)).catch(() => { clips.delete(n); return null; })); return clips.get(n); };
+export const warm = list => { if (ctx()) list.forEach(clip); };
+export async function speak(n, at) { if (!ctx()) return null; const b = await clip(n); if (!b) return null; const s = ac.createBufferSource(), a = ac.createAnalyser(), g = ac.createGain(), d = new Float32Array(512); s.buffer = b; a.fftSize = 512; g.gain.value = at ? 2.1 : 1.15; s.connect(a); a.connect(g); g.connect(place(at)); s.start(); return { end: new Promise(ok => { s.onended = ok; }), stop: () => { try { s.stop(); } catch { /* انتهى */ } }, level() { a.getFloatTimeDomainData(d); let e = 0; for (const x of d) e += x * x; return Math.min(1, Math.sqrt(e / d.length) * 6.5); } }; }
 if (typeof document !== 'undefined') document.addEventListener('visibilitychange', () => { if (ac && document.hidden) ac.suspend(); });
