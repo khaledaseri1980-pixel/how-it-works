@@ -857,7 +857,7 @@ const FILES = {
  "js/day/jobs.js": "34f7f8e4d0",
  "js/day/kit.js": "82d765ec21",
  "js/day/layla.js": "9ffbbcd59c",
- "js/day/life.js": "630c0125be",
+ "js/day/life.js": "fa8f0fd732",
  "js/day/live.js": "6e0b39d1c4",
  "js/day/look.js": "6662b09102",
  "js/day/manual.js": "2493de29ca",
@@ -897,7 +897,6 @@ const FILES = {
  "js/facts.js": "086e93e6f1",
  "js/figures.js": "5628ffd365",
  "js/firebase-config.js": "64fbe26058",
- "js/game-main.js": "4a5f311cd5",
  "js/games/alternate.js": "c7a22a8293",
  "js/games/auto.js": "54026160f0",
  "js/games/bill.js": "808b218e7a",
@@ -1279,7 +1278,7 @@ const FILES = {
  "vendor/three.module.min.js": "3e690ac7d1"
 };
 const CORE = ["index.html","manifest.json","css/fonts.css","css/app.css","css/figures.css","js/boot.js","js/app.js","js/ui.js","js/content.js","js/nav.js","js/firebase-config.js","js/spell.js","js/site.js","js/store.js","js/pwa.js","js/pull.js","js/pages/parts.js","js/count.js","js/visuals/index.js","js/ads.js","js/step.js","js/visuals/real-map.js","js/visuals/real.js","js/gloss.js","js/spell-words.js","js/cloud.js","js/merge.js","js/plans.js","js/live.js","js/pages/home.js","js/pages/glyph.js","js/engine/symbols.js","js/pages/path.js","js/pages/tour.js","js/pages/scene.js","content/index.json","content/path.json","content/ads.json","content/simple.json","content/gen/find.json","content/gen/words.json","fonts/alexandria-arabic-500.woff2","fonts/alexandria-arabic-700.woff2","fonts/alexandria-latin-500.woff2","fonts/alexandria-latin-700.woff2","fonts/ibm-plex-sans-arabic-arabic-400.woff2","fonts/ibm-plex-sans-arabic-arabic-500.woff2","fonts/ibm-plex-sans-arabic-arabic-600.woff2","fonts/ibm-plex-sans-arabic-latin-400.woff2","fonts/ibm-plex-sans-arabic-latin-500.woff2","fonts/ibm-plex-sans-arabic-latin-600.woff2","icons/icon.svg"];
-const VERSION = '26cbf7ed01';
+const VERSION = '007289b26e';
 const PREFIX = 'hiw-', CACHE = PREFIX + VERSION, META = '__files', MAP = '__map';   // MAP بصمات الإصدار، وMETA تعني أن الحفظ اكتمل
 const at = path => new URL(path, self.registration.scope).href;
 
