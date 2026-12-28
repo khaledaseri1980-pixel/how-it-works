@@ -9,6 +9,7 @@ const tone = (to, f, at, len, v, type = 'sine', end = f) => { const t = ac.curre
 const hiss = (to, at, len, v, f, type = 'bandpass', q = 0.8) => { const t = ac.currentTime + at, b = ac.createBuffer(1, Math.ceil(ac.sampleRate * len), ac.sampleRate), d = b.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = (Math.random() * 2 - 1) * (1 - i / d.length) ** 2; const s = ac.createBufferSource(), w = ac.createBiquadFilter(), g = ac.createGain(); s.buffer = b; w.type = type; w.frequency.value = f; w.Q.value = q; g.gain.value = v; s.connect(w).connect(g).connect(to); s.start(t); };
 const FX = {
   wood: o => { const k = 0.85 + Math.random() * 0.3; hiss(o, 0, 0.09, 0.5, 210 * k, 'lowpass'); tone(o, 105 * k, 0, 0.07, 0.16, 'sine', 62 * k); hiss(o, 0.05, 0.05, 0.05, 1500 * k); },
+  soft: o => { const k = 0.9 + Math.random() * 0.2; hiss(o, 0, 0.06, 0.2, 520 * k, 'lowpass'); tone(o, 120 * k, 0, 0.05, 0.05, 'sine', 80); },
   tile: o => { const k = 0.85 + Math.random() * 0.3; hiss(o, 0, 0.045, 0.28, 1150 * k); tone(o, 150 * k, 0, 0.05, 0.1, 'sine', 90); hiss(o, 0.045, 0.05, 0.06, 2300 * k); },
   rug: o => hiss(o, 0, 0.11, 0.3, 170, 'lowpass'),
   rocker: o => { hiss(o, 0, 0.02, 0.9, 2700); tone(o, 300, 0, 0.03, 0.12, 'square', 150); hiss(o, 0.03, 0.016, 0.45, 3900); },

@@ -2,19 +2,22 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs';
-import { BOARD, BREAKERS, DOOR, DOORS, EYE, POINTS, SOLID, START, WINS, build, zoneAt } from '../js/day/flat.js';
+import { BOARD, BREAKERS, DOOR, DOORS, EYE, POINTS, SOLID, START, WINS, build, zoneAt } from '../js/day/home.js';
 import { R, path, step, walls } from '../js/day/walk.js';
 import { TOUR, fed, fresh, on, pace } from '../js/day/state.js';
 const root = new URL('../', import.meta.url), inside = (x, z, W) => W.some(([a, b, c, d]) => Math.hypot(x - Math.max(a, Math.min(c, x)), z - Math.max(b, Math.min(d, z))) < R - 1e-3);
 
 test('المشي: لا يخترق اللاعب جدارًا ولا أثاثًا', () => {
   let q = 5; const rnd = () => (q = q * 16807 % 2147483647) / 2147483647;
-  for (const open of [true, false]) { const W = walls(open); let { x, z } = START, a = 0; const been = new Set(); for (let i = 0; i < 120000; i++) { if (i % 25 === 0) a = rnd() * 7; [x, z] = step(x, z, Math.cos(a) * 0.06, Math.sin(a) * 0.06, W); assert.ok(x > -6.1 && x < 5.2 && z > -3 && z < 5.4); assert.ok(!inside(x, z, W), `${x},${z}`); been.add(zoneAt(x, z)); } assert.equal(been.size, open ? 5 : 1, 'لا تُدخل غرفة إلا من باب مفتوح'); }
+  for (const open of [true, false]) { const W = walls(open); let { x, z } = START, a = 0; const been = new Set(); for (let i = 0; i < 120000; i++) { if (i % 25 === 0) a = rnd() * 7; [x, z] = step(x, z, Math.cos(a) * 0.06, Math.sin(a) * 0.06, W); assert.ok(x > -7 && x < 5.2 && z > -3 && z < 5.4); assert.ok(!inside(x, z, W), `${x},${z}`); been.add(zoneAt(x, z)); } assert.equal(been.size, open ? 5 : 1, 'لا تُدخل غرفة إلا من باب مفتوح'); }
   assert.ok(step(START.x, START.z, 9, 0, walls(false))[0] < -0.3, 'خطوة كبيرة لا تقفز الجدار');
 });
 test('المشي: طريق إلى كل شيء يُلمس، ولا طريق عبر باب مغلق', () => {
   for (const [id, [x, , z]] of Object.entries(POINTS)) { const p = path([START.x, START.z], [x, z], walls(true)); assert.ok(p, id); const e = p.at(-1); assert.ok(Math.hypot(e[0] - x, e[1] - z) < 1.2, id); let a = [START.x, START.z]; for (const b of p) { for (let i = 0; i <= 20; i++) assert.ok(!inside(a[0] + (b[0] - a[0]) * i / 20, a[1] + (b[1] - a[1]) * i / 20, walls(true)), id); a = b; } }
-  for (const [d, to] of [['door', [2.4, 1]], ['kitchen', [-0.4, -1.4]], ['bed', [-3, 3.7]], ['bath', [-2.7, 0.6]]]) { assert.equal(path([START.x, START.z], to, walls(false)), null, d); const p = path([START.x, START.z], to, walls({ [d]: true })); assert.ok(p, d); assert.equal(zoneAt(...p.at(-1)), DOORS.find(q => q.id === d).z); }
+  for (const [d, to] of [['door', [2.4, 1]], ['kitchen', [-0.4, -1.4]], ['bed', [-3.9, 3.7]], ['bath', [-3.6, 0.6]]]) { assert.equal(path([START.x, START.z], to, walls(false)), null, d); const p = path([START.x, START.z], to, walls({ [d]: true })); assert.ok(p, d); assert.equal(zoneAt(...p.at(-1)), DOORS.find(q => q.id === d).z); }
+});
+test('الممر: واسع يمر فيه شخصان، وأبوابه كلها فيه', () => {
+  for (const z of [0.6, 1.4, 3.6]) { const W = walls({}), a = step(-1.5, z, -9, 0, W)[0], b = step(-1.5, z, 9, 0, W)[0]; assert.ok(b - a > 2, `${z}: ${b - a}`); }
 });
 test('الكهرباء: كل قاطع يقطع ما بعده وحده', () => {
   const s = fresh(); for (const k in s.sw) s.sw[k] = true; s.tv = true; const all = v => ({ room: v, hall: v, kitchen: v, bed: v, bath: v }); assert.deepEqual(on(s), { ...all(true), tv: true, ac: true });
@@ -40,7 +43,7 @@ test('مهمة أم ليلى: الطريق سالك من بيت سعد إلى ب
   const I = walker({ ...Q, AREA: [-2.4, -0.1, 86, 53, 0.1] }), w = I.walls({}), F = { host: [-1, 0], swSalon: [1, 0], socket: [1, 0], lamp: [0, 1], board: [1, 0], swHall: [0, -1], tv: [1, 0], exit: [0, -1] }; for (const [id, f] of Object.entries(F)) { const p = Q.POINTS[id]; assert.ok(I.path([Q.START.x, Q.START.z], [p[0] + f[0] * 0.9, p[2] + f[1] * 0.9], w), id); }
 });
 test('النوافذ: القفز يصل إلى الحديقة الخلفية، ومنها طريق إلى الباب، ومكان الرجوع خالٍ', async () => {
-  const [S, F, Q, { walker }] = await Promise.all([import('../js/day/street.js'), import('../js/day/flat.js'), import('../js/day/salon.js'), import('../js/day/walk.js')]), K = walker(S), W = K.walls({});
+  const [S, F, Q, { walker }] = await Promise.all([import('../js/day/street.js'), import('../js/day/home.js'), import('../js/day/salon.js'), import('../js/day/walk.js')]), K = walker(S), W = K.walls({});
   for (const [yard, door] of [[[4.19, -19.2], [0, -7.2]], [[126.35, -23], [122, -12]]]) { const p = K.path(yard, door, W); assert.ok(p, 'لا طريق من ' + yard); assert.deepEqual(K.push(...yard, W), yard); }
   for (const [G, K2] of [[F, walker(F)], [Q, walker({ ...Q, AREA: [-2.4, -0.1, 86, 53, 0.1] })]]) for (const o of Object.values(G.SASH)) if (o.jump) { const to = [(o.x[0] + o.x[1]) / 2, o.wz + 0.52]; assert.deepEqual(K2.push(...to, K2.walls({})), to); assert.ok(o.y[0] < 1 && o.x[1] - o.x[0] > 0.8); }
 });

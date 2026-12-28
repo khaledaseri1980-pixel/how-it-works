@@ -2,18 +2,18 @@
 import { ball, box, disc, edge, lathe, raw, sashes, sheet, soft, surf, tube } from './geo.js';
 export const H = 3, ROOM = [0, 0, 6, 5], HALL = [-2.3, 1.4, -0.2, 5], WIN = [1.7, 0.85, 4.5, 2.4], ARCH = [2.15, 3.65], SPRING = 1.75, RISE = 0.65, EXIT = [-1.7, -0.8], DH = 2.08, MID = [-3, -1.4, -2.6], BIN = 'salon';
 export const zoneAt = x => x > -0.1 ? 1 : 0;
-export const SASH = { winSalon: { x: [2.665, 3.535], y: [0.91, 1.95], wz: 0, mat: 'darkwood', z: 1, jump: true, name: 'النافذة' } }, BACK = -22;
+export const SASH = { winSalon: { x: [2.665, 3.535], leaves: [[3.102, 3.535, 1], [2.665, 3.098, -1]], y: [0.91, 1.95], wz: 0, mat: 'darkwood', z: 1, jump: true, name: 'النافذة' } }, BACK = -22;
 export const VIEW = { img: 'view-layla', at: [3.1, 1.62, -0.4], r: 22, half: 1.5, up: 0.8, low: 0.9, k: 0.5 };
 export const SEATS = { seatA: { z: 1, f: [-1, 0], at: [5.4, 0.42, 2.5], to: [5.45, 1.08, 2.5], yaw: Math.PI / 2, name: 'المجلس' }, seatB: { z: 1, f: [-1, 0], at: [5.4, 0.42, 1.34], to: [5.45, 1.08, 1.34], yaw: Math.PI / 2, name: 'المجلس' }, seatC: { z: 1, f: [0, -1], at: [4.24, 0.42, 4.45], to: [4.24, 1.08, 4.5], yaw: 0, name: 'المجلس' } };
 export const WINS = [null, { w: WIN, z: 0 }, null, null, null], DOORS = [], SUN = [-0.30, 0.62, -0.72].map((k, _, a) => k / Math.hypot(...a));
 export const LAMPS = { hall: [-1.25, 2.72, 3.2, 0.13], salon: [1.95, 2.24, 2.55, 0.05] }, LAMP = Object.keys(LAMPS);
-export const START = { x: -1.25, z: 4.5, yaw: 0, pitch: -0.03 }, BOARD = { x: -2.3, y: 1.5, z: 3.1 }, HOST = { x: 3.0, z: 3.35, yaw: -1.95 };
+export const START = { x: -1.25, z: 4.5, yaw: 0, pitch: -0.03 }, BOARD = { x: -2.3, y: 1.5, z: 3.1 }, HOST = { x: 3.0, z: 3.35, yaw: -1.95 }, GREET = { x: -1.0, z: 3.15, yaw: 0 };
 const W1 = 0.036, SLOT = [2, 2, 1, 1], ALL = 6;
 export const BREAKERS = [['main', 'الرئيسي', '63A'], ['rcd', 'حماية التسرب', '30mA'], ['light', 'الإنارة', 'C10'], ['socket', 'المقابس', 'C16']].map(([id, name, tag], i) => { const from = SLOT.slice(0, i).reduce((a, b) => a + b, 0); return { id, name, tag, w: SLOT[i] * W1, z: BOARD.z - (from + SLOT[i] / 2 - ALL / 2) * W1 }; });
 export const POINTS = { board: [BOARD.x + 0.09, BOARD.y, BOARD.z], swSalon: [0.02, 1.2, 4.0], swHall: [-0.5, 1.2, 4.98], socket: [0.02, 0.3, 4.0], lamp: [1.95, 2.2, 2.55], tv: [0.5, 1.12, 1.05], exit: [-0.9, 1.02, 4.96], host: [HOST.x, 1.35, HOST.z] };
 export const SOLID = [
   [6, -2, 8, 7], [-4, -2, 8, 0], [-4, 5, 8, 7], [-4, -1, -2.3, 7], [-2.3, 0, -0.2, 1.4], [-0.2, 0, 0, ARCH[0]], [-0.2, ARCH[1], 0, 5],
-  [5.05, 0.75, 6, 5], [2.55, 4.1, 6, 5], [3.95, 2.05, 4.85, 2.95], [0, 0.25, 0.48, 1.85], [5.3, 0, 6, 0.75], [1.62, 2.72, 2.28, 3.3], [-2.3, 4.05, -1.98, 4.75], [HOST.x - 0.24, HOST.z - 0.2, HOST.x + 0.24, HOST.z + 0.2],
+  [5.05, 0.75, 6, 5], [2.55, 4.1, 6, 5], [3.95, 2.05, 4.85, 2.95], [0, 0.25, 0.48, 1.85], [5.3, 0, 6, 0.75], [1.62, 2.72, 2.28, 3.3], [-2.3, 4.05, -1.98, 4.75],
 ];
 export function build(k = 1) {
   const parts = [], n = (a, m = 3) => Math.max(m, Math.round(a / Math.min(k, 3))), s = a => a * k, fine = k < 2, add = (mat, f, o = {}) => { const g = raw(); f(g); parts.push({ mat, z: 1, shade: true, ...o, ...g }); }, hall = { z: 0 };
