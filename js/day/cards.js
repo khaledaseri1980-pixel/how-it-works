@@ -11,9 +11,9 @@ export const ICON = { saad: I('<circle cx="12" cy="8" r="4"/><path d="M4.5 20c.8
 export const RANKS = [['صبي', 8], ['مساعد', 12], ['فني', 16], ['فني تحكم', 20], ['معلّم', 20]];
 const FAME = [[0, 'غير معروف', 'الناس يسألون: من أنت؟'], [6, 'معروف في الحارة', 'يحيّونك باسمك.'], [24, 'موثوق', 'زبائنك يوصون بك.'], [48, 'مشهور في الحي', 'تُعرض عليك الأعمال الكبيرة.'], [72, 'معلّم الحي', 'يستشيرك أصحاب المصانع.']];
 /** السمعة من نجوم المهمات: أفضل نتيجة لكل مهمة. */
-export const fame = set => { const n = +set.layla?.stars || 0, i = FAME.findLastIndex(f => n >= f[0]); return { n, name: FAME[i][1], say: FAME[i][2], next: FAME[i + 1]?.[0], up: FAME[i + 1]?.[1] }; };
+export const fame = set => { const n = +set.layla?.stars || 0, i = FAME.findLastIndex(f => n >= f[0]); return { n, from: FAME[i][0], name: FAME[i][1], say: FAME[i][2], next: FAME[i + 1]?.[0], up: FAME[i + 1]?.[1] }; };
 /** عدة سعد: كل أداة خانة، وكل خمس قطع صغيرة من نوع واحد خانة. */
-const KIT = [['فاحص الكهرباء', 'يعرف هل في السلك كهرباء', I('<path d="M9 3h6v5l-1.5 2v11h-3V10L9 8zM10.5 5.500h3"/>')], ['مفكات معزولة', 'لفك الأغطية والبراغي', I('<path d="M12 3v9M10 12h4v8a1 1 0 0 1-1 1h-2a1 1 0 0 1-1-1zM10.5 3h3"/>')], ['قفل القاطع', 'يمنع رفع القاطع وأنت تعمل', I('<path d="M6 11h12v9H6zM8.5 11V8a3.5 3.5 0 0 1 7 0v3M12 14.500v2.5"/>')], ['لمبة جديدة', 'قطعة غيار', I('<path d="M9.5 17h5M10 20h4M8.5 13.500a5.5 5.5 0 1 1 7 0c-.8.7-1 1.5-1 2.500h-5c0-1-.2-1.8-1-2.500z"/>')]];
+export const KIT = [['فاحص الكهرباء', 'يعرف هل في السلك كهرباء', I('<path d="M9 3h6v5l-1.5 2v11h-3V10L9 8zM10.5 5.500h3"/>')], ['مفكات معزولة', 'لفك الأغطية والبراغي', I('<path d="M12 3v9M10 12h4v8a1 1 0 0 1-1 1h-2a1 1 0 0 1-1-1zM10.5 3h3"/>')], ['قفل القاطع', 'يمنع رفع القاطع وأنت تعمل', I('<path d="M6 11h12v9H6zM8.5 11V8a3.5 3.5 0 0 1 7 0v3M12 14.500v2.5"/>')], ['لمبة جديدة', 'قطعة غيار', I('<path d="M9.5 17h5M10 20h4M8.5 13.500a5.5 5.5 0 1 1 7 0c-.8.7-1 1.5-1 2.500h-5c0-1-.2-1.8-1-2.500z"/>')]];
 export const SAADS = { tall: SAAD.tall };
 export function cards(R, env, base) {
   const S = new T.Scene(), cam = new T.PerspectiveCamera(26, 1, 0.1, 30); S.environment = env; S.background = new T.Color(0x24405f); let who = null, wait = null, kind = '', spin = 0, bag = null, t = 0;
