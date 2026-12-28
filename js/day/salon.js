@@ -1,7 +1,8 @@
 // بيت أم ليلى: صالون شامي بقوس ومجلس وأرضية مزخرفة، ومدخل فيه لوحة الكهرباء. بُنية هذا الملف كبنية flat.js، وضوؤه في img/day/salon.bin.
-import { ball, box, disc, edge, lathe, raw, sheet, soft, surf, tube } from './geo.js';
+import { ball, box, disc, edge, lathe, raw, sashes, sheet, soft, surf, tube } from './geo.js';
 export const H = 3, ROOM = [0, 0, 6, 5], HALL = [-2.3, 1.4, -0.2, 5], WIN = [1.7, 0.85, 4.5, 2.4], ARCH = [2.15, 3.65], SPRING = 1.75, RISE = 0.65, EXIT = [-1.7, -0.8], DH = 2.08, MID = [-3, -1.4, -2.6], BIN = 'salon';
 export const zoneAt = x => x > -0.1 ? 1 : 0;
+export const SASH = { winSalon: { x: [2.665, 3.535], y: [0.91, 1.95], wz: 0, mat: 'darkwood', z: 1, jump: true, name: 'النافذة' } }, BACK = -22;
 export const VIEW = { img: 'view-layla', at: [3.1, 1.62, -0.4], r: 22, half: 1.5, up: 0.8, low: 0.9, k: 0.5 };
 export const SEATS = { seatA: { z: 1, f: [-1, 0], at: [5.4, 0.42, 2.5], to: [5.45, 1.08, 2.5], yaw: Math.PI / 2, name: 'المجلس' }, seatB: { z: 1, f: [-1, 0], at: [5.4, 0.42, 1.34], to: [5.45, 1.08, 1.34], yaw: Math.PI / 2, name: 'المجلس' }, seatC: { z: 1, f: [0, -1], at: [4.24, 0.42, 4.45], to: [4.24, 1.08, 4.5], yaw: 0, name: 'المجلس' } };
 export const WINS = [null, { w: WIN, z: 0 }, null, null, null], DOORS = [], SUN = [-0.30, 0.62, -0.72].map((k, _, a) => k / Math.hypot(...a));
@@ -85,6 +86,7 @@ export function build(k = 1) {
   BREAKERS.forEach(b => { add(b.id === 'main' ? 'red' : 'navy', g => soft(g, X(0.07), by + 0.006, b.z, 0.022, 0.016, Math.min(0.05, b.w * 0.6), 0.004, { n: 2 }), { dyn: 'br-' + b.id, at: [X(0.058), by, b.z], z: 0 }); add('txt:' + b.tag, g => { const w = Math.min(b.w, 0.05); sheet(g, 0, X(0.0628), 1, b.z - w / 2, by - 0.036, b.z + w / 2, by - 0.036 + w / 2, 1); lab(g); }, hall); });
   add('lid', g => box(g, X(Dp), by - bh / 2, bz - bw / 2, X(Dp + 0.012), by + bh / 2, bz + bw / 2, s(0.05)), { dyn: 'lid', at: [X(Dp), by, bz + bw / 2], z: 0 }); add('txt:⚡', g => { sheet(g, 0, X(Dp + 0.0126), 1, bz - 0.06, by - 0.03, bz + 0.06, by + 0.03, 1); lab(g); }, { dyn: 'lid', at: [X(Dp), by, bz + bw / 2], z: 0 });
   add('pvc', g => box(g, bx, by + bh / 2, bz - 0.03, bx + 0.025, H, bz + 0.03, s(0.08)), hall);
+  sashes(add, SASH);
   return parts;
 }
 function lab(g) { const Z = [], Y = []; for (let i = 0; i < g.p.length; i += 3) { Z.push(g.p[i + 2]); Y.push(g.p[i + 1]); } const a = Math.min(...Z), b = Math.max(...Z), c = Math.min(...Y), d = Math.max(...Y); g.t = Z.flatMap((z, i) => [(b - z) / (b - a), (Y[i] - c) / (d - c)]); }

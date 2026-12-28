@@ -29,7 +29,9 @@ const FX = {
   coin: o => { tone(o, 988, 0, 0.09, 0.13, 'triangle'); tone(o, 1319, 0.08, 0.28, 0.13, 'triangle'); },
   done: o => [523, 659, 784].forEach((f, i) => tone(o, f, i * 0.1, 0.32, 0.16)),
 };
-export const sfx = (n, at) => { if (ctx()) FX[n](place(at)); };
+/** أصوات الأبواب والنوافذ مسجلة: ‏[الملف، قوته]، وإن لم تصل بعد فبديلها المولّد. */
+const REC = { door: ['door_open', 1, 'handle'], doorshut: ['door_shut', 1.2, 'shut'], win: ['window_open', 1, 'handle'], winshut: ['window_shut', 1, 'shut'] }, ready = new Map();
+export const sfx = (n, at) => { if (!ctx()) return; const r = REC[n]; if (!r) { FX[n](place(at)); return; } for (const [f] of Object.values(REC)) if (!ready.has(f)) { ready.set(f, null); clip(f).then(b => b ? ready.set(f, b) : ready.delete(f)); } const b = ready.get(r[0]); if (!b) { FX[r[2]](place(at)); return; } const s = ac.createBufferSource(), g = ac.createGain(); s.buffer = b; s.playbackRate.value = 0.95 + Math.random() * 0.1; g.gain.value = r[1]; s.connect(g).connect(place(at)); s.start(); };
 /** كلام إنجليزي من audio/day، والنص على الشاشة عربي. at مكان المتكلم. يرجع {level(), stop(), end} أو null إن تعذّر الصوت. */
 const clips = new Map(), clip = n => { if (!clips.has(n)) clips.set(n, fetch(new URL(`../../audio/day/${n}.mp3`, import.meta.url)).then(r => r.ok ? r.arrayBuffer() : Promise.reject(new Error(n))).then(b => ac.decodeAudioData(b)).catch(() => { clips.delete(n); return null; })); return clips.get(n); };
 export const warm = list => { if (ctx()) list.forEach(clip); };

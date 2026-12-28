@@ -39,6 +39,11 @@ test('مهمة أم ليلى: الطريق سالك من بيت سعد إلى ب
   assert.ok(go([S.START.x, S.START.z], [L[0], L[2] + 0.9])); assert.ok(go([122, -9.9], [H[0], H[2] + 0.9])); for (const p of ['shop', 'grocery']) assert.ok(go([0, -7], [S.POINTS[p][0], S.POINTS[p][2] - 0.9]), p);
   const I = walker({ ...Q, AREA: [-2.4, -0.1, 86, 53, 0.1] }), w = I.walls({}), F = { host: [-1, 0], swSalon: [1, 0], socket: [1, 0], lamp: [0, 1], board: [1, 0], swHall: [0, -1], tv: [1, 0], exit: [0, -1] }; for (const [id, f] of Object.entries(F)) { const p = Q.POINTS[id]; assert.ok(I.path([Q.START.x, Q.START.z], [p[0] + f[0] * 0.9, p[2] + f[1] * 0.9], w), id); }
 });
+test('النوافذ: القفز يصل إلى الحديقة الخلفية، ومنها طريق إلى الباب، ومكان الرجوع خالٍ', async () => {
+  const [S, F, Q, { walker }] = await Promise.all([import('../js/day/street.js'), import('../js/day/flat.js'), import('../js/day/salon.js'), import('../js/day/walk.js')]), K = walker(S), W = K.walls({});
+  for (const [yard, door] of [[[4.19, -19.2], [0, -7.2]], [[126.35, -23], [122, -12]]]) { const p = K.path(yard, door, W); assert.ok(p, 'لا طريق من ' + yard); assert.deepEqual(K.push(...yard, W), yard); }
+  for (const [G, K2] of [[F, walker(F)], [Q, walker({ ...Q, AREA: [-2.4, -0.1, 86, 53, 0.1] })]]) for (const o of Object.values(G.SASH)) if (o.jump) { const to = [(o.x[0] + o.x[1]) / 2, o.wz + 0.52]; assert.deepEqual(K2.push(...to, K2.walls({})), to); assert.ok(o.y[0] < 1 && o.x[1] - o.x[0] > 0.8); }
+});
 test('مهمة أم ليلى: كل مقطع مذكور في الحوار موجود', () => {
   const t = readFileSync(new URL('../js/day/story.js', import.meta.url), 'utf8') + readFileSync(new URL('../js/day/layla.js', import.meta.url), 'utf8'); const n = new Set(t.match(/\b(saad|layla)_\w+/g)); assert.ok(n.size > 25); for (const x of n) assert.ok(existsSync(new URL(`../audio/day/${x}.mp3`, import.meta.url)), x);
 });

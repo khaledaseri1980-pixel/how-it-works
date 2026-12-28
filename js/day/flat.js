@@ -1,7 +1,7 @@
 // شقة «كهربائي الحي»: صالة ومدخل، وكل قياساتها بالمتر. تُبنى هنا مرة للعبة (js/day/play.js) ومرة لحساب الضوء (tools/bake-day.js).
 // x إلى اليمين، y إلى أعلى، z نحو باب الشقة. جدار النافذة عند z = 0، والجدار بين الصالة والمدخل عند x = 0.
 import { rooms } from './rooms.js';
-import { ball, box, disc, edge, lathe, raw, sheet, soft, surf, tube } from './geo.js';
+import { ball, box, disc, edge, lathe, raw, sashes, sheet, soft, surf, tube } from './geo.js';
 
 export const H = 2.8, ROOM = [0, 0, 5.2, 4.4], HALL = [-1.95, 0, -0.12, 4.4], WIN = [1.5, 0.9, 3.7, 2.25], DOOR = [3.25, 4.15], EXIT = [-1.5, -0.6], KIT = [-1.5, -0.65], DH = 2.08;
 /** المناطق: 0 المدخل، 1 الصالة، 2 المطبخ، 3 غرفة النوم، 4 الحمام. */
@@ -23,6 +23,9 @@ export const LAMPS = { hall: [-1.03, 2.58, 2.0, 0.13], room: [2.6, 2.32, 2.2, 0.
 export const EYE = 1.62, START = { x: -1.05, z: 3.75, yaw: 0, pitch: -0.04 };
 /** لوحة الكهرباء على جدار المدخل الغربي: مركزها وترتيب قواطعها. */
 /** المنظر من النوافذ: at موضع الالتقاط داخل البيت، وr نصف قطر الأسطوانة، وup وlow ظل الزاوية فوق النظر وتحته، وk شدة الالتقاط. */
+/** ضلفة تُفتح في كل نافذة: z منطقتها، x وy فتحتها، wz جدارها، ومفصلتها عند الطرف الأيمن. jump: واسعة وقريبة من الأرض. */
+const half = ({ w: [a, b, c, d], z }, o) => ({ x: [(a + c) / 2 + 0.055, c - 0.075], y: [b + 0.055, d - 0.075], wz: z, mat: 'pvc', ...o });
+export const SASH = { winRoom: half(WINS[1], { z: 1, jump: true, name: 'نافذة الغرفة' }), winKitchen: half(WINS[2], { z: 2, name: 'نافذة المطبخ' }), winBed: half(WINS[3], { z: 3, name: 'نافذة غرفة النوم' }) }, BACK = -18.2;
 export const VIEW = { img: 'view-home', at: [-0.5, 1.62, -3.4], r: 22, half: 1.5, up: 0.8, low: 0.9, k: 0.5 };
 /** أماكن الجلوس: at ما تراه، وto موضع العين، وyaw جهة النظر. */
 export const SEATS = { seatA: { z: 1, f: [-1, 0], at: [4.5, 0.55, 1.79], to: [4.62, 1.17, 1.79], yaw: Math.PI / 2, name: 'الكنبة' }, seatB: { z: 1, f: [-1, 0], at: [4.5, 0.55, 2.71], to: [4.62, 1.17, 2.71], yaw: Math.PI / 2, name: 'الكنبة' }, seatBed: { z: 3, f: [1, 0], at: [-4.3, 0.5, 3.75], to: [-4.4, 1.22, 3.75], yaw: -Math.PI / 2, name: 'السرير' } };
@@ -139,6 +142,7 @@ export function build(k = 1) {
   add('lid', g => { box(g, X(D), by - bh / 2, bz - bw / 2, X(D + 0.012), by + bh / 2, bz + bw / 2, s(0.05)); }, { dyn: 'lid', at: [X(D), by, bz + bw / 2], z: 0 }); add('txt:⚡', g => { sheet(g, 0, X(D + 0.0126), 1, bz - 0.06, by - 0.03, bz + 0.06, by + 0.03, 1); lab(g); }, { dyn: 'lid', at: [X(D), by, bz + bw / 2], z: 0 }); add('black', g => soft(g, X(D + 0.014), by, bz - bw / 2 + 0.03, 0.008, 0.05, 0.018, 0.003, { n: 1 }), { dyn: 'lid', at: [X(D), by, bz + bw / 2], z: 0 });
   add('pvc', g => box(g, bx, by + bh / 2, bz - 0.03, bx + 0.025, H, bz + 0.03, s(0.08)), panel);
   /* لمبة فوق مرآة الحمام. أُضيفت بعد حساب الضوء، فتبقى آخر القطع */
+  sashes(add, SASH);
   add('white', g => soft(g, -2.95, 2.06, -0.285, 0.5, 0.07, 0.03, 0.01, { n: 2 }), { z: 4, bare: true, shade: false }); add('globe4', g => { for (const x of [-3.11, -2.95, -2.79]) ball(g, x, 2.06, -0.215, 0.05, 20); }, { z: 4, bare: true, shade: false, glow: true });
   return parts;
 }
