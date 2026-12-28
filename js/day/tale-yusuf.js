@@ -41,7 +41,7 @@ export function story(G) {
     const glide = out => { const f = G.focus; if (!f) return; const a2 = { x: f.x, y: f.y, z: f.z }, b = view(open, out); G.tween('glide', 1, 0.6, k => { for (const c of ['x', 'y', 'z']) f[c] = a2[c] + (b[c] - a2[c]) * k; }); };
     const spots = () => {
       const id = open, f = SOCKETS[id][1], out = m.out === id, c = SOCKETS[id][0];
-      if (!out) { G.setSpots([{ id: 'hole', name: 'فتحة الكهرباء: الفاحص', at: kit().spot(id, 'live'), point: 1, hot: () => { const x = m.next(); return m.locked && x[1] === id && /الفاحص/.test(x[0]); }, go: () => probe(id) }, ...id !== AC && !m.fixed && !m.out ? unscrew('o' + id, pair(c, f), spots, () => pull(id)) : []]); return; }
+      if (!out) { G.setSpots([{ id: 'hole', name: 'فتحة الكهرباء: الفاحص', at: kit().spot(id, 'live'), point: 1, hot: () => { const x = m.next(); return m.locked && x[1] === id && /الفاحص/.test(x[0]); }, go: () => probe(id) }, ...id !== AC && !m.fixed && !m.out ? unscrew('o' + id, pair(c, f, 0.068), spots, () => pull(id)) : []]); return; }
       if (id !== m.at || m.fixed) { G.setSpots([]); return; }
       const t = kit().spot(id, 'out'); G.setSpots([loose ? { id: 'term', name: 'برغي السلك: ضعه هنا', at: t, point: 1, hot: () => true, go: () => { if (G.busy) return; loose = false; G.setSpots([]); fix(); } } : { id: 'loose', name: 'السلك المنفلت: أمسكه', at: [t[0], t[1] - 0.03, t[2]], point: 1, hot: () => true, go: () => { loose = true; G.hand(1); sfx('screw'); G.tell('أمسكتَ السلك. ضعه في برغيه.', 5); spots(); } }]);
     };

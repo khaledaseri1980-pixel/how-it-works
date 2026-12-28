@@ -3,8 +3,8 @@ import { T } from './look.js';
 const rect = (x0, z0, x1, z1) => [[x0, z0], [x1, z0], [x1, z1], [x0, z1]];
 /* مسارات المشاة: حلقات على الأرصفة. [المسار، عدد الناس] */
 const WALKS = [[rect(-44, -4.2, 58, 4.4), 4], [rect(72, -4.4, 164, 4.2), 4], [rect(-44, -59.2, 59, -68.8), 3], [rect(71, -59.2, 165, -68.8), 2], [rect(-44, 59.2, 59, 68.8), 3], [rect(71, 59.2, 165, 68.8), 2], [rect(-81.5, -23.5, -70.5, -12.5), 3], [rect(182, -4.6, 224, 4.6), 2], [rect(240, -4.6, 278, 4.6), 2]];
-const ROADS = [rect(-96, -1.7, 282, 1.7), rect(-48.3, -62.3, 63.3, 62.3), rect(66.7, -62.3, 169.8, 62.3), rect(173.2, -65.7, 285.3, -1.7)];
-const CATS = [[-8, -4.9], [21, 5.1], [112, 12], [-70, -13], [40, -60], [101, 60.2]];
+const ROADS = [rect(-96, -1.5, 282, 1.5), rect(-48.3, -62.3, 63.3, 62.3), rect(66.7, -62.3, 169.8, 62.3), rect(173.2, -65.7, 285.3, -1.7)];
+const CATS = [[-8, -4.9], [25, 5.1], [112, 12], [-70, -13], [40, -60], [101, 60.2]];
 const COAT = ['#e8343c', '#2467b5', '#12a89a', '#7a4fd0', '#f07f22', '#2b9348', '#d42f77', '#f4c531', '#f5f5f0', '#35475c'], SKIN = ['#e7b48c', '#c98e62', '#f0c7a0', '#a86f48'];
 function route(pts) {
   const L = pts.map((p, i) => Math.hypot(pts[(i + 1) % pts.length][0] - p[0], pts[(i + 1) % pts.length][1] - p[1])), total = L.reduce((a, b) => a + b, 0);
@@ -31,18 +31,21 @@ export function life() {
   const cars = []; ROADS.forEach((pts, k) => { const r = route(pts), n = [3, 2, 2, 2][k]; for (let i = 0; i < n; i++) cars.push({ r, d: r.total * (i + 0.3 * k) / n, v: 0, max: 4.5 + (i + k) % 3 }); });
   const C = cars.length, body = inst(merge([box(1.6, 0.55, 3.4, 0, 0.68, 0), box(1.45, 0.14, 1.7, 0, 1.55, -0.25)]), C, i => COAT[(i * 3) % 8]), glass = inst(merge([box(1.38, 0.52, 1.6, 0, 1.22, -0.25)]), C, () => '#26333f');
   const wheels = inst(merge([-1, 1].flatMap(e => [-1.1, 1.1].map(f => new T.CylinderGeometry(0.34, 0.34, 0.24, 10).rotateZ(Math.PI / 2).translate(e * 0.8, 0.34, f)))), C, () => '#17181a');
-  let last = null;
+  let last = null; const catAt = [];
+  /** ما يسد الطريق الآن قرب اللاعب: الناس والقطط والسيارات، فلا يمر من خلالها. */
+  const blockers = me => { const out = [], add = (x, z, a, b) => { if (Math.abs(x - me.x) < 4 && Math.abs(z - me.z) < 4) out.push([x - a, z - b, x + a, z + b]); }; for (const p of folk) add(...p.at, 0.2, 0.2); for (const c of catAt) add(...c, 0.16, 0.16); for (const c of cars) { const side = Math.abs(Math.sin(c.yaw)) > 0.5; add(...c.at, side ? 1.75 : 0.85, side ? 0.85 : 1.75); } return out; };
   function tick(t, me) {
     const dt = last === null ? 0 : Math.min(0.1, Math.max(0, t - last)); last = t;
-    folk.forEach((p, i) => { p.d += p.v * dt; const [x, z, a] = p.r.at(p.d), yaw = p.v < 0 ? a + Math.PI : a, sw = Math.sin(p.d * 3.6) * 0.55; set(torso, i, x, 0.13, z, yaw, 0, p.s); set(head, i, x, 0.13, z, yaw, 0, p.s); set(hair, i, x, 0.13, z, yaw, 0, p.s);
+    folk.forEach((p, i) => { p.d += p.v * dt; const [x, z, a] = p.r.at(p.d); p.at = [x, z]; const yaw = p.v < 0 ? a + Math.PI : a, sw = Math.sin(p.d * 3.6) * 0.55; set(torso, i, x, 0.13, z, yaw, 0, p.s); set(head, i, x, 0.13, z, yaw, 0, p.s); set(hair, i, x, 0.13, z, yaw, 0, p.s);
       [-1, 1].forEach((e, k) => { part.position.y = 0.85; set(legs[k], i, x, 0.13, z, yaw, e * sw, p.s); part.position.y = 1.44; set(arms[k], i, x, 0.13, z, yaw, -e * sw * 0.8, p.s); part.position.y = 0; }); });
-    CATS.forEach(([cx, cz], i) => { const w = t * 0.35 + i * 2.1, k = Math.sin(w), x = cx + k * 1.8, yaw = Math.cos(w) > 0 ? Math.PI / 2 : -Math.PI / 2; set(cats, i, x, 0.13, cz, Math.abs(k) > 0.93 ? i : yaw, 0, 1); });
+    CATS.forEach(([cx, cz], i) => { const w = t * 0.35 + i * 2.1, k = Math.sin(w), x = cx + k * 1.8, yaw = Math.cos(w) > 0 ? Math.PI / 2 : -Math.PI / 2; catAt[i] = [x, cz]; set(cats, i, x, 0.13, cz, Math.abs(k) > 0.93 ? i : yaw, 0, 1); });
     FLOCKS.forEach(([fx, fz], f) => { for (let j = 0; j < 6; j++) { const a = t * (0.25 + f * 0.02) + j * 0.33 + f, r = 11 + j % 3 * 2; set(birds, f * 6 + j, fx + Math.cos(a) * r, 11 + j % 2 + Math.sin(a * 2 + j), fz + Math.sin(a) * r, -a, 0, 1, Math.sin(t * 11 + j * 1.3) * 1.6); } });
     cars.forEach((c, i) => { const [x, z, a] = c.r.at(c.d), near = p => { if (!p) return false; const dx = p[0] - x, dz = p[1] - z, ahead = dx * Math.sin(a) + dz * Math.cos(a), side = Math.abs(dx * Math.cos(a) - dz * Math.sin(a)); return ahead > -1 && ahead < 7 && side < 2.2; };
       /* سيارتان تنتظر كل منهما الأخرى: بعد ثوانٍ تمضي إحداهما */
-      const queued = cars.some(q => q !== c && near(q.at)), stop = near(me && [me.x, me.z]) || (queued && (c.wait = (c.wait || 0) + dt) < 4); if (!queued || c.wait > 6) c.wait = 0; c.v = stop ? 0 : Math.min(c.max, c.v + 3 * dt); c.d += c.v * dt; c.at = [x, z]; for (const m of [body, glass, wheels]) set(m, i, x, 0.02, z, a); });
+      /* عند التقاطع: من سبق في القائمة يمضي أولًا */
+      const ax = x + Math.sin(a) * 3.5, az = z + Math.cos(a) * 3.5, queued = cars.some((q, j) => q !== c && q.at && (near(q.at) || (j < i && Math.hypot(q.at[0] - ax, q.at[1] - az) < 3.6))), stop = near(me && [me.x, me.z]) || (queued && (c.wait = (c.wait || 0) + dt) < 4); if (!queued || c.wait > 6) c.wait = 0; c.v = stop ? 0 : Math.min(c.max, c.v + 3 * dt); c.d += c.v * dt; c.at = [x, z]; c.yaw = a; for (const m of [body, glass, wheels]) set(m, i, x, 0.02, z, a); });
     for (const m of G.children) m.instanceMatrix.needsUpdate = true;
   }
   tick(0);
-  return { G, tick, dispose() { geos.forEach(g => g.dispose()); mats.forEach(m => m.dispose()); } };
+  return { G, tick, blockers, dispose() { geos.forEach(g => g.dispose()); mats.forEach(m => m.dispose()); } };
 }

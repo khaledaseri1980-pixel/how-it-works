@@ -18,7 +18,7 @@ export const SOLID = [...BUILDINGS.map(footprint), ...FACTORY, ...LANDMARKS, ...
 
 const prism = (g, x, z, r, y0, y1, n, r2 = r, turn = 0) => surf(g, (u, v) => { const a = u * TAU + turn, q = r + (r2 - r) * v; return [x + Math.cos(a) * q, y0 + (y1 - y0) * v, z + Math.sin(a) * q]; }, n, 1, { both: true });
 function building(add, b, i) {
-  const [x, s, hw, d, kind, wall, roof] = b, [x0, z0, x1, z1] = footprint(b), zc = (z0 + z1) / 2, front = s < 0 ? z1 : z0, out = s < 0 ? 1 : -1, seg = (s < 0 ? 'n' : 's') + Math.floor((x + 120) / 70);
+  const [x, s, hw, d, kind, wall, roof] = b, [x0, z0, x1, z1] = footprint(b), zc = (z0 + z1) / 2, front = s < 0 ? z1 : z0, out = s < 0 ? 1 : -1, seg = (s < 0 ? 'n' : 's') + Math.floor((x + 120) / 200);
   const A = (m, c, f) => add(m, c, f, seg), cube = (m, c, a, y0, b2, e, y1, f) => A(m, c, g => box(g, a, y0, b2, e, y1, f, 8, '-y'));
   const block = (c, a, b2, e, f, h, y = 0) => cube('plaster', c, a, y, b2, e, y + h, f);
   const win = (cx, y, ww = 1.2, hh = 1.4, z = front) => { A('glass', '#ffffff', g => sheet(g, 2, z + out * 0.04, out, cx - ww / 2, y, cx + ww / 2, y + hh, 8)); A(P, W, g => { box(g, cx - ww / 2 - 0.1, y - 0.12, z - 0.06, cx + ww / 2 + 0.1, y, z + 0.06, 8); box(g, cx - ww / 2 - 0.1, y + hh, z - 0.06, cx + ww / 2 + 0.1, y + hh + 0.12, z + 0.06, 8); }); };
@@ -51,7 +51,7 @@ function building(add, b, i) {
   else if (kind === 'cone') { A('plaster', wall, g => lathe(g, x, 0, zc, [[4.5, 0], [4.5, 3.5]], 16)); A(P, roof, g => { for (let k = 0; k < 3; k++) lathe(g, x, 3.5 + k * 2.6, zc, [[5.4 - k * 1.4, 0], [2.6 - k * 1.1, 3]], 16); }); A('brass', GOLD, g => ball(g, x, 11.9, zc, 0.4, 8)); door('#6b4226', zc + out * 4.45); }
 }
 function prop(add, [x, z, t], i) {
-  const seg = (z < 0 ? 'n' : 's') + Math.floor((x + 120) / 70), A = (m, c, f) => add(m, c, f, seg), out = z < 0 ? 1 : -1;
+  const seg = (z < 0 ? 'n' : 's') + Math.floor((x + 120) / 200), A = (m, c, f) => add(m, c, f, seg), out = z < 0 ? 1 : -1;
   if (t === 0 || t === 2) { A('metal', DARK, g => { tube(g, [x, 0.1, z], [x, 4.6, z], 0.08, 6); tube(g, [x, 4.6, z], [x, 4.8, z + out * 1.1], 0.05, 5); }); A('lampglass', '#fff6cf', g => ball(g, x, 4.7, z + out * 1.15, 0.24, 8)); }
   else if (t === 1) { A(P, ['#e8343c', '#2467b5', '#12a89a'][i % 3], g => box(g, x - 0.35, 0.13, z - 0.35, x + 0.35, 1.1, z + 0.35, 4)); A(P, DARK, g => box(g, x - 0.4, 1.1, z - 0.4, x + 0.4, 1.22, z + 0.4, 4)); }
   else { A('clay', '#b0623f', g => lathe(g, x, 0.13, z, [[0.3, 0], [0.48, 0.6]], 10)); A('leaf', '#3f8f3a', g => ball(g, x, 1.05, z, 0.55, 8)); A(P, ['#ffd23f', '#d9708d', '#ff6a4a'][i % 3], g => { for (let j = 0; j < 7; j++) ball(g, x + Math.cos(j * 2) * 0.45, 1.2 + (j % 3) * 0.12, z + Math.sin(j * 2) * 0.45, 0.09, 5); }); }

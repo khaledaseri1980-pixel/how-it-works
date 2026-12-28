@@ -68,5 +68,5 @@ export async function street(renderer, low = false) {
   const enter = () => { renderer.shadowMap.enabled = true; renderer.shadowMap.type = T.PCFSoftShadowMap; renderer.shadowMap.autoUpdate = false; renderer.shadowMap.needsUpdate = true; };
   /** ما خلف البيوت: يُبنى مرة، ولا يُرسم إلا من الحدائق الخلفية. */
   let built = null; const behind = () => built ||= import('./back.js').then(B => { detail(0.5); const P2 = far(B); detail(1); put(P2, back, false); plant(B.trees, TREES.length, back, false); });
-  return { S, sun, time, doors, back, behind, enter, tick: (t, me) => { wind.value = t; alive.tick(t, me); fx.tick(t, dark); }, dispose() { fx.dispose(); alive.dispose(); env.dispose(); dome.dispose(); sun.shadow.map?.dispose(); S.traverse(m => { m.geometry?.dispose(); }); for (const m of [...Object.values(mats), treeM]) { m.map?.dispose(); m.normalMap?.dispose(); m.dispose(); } } };
+  return { S, blockers: alive.blockers, sun, time, doors, back, behind, enter, tick: (t, me) => { wind.value = t; alive.tick(t, me); fx.tick(t, dark); }, dispose() { fx.dispose(); alive.dispose(); env.dispose(); dome.dispose(); sun.shadow.map?.dispose(); S.traverse(m => { m.geometry?.dispose(); }); for (const m of [...Object.values(mats), treeM]) { m.map?.dispose(); m.normalMap?.dispose(); m.dispose(); } } };
 }

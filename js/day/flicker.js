@@ -33,7 +33,7 @@ export class Mission {
   get known() { const { full, low, hall } = this.seen; return hall === true || (full === true && hall === false) || (full === false && low === true); }
   diagnose(c) { if (this.stage !== 'look' || !Object.values(this.seen).some(Boolean)) return null; if (this.locked) return null; this.guess.push(c); this.stage = 'work'; this.failed = false; this.iso = 0; this.force = 0; return c === this.cause; }
   blocks(id) { return this.locked === id ? 'lock' : ''; }
-  breaker(id, on) { if (on && this.blocks(id)) return false; this.br[id] = on; if (on && this.fed(this.key === 'main' ? 'main' : 'light')) this.iso = 0; return true; }
+  breaker(id, on) { if (on && (this.open || this.blocks(id))) return false; this.br[id] = on; if (on && this.fed(this.key === 'main' ? 'main' : 'light')) this.iso = 0; return true; }
   lock(on) { if (on) { if (this.stage !== 'work' || this.br[this.key]) return false; this.locked = this.key; } else { this.locked = null; this.iso = 0; } return true; }
   /** الفاحص على جهاز الإثبات: فيه جهد دائمًا، فيضيء إن كان الفاحص سليمًا. */
   prove() { if (this.locked) { if (this.iso === 0) this.iso = 1; else if (this.iso === 2) this.iso = 3; } return true; }

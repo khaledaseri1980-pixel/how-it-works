@@ -635,3 +635,7 @@ html:not(.dev) a[href^="#games"],html:not(.dev) li:has(>a[href^="#games"]){displ
 @media(orientation:portrait) and (pointer:coarse){.day::after{content:"⟳\A أدر جوالك إلى العرض لتلعب";position:absolute;inset:0;z-index:50;display:grid;place-content:center;white-space:pre-line;text-align:center;padding:24px;font-size:1.35rem;font-weight:800;line-height:2.2;color:#fff;background:#10233f}}
 /* على الشاشة القصيرة تظهر الرسالة في الأعلى، فلا تغطي أزرار الأسفل */
 @media(max-height:480px){.day.day .dysay{top:calc(max(8px,env(safe-area-inset-top)) + 122px);bottom:auto;left:50%;right:auto;translate:-50%;max-width:min(380px,calc(100% - 460px))}}
+/* زر القفز فوق أزرار اليمين */
+.day .dyjump{position:absolute;right:18px;bottom:calc(92px + env(safe-area-inset-bottom));min-width:64px;min-height:64px;border-radius:50%;border:3px solid var(--ink2);background:linear-gradient(#fff,#dbeeff);color:#2b1a4a;font:800 .9375rem/1.2 inherit;font-family:inherit;box-shadow:0 5px 0 var(--ink2);touch-action:none;cursor:pointer}.day .dyjump[hidden]{display:none}
+@media(max-height:480px) and (orientation:landscape){.day .dymap{height:max(120px,calc(100dvh - 260px))}.day.day .dymenu[data-kind=phone]>div{padding-block:10px}}
+@media(max-width:760px) and (max-height:480px){.day.day .dysay{top:calc(max(8px,env(safe-area-inset-top)) + 150px);max-width:min(330px,calc(100% - 300px))}}

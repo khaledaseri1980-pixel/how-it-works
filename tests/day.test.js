@@ -78,3 +78,8 @@ test('مناطق الحي: يُمشى إلى الحديقة والمنطقة ا�
   for (const to of [[-60, -18], [-96, 24], [190, 12], [225, 0], [65, -40]]) { let at = [0, -7]; for (let i = 0; i < 14 && Math.hypot(at[0] - to[0], at[1] - to[1]) > 1; i++) { const q = K.path(at, to, W); assert.ok(q?.length, String(to)); at = q.at(-1); } assert.ok(Math.hypot(at[0] - to[0], at[1] - to[1]) <= 1, String(to)); }
   S.build();
 });
+
+test('أم سالم: لا يُرفع القاطع والمفتاح مفكوك', async () => {
+  const { Mission } = await import('../js/day/flicker.js'), m = new Mission('dimmer'); m.open = true;
+  assert.equal(m.breaker('light', true), false); m.open = false; assert.notEqual(m.breaker('light', true), false);
+});
