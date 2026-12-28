@@ -9,5 +9,5 @@ export const open = (set, i) => i === 0 || !!set[JOBS[i - 1].id];
 export const starsOf = (set, id) => Math.max(0, Math.min(3, +set[id]?.stars || 0));
 export const total = set => JOBS.reduce((a, j) => a + starsOf(set, j.id), 0);
 export const count = set => JOBS.filter(j => set[j.id]).length;
-/** المهمة التي حان دورها: أول مهمة لم تُنجز، وإن أُنجزت كلها فأقلها نجومًا. */
-export const nextJob = set => JOBS.find(j => !set[j.id]) || [...JOBS].sort((a, b) => starsOf(set, a.id) - starsOf(set, b.id))[0];
+/** من يتصل الآن: أول مهمة لم تُنجز. وبعدها يتصل الجيران من جديد بأعطال أخرى، بالتناوب. */
+export const nextJob = set => JOBS.find(j => !set[j.id]) || [...JOBS].sort((a, b) => (+set[a.id].n || 0) - (+set[b.id].n || 0))[0];

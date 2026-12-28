@@ -1,4 +1,5 @@
 // سير مهمة أبي ناصر: درج العمارة ولمبته ومفتاحاها. تجرّب المفتاحين، ثم تعزل وتفتح المفتاح الذي رُكّب خطأً، وتنقل أسلاكه بيدك. المنطق في stairs.js.
+import { pair, screwer } from './manual.js';
 import { sfx } from './audio.js';
 import { any, wait } from './talk.js';
 import { visit } from './visit.js';
@@ -46,26 +47,39 @@ export function story(G) {
     /** موضع العين أمام القطعة، وإلى جانبها حين يخرج المفتاح ويظهر ظهره. */
     const view = (id, out) => { const [[x, y, z]] = SWITCHES[id] || SOCKETS[id], d = Math.min(0.6, Math.max(0.24, G.half(out ? 0.21 : 0.24))), tall = innerWidth < innerHeight; return { x: x + (out ? 0.088 : 0), y: y - (tall ? out ? 0.026 : d * 0.1 : 0.004), z: z + d + (out ? 0.05 : 0), yaw: 0, pitch: 0, zone: 1 }; };
     let open = null; const glide = out => { const f = G.focus; if (!f) return; const p = { x: f.x, y: f.y, z: f.z }, b = view(open, out); G.tween('glide', 1, 0.6, k => { for (const c of ['x', 'y', 'z']) f[c] = p[c] + (b[c] - p[c]) * k; }); };
+    const unscrew = screwer(G); let bench = null;
+    const cover = id => { const [[x, y, z]] = SWITCHES[id]; return pair([x, y, z + 0.015], [0, 1]); };
     const spots = () => {
-      const id = open; if (SOCKETS[id]) { G.setSpots([{ id: 'hole', name: 'فتحة الكهرباء: الفاحص', at: kit().spot(id, 'live'), point: 1, hot: () => /المقبس/.test(m.next()[0]), go: () => prove(id) }]); return; } if (m.out !== id) { G.setSpots([]); return; }
-      const own = { down: 'F', up: 'S' }[id]; G.setSpots(TERM.map(k => ({ id: 't' + k, name: SCREW[k], at: kit().spot(id, k), point: 1, under: 1, hot: () => m.proved(id) && !m.right(id) && (held ? k === 'C' : m.wires[id][k] === own), go: () => screw(k) })));
+      const id = open; if (SOCKETS[id]) { G.setSpots([{ id: 'hole', name: 'فتحة الكهرباء: الفاحص', at: kit().spot(id, 'live'), point: 1, hot: () => /المقبس/.test(m.next()[0]), go: () => prove(id) }]); return; }
+      if (m.out !== id) { G.setSpots(!m.out ? unscrew('o' + id, cover(id), spots, () => pull(id)) : []); return; }
+      const own = { down: 'F', up: 'S' }[id], map = bench?.map || m.wires[id], loose = bench ? Object.values(m.wires[id]).filter(w => !Object.values(bench.map).includes(w)) : [], [x, y, z] = kit().spot(id, 'C');
+      G.setSpots([...TERM.map(k => ({ id: 't' + k, name: map[k] ? SCREW[k] : `${SCREW[k]} (فارغ)`, at: kit().spot(id, k), point: 1, under: 1, hot: () => m.proved(id) && (held ? !map[k] && (k !== 'C' || held === own) : !m.right(id) && !!map[k]), go: () => screw(k) })),
+        ...loose.map((w, i) => ({ id: 'w' + w, name: `${w === held ? '✋ ' : ''}${WIRE[w]}`, at: [x - 0.075, y - i * 0.04, z], point: 1, hot: () => w === held, go: () => { held = w; G.tell(`أمسكتَ ${WIRE[w]}. المس البرغي الفارغ الذي تضعه فيه.`, 5); spots(); } }))]);
     };
+    const tighten = id => unscrew('c' + id, cover(id), () => G.setSpots(tighten(id)), () => { m.close(); sfx('lid'); spots(); G.show(); G.tools(); });
     const prove = id => { G.hand(0); const was = m.iso, lit = m.prove(); kit().touch(id, lit); v.hold = 2.4; sfx(lit ? 'beep' : 'dull'); G.tell(m.iso !== was ? { 1: 'أضاء: الفاحص سليم.', 3: 'أضاء من جديد: الفاحص ما زال سليمًا، والعمل آمن.' }[m.iso] : lit ? 'المقبس فيه كهرباء.' : 'لا كهرباء في المقبس. انظر إلى قاطعه.', 4); if (m.iso === 3 && was < 3) think('saad_safe', 'saad_07'); G.show(); G.tools(); };
     /** يمرّ بالفاحص على البراغي الثلاثة. */
     const probe = busy(async () => { const id = open; G.hand(0); G.setSpots([]); const r = m.probe(id); for (let i = 0; i < 3; i++) { kit().touch(id, r[i], TERM[i]); sfx(r[i] ? 'beep' : 'dull'); await wait(750); if (V.dead) return; } kit().touch(null); const hot = r.some(Boolean); G.tell(hot ? 'انتبه: في أحد الأسلاك كهرباء.' : m.dead.has(id) ? 'البراغي الثلاثة بلا كهرباء.' : 'لا كهرباء. لكنك لم تتأكد بعد أن الفاحص سليم.', 4); if (!hot && m.dead.has(id)) think('saad_dead'); spots(); G.show(); G.tools(); });
-    /** لمسة على برغي: الأولى تمسك سلكه، والثانية تنقله. */
+    /** برغي عليه سلك: يُفك السلك. برغي فارغ: يوضع فيه السلك الذي في يدك. */
     function screw(k) {
       const id = open; if (!m.proved(id) && !said.has('warn')) { said.add('warn'); G.tell('لم تكمل فحص الأمان. افحص البراغي أولًا، ثم جرّب الفاحص على المقبس.', 5); return; }
-      G.hand(1); if (!held) { held = k; sfx('screw'); G.work(kit().spot(id, k), 0.6); G.tell(`أمسكتَ ${WIRE[m.wires[id][k]]}. المس البرغي الذي تنقله إليه.`, 6); spots(); return; } if (held === k) { held = null; G.tell('أعدتَ السلك إلى مكانه.'); spots(); return; }
-      const w = WIRE[m.wires[id][held]]; const moved = m.move(held, k); held = null; if (moved === 'shock') { v.shock(); spots(); G.tell('السلك فيه كهرباء! افصل قاطع إنارة الدرج، وضع القفل، ثم افحص قبل أن تلمس.', 6); return; } sfx('screw'); G.work(kit().spot(id, k), 0.8); G.tell(`${w} صار على ${k === 'C' ? 'البرغي المشترك' : SCREW[k]}، وانتقل السلك الآخر مكانه.`, 5); if (m.right(id)) think('saad_firm'); spots(); G.show(); G.tools();
+      G.hand(1); const map = bench?.map || m.wires[id];
+      if (map[k]) {
+        if (m.loosen() === 'shock') { v.shock(); G.tell('السلك فيه كهرباء! افصل قاطع إنارة الدرج، وضع القفل، ثم افحص قبل أن تلمس.', 6); return; }
+        bench ||= { id, map: { ...m.wires[id] } }; kit().bench = bench; held = bench.map[k]; bench.map[k] = null; sfx('screw'); G.work(kit().spot(id, k), 0.6); G.tell(`فككتَ ${WIRE[held]}. المس البرغي الفارغ الذي تضعه فيه، أو فك سلكًا آخر أولًا.`, 6); spots(); return;
+      }
+      if (!held) { G.tell('المس السلك المفكوك أولًا لتمسكه.'); return; }
+      const w = held; bench.map[k] = w; held = null; sfx('screw'); G.work(kit().spot(id, k), 0.8);
+      if (TERM.every(t => bench.map[t])) { m.rewire(bench.map); bench = null; kit().bench = null; if (m.right(id)) think('saad_firm'); G.tell('ثبّتَّ الأسلاك كلها.', 4); } else { held = Object.values(m.wires[id]).find(x => !Object.values(bench.map).includes(x)); G.tell(`${WIRE[w]} في مكانه. بقي ${WIRE[held]}.`, 5); }
+      spots(); G.show(); G.tools();
     }
     const pull = busy(async id => {
       const r = m.pull(id); if (r === 'busy') { G.tell('أعد المفتاح الآخر إلى مكانه أولًا.'); return; } if (r === 'shock') { v.shock(); return; }
       kit().touch(null); G.hand(1); sfx('screw'); G.setSpots([]); G.work(kit().spot(id, 'screw'), 0.7); await wait(700); if (V.dead) return; glide(true); G.tween('slide', 1, 0.9, k => kit().slide(id, k)); await wait(1000); if (V.dead) return;
       if (r === 'found') { think('saad_n_com'); G.tell(m.dead.has(id) ? 'على البرغي المشترك سلك غير سلكه.' : 'على المشترك سلك غير سلكه. افحص البراغي قبل لمسها.', 6); } else { think('saad_n_ok'); G.tell('الأسلاك صحيحة هنا. أعد المفتاح، وافتح الآخر.', 5); } spots(); G.show(); G.tools();
     });
-    const shut = busy(async id => { held = null; G.hand(1); sfx('screw'); G.setSpots([]); G.tween('slide', 0, 0.8, k => kit().slide(id, k)); glide(false); await wait(500); if (V.dead) return; G.work(kit().spot(id, 'screw'), 0.6); await wait(500); if (V.dead) return; m.close(); sfx('lid'); spots(); G.show(); G.tools(); });
-    const look = id => { if (!asked()) return; open = id; held = null; G.closeUp(view(id, m.out === id), { end: () => { kit().touch(null); held = null; }, acts: () => SOCKETS[id] ? [] : m.out === id ? [!m.proved(id) && !m.dead.has(id) && ['افحص البراغي بالفاحص', probe, m.iso > 0], ['المخطط', () => G.open(`<h2>التوصيل الصحيح</h2>${scheme(m.pos)}<p>${id === 'down' ? 'السلك القادم من القاطع' : 'السلك الذاهب إلى اللمبة'} مكانه البرغي المشترك. والسلكان الأسود والرمادي على الطرفين، بأي ترتيب.</p>`, [['رجوع', () => G.shut()]])], ['أعد المفتاح', () => shut(id), m.right(id)]].filter(Boolean) : [['أخرج المفتاح', () => pull(id), m.next()[1] === id && /^أخرج/.test(m.next()[0])]] }); spots(); };
+    const shut = busy(async id => { if (bench) return; held = null; G.hand(1); sfx('screw'); G.setSpots([]); G.tween('slide', 0, 0.8, k => kit().slide(id, k)); glide(false); await wait(500); if (V.dead) return; G.work(kit().spot(id, 'screw'), 0.6); await wait(500); if (V.dead) return; G.tell('ثبّت برغيَي الغطاء بالمفك.'); G.setSpots(tighten(id)); G.show(); G.tools(); });
+    const look = id => { if (!asked()) return; open = id; held = null; G.closeUp(view(id, m.out === id), { end: () => { kit().touch(null); held = null; }, acts: () => SOCKETS[id] ? [] : m.out === id ? [!m.proved(id) && !m.dead.has(id) && ['افحص البراغي بالفاحص', probe, m.iso > 0], ['المخطط', () => G.open(`<h2>التوصيل الصحيح</h2>${scheme(m.pos)}<p>${id === 'down' ? 'السلك القادم من القاطع' : 'السلك الذاهب إلى اللمبة'} مكانه البرغي المشترك. والسلكان الأسود والرمادي على الطرفين، بأي ترتيب.</p>`, [['رجوع', () => G.shut()]])], !bench && ['أعد المفتاح إلى العلبة', () => shut(id), m.right(id)]].filter(Boolean) : [] }); spots(); };
     const board = () => { if (!asked()) return; v.board({ check: (b, up) => up ? { lock: 'القفل يمنع رفع القاطع. أزله أولًا.', out: b === 'light' ? 'أعد المفتاح إلى مكانه أولًا.' : 'المفتاح خارج الجدار. افصل قاطع إنارة الدرج أولًا، أو أعد المفتاح إلى مكانه.' }[m.blocks(b)] || '' : '', acts: () => m.locked ? [['أزل القفل', () => { if (m.out) { G.tell('أعد المفتاح إلى مكانه أولًا.'); return; } m.lock(false); sfx('lid'); G.show(); }, !m.out && /^أزل/.test(m.next()[0])]] : !m.br.light && !m.fixed ? [['ضع القفل', () => { m.lock(true); G.hand(2); sfx('lid'); G.tell('وضعت القفل. لن يرفع أحد القاطع وأنت تعمل.'); G.show(); }, true]] : [] }); };
     const change = id => { const main = { text: () => `اضغط ${NAMES[id]}`, go: () => press(id) }, work = { text: () => m.out === id ? 'أكمل العمل على المفتاح' : `افتح ${NAMES[id]}`, go: () => look(id) }, first = () => m.out === id || (m.known && !m.fixed && !m.fed()); return { f: [0, 1], big: 0.14, at: () => v.world().P.POINTS[id], text: () => (first() ? work : main).text(), go: () => (first() ? work : main).go(), alt: () => m.out !== id && m.known && !m.tested && (first() ? main : work) }; };
     const high = () => G.here === 'nasser' && v.world().P.floor(G.me.x, G.me.z) > 2, door = (k, s) => ({ f: k === 'flatA' ? [-1, 0] : [0, -1], big: 0.4, at: () => v.world().P.POINTS[k], text: () => 'اطرق باب الشقة', go() { sfx('bell', v.world().P.POINTS[k]); setTimeout(() => { if (!V.dead) G.tell(s, 4); }, 1300); } });
@@ -79,7 +93,7 @@ export function story(G) {
         radio: { f: [0, 1], big: 0.2, at: () => Q.POINTS.radio, text: () => 'المذياع', go: () => G.tell('مذياع أبي ناصر القديم. رفيقه في الليل.') }, flatA: door('flatA', 'لا أحد يرد. في هذا الوقت الناس في أعمالهم.'), flatB: door('flatB', 'صوت من الداخل: «النور عاد؟» قل لهم: قريبًا.'),
       }),
       lamps: () => ({ hall: +m.lit('lobby'), room: +m.lit(), tv: 0 }),
-      tick(dt, w) { if (v.hold > 0 && (v.hold -= dt) <= 0) w.kit.touch(null); },
+      tick(dt, w) { if (v.hold > 0 && (v.hold -= dt) <= 0) w.kit.touch(null); w.kit.bench = null; },
       tidy(w) { for (const id of Object.keys(SWITCHES)) w.kit.slide(id, 0); w.kit.touch(null); },
     };
   });

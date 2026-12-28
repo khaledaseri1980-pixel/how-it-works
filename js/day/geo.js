@@ -21,6 +21,8 @@ export function box(o, x0, y0, z0, x1, y1, z1, step = 0.12, skip = '', lines = [
   f('-x', 0, x0, -1, z0, y0, z1, y1); f('+x', 0, x1, 1, z0, y0, z1, y1); f('-y', 1, y0, -1, x0, z0, x1, z1); f('+y', 1, y1, 1, x0, z0, x1, z1); f('-z', 2, z0, -1, x0, y0, x1, y1); f('+z', 2, z1, 1, x0, y0, x1, y1); return o;
 }
 /** سطح مقسّم من دالة f(u,v) ترجع موضعًا. النواظم تُحسب من الميل. */
+/** تفصيل الدوائر والمنحنيات: يُخفَّض أثناء بناء الشارع ليخف على الجوال. */
+let LOD = 1; export const detail = k => { LOD = k; }; const cut = (n, min) => LOD === 1 ? n : Math.max(Math.min(n, min), Math.round(n * LOD));
 export function surf(o, f, nu, nv, { su = 1, sv = 1, flip = false, both = false } = {}) {
   const at = o.p.length / 3, e = 1e-3;
   for (let j = 0; j <= nv; j++) for (let i = 0; i <= nu; i++) {
@@ -49,12 +51,12 @@ export function soft(o, x, y, z, w, h, d, r = 0.03, { n = 6, puff = 0, turn = 0,
   return o;
 }
 /** مخروط: نقاط [نصف قطر، ارتفاع] من أسفل إلى أعلى حول محور رأسي. */
-export const lathe = (o, x, y, z, pts, n = 20, both = false) => { const m = pts.length - 1; return surf(o, (u, v) => { const k = Math.min(m - 1e-6, v * m), i = Math.floor(k), f = k - i, r = pts[i][0] + (pts[i + 1][0] - pts[i][0]) * f, h = pts[i][1] + (pts[i + 1][1] - pts[i][1]) * f, a = -u * Math.PI * 2; return [x + Math.cos(a) * r, y + h, z + Math.sin(a) * r]; }, n, m, { su: 1, sv: 1, both }); };
-export const ball = (o, x, y, z, r, n = 20) => surf(o, (u, v) => { const a = -u * Math.PI * 2, b = (v - 0.5) * Math.PI; return [x + Math.cos(a) * Math.cos(b) * r, y + Math.sin(b) * r, z + Math.sin(a) * Math.cos(b) * r]; }, n, Math.round(n / 2));
+export const lathe = (o, x, y, z, pts, n = 20, both = false) => { n = cut(n, 8); const m = pts.length - 1; return surf(o, (u, v) => { const k = Math.min(m - 1e-6, v * m), i = Math.floor(k), f = k - i, r = pts[i][0] + (pts[i + 1][0] - pts[i][0]) * f, h = pts[i][1] + (pts[i + 1][1] - pts[i][1]) * f, a = -u * Math.PI * 2; return [x + Math.cos(a) * r, y + h, z + Math.sin(a) * r]; }, n, m, { su: 1, sv: 1, both }); };
+export const ball = (o, x, y, z, r, n = 20) => (n = cut(n, 6), surf(o, (u, v) => { const a = -u * Math.PI * 2, b = (v - 0.5) * Math.PI; return [x + Math.cos(a) * Math.cos(b) * r, y + Math.sin(b) * r, z + Math.sin(a) * Math.cos(b) * r]; }, n, Math.round(n / 2)));
 /** أسطوانة بين نقطتين (بلا غطاءين). */
-export const tube = (o, a, b, r, n = 12, m = 1) => { const d = b.map((k, i) => k - a[i]), l = Math.hypot(...d), t = d.map(k => k / l), h = Math.abs(t[1]) > 0.9 ? [1, 0, 0] : [0, 1, 0], u = [t[1] * h[2] - t[2] * h[1], t[2] * h[0] - t[0] * h[2], t[0] * h[1] - t[1] * h[0]], ul = Math.hypot(...u), U = u.map(k => k / ul), V = [t[1] * U[2] - t[2] * U[1], t[2] * U[0] - t[0] * U[2], t[0] * U[1] - t[1] * U[0]]; return surf(o, (p, q) => { const g = p * Math.PI * 2, c = Math.cos(g) * r, s = Math.sin(g) * r; return a.map((k, i) => k + d[i] * q + U[i] * c + V[i] * s); }, n, m, { su: 1, sv: l }); };
+export const tube = (o, a, b, r, n = 12, m = 1) => { n = cut(n, 5); const d = b.map((k, i) => k - a[i]), l = Math.hypot(...d), t = d.map(k => k / l), h = Math.abs(t[1]) > 0.9 ? [1, 0, 0] : [0, 1, 0], u = [t[1] * h[2] - t[2] * h[1], t[2] * h[0] - t[0] * h[2], t[0] * h[1] - t[1] * h[0]], ul = Math.hypot(...u), U = u.map(k => k / ul), V = [t[1] * U[2] - t[2] * U[1], t[2] * U[0] - t[0] * U[2], t[0] * U[1] - t[1] * U[0]]; return surf(o, (p, q) => { const g = p * Math.PI * 2, c = Math.cos(g) * r, s = Math.sin(g) * r; return a.map((k, i) => k + d[i] * q + U[i] * c + V[i] * s); }, n, m, { su: 1, sv: l }); };
 /** قرص يواجه المحور ax. */
-export const disc = (o, x, y, z, r, ax = 1, s = 1, n = 24) => surf(o, (u, v) => { const a = u * Math.PI * 2, c = Math.cos(a) * r * v, d = Math.sin(a) * r * v; return ax === 1 ? [x + c, y, z + d] : ax === 0 ? [x, y + c, z + d] : [x + c, y + d, z]; }, n, 2, { flip: ax === 2 ? s > 0 ? false : true : s > 0 });
+export const disc = (o, x, y, z, r, ax = 1, s = 1, n = 24) => (n = cut(n, 10), surf(o, (u, v) => { const a = u * Math.PI * 2, c = Math.cos(a) * r * v, d = Math.sin(a) * r * v; return ax === 1 ? [x + c, y, z + d] : ax === 0 ? [x, y + c, z + d] : [x + c, y + d, z]; }, n, 2, { flip: ax === 2 ? s > 0 ? false : true : s > 0 }));
 /** إطارا الضلفتين في كل نافذة، ومقبض بينهما. لا يدخلان في الضوء المحسوب، فلا يغيّران عدد نقاطه. */
 export function sashes(add, SASH) {
   for (const [id, { leaves, y: [b, d], wz, z, mat }] of Object.entries(SASH)) leaves.forEach(([a, c, h]) => { const o = { z, bare: mat === 'pvc' ? 17000 : 11000, shade: false, dyn: id + (h > 0 ? 'R' : 'L'), at: [h > 0 ? c : a, 0, wz - 0.1] }, t = 0.045, q = wz - 0.115, r = wz - 0.075;

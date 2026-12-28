@@ -48,6 +48,10 @@ export class Mission {
   pull(id) { if (this.out) return 'busy'; if (TERM.some(t => tester(this.net, this.wires[id][t]))) { this.safe = false; this.shocks++; return 'shock'; } if (this.br.light || !this.locked || !this.iso) this.safe = false; this.out = id; if (!this.opened.includes(id)) this.opened.push(id); return this.right(id) ? 'right' : 'found'; }
   /** ينقل سلكًا من برغي إلى آخر، ويتبادل السلكان مكانيهما. */
   move(a, b) { const id = this.out; if (!id || a === b) return false; if (TERM.some(t => tester(this.net, this.wires[id][t]))) { this.safe = false; this.shocks++; return 'shock'; } if (!this.proved(id)) this.safe = false; const w = this.wires[id]; [w[a], w[b]] = [w[b], w[a]]; this.turned.clear(); this.moved = true; this.solve(); return true; }
+  /** يفك سلكًا من برغيه في المفتاح المفتوح. */
+  loosen() { const id = this.out; if (!id) return false; if (TERM.some(t => tester(this.net, this.wires[id][t]))) { this.safe = false; this.shocks++; return 'shock'; } if (!this.proved(id)) this.safe = false; return true; }
+  /** يثبّت الأسلاك كما وضعها اللاعب. map: ‏{C, 1, 2}. */
+  rewire(map) { const w = this.wires[this.out]; if (!w || TERM.every(t => w[t] === map[t])) return false; Object.assign(w, map); this.turned.clear(); this.moved = true; this.solve(); return true; }
   close() { if (!this.out) return false; this.out = null; return true; }
   finish({ clean = true, onTime = true } = {}) {
     if (!this.tested || this.done) return null; this.done = true; const first = this.opened[0] === this.at && !this.wrong, stars = { fix: true, safe: this.safe, craft: this.safe && first }, bonus = this.safe ? (clean ? 20 : 0) + (first ? 20 : 0) + (onTime ? 10 : 0) : 0;

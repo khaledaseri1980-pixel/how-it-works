@@ -1,4 +1,5 @@
 // سير مهمة أم يوسف: الثلاجة لا تعمل، والمقابس سلسلة. تتتبعها بلمبة التجربة، ثم تعزل وتفتح المقبس الذي انفلت سلكه. المنطق في yusuf.js.
+import { pair, screwer } from './manual.js';
 import { sfx } from './audio.js';
 import { any, wait } from './talk.js';
 import { visit } from './visit.js';
@@ -25,7 +26,7 @@ const AC = 'ac', FAULTS = CHAIN.slice(0, 3).flatMap(a => [false, true].map(n => 
 export function story(G) {
   const last = G.set.last?.yusuf, [a, n] = any(FAULTS.filter(f => f[2] !== last && f[2].replace('-n', '') !== last?.replace('-n', ''))), m = new Mission(a, n);
   return visit(G, { id: 'yusuf', who: 'أم يوسف', title: 'المقبس الميت', m, LINES, THINK, packed: 'في الحقيبة: لمبة التجربة، وفاحص كهرباء، ومفكات، وقفل للقاطع.', order: { step: 300 } }, v => {
-    const { V } = v, { said, think } = V, kit = () => v.world().kit, busy = f => async (...a2) => { if (G.busy) return; G.busy = true; await f(...a2); if (!V.dead) G.busy = false; }; let on = true, away = null, open = null, told = false;
+    const { V } = v, { said, think } = V, kit = () => v.world().kit, busy = f => async (...a2) => { if (G.busy) return; G.busy = true; await f(...a2); if (!V.dead) G.busy = false; }; let on = true, away = null, open = null, told = false, loose = false; const unscrew = screwer(G);
     /* كيف تتتبع العطل، قبل أن تبدأ */
     const guide = () => { if (said.has('guide')) return; said.add('guide'); G.open('<h2>كيف تتتبع العطل؟</h2><p>المقابس هنا موصولة واحدًا بعد الآخر: كل مقبس يأخذ الكهرباء من الذي قبله، ويعطي الذي بعده.</p><ul><li>ضع لمبة التجربة في مقبس الثلاجة. إن بقيت مطفأة فهو ميت.</li><li>ارجع إلى المقبس الذي قبله، وجرّبه.</li><li>حين تجد مقبسًا يعمل وبعده مقبس ميت، فالعطل بينهما.</li></ul>', [['فهمت', () => G.shut()]]); };
     const isolate = () => { if (said.has('steps') || !m.edge) return; said.add('steps'); const [p, q] = m.edge; G.leaveUp(); think('saad_y_edge'); G.open(`<h2>حصرت العطل</h2><p>${NAMES[p]} يعمل، و${NAMES[q]} لا يعمل. فالسلك انفلت خلف أحدهما.</p><p><b>قبل أن تفتح أي مقبس:</b></p><ul><li>افصل قاطع المقابس، وضع عليه القفل.</li><li>جرّب الفاحص على مقبس المكيف: يجب أن يضيء، لأن له قاطعًا وحده.</li><li>افحص المقبس الذي ستفتحه: يجب ألا يضيء.</li><li>أعد تجربته على مقبس المكيف، لتتأكد أنه لم يتعطل.</li></ul>`, [['فهمت', () => { G.shut(); think('saad_y_off'); }]]); };
@@ -38,7 +39,13 @@ export function story(G) {
     /** موضع العين أمام المقبس، وأوسع إن خرج من الجدار. */
     const view = (id, out) => { const [[x, y, z], [p, q]] = SOCKETS[id], d = Math.min(0.62, Math.max(0.3, G.half(out ? 0.3 : 0.24))), s = out ? 0.062 : 0; return { x: x + p * d + q * s, y: y - (innerWidth < innerHeight ? d * 0.09 : 0.005), z: z + q * d - p * s, yaw: Math.atan2(p, q), pitch: 0, zone: id === 'shoe' ? 0 : 1 }; };
     const glide = out => { const f = G.focus; if (!f) return; const a2 = { x: f.x, y: f.y, z: f.z }, b = view(open, out); G.tween('glide', 1, 0.6, k => { for (const c of ['x', 'y', 'z']) f[c] = a2[c] + (b[c] - a2[c]) * k; }); };
-    const spots = () => { const id = open; G.setSpots(m.out === id ? [] : [{ id: 'hole', name: 'فتحة الكهرباء: الفاحص', at: kit().spot(id, 'live'), point: 1, hot: () => { const x = m.next(); return m.locked && x[1] === id && /الفاحص/.test(x[0]); }, go: () => probe(id) }]); };
+    const spots = () => {
+      const id = open, f = SOCKETS[id][1], out = m.out === id, c = SOCKETS[id][0];
+      if (!out) { G.setSpots([{ id: 'hole', name: 'فتحة الكهرباء: الفاحص', at: kit().spot(id, 'live'), point: 1, hot: () => { const x = m.next(); return m.locked && x[1] === id && /الفاحص/.test(x[0]); }, go: () => probe(id) }, ...id !== AC && !m.fixed && !m.out ? unscrew('o' + id, pair(c, f), spots, () => pull(id)) : []]); return; }
+      if (id !== m.at || m.fixed) { G.setSpots([]); return; }
+      const t = kit().spot(id, 'out'); G.setSpots([loose ? { id: 'term', name: 'برغي السلك: ضعه هنا', at: t, point: 1, hot: () => true, go: () => { if (G.busy) return; loose = false; G.setSpots([]); fix(); } } : { id: 'loose', name: 'السلك المنفلت: أمسكه', at: [t[0], t[1] - 0.03, t[2]], point: 1, hot: () => true, go: () => { loose = true; G.hand(1); sfx('screw'); G.tell('أمسكتَ السلك. ضعه في برغيه.', 5); spots(); } }]);
+    };
+    const tighten = id => unscrew('c' + id, pair(SOCKETS[id][0], SOCKETS[id][1]), () => G.setSpots(tighten(id)), () => { m.close(); sfx('lid'); spots(); G.show(); G.tools(); });
     function probe(id) {
       kit().trial(null); G.hand(0); const was = m.iso, lit = m.probe(id); kit().touch(id, lit); v.hold = 2.6; sfx(lit ? 'beep' : 'dull'); G.tell(m.iso !== was ? { 1: 'أضاء: الفاحص سليم.', 2: `${NAMES[id]}: لا كهرباء هنا.`, 3: 'أضاء من جديد: الفاحص ما زال سليمًا، والعمل آمن.' }[m.iso] : lit ? `${NAMES[id]}: السلك فيه كهرباء.${m.alive(id) ? '' : ' لكن المقبس لا يعمل، فسلك النيوترال مقطوع.'}` : `${NAMES[id]}: لا كهرباء فيه.`, 4); if (m.iso === 2 && was < 2) think('saad_dead'); else if (m.iso === 3 && was < 3) think('saad_safe', 'saad_07'); else if (lit && !m.br.socket && !m.locked) think('saad_live'); G.show(); G.tools();
     }
@@ -49,13 +56,13 @@ export function story(G) {
     const pull = busy(async id => {
       const r = m.pull(id); if (r === 'busy') { G.tell('أعد المقبس الذي أخرجته أولًا.'); return; } if (r === 'shock') { v.shock(); return; }
       kit().trial(null); kit().touch(null); G.hand(1); sfx('screw'); G.setSpots([]); G.work(kit().spot(id, 'screw'), 0.7); await wait(700); if (V.dead) return; glide(true); G.tween('slide', 1, 0.9, k => kit().slide(id, k)); await wait(1000); if (V.dead) return;
-      if (r === 'found') { think('saad_13'); G.tell(`${m.neutral ? 'السلك الأزرق (النيوترال)' : 'السلك البني (الكهرباء)'} الذاهب إلى المقبس التالي منفلت. ثبّته.`, 6); } else { think('saad_y_tight'); G.tell('الأسلاك كلها مشدودة هنا. أعد المقبس، وافتح الآخر.', 5); } G.show(); G.tools();
+      if (r === 'found') { think('saad_13'); G.tell(`${m.neutral ? 'السلك الأزرق (النيوترال)' : 'السلك البني (الكهرباء)'} الذاهب إلى المقبس التالي منفلت. ثبّته.`, 6); } else { think('saad_y_tight'); G.tell('الأسلاك كلها مشدودة هنا. أعد المقبس، وافتح الآخر.', 5); } spots(); G.show(); G.tools();
     });
-    const fix = busy(async () => { G.hand(1); sfx('screw'); G.work(kit().spot(m.at, 'out'), 0.9); await wait(900); if (V.dead || !m.fix()) return; sfx('lid'); think('saad_firm'); G.tell('ثبّتَّ السلك في مكانه. أعد المقبس إلى الجدار.', 5); G.show(); G.tools(); });
-    const shut = busy(async id => { G.hand(1); sfx('screw'); G.tween('slide', 0, 0.8, k => kit().slide(id, k)); glide(false); await wait(500); if (V.dead) return; G.work(kit().spot(id, 'screw'), 0.6); await wait(500); if (V.dead) return; m.close(); sfx('lid'); spots(); G.show(); G.tools(); });
+    const fix = busy(async () => { G.hand(1); sfx('screw'); G.work(kit().spot(m.at, 'out'), 0.9); await wait(900); if (V.dead || !m.fix()) return; sfx('lid'); think('saad_firm'); G.tell('ثبّتَّ السلك في مكانه. أعد المقبس إلى الجدار.', 5); spots(); G.show(); G.tools(); });
+    const shut = busy(async id => { G.hand(1); sfx('screw'); G.tween('slide', 0, 0.8, k => kit().slide(id, k)); glide(false); await wait(500); if (V.dead) return; G.work(kit().spot(id, 'screw'), 0.6); await wait(500); if (V.dead) return; G.tell('ثبّت برغيَي الغطاء بالمفك.'); G.setSpots(tighten(id)); G.show(); G.tools(); });
     function look(id) {
       if (!asked()) return; open = id; away = id; const k = kit(); k.plugs(id, false); if (id === AC && m.locked && m.iso === 0) think('saad_06');
-      G.closeUp(view(id, m.out === id), { end: () => { k.touch(null); k.trial(null); k.plugs(id, true); if (away === id) away = null; }, acts: () => m.out === id ? [id === m.at && !m.fixed && ['ثبّت السلك', fix, true], ['أعد المقبس', () => shut(id), id !== m.at || m.fixed]].filter(Boolean) : [['جرّب لمبة التجربة', () => plug(id), !m.locked && m.next()[1] === id && /لمبة التجربة/.test(m.next()[0])], id !== AC && !m.fixed && ['أخرج المقبس', () => pull(id), m.proved(id) && !m.out]].filter(Boolean) }); spots();
+      G.closeUp(view(id, m.out === id), { end: () => { loose = false; k.touch(null); k.trial(null); k.plugs(id, true); if (away === id) away = null; }, acts: () => m.out === id ? (id !== m.at || m.fixed ? [['أعد المقبس إلى العلبة', () => shut(id), true]] : []) : [['جرّب لمبة التجربة', () => plug(id), !m.locked && m.next()[1] === id && /لمبة التجربة/.test(m.next()[0])]] }); spots();
     }
     const board = () => { if (!asked()) return; v.board({ check: (b, up) => up ? { lock: 'القفل يمنع رفع القاطع. أزله أولًا.', out: b === 'socket' ? 'أعد المقبس إلى مكانه أولًا.' : 'المقبس خارج الجدار. افصل قاطع المقابس أولًا، أو أعد المقبس إلى مكانه.' }[m.blocks(b)] || '' : '', acts: () => m.locked ? [['أزل القفل', () => { if (m.out) { G.tell('أعد المقبس إلى مكانه أولًا.'); return; } m.lock(false); sfx('lid'); G.show(); }, !m.out && /^أزل/.test(m.next()[0])]] : !m.br.socket && !m.fixed ? [['ضع القفل', () => { m.lock(true); G.hand(2); sfx('lid'); G.tell('وضعت القفل. لن يرفع أحد القاطع وأنت تعمل.'); G.show(); }, true]] : [] }); };
     const flip = (k, name) => ({ at: () => v.world().P.POINTS[k], text: () => `${m.sw[name] ? 'أطفئ' : 'أشعل'} ${name === 'room' ? 'لمبة الغرفة' : 'لمبة المدخل'}`, go() { const was = m.tested; m.flip(name); m.tested = was; sfx('rocker', v.world().P.POINTS[k]); const g = v.world().W.dyn[k]; if (g) g.rotation[k === 'swRoom' ? 'z' : 'x'] = (m.sw[name] ? 1 : -1) * (k === 'swRoom' ? 0.12 : -0.12); if (m.sw[name] && !m.lit(name)) G.tell('لا تضيء. انظر إلى قاطع الإنارة.'); } });

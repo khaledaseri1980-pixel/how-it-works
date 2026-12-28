@@ -19,6 +19,7 @@ export function kit() {
   return { G, pen: te, spots,
     state(m) { turn += ((m.level === 'full' ? -2.2 : 1.2) - turn) * 0.25; knob.rotation.x = turn; for (const k in locks) locks[k].visible = m.locked === k; },
     /** k: كم خرج مفتاح الخفض من علبته (0–1). */
+    off(i, on) { wires.children[i].visible = on; },
     slide(k) { face.position.x = 0.1 * k; wires.visible = k > 0.7; }, twist(a) { screw.rotation.x = a; }, get angle() { return screw.rotation.x; },
     touch(id, on) { const p = spots[id]; if (!p) { te.hide(); return; } te.put(p, id === 'unit' ? -1.1 : id === 'lamp' ? 0.3 : -0.35, id === 'unit' || id === 'lamp' ? 0.3 : Math.PI / 2 + 0.4, on); },
     dispose() { G.traverse(o => { o.geometry?.dispose(); o.material?.map?.dispose(); o.material?.dispose(); }); } };

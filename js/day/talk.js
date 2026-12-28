@@ -13,11 +13,12 @@ export function talker(G, { house, who: host, calling, THINK }) {
   const box = G.el.querySelector('.dytalk'), said = new Set(); let dead = false, turn = 0, skip = null, voice = null, idea = Promise.resolve();
   /** يعرض سطرًا وينتظر نهايته أو ضغطة. bg: يسمعه اللاعب وهو يعمل. */
   async function line([who, text, clip], bg) {
-    const me = ++turn; voice?.stop(); voice = null; box.innerHTML = `<b>${esc(who)}</b><p>${esc(text)}</p>${bg ? '' : '<small>المس للمتابعة</small>'}`; box.classList.toggle('bg', !!bg); G.el.classList.toggle('dysub', !!bg); box.hidden = false; let next; const pressed = new Promise(f => { next = f; }); if (!bg) skip = next;
+    const me = ++turn; voice?.stop(); voice = null; box.innerHTML = `<b>${esc(who)}</b><p>${esc(text)}</p>${bg ? '' : '<button type="button" class="dyskip">تخطي ⏭</button>'}`; box.classList.toggle('bg', !!bg); G.el.classList.toggle('dysub', !!bg); box.hidden = false; let next; const pressed = new Promise(f => { next = f; }); if (!bg) skip = next;
     const w = G.world(house), spot = who === host && w && !calling() ? G.here === house ? w.mover.at() : G.gate === house ? across(GATES[house], w.mover.at(), 1) : null : null, v = clip ? await speak(clip, spot).catch(() => null) : null; if (dead || me !== turn) { v?.stop(); return; }
     voice = v && Object.assign(v, { who }); await Promise.race([v ? v.end.then(() => wait(350)) : wait((bg ? 1400 : 2200) + text.length * 65), pressed]); if (me !== turn) return; voice?.stop(); voice = null; skip = null; box.hidden = true;
   }
-  const onBox = () => { if (skip) skip(); }; box.addEventListener('click', onBox);
+  /* التخطي بزره وحده، حتى لا تفوتك جملة بلمسة على الشاشة */
+  const onBox = e => { if (skip && e.target.closest('.dyskip')) skip(); }; box.addEventListener('click', onBox);
   const murmur = mutter(G, (text, clip) => { if (box.hidden && !dead) idea = line(['سعد', text, clip], true); });
   return {
     /** كلام سعد مع نفسه وهو يمشي. لا يقاطع حوارًا ولا عملًا. */
@@ -31,8 +32,8 @@ export function talker(G, { house, who: host, calling, THINK }) {
   };
 }
 /** نتيجة المهمة: النجوم والأجر، ثم ما كان سيحدث لو تُرك العطل. يُضاف الأجر إلى الرصيد هنا. */
-export function reward(G, { id, title, r, why, left, safe, craft, log, home, again }) {
-  const old = G.set[id] || { n: 0, stars: 0 }, k = [1, 0.5, 0][Math.min(2, old.n)], got = Math.max(0, Math.round(r.coins * k)); G.set[id] = { n: old.n + 1, stars: Math.max(old.stars, r.count) }; G.earn(got, log); G.changed();
+export function reward(G, { id, title, r, why, left, safe, craft, log, home }) {
+  const old = G.set[id] || { n: 0, stars: 0 }, k = 1, got = Math.max(0, Math.round(r.coins * k)); G.set[id] = { n: old.n + 1, stars: Math.max(old.stars, r.count) }; G.earn(got, log); G.changed();
   const star = (ok, t, no) => `<div><dt>${t}</dt><dd>${ok ? '★' : `☆ <small>${no}</small>`}</dd></div>`;
-  G.open(`<h2>${title}</h2><p>${why}</p><p><b>لو تُرك العطل:</b> ${left}</p><dl class="dystars">${star(true, 'الإصلاح')}${star(r.stars.safe, 'السلامة', safe)}${star(r.stars.craft, 'الإتقان', !r.stars.safe ? 'تُحسب مع نجمة السلامة' : craft)}<div><dt>الأجر${k < 1 ? (k ? ' (نصفه عند الإعادة)' : ' (الإعادة للنجوم فقط)') : ''}</dt><dd>${G.coins(Math.round(r.pay * k))}</dd></div><div><dt>المكافأة</dt><dd>${G.coins(Math.round(r.bonus * k))}</dd></div>${r.lost ? `<div><dt>قطع أتلفتها</dt><dd>-${Math.round(r.lost * k)}</dd></div>` : ''}<div><dt>رصيدك</dt><dd>${G.coins(G.set.coins)}</dd></div></dl>`, [['ارجع إلى بيتك', home], ['أعد المهمة بعطل آخر', again]]);
+  G.open(`<h2>${title}</h2><p>${why}</p><p><b>لو تُرك العطل:</b> ${left}</p><dl class="dystars">${star(true, 'الإصلاح')}${star(r.stars.safe, 'السلامة', safe)}${star(r.stars.craft, 'الإتقان', !r.stars.safe ? 'تُحسب مع نجمة السلامة' : craft)}<div><dt>الأجر</dt><dd>${G.coins(Math.round(r.pay * k))}</dd></div><div><dt>المكافأة</dt><dd>${G.coins(Math.round(r.bonus * k))}</dd></div>${r.lost ? `<div><dt>قطع أتلفتها</dt><dd>-${Math.round(r.lost * k)}</dd></div>` : ''}<div><dt>رصيدك</dt><dd>${G.coins(G.set.coins)}</dd></div></dl>`, [['ارجع إلى بيتك', home]]);
 }

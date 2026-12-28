@@ -24,7 +24,7 @@ export function kit() {
   const te = pen(put, group, M), padlock = lock(put, group, BREAKERS, BOARD, 'light'), where = (id, [x, y, z]) => all[id].g.localToWorld(new T.Vector3(x, y, z)).toArray(); G.updateMatrixWorld(true);
   return { G, pen: te, /** موضع نقطة: برغي من الثلاثة بعد إخراج المفتاح، أو برغي الغطاء، أو فتحة المقبس. */ spot: (id, k) => where(id, k === 'live' ? LIVE : k === 'screw' ? [0.0136, 0, -0.036] : [X + 0.004, AT[k][0], SIDE - AT[k][1]]),
     slide(id, k) { const o = all[id], a = Math.min(1, k * 1.6), b = Math.max(0, (k - 0.25) / 0.75); o.face.position.set(OUT * a, 0, SIDE * b); o.face.rotation.y = -Math.PI * b; o.wires.visible = k > 0.85; },
-    state(m, lit, dt = 0.016) { for (const id in SWITCHES) { const o = all[id], W = m.wires[id]; for (const k in o.set) o.set[k].visible = W[k.slice(1)] === k[0]; const to = m.pos[id] ? 0.11 : -0.11; o.tilt += (to - o.tilt) * Math.min(1, dt * 24); o.key.rotation.z = o.tilt; } padlock.visible = m.locked; void lit; },
+    state(m, lit, dt = 0.016) { for (const id in SWITCHES) { const o = all[id], W = this.bench?.id === id ? this.bench.map : m.wires[id]; for (const k in o.set) o.set[k].visible = W[k.slice(1)] === k[0]; const to = m.pos[id] ? 0.11 : -0.11; o.tilt += (to - o.tilt) * Math.min(1, dt * 24); o.key.rotation.z = o.tilt; } padlock.visible = m.locked; void lit; },
     touch(id, on, k = 'live') { if (!id) { te.hide(); return; } te.put(where(id, k === 'live' ? LIVE : [X + 0.004, AT[k][0], SIDE - AT[k][1]]), -0.35, all[id].g.rotation.y + Math.PI / 2 + 0.5, on); },
     dispose() { G.traverse(o => { o.geometry?.dispose(); o.material?.map?.dispose(); o.material?.dispose(); }); } };
 }
