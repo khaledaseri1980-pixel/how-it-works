@@ -17,9 +17,9 @@ import { GATES, PASS, STREET, across, cut, ground } from '../day/gate.js';
 const TALES = { layla, yusuf, nasser };
 /** بيوت الجيران: ملفاتها، ومن يسكنها، ولمباتها حين لا مهمة فيها. */
 const HOUSE = {
-  layla: { load: () => Promise.all([import('../day/salon.js'), import('../day/kit.js')]), look: { dress: 0x3d5f73, scarf: 0xf1ddc4 }, idle: { hall: 1, room: 0, tv: 1 } },
-  yusuf: { load: () => Promise.all([import('../day/nest.js'), import('../day/nkit.js')]), look: { dress: 0x2a2830, scarf: 0x54303f, sash: 0x3a3742, mouth: [0, 1.404, 0.127] }, idle: { hall: 1, room: 1, tv: 1 } },
-  nasser: { load: () => Promise.all([import('../day/stair.js'), import('../day/skit.js')]), look: { dress: 0x7f93a3, scarf: 0xf0ebe0, neck: 1.4, mouth: [0, 1.527, 0.133] }, idle: { hall: 1, room: 0, tv: 0 } },
+  layla: { load: () => Promise.all([import('../day/salon.js'), import('../day/kit.js')]), look: { dress: 0x3d5f73, scarf: 0xf1ddc4, mouth: [0, 1.322, 0.156] }, idle: { hall: 1, room: 0, tv: 1 } },
+  yusuf: { load: () => Promise.all([import('../day/nest.js'), import('../day/nkit.js')]), look: { dress: 0x2a2830, scarf: 0x54303f, sash: 0x3a3742, mouth: [0, 1.552, 0.108] }, idle: { hall: 1, room: 1, tv: 1 } },
+  nasser: { load: () => Promise.all([import('../day/stair.js'), import('../day/skit.js')]), look: { dress: 0x7f93a3, scarf: 0xf0ebe0, mouth: [0, 1.52, 0.183] }, idle: { hall: 1, room: 0, tv: 0 } },
 };
 const KEY = 'hiw.day', saved = () => { try { return JSON.parse(localStorage.getItem(KEY)) || {}; } catch { return {}; } };
 const TIER = [2, 1.5, 1.2, 0.9], CLOSE = 1.9, clamp = (x, a, b) => Math.max(a, Math.min(b, x)), turnTo = (a, b) => a + Math.atan2(Math.sin(b - a), Math.cos(b - a));

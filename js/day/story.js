@@ -117,7 +117,7 @@ export function story(G) {
       if (at === 'ring' && (ringT -= dt) < 0) { /* لم يرد أحد: يتوقف الرنين وتصير مكالمة فائتة */ if (++rings > 11) { G.decline(true); return; } ringT = 2.6; sfx('ring'); } if (at === 'go') { clock += dt; } V.murmur(dt, G.here === 'street' ? at === 'back' ? 'back' : at === 'go' ? 'walk' : '' : G.here === 'home' && at === 'end' ? 'home' : '');
       const w = G.world('layla'); if (!w || (G.here !== 'layla' && G.gate !== 'layla')) return; const { host, kit, mover } = w, me = G.here === 'layla' ? [G.me.x, 0, G.me.z] : across(GATES.layla, [G.me.x, 0, G.me.z], -1), near = Math.hypot(me[0] - mover.x, me[2] - mover.z) < 3.4;
       mover.tick(dt, G.here === 'layla' ? [me[0], me[2]] : null);
-      if (at === 'in' && met && !m.done && G.here === 'layla' && !G.busy && !G.hop) { if (worry > 0) { if ((worry -= dt) <= 0) { G.tools(); back(); } } else if (box.hidden && !mover.moving && (rest -= dt) <= 0) ask(); } host.tick(dt, V.level, near && (!G.focus || worry > 0) ? [me[0], 1.5, me[2]] : null); if (hold > 0 && (hold -= dt) <= 0) kit.touch(null);
+      if (at === 'in' && met && !m.done && G.here === 'layla' && !G.busy && !G.hop) { if (worry > 0) { if ((worry -= dt) <= 0) { G.tools(); back(); } } else if (box.hidden && !mover.moving && (rest -= dt) <= 0) ask(); } host.tick(dt, V.level, near && (!G.focus || worry > 0) ? [me[0], 1.6, me[2]] : null); if (hold > 0 && (hold -= dt) <= 0) kit.touch(null);
     },
   };
 }

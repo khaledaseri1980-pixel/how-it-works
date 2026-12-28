@@ -56,7 +56,7 @@ export function visit(G, { id, who, names, title, m, LINES, THINK, packed, order
       if (v.at === 'ring' && (ringT -= dt) < 0) { /* لم يرد أحد: يتوقف الرنين وتصير مكالمة فائتة */ if (++rings > 11) { G.decline(true); return; } ringT = 2.6; sfx('ring'); } if (v.at === 'go') { v.clock += dt; } V.murmur(dt, G.here === 'street' ? v.at === 'back' ? 'back' : v.at === 'go' ? 'walk' : '' : G.here === 'home' && v.at === 'end' ? 'home' : '');
       const w = v.world(); if (!w || (G.here !== id && G.gate !== id)) return; const { host, mover } = w, me = G.here === id ? [G.me.x, 0, G.me.z] : across(GATES[id], [G.me.x, 0, G.me.z], -1), near = Math.hypot(me[0] - mover.x, me[2] - mover.z) < 3.4; mover.tick(dt, G.here === id ? [me[0], me[2]] : null);
       if (v.at === 'in' && v.met && !m.done && G.here === id && !G.busy && !G.hop) { if (v.worry > 0) { if ((v.worry -= dt) <= 0) { G.tools(); back(); } } else if (V.box.hidden && !mover.moving && (v.rest -= dt) <= 0) ask(); }
-      host.tick(dt, V.level, near && (!G.focus || v.worry > 0) ? [me[0], 1.5, me[2]] : null); mine.tick?.(dt, w);
+      host.tick(dt, V.level, near && (!G.focus || v.worry > 0) ? [me[0], 1.6, me[2]] : null); mine.tick?.(dt, w);
     },
   };
 }
