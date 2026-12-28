@@ -1,0 +1,1 @@
+cam.position.set(0,1.45,4.2);cam.lookAt(0,1.42,0);const n=['saad','layla','yusuf','nasser'];for(let i=0;i<4;i++){const a=await mk(n[i],-1.35+i*.72);run(a,.5,0);const b=await mk(n[i],-1.05+i*.72,0,-.5);run(b,3,.8,[b.G.position.x+3,1.5,3]);}

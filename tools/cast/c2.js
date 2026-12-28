@@ -1,0 +1,1 @@
+const n=['saad','layla','yusuf','nasser'];for(let i=0;i<4;i++){const a=await mk(n[i],-2.9+i*.75);a.raise('L',1);a.raise('R',1);run(a,2,0);const b=await mk(n[i],.55+i*.8,.6);b.raise('R',.8);b.hold(new T.Mesh(new T.BoxGeometry(.03,.2,.03),new T.MeshStandardMaterial({color:0xff7a1a})));b.stride(4.2,1);run(b,2,.6);}

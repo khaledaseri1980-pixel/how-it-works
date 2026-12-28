@@ -1,0 +1,1 @@
+const n=['saad','layla','yusuf','nasser'];for(let i=0;i<4;i++){const a=await mk(n[i],-2.9+i*.72+(i>1?.05:0));run(a,1,0);const b=await mk(n[i],.55+i*.75,.9);b.stride(1.2,1);run(b,.5,0,[b.G.position.x,1.5,5]);}
