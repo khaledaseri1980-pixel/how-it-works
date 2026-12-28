@@ -633,3 +633,5 @@ html:not(.dev) a[href^="#games"],html:not(.dev) li:has(>a[href^="#games"]){displ
 @media(max-width:380px) and (orientation:portrait){.day.near .dysay{translate:0 -8px}}
 .day .dytalk .dyskip{display:inline-block;width:auto;min-height:36px;margin:8px 0 0;padding:4px 14px;font-size:.85rem;border-radius:999px}
 @media(orientation:portrait) and (pointer:coarse){.day::after{content:"⟳\A أدر جوالك إلى العرض لتلعب";position:absolute;inset:0;z-index:50;display:grid;place-content:center;white-space:pre-line;text-align:center;padding:24px;font-size:1.35rem;font-weight:800;line-height:2.2;color:#fff;background:#10233f}}
+/* على الشاشة القصيرة تظهر الرسالة في الأعلى، فلا تغطي أزرار الأسفل */
+@media(max-height:480px){.day.day .dysay{top:calc(max(8px,env(safe-area-inset-top)) + 122px);bottom:auto;left:50%;right:auto;translate:-50%;max-width:min(380px,calc(100% - 460px))}}

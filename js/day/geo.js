@@ -6,6 +6,7 @@ const cuts = (a, b, step, extra = []) => { const n = Math.max(1, Math.ceil((b - 
 export const edge = (...l) => l.flatMap(([a, b]) => [a - 0.004, a + 0.001, b - 0.001, b + 0.004]);
 /** مستوى متعامد مع محور ax عند c، يواجه الجهة s، من (u0,v0) إلى (u1,v1)، وتُستثنى منه الفتحات [u0,v0,u1,v1]. */
 export function sheet(o, ax, c, s, u0, v0, u1, v1, step = 0.05, holes = [], lines = []) {
+  if (LOD < 1) step *= 4;   // الأسطح المستوية لا تحتاج تقسيمًا دقيقًا في الشارع
   const [U, V] = ax === 0 ? [2, 1] : ax === 1 ? [0, 2] : [0, 1], A = cuts(u0, u1, step, [...holes.flatMap(h => [h[0], h[2]]), ...lines[U] || []]), B = cuts(v0, v1, step, [...holes.flatMap(h => [h[1], h[3]]), ...lines[V] || []]), at = o.p.length / 3, W = A.length;
   for (const v of B) for (const u of A) { const q = [0, 0, 0], n = [0, 0, 0]; q[ax] = c; q[U] = u; q[V] = v; n[ax] = s; o.p.push(...q); o.n.push(...n); o.t.push(u, v); }
   const flip = (ax === 2 ? 1 : -1) * s < 0;
@@ -36,6 +37,7 @@ export function surf(o, f, nu, nv, { su = 1, sv = 1, flip = false, both = false 
 }
 /** صندوق مدوّر الحواف مركزه (x,y,z). puff انتفاخ الوجوه كالوسادة، turn دوران حول الرأسي. */
 export function soft(o, x, y, z, w, h, d, r = 0.03, { n = 6, puff = 0, turn = 0, tip = 0 } = {}) {
+  if (LOD < 1 && !puff) n = 1;
   r = Math.min(r, w / 2, h / 2, d / 2) * 0.999; const H = [w / 2, h / 2, d / 2], C = Math.cos(turn), S = Math.sin(turn), c2 = Math.cos(tip), s2 = Math.sin(tip);
   const line = L => { const m = [], q = r < 0.009 ? 1 : 3; for (let i = 0; i <= q; i++) m.push(-L + r * (1 - Math.cos(i / q * Math.PI / 2)) ); for (let i = 1; i < n; i++) m.push((-L + r) + (2 * L - 2 * r) * i / n); for (let i = q; i >= 0; i--) m.push(L - r * (1 - Math.cos(i / q * Math.PI / 2))); return m; };
   for (const [ax, s] of [[0, 1], [0, -1], [1, 1], [1, -1], [2, 1], [2, -1]]) {
@@ -52,11 +54,11 @@ export function soft(o, x, y, z, w, h, d, r = 0.03, { n = 6, puff = 0, turn = 0,
 }
 /** مخروط: نقاط [نصف قطر، ارتفاع] من أسفل إلى أعلى حول محور رأسي. */
 export const lathe = (o, x, y, z, pts, n = 20, both = false) => { n = cut(n, 8); const m = pts.length - 1; return surf(o, (u, v) => { const k = Math.min(m - 1e-6, v * m), i = Math.floor(k), f = k - i, r = pts[i][0] + (pts[i + 1][0] - pts[i][0]) * f, h = pts[i][1] + (pts[i + 1][1] - pts[i][1]) * f, a = -u * Math.PI * 2; return [x + Math.cos(a) * r, y + h, z + Math.sin(a) * r]; }, n, m, { su: 1, sv: 1, both }); };
-export const ball = (o, x, y, z, r, n = 20) => (n = cut(n, 6), surf(o, (u, v) => { const a = -u * Math.PI * 2, b = (v - 0.5) * Math.PI; return [x + Math.cos(a) * Math.cos(b) * r, y + Math.sin(b) * r, z + Math.sin(a) * Math.cos(b) * r]; }, n, Math.round(n / 2)));
+export const ball = (o, x, y, z, r, n = 20) => (n = LOD < 1 && r < 0.11 ? 4 : cut(n, 6), surf(o, (u, v) => { const a = -u * Math.PI * 2, b = (v - 0.5) * Math.PI; return [x + Math.cos(a) * Math.cos(b) * r, y + Math.sin(b) * r, z + Math.sin(a) * Math.cos(b) * r]; }, n, Math.round(n / 2)));
 /** أسطوانة بين نقطتين (بلا غطاءين). */
-export const tube = (o, a, b, r, n = 12, m = 1) => { n = cut(n, 5); const d = b.map((k, i) => k - a[i]), l = Math.hypot(...d), t = d.map(k => k / l), h = Math.abs(t[1]) > 0.9 ? [1, 0, 0] : [0, 1, 0], u = [t[1] * h[2] - t[2] * h[1], t[2] * h[0] - t[0] * h[2], t[0] * h[1] - t[1] * h[0]], ul = Math.hypot(...u), U = u.map(k => k / ul), V = [t[1] * U[2] - t[2] * U[1], t[2] * U[0] - t[0] * U[2], t[0] * U[1] - t[1] * U[0]]; return surf(o, (p, q) => { const g = p * Math.PI * 2, c = Math.cos(g) * r, s = Math.sin(g) * r; return a.map((k, i) => k + d[i] * q + U[i] * c + V[i] * s); }, n, m, { su: 1, sv: l }); };
+export const tube = (o, a, b, r, n = 12, m = 1) => { n = LOD < 1 && r < 0.03 ? 3 : cut(n, 5); const d = b.map((k, i) => k - a[i]), l = Math.hypot(...d), t = d.map(k => k / l), h = Math.abs(t[1]) > 0.9 ? [1, 0, 0] : [0, 1, 0], u = [t[1] * h[2] - t[2] * h[1], t[2] * h[0] - t[0] * h[2], t[0] * h[1] - t[1] * h[0]], ul = Math.hypot(...u), U = u.map(k => k / ul), V = [t[1] * U[2] - t[2] * U[1], t[2] * U[0] - t[0] * U[2], t[0] * U[1] - t[1] * U[0]]; return surf(o, (p, q) => { const g = p * Math.PI * 2, c = Math.cos(g) * r, s = Math.sin(g) * r; return a.map((k, i) => k + d[i] * q + U[i] * c + V[i] * s); }, n, m, { su: 1, sv: l }); };
 /** قرص يواجه المحور ax. */
-export const disc = (o, x, y, z, r, ax = 1, s = 1, n = 24) => (n = cut(n, 10), surf(o, (u, v) => { const a = u * Math.PI * 2, c = Math.cos(a) * r * v, d = Math.sin(a) * r * v; return ax === 1 ? [x + c, y, z + d] : ax === 0 ? [x, y + c, z + d] : [x + c, y + d, z]; }, n, 2, { flip: ax === 2 ? s > 0 ? false : true : s > 0 }));
+export const disc = (o, x, y, z, r, ax = 1, s = 1, n = 24) => (n = cut(n, r < 0.4 ? 7 : 10), surf(o, (u, v) => { const a = u * Math.PI * 2, c = Math.cos(a) * r * v, d = Math.sin(a) * r * v; return ax === 1 ? [x + c, y, z + d] : ax === 0 ? [x, y + c, z + d] : [x + c, y + d, z]; }, n, 2, { flip: ax === 2 ? s > 0 ? false : true : s > 0 }));
 /** إطارا الضلفتين في كل نافذة، ومقبض بينهما. لا يدخلان في الضوء المحسوب، فلا يغيّران عدد نقاطه. */
 export function sashes(add, SASH) {
   for (const [id, { leaves, y: [b, d], wz, z, mat }] of Object.entries(SASH)) leaves.forEach(([a, c, h]) => { const o = { z, bare: mat === 'pvc' ? 17000 : 11000, shade: false, dyn: id + (h > 0 ? 'R' : 'L'), at: [h > 0 ? c : a, 0, wz - 0.1] }, t = 0.045, q = wz - 0.115, r = wz - 0.075;
