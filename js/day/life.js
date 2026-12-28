@@ -3,8 +3,8 @@ import { T } from './look.js';
 const rect = (x0, z0, x1, z1) => [[x0, z0], [x1, z0], [x1, z1], [x0, z1]];
 /* مسارات المشاة: حلقات على الأرصفة. [المسار، عدد الناس] */
 const WALKS = [[rect(-44, -4.2, 58, 4.4), 4], [rect(72, -4.4, 164, 4.2), 4], [rect(-44, -59.2, 59, -68.8), 3], [rect(71, -59.2, 165, -68.8), 2], [rect(-44, 59.2, 59, 68.8), 3], [rect(71, 59.2, 165, 68.8), 2], [rect(-81.5, -23.5, -70.5, -12.5), 3], [rect(182, -4.6, 224, 4.6), 2], [rect(240, -4.6, 278, 4.6), 2]];
-const ROADS = [rect(-96, -1.5, 282, 1.5), rect(-48.3, -62.3, 63.3, 62.3), rect(66.7, -62.3, 169.8, 62.3), rect(173.2, -65.7, 285.3, -1.7)];
-const CATS = [[-8, -4.9], [25, 5.1], [112, 12], [-70, -13], [40, -60], [101, 60.2]];
+const ROADS = [rect(-96, -1.5, 282, 1.5), rect(-48.3, -62.3, 63.3, 62.3), rect(66.7, -62.3, 169.8, 62.3), rect(173.2, -65.7, 285.3, -1.5).reverse()];
+const CATS = [[-8, -4.9], [25, 5.1], [112, 12], [-70, -11.6], [40, -60], [101, 60.2]];
 const COAT = ['#e8343c', '#2467b5', '#12a89a', '#7a4fd0', '#f07f22', '#2b9348', '#d42f77', '#f4c531', '#f5f5f0', '#35475c'], SKIN = ['#e7b48c', '#c98e62', '#f0c7a0', '#a86f48'];
 function route(pts) {
   const L = pts.map((p, i) => Math.hypot(pts[(i + 1) % pts.length][0] - p[0], pts[(i + 1) % pts.length][1] - p[1])), total = L.reduce((a, b) => a + b, 0);
@@ -32,6 +32,9 @@ export function life() {
   const C = cars.length, body = inst(merge([box(1.6, 0.55, 3.4, 0, 0.68, 0), box(1.45, 0.14, 1.7, 0, 1.55, -0.25)]), C, i => COAT[(i * 3) % 8]), glass = inst(merge([box(1.38, 0.52, 1.6, 0, 1.22, -0.25)]), C, () => '#26333f');
   const wheels = inst(merge([-1, 1].flatMap(e => [-1.1, 1.1].map(f => new T.CylinderGeometry(0.34, 0.34, 0.24, 10).rotateZ(Math.PI / 2).translate(e * 0.8, 0.34, f)))), C, () => '#17181a');
   let last = null; const catAt = [];
+  /* كل تقاطع تدخله سيارة واحدة: من حجزه أولًا يمضي، والباقي ينتظر خارجه */
+  const JUNCTIONS = [-50, 65, 171.5, 232, 287].flatMap(x => [-64, 0, 64].map(z => ({ x, z, by: null })));
+  const yields = (c, x, z, a) => { const ax = x + Math.sin(a) * 4, az = z + Math.cos(a) * 4; let stop = false; for (const j of JUNCTIONS) { const inside = Math.hypot(x - j.x, z - j.z) < 5.5, coming = Math.hypot(ax - j.x, az - j.z) < 5.5; if (j.by === c) { if (!inside && !coming) j.by = null; } else if (coming && !inside) { if (j.by) stop = true; else j.by = c; } } return stop; };
   /** ما يسد الطريق الآن قرب اللاعب: الناس والقطط والسيارات، فلا يمر من خلالها. */
   const blockers = me => { const out = [], add = (x, z, a, b) => { if (Math.abs(x - me.x) < 4 && Math.abs(z - me.z) < 4) out.push([x - a, z - b, x + a, z + b]); }; for (const p of folk) add(...p.at, 0.2, 0.2); for (const c of catAt) add(...c, 0.16, 0.16); for (const c of cars) { const side = Math.abs(Math.sin(c.yaw)) > 0.5; add(...c.at, side ? 1.75 : 0.85, side ? 0.85 : 1.75); } return out; };
   function tick(t, me) {
@@ -43,7 +46,7 @@ export function life() {
     cars.forEach((c, i) => { const [x, z, a] = c.r.at(c.d), near = p => { if (!p) return false; const dx = p[0] - x, dz = p[1] - z, ahead = dx * Math.sin(a) + dz * Math.cos(a), side = Math.abs(dx * Math.cos(a) - dz * Math.sin(a)); return ahead > -1 && ahead < 7 && side < 2.2; };
       /* سيارتان تنتظر كل منهما الأخرى: بعد ثوانٍ تمضي إحداهما */
       /* عند التقاطع: من سبق في القائمة يمضي أولًا */
-      const ax = x + Math.sin(a) * 3.5, az = z + Math.cos(a) * 3.5, queued = cars.some((q, j) => q !== c && q.at && (near(q.at) || (j < i && Math.hypot(q.at[0] - ax, q.at[1] - az) < 3.6))), stop = near(me && [me.x, me.z]) || (queued && (c.wait = (c.wait || 0) + dt) < 4); if (!queued || c.wait > 6) c.wait = 0; c.v = stop ? 0 : Math.min(c.max, c.v + 3 * dt); c.d += c.v * dt; c.at = [x, z]; c.yaw = a; for (const m of [body, glass, wheels]) set(m, i, x, 0.02, z, a); });
+      const ax = x + Math.sin(a) * 3.5, az = z + Math.cos(a) * 3.5, queued = cars.some((q, j) => q !== c && q.at && (near(q.at) || (j < i && Math.hypot(q.at[0] - ax, q.at[1] - az) < 3.6))), stop = near(me && [me.x, me.z]) || (queued && (c.wait = (c.wait || 0) + dt) < 4); if (!queued || c.wait > 6) c.wait = 0; c.v = yields(c, x, z, a) || stop ? 0 : Math.min(c.max, c.v + 3 * dt); c.d += c.v * dt; c.at = [x, z]; c.yaw = a; for (const m of [body, glass, wheels]) set(m, i, x, 0.02, z, a); });
     for (const m of G.children) m.instanceMatrix.needsUpdate = true;
   }
   tick(0);
