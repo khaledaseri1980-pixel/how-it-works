@@ -9,12 +9,12 @@ export const KROOM = [-1.95, -3, 1.2, -0.12], BROOM = [-6.1, 2.02, -2.07, 5.4], 
 export const zoneAt = (x, z) => x > -0.06 && z > -0.06 ? 1 : x > -2.01 ? z < -0.06 ? 2 : 0 : z < 1.96 ? 4 : 3;
 /** نافذة كل منطقة ومستوى جدارها. كلها إلى الشمال، فالشمس واحدة. */
 export const WINS = [null, { w: WIN, z: 0 }, { w: [-0.7, 1.15, 0.5, 2.1], z: -3 }, { w: [-5.7, 0.95, -4.7, 2.15], z: 2.02 }, null];
-/** الأبواب الداخلية: المنطقة، ومحور الجدار، ووجهه من جهة المدخل ومن جهة الغرفة، والفتحة، والمفصل عند أولها أو آخرها. rot زاوية بناء الورقة، وopen زاوية فتحها. */
+/** الأبواب الداخلية: المنطقة، ومحور الجدار، ووجهه من جهة المدخل ومن جهة الغرفة، والفتحة، والمفصل عند أولها أو آخرها. rot زاوية بناء الورقة، وopen زاوية فتحها، وback آخر الجيب الضيق خلف الورقة المفتوحة. */
 export const DOORS = [
-  { id: 'door', name: 'باب الصالة', z: 1, ax: 0, hall: -0.12, room: 0, span: DOOR, end: 1, rot: 0, open: -1.5 },
-  { id: 'kitchen', name: 'باب المطبخ', z: 2, ax: 2, hall: 0, room: -0.12, span: KIT, end: 0, rot: -Math.PI / 2, open: 1.5 },
+  { id: 'door', name: 'باب الصالة', z: 1, ax: 0, hall: -0.12, room: 0, span: DOOR, end: 1, rot: 0, open: -1.5, back: 4.4 },
+  { id: 'kitchen', name: 'باب المطبخ', z: 2, ax: 2, hall: 0, room: -0.12, span: KIT, end: 0, rot: -Math.PI / 2, open: 1.5, back: -1.95 },
   { id: 'bed', name: 'باب غرفة النوم', z: 3, ax: 0, hall: -1.95, room: -2.07, span: [3.3, 4.15], end: 1, rot: 0, open: 1.5 },
-  { id: 'bath', name: 'باب الحمام', z: 4, ax: 0, hall: -1.95, room: -2.07, span: [0.25, 1.0], end: 0, rot: Math.PI, open: -1.5 },
+  { id: 'bath', name: 'باب الحمام', z: 4, ax: 0, hall: -1.95, room: -2.07, span: [0.25, 1.0], end: 0, rot: Math.PI, open: -1.5, back: -0.3 },
 ];
 /** اتجاه الشمس من الداخل إليها. */
 export const SUN = [-0.30, 0.62, -0.72].map((k, _, a) => k / Math.hypot(...a));
@@ -44,7 +44,7 @@ export function build(k = 1) {
   const SK = [0.089, 0.094], P9 = (c, w = 0.086) => [c - w / 2, c + w / 2], TR = ([a, b]) => [a - 0.07, b + 0.07], TOP = [DH + 0.069, DH + 0.075], fine = k < 2;   // حواف ما يلامس الجدران
   const LN = fine ? { win: [edge([WIN[0] - 0.06, WIN[2] + 0.06]), [...SK, ...edge([WIN[1] - 0.045, WIN[1]])]], south: [edge(P9(2.4)), [...SK, ...edge(P9(0.3))]], west: [[], [...SK, ...TOP, ...edge(P9(0.3), P9(1.2))], edge(TR(DOOR), P9(3.02), P9(2.72))], accent: [[], [...SK, ...edge(P9(0.3), [1.32, 2.12], [1.26, 2.18], [1.39, 2.05])], edge(P9(3.62), P9(1.62, 0.62), P9(2.45, 0.74), P9(3.24, 0.5))], hw: [[], [...SK, ...TOP, ...edge([BOARD.y - 0.17, BOARD.y + 0.17], P9(1.2))], edge(P9(BOARD.z, 0.42), P9(BOARD.z, 0.06), TR(DOORS[2].span), TR(DOORS[3].span), P9(1.2))], he: [[], [...SK, ...TOP, ...edge(P9(0.3))], edge(TR(DOOR), P9(2.4))], hn: [edge(TR(KIT)), [...SK, ...TOP]], hs: [edge(TR(EXIT), P9(-0.36)), [...SK, ...TOP, ...edge(P9(1.2))]], floor: [edge([1.45, 3.85]), [], edge([1.35, 3.05])], tile: [edge([-1.5, -0.6]), [], edge([3.72, 4.26])] } : {};
   /* الأرضيات والسقف والجدران */
-  add('floor', g => sheet(g, 1, 0, 1, rx0, rz0, rx1, rz1, s(0.045), [], LN.floor)); add('floor', g => sheet(g, 1, 0, 1, hx1, DOOR[0], rx0, DOOR[1], s(0.045)));
+  add('floor', g => sheet(g, 1, 0, 1, rx0, rz0, rx1, rz1, s(0.045), [], LN.floor)); add('floor', g => sheet(g, 1, 0, 1, hx1, DOOR[0], rx0, DOOR[1], s(0.045)), { sill: true });
   add('tile', g => sheet(g, 1, 0, 1, hx0, hz0 - 0.02, hx1, hz1 + 0.02, s(0.05), [], LN.tile), hall);
   add('ceil', g => sheet(g, 1, H, -1, rx0, rz0, rx1, rz1, s(0.09))); add('ceil', g => sheet(g, 1, H, -1, hx0, hz0, hx1, hz1, s(0.09)), hall);
   add('wall', g => { sheet(g, 2, 0, 1, rx0, 0, rx1, H, s(0.06), [WIN], LN.win); sheet(g, 2, rz1, -1, rx0, 0, rx1, H, s(0.06), [], LN.south); sheet(g, 0, 0, 1, rz0, 0, rz1, H, s(0.06), [[DOOR[0], 0, DOOR[1], DH]], LN.west); });
@@ -56,7 +56,7 @@ export function build(k = 1) {
   add('paint', g => { for (const [a, b] of [[0, 0.18], [1.07, 3.23], [4.22, hz1]]) skirt(g, 0, hx0, 0.014, a, b); skirt(g, 0, hx1, -0.014, 0, DOOR[0] - 0.07); skirt(g, 0, hx1, -0.014, DOOR[1] + 0.07, hz1); for (const [z, d, [a, b]] of [[0, 0.014, KIT], [hz1, -0.014, EXIT]]) { skirt(g, 2, z, d, hx0, a - 0.07); skirt(g, 2, z, d, b + 0.07, hx1); } }, hall);
   for (const { z, ax, hall: c0, room: c1, span: [a, b] } of DOORS) { const B = (g, p, q, u0, u1, y0, y1, st = 0.1) => { const [m, M] = [Math.min(p, q), Math.max(p, q)]; ax === 0 ? box(g, m, y0, u0, M, y1, u1, s(st)) : box(g, u0, y0, m, u1, y1, M, s(st)); }, out = Math.sign(c1 - c0);
     for (const [c, d, zone] of [[c1, 0.018 * out, z], [c0, -0.018 * out, 0]]) add('paint', g => { B(g, c, c + d, a - 0.07, a, 0, DH + 0.07); B(g, c, c + d, b, b + 0.07, 0, DH + 0.07); B(g, c, c + d, a, b, DH, DH + 0.07); }, { z: zone });
-    add('paint', g => { B(g, c0, c1, a, a + 0.012, 0, DH, 0.08); B(g, c0, c1, b - 0.012, b, 0, DH, 0.08); B(g, c0, c1, a, b, DH - 0.012, DH, 0.08); }, { z }); }
+    add('paint', g => { B(g, c0, c1, a, a + 0.012, 0, DH, 0.08); B(g, c0, c1, b - 0.012, b, 0, DH, 0.08); B(g, c0, c1, a, b, DH - 0.012, DH, 0.08); }, { z, sill: true }); }
   for (const [z, d, [a, b], mat] of [[hz1, -1, EXIT, 'exit']]) {
     const zz = (p, q) => d > 0 ? [z + p, z + q] : [z - q, z - p], B = (g, x0, y0, x1, y1, p, q, l) => { const [u, v] = zz(p, q); box(g, x0, y0, u, x1, y1, v, s(0.1), '', fine ? l : []); };
     add('paint', g => { B(g, a - 0.07, 0, a, DH + 0.07, -0.02, 0.018); B(g, b, 0, b + 0.07, DH + 0.07, -0.02, 0.018); B(g, a, DH, b, DH + 0.07, -0.02, 0.018); }, hall);

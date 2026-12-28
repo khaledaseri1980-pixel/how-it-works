@@ -1,6 +1,6 @@
 // مشهد الشقة: الخامات، والضوء المحسوب مسبقًا (img/day/flat.bin)، والأجزاء المتحركة. لا ظلال تُحسب أثناء اللعب، ولذلك يبقى خفيفًا على الجوال.
 import * as T from '../../vendor/three.module.min.js';
-import { SUN, WINS, build } from './flat.js';
+import { DOORS, SUN, WINS, build } from './flat.js';
 export { T };
 const canvasMap = (w, h, f) => { const c = document.createElement('canvas'); c.width = w; c.height = h; f(c.getContext('2d'), w, h); const t = new T.CanvasTexture(c); t.colorSpace = T.SRGBColorSpace; t.anisotropy = 4; return t; };
 const label = s => canvasMap(256, 128, (c, w, h) => { c.fillStyle = '#f3f2ee'; c.fillRect(0, 0, w, h); c.fillStyle = s === '⚡' ? '#d99a00' : /[A-Z]/.test(s) ? '#9c2b26' : '#16304f'; let z = s === '⚡' ? 110 : 84; do c.font = `700 ${z}px system-ui, sans-serif`; while (c.measureText(s).width > w * 0.92 && (z -= 4) > 20); c.textAlign = 'center'; c.textBaseline = 'middle'; if (s === '⚡') { c.beginPath(); [[140, 8], [92, 70], [122, 70], [108, 120], [164, 52], [132, 52]].forEach(([x, y], i) => i ? c.lineTo(x, y) : c.moveTo(x, y)); c.fill(); } else c.fillText(s, w / 2, h / 2 + 4); });
@@ -30,14 +30,14 @@ export async function flat(renderer) {
 varying vec4 vBk; varying vec3 vBx; varying float vSide; varying vec3 vW; uniform vec4 uMax, uWin[5]; uniform vec3 uTop, uSunDir; uniform float uDay, uLamp[5], uGate[5], uWz[5];
 float pane(vec2 h, vec4 r, float e) { vec2 a = smoothstep(r.xy - e, r.xy + e, h) * (1. - smoothstep(r.zw - e, r.zw + e, h)); return a.x * a.y; }`)
       .replace('#include <lights_fragment_maps>', `#include <lights_fragment_maps>
-{ vec4 b = vBk * vBk * uMax; int z = int(vSide + .5); vec3 bump = normal - nonPerturbedNormal, DC = vec3(1., .965, .90) * uDay, LC = vec3(1., .80, .56);
+{ vec4 b = vBk * vBk * uMax; int z = int(vSide + .5); bool sill = z > 4; if (sill) z -= 5; float own0 = sill ? uGate[z] : 1., spill = sill ? 1. : uGate[z]; vec3 bump = normal - nonPerturbedNormal, DC = vec3(1., .965, .90) * uDay, LC = vec3(1., .80, .56);
   vec3 up = (viewMatrix * vec4(-.35, .75, -.55, 0.)).xyz; float relief = clamp(1. + dot(bump, up) * 1.6, .35, 1.7);
   vec3 e, full;
   if (z == 0) { vec3 x = vBx * vBx * uTop; vec3 day = DC * b.x * uGate[1] * 5.2, k = vec3(uGate[2], uGate[3], uGate[4]) * x; e = day + LC * (b.y * uLamp[1] * uGate[1] * 4. + b.z * uLamp[0] * 2.6 + dot(k, vec3(uLamp[2], uLamp[3], uLamp[4])) * 3.) + DC * (k.x * .9 + k.y * .9);
     full = day + LC * (b.y * uGate[1] * 4. + b.z * 2.6 + dot(k, vec3(3.))); }
-  else { float own = z == 1 ? 4. : z == 2 ? 2.2 : 2.8; vec3 day = DC * b.x * (z == 1 ? 5.2 : z == 2 ? 4.6 : 6.5); e = day + LC * (b.y * uLamp[z] * own + b.z * uLamp[0] * uGate[z] * 2.6); full = day + LC * (b.y * own + b.z * uGate[z] * 2.6);
+  else { float own = own0 * (z == 1 ? 4. : z == 2 ? 2.2 : 2.8); vec3 day = DC * b.x * own0 * (z == 1 ? 5.2 : z == 2 ? 4.6 : 6.5); e = day + LC * (b.y * uLamp[z] * own + b.z * uLamp[0] * spill * 2.6); full = day + LC * (b.y * own + b.z * spill * 2.6);
     float ndl = dot(nonPerturbedNormal, (viewMatrix * vec4(uSunDir, 0.)).xyz); vec4 win = uWin[z];
-    if (ndl > 0. && b.w > 0. && win.z > win.x) { float t = (vW.z - uWz[z] + .1) / -uSunDir.z; vec2 h = vW.xy + uSunDir.xy * t; float s = .006 + t * .0055, m = (win.x + win.z) * .5; vec4 f = vec4(win.xy + .07, win.zw - vec2(.07, .09)); float w = pane(h, vec4(f.xy, m - .055, f.w), s) + pane(h, vec4(m + .055, f.y, f.zw), s); e += vec3(1., .86, .66) * w * b.w * ndl * 14. * uDay; } }
+    if (ndl > 0. && b.w > 0. && win.z > win.x) { float t = (vW.z - uWz[z] + .1) / -uSunDir.z; vec2 h = vW.xy + uSunDir.xy * t; float s = .006 + t * .0055, m = (win.x + win.z) * .5; vec4 f = vec4(win.xy + .07, win.zw - vec2(.07, .09)); float w = pane(h, vec4(f.xy, m - .055, f.w), s) + pane(h, vec4(m + .055, f.y, f.zw), s); e += vec3(1., .86, .66) * w * b.w * ndl * 14. * uDay * own0; } }
   float all = dot(full, vec3(.33)) + .05;
   irradiance = e * relief + .055; iblIrradiance = vec3(0.); radiance *= clamp((dot(e, vec3(.33)) + .01) / all, 0., 1.3) * smoothstep(0., 1.2, all) ; }`); }; m.customProgramCacheKey = () => 'day'; return m; };
   const round = m => { m.onBeforeCompile = s => { s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nvarying float vRim;').replace('#include <project_vertex>', '#include <project_vertex>\nvRim = max(0., dot(normalize(normalMatrix * normal), normalize(-mvPosition.xyz)));'); s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nvarying float vRim;').replace('#include <opaque_fragment>', 'outgoingLight *= .34 + .66 * vRim;\n#include <opaque_fragment>'); }; return m; };
@@ -49,19 +49,21 @@ float pane(vec2 h, vec4 r, float e) { vec2 a = smoothstep(r.xy - e, r.xy + e, h)
   /* الأجزاء ذات الخامة الواحدة تُدمج في رسمة واحدة */
   const root = new T.Group(), zones = [0, 1, 2, 3, 4].map(() => new T.Group()), dyn = {}, bags = new Map(); let at = 0, xt = 0; root.add(...zones);
   for (const p of parts) {
-    const n = p.p.length / 3, key = [p.dyn || '', p.mat, p.out ? 'x' : p.z].join('|'), b = bags.get(key) || bags.set(key, { p: [], n: [], t: [], i: [], e: [], x: [], s: [], mat: p.mat, dyn: p.dyn, at: p.at, z: p.z, out: p.out || p.mat === 'view', door: !!p.zs, v: 0 }).get(key), zone = i => p.zs ? p.zs[i] : p.z, ex = [];
+    const n = p.p.length / 3, key = [p.dyn || '', p.mat, p.out ? 'x' : p.sill ? 's' : p.z].join('|'), b = bags.get(key) || bags.set(key, { p: [], n: [], t: [], i: [], e: [], x: [], s: [], mat: p.mat, dyn: p.dyn, at: p.at, z: p.z, out: p.out || p.sill || p.mat === 'view', door: !!p.zs, v: 0 }).get(key), zone = i => p.zs ? p.zs[i] : p.z, ex = [];
     for (let i = 0; i < p.p.length; i++) { b.p.push(p.p[i] - (p.at ? p.at[i % 3] : 0)); b.n.push(p.n[i]); } for (const x of p.t) b.t.push(x); for (const x of p.i) b.i.push(x + b.v);
     for (let i = 0; i < n; i++) { ex.push(zone(i) ? -1 : xt); if (!zone(i)) xt += 3; }
     /* حافة الباب حُسبت وهو مغلق فاسودّت: تأخذ ضوء وجهه */
     const mid = [-1, -1]; if (p.zs && p.mat === 'door') { const best = [9, 9], c = p.face === 0 ? 2 : 0, w = [Math.min(...p.p.filter((_, i) => i % 3 === c)), Math.max(...p.p.filter((_, i) => i % 3 === c))]; for (let i = 0; i < n; i++) if (Math.abs(p.n[i * 3 + p.face]) > 0.5) { const d = Math.hypot(p.p[i * 3 + 1] - 1.4, p.p[i * 3 + c] - (w[0] + w[1]) / 2), k = +!zone(i); if (d < best[k]) { best[k] = d; mid[k] = i; } } }
-    for (let i = 0; i < n; i++) { const m = mid[+!zone(i)], q = m >= 0 && Math.abs(p.n[i * 3 + p.face]) < 0.5 ? m : i; for (let c = 0; c < 4; c++) b.e.push(p.dyn && c === 3 ? 0 : E[(at + q) * 4 + c]); for (let c = 0; c < 3; c++) b.x.push(ex[q] < 0 ? 0 : X[ex[q] + c]); b.s.push(zone(i)); }
+    for (let i = 0; i < n; i++) { const m = mid[+!zone(i)], q = m >= 0 && Math.abs(p.n[i * 3 + p.face]) < 0.5 ? m : i; for (let c = 0; c < 4; c++) b.e.push(p.dyn && c === 3 ? 0 : E[(at + q) * 4 + c]); for (let c = 0; c < 3; c++) b.x.push(ex[q] < 0 ? 0 : X[ex[q] + c]); b.s.push(zone(i) + (p.sill ? 5 : 0)); }
     b.v += n; at += n;
   }
   for (const b of bags.values()) { const g = new T.BufferGeometry(); g.setAttribute('position', new T.Float32BufferAttribute(b.p, 3)); g.setAttribute('normal', new T.Float32BufferAttribute(b.n, 3)); g.setAttribute('uv', new T.Float32BufferAttribute(b.t, 2)); g.setAttribute('bk', new T.BufferAttribute(new Uint16Array(b.e), 4, true)); if (b.x.some(Boolean)) g.setAttribute('bx', new T.BufferAttribute(new Uint16Array(b.x), 3, true)); g.setAttribute('side', new T.Uint8BufferAttribute(b.s, 1)); g.setIndex(b.v > 65535 ? new T.Uint32BufferAttribute(b.i, 1) : new T.Uint16BufferAttribute(b.i, 1)); const m = new T.Mesh(g, mat(b.mat)), home = b.out || b.door ? root : zones[b.z]; if (b.dyn) { const d = dyn[b.dyn] ||= new T.Group(); d.position.set(...b.at); d.add(m); if (!d.parent) home.add(d); } else home.add(m); }
   const S = new T.Scene(); S.background = new T.Color(0x9db7cf); S.add(root);
+  /* الباب المغلق تحجب غرفته فلا تُرسم: لوح داكن يسد الشق حول ورقته من الجهة الأخرى */
+  const gaps = DOORS.map(({ ax, span: [a, b] }) => { const g = new T.Mesh(new T.PlaneGeometry(b - a, 2.08), new T.MeshBasicMaterial({ color: 0x3b342c, side: T.DoubleSide })); if (ax === 0) g.rotation.y = Math.PI / 2; root.add(g); return g; });
   const lights = (L, gate, tv, ac) => { for (let i = 0; i < 5; i++) { const k = L[i]; U.uLamp.value[i] = k; U.uGate.value[i] = gate[i]; i ? glow.lamps[i].color.setRGB(.62 + 2.6 * k, .60 + 2 * k, .56 + 1.25 * k) : glow.lamps[0].color.setRGB(.3 + 2.9 * k, .29 + 2.3 * k, .27 + 1.5 * k); } glow.tv.color.setRGB(.004 + .10 * tv, .005 + .30 * tv, .007 + .62 * tv); glow.led.color.setRGB(.34 - .34 * ac, .34 + .5 * ac, .33 - .17 * ac); };
   /** لا تُرسم إلا المنطقة التي أنت فيها وما يُرى من أبواب مفتوحة. */
-  const look = (me, open) => zones.forEach((g, i) => { g.visible = i === me || ((!i || open[i]) && (!me || open[me])); });
+  const look = (me, open) => { zones.forEach((g, i) => { g.visible = i === me || ((!i || open[i]) && (!me || open[me])); }); DOORS.forEach(({ z, ax, hall, room, span: [a, b] }, i) => { const c = me === z ? hall : room, u = (a + b) / 2; gaps[i].visible = !open[z]; ax === 0 ? gaps[i].position.set(c, 1.04, u) : gaps[i].position.set(u, 1.04, c); }); };
   /** انعكاس الغرفة يُلتقط مرة واحدة والأنوار كلها مضاءة، ثم يخفت مع الضوء في كل نقطة. */
   const mirror = () => { lights([1, 1, 1, 1, 1], [1, 1, 1, 1, 1], 0, 1); look(0, [1, 1, 1, 1, 1]); const pm = new T.PMREMGenerator(renderer), was = renderer.toneMapping; root.position.set(-2.6, -1.35, -2.4); root.updateMatrixWorld(true); renderer.toneMapping = T.NoToneMapping; const e = pm.fromScene(S, 0, 0.05, 40); renderer.toneMapping = was; root.position.set(0, 0, 0); S.environment = e.texture; pm.dispose(); return e; };
   return { S, dyn, U, lights, look, mirror, dispose() { S.traverse(o => { o.geometry?.dispose(); }); for (const m of Object.values(mats)) { m.map?.dispose(); m.normalMap?.dispose(); m.dispose(); } } };

@@ -4,7 +4,15 @@ export const R = 0.24;
 /** عوائق اللحظة: الباب المغلق يسد الفتحة، والمفتوح ورقته بجانب الجدار. */
 export const walls = open => [...SOLID, ...DOORS.map(d => (open === true || open?.[d.id] ? leaf : shut)(d))];
 const shut = ({ ax, hall, room, span: [a, b] }) => { const m = Math.min(hall, room) + 0.03, M = Math.max(hall, room) - 0.03; return ax === 0 ? [m, a, M, b] : [a, m, b, M]; };
-const leaf = ({ ax, hall, room, span: [a, b], end }) => { const o = Math.sign(room - hall), u = end ? [b - 0.03, b + 0.02] : [a - 0.02, a + 0.03], w = b - a - 0.02, m = Math.min(room, room + o * w), M = Math.max(room, room + o * w); return ax === 0 ? [m, u[0], M, u[1]] : [u[0], m, u[1], M]; };
+const leaf = ({ ax, hall, room, span: [a, b], end, back }) => { const o = Math.sign(room - hall), u = end ? [b - 0.03, back ?? b + 0.02] : [back ?? a - 0.02, a + 0.03], w = b - a - 0.02, m = Math.min(room, room + o * w), M = Math.max(room, room + o * w); return ax === 0 ? [m, u[0], M, u[1]] : [u[0], m, u[1], M]; };
+/** هل يعبر النظر من a إلى b فتحة هذا الباب؟ */
+export const through = ({ ax, hall, room, span: [u0, u1] }, a, b) => { const i = ax === 0 ? 0 : 1; for (const c of [hall, room]) { const d = b[i] - a[i]; if (!d) return false; const t = (c - a[i]) / d, u = a[1 - i] + (b[1 - i] - a[1 - i]) * t; if (t > -0.35 && t < 1.35 && (t < 0 || t > 1)) continue; if (t < 0 || t > 1 || u < u0 || u > u1) return false; } return true; };
+/** من يقف في مسار ورقة الباب يتنحى إلى أقرب مكان خالٍ في غرفته، فلا يُحشر خلفها. */
+export function aside(x, z, door, open) {
+  const { ax, hall, room, span: [a, b], end } = door, rects = walls(open), o = Math.sign(room - hall), h = end ? b : a, w = b - a + R, own = zoneAt(x, z);
+  const bad = (p, q) => { const [n, u] = ax === 0 ? [p, q] : [q, p], k = (n - room) * o; return (k > -0.1 && Math.hypot(n - room, u - h) < w && (end ? u < h + 0.3 : u > h - 0.3)) || !free(p, q, rects, R); };
+  if (!bad(x, z)) return null; for (let r = 0.05; r < 1.8; r += 0.05) for (let i = 0; i < 32; i++) { const p = x + Math.cos(i * Math.PI / 16) * r, q = z + Math.sin(i * Math.PI / 16) * r; if (zoneAt(p, q) === own && !bad(p, q)) return [p, q]; } return null;
+}
 /** يدفع الدائرة خارج كل مستطيل تلامسه. */
 export function push(x, z, rects, r = R) {
   for (let k = 0; k < 24; k++) { let hit = false; for (const [a, b, c, d] of rects) { const qx = Math.max(a, Math.min(c, x)), qz = Math.max(b, Math.min(d, z)), dx = x - qx, dz = z - qz, l = Math.hypot(dx, dz); if (l >= r - 1e-9) continue; hit = true; if (l > 1e-6) { x = qx + dx / l * r; z = qz + dz / l * r; } else { const o = [x - a, c - x, z - b, d - z], m = o.indexOf(Math.min(...o)); if (m === 0) x = a - r; else if (m === 1) x = c + r; else if (m === 2) z = b - r; else z = d + r; } } if (!hit) break; }

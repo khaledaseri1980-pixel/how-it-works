@@ -3,7 +3,7 @@ import { $, esc, icon, make, onLeave, reduced } from '../ui.js';
 import { isOff, isOwner } from '../live.js';
 import { BOARD, BREAKERS, DOORS, EYE, LAMP, POINTS, START, zoneAt } from '../day/flat.js';
 import { TOUR, fresh, on, pace } from '../day/state.js';
-import { path, step, walls } from '../day/walk.js';
+import { path, step, walls, aside, through } from '../day/walk.js';
 import { ear, sfx, volume } from '../day/audio.js';
 
 const KEY = 'hiw.day', saved = () => { try { return JSON.parse(localStorage.getItem(KEY)) || {}; } catch { return {}; } };
@@ -37,7 +37,7 @@ export default async function () {
 
     /* ما يمكن لمسه: الاسم يتغير مع حالته */
     const THINGS = {
-      ...Object.fromEntries(DOORS.map((d, i) => { const P = POINTS[d.id], [a, b] = d.span, out = Math.sign(d.room - d.hall), u = d.end ? b - 0.07 : a + 0.07, half = d.room + out * (b - a) / 2, wide = d.ax === 0 ? [half, 1.02, u] : [u, 1.02, half]; return [d.id, { z: d.z, both: true, at: () => s.doors[d.id] ? wide : P, big: 0.45, text: () => (s.doors[d.id] ? 'أغلق ' : 'افتح ') + d.name, go() { if (moving) return; moving = d.id; const o = s.doors[d.id] = !s.doors[d.id]; sfx(o ? 'handle' : 'swing', P); if (o) sfx('swing', P); tween('door' + i, o ? 1 : 0, 0.75, k => { gate[d.z] = 0.015 + 0.985 * Math.sin(k * Math.PI / 2); W.dyn[d.id].rotation.y = k * d.open; }, () => { moving = null; if (!o) sfx('shut', P); [me.x, me.z] = step(me.x, me.z, 0, 0, walls(s.doors)); }); } }]; })),
+      ...Object.fromEntries(DOORS.map((d, i) => { const P = POINTS[d.id], [a, b] = d.span, out = Math.sign(d.room - d.hall), u = d.end ? b - 0.07 : a + 0.07, half = d.room + out * (b - a) / 2, wide = d.ax === 0 ? [half, 1.02, u] : [u, 1.02, half]; return [d.id, { z: d.z, both: true, at: () => s.doors[d.id] ? wide : P, big: 0.45, text: () => (s.doors[d.id] ? 'أغلق ' : 'افتح ') + d.name, go() { if (moving) return; moving = d.id; const o = s.doors[d.id] = !s.doors[d.id]; sfx(o ? 'handle' : 'swing', P); if (o) sfx('swing', P); const to = aside(me.x, me.z, d, s.doors); if (to) { const x0 = me.x, z0 = me.z; route = null; me.vx = me.vz = 0; tween('aside', 1, 0.35, k => { me.x = x0 + (to[0] - x0) * k; me.z = z0 + (to[1] - z0) * k; }); anim.aside.from = 0; } tween('door' + i, o ? 1 : 0, 0.75, k => { gate[d.z] = 0.015 + 0.985 * Math.sin(k * Math.PI / 2); W.dyn[d.id].rotation.y = k * d.open; }, () => { moving = null; if (!o) sfx('shut', P); [me.x, me.z] = step(me.x, me.z, 0, 0, walls(s.doors)); }); } }]; })),
       ...Object.fromEntries([['swRoom', 'room', 1, 'الصالة'], ['swHall', 'hall', 0, 'المدخل'], ['swKitchen', 'kitchen', 2, 'المطبخ'], ['swBed', 'bed', 3, 'غرفة النوم'], ['swBath', 'bath', 0, 'الحمام']].map(([id, k, z, n]) => [id, { z, at: () => POINTS[id], text: () => `${s.sw[k] ? 'أطفئ' : 'أشعل'} لمبة ${n}`, go: () => flip(k, id) }])),
       board: { z: 0, at: () => POINTS.board, text: () => 'افتح لوحة الكهرباء', go: openBoard },
       tv: { z: 1, at: () => POINTS.tv, big: 0.5, text: () => on(s).tv ? 'أطفئ التلفزيون' : 'شغّل التلفزيون', go() { s.tv = !on(s).tv; sfx('lid', POINTS.tv); if (s.tv && !on(s).tv) tell('لا كهرباء في المقابس. انظر إلى لوحة الكهرباء.'); } },
@@ -93,7 +93,8 @@ export default async function () {
       if (best) { const a = THINGS[best].at(); if (Math.hypot(a[0] - me.x, a[2] - me.z) < CLOSE) { THINGS[best].go(); check(); return; } walkTo(a[0], a[2], best); return; }
       const v = new T.Vector3(x / w * 2 - 1, 1 - y / h * 2, 0.5).unproject(cam).sub(cam.position).normalize(); if (v.y > -0.05) return; const k = -cam.position.y / v.y; walkTo(cam.position.x + v.x * k, cam.position.z + v.z * k);
     }
-    const seen = o => { const m = zoneAt(me.x, me.z), open = z => !z || s.doors[DOORS[z - 1].id]; return o.z === m || (o.both && !m) || (open(o.z) && open(m)); };
+    /** ترى الشيء إن كان في غرفتك، أو مرّ نظرك إليه من فتحة باب مفتوح لا عبر جدار. */
+    const seen = o => { const m = zoneAt(me.x, me.z), a = o.at(), id = o.both && DOORS[o.z - 1].id; if (o.z === m || (o.both && !m && !s.doors[id])) return true; const need = [m, o.both && !s.doors[id] ? 0 : o.z].filter(Boolean); return need.every(z => { const d = DOORS[z - 1]; return s.doors[d.id] && through(d, [me.x, me.z], [a[0], a[2]]); }); };
     /** مكان الوقوف أمام الشيء: على بعد ذراع، وفي جهتك منه. */
     const front = id => { const [x, , z] = THINGS[id].at(), D = DOORS.find(d => d.id === id), F = D ? (o => D.ax === 0 ? [o, 0] : [0, o])(Math.sign(D.room - D.hall) * (zoneAt(me.x, me.z) === D.z ? 1 : -1)) : { swRoom: [1, 0], swBath: [1, 0], swBed: [-1, 0], tv: [1, 0], board: [1, 0], swHall: [0, -1], swKitchen: [0, -1], exit: [0, -1] }[id]; return [x + F[0] * 0.9, z + F[1] * 0.9]; };
     function walkTo(x, z, then) { if (then) [x, z] = front(then); const p = path([me.x, me.z], [x, z], walls(s.doors)); if (!p) { tell(path([me.x, me.z], [x, z], walls(true)) ? 'الطريق مسدود. افتح الباب أولًا.' : 'لا يمكنك الوصول إلى هناك.', 2); return; } route = { p, then }; }
@@ -109,7 +110,7 @@ export default async function () {
       if (keys.has('ql')) me.yaw += dt * 2.1 * set.sens; if (keys.has('qr')) me.yaw -= dt * 2.1 * set.sens;
       let fx = move.x + (keys.has('r') ? 1 : 0) - (keys.has('l') ? 1 : 0), fz = move.y + (keys.has('b') ? 1 : 0) - (keys.has('f') ? 1 : 0), l = Math.hypot(fx, fz); if (l > 1) { fx /= l; fz /= l; } let wx = fx * Math.cos(me.yaw) + fz * Math.sin(me.yaw), wz = -fx * Math.sin(me.yaw) + fz * Math.cos(me.yaw);
       if (route) { const [tx, tz] = route.p[0], dx = tx - me.x, dz = tz - me.z, d = Math.hypot(dx, dz); if (d < 0.09) { route.p.shift(); if (!route.p.length) { const t = route.then; route = null; if (t) { const a = THINGS[t].at(); aim(a); } } } else { wx = dx / d; wz = dz / d; const slow = route.p.length === 1 ? Math.min(1, d * 2 + 0.25) : 1; wx *= slow; wz *= slow; if (![...pts.values()].some(q => !q.walk)) { const y = turnTo(me.yaw, Math.atan2(-dx, -dz)); me.yaw += (y - me.yaw) * (1 - Math.exp(-dt * 4)); me.pitch += (-0.06 - me.pitch) * (1 - Math.exp(-dt * 2)); } route.t = (route.t || 0) + dt; if (route.t > 9) route = null; } }
-      const V = 1.75, a = 1 - Math.exp(-dt * 11); me.vx += (wx * V - me.vx) * a; me.vz += (wz * V - me.vz) * a; if (Math.hypot(me.vx, me.vz) < 0.01) { me.vx = me.vz = 0; return; }
+      const V = 1.75, a = 1 - Math.exp(-dt * 11); me.vx += (wx * V - me.vx) * a; me.vz += (wz * V - me.vz) * a; if (anim.aside) return; if (Math.hypot(me.vx, me.vz) < 0.01) { me.vx = me.vz = 0; return; }
       const [x, z] = step(me.x, me.z, me.vx * dt, me.vz * dt, walls(s.doors).filter((_, i, a) => !moving || i !== a.length - DOORS.length + DOORS.findIndex(d => d.id === moving))); me.gone += Math.hypot(x - me.x, z - me.z); me.x = x; me.z = z; if (me.gone > 0.68) { me.gone = 0; sfx([0, 2, 4].includes(zoneAt(x, z)) ? 'tile' : x > 1.45 && x < 3.85 && z > 1.35 && z < 3.05 ? 'rug' : 'wood'); }
     }
     const aim = a => { me.vx = me.vz = 0; const d = Math.hypot(a[0] - me.x, a[2] - me.z), y = turnTo(me.yaw, Math.atan2(me.x - a[0], me.z - a[2])), p = Math.max(-0.6, Math.atan2(a[1] - EYE, d)), y0 = me.yaw, p0 = me.pitch; tween('aim', 1, 0.35, k => { me.yaw = y0 + (y - y0) * k; me.pitch = p0 + (p - p0) * k; }); anim.aim.from = 0; };

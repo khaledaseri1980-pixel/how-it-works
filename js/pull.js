@@ -9,7 +9,7 @@ export function startPull() {
   document.body.append(el);
   let y0 = null, x0 = 0, d = 0, busy = false;
   const place = (px, text) => { el.style.setProperty('--y', px + 'px'); el.classList.toggle('on', px > 0); el.classList.toggle('full', px >= NEED); if (text != null) say.textContent = text; };
-  addEventListener('touchstart', e => { y0 = busy || e.touches.length > 1 || scrollY > 0 || e.target.closest(SKIP) ? null : e.touches[0].clientY; x0 = e.touches[0].clientX; d = 0; }, { passive: true });
+  addEventListener('touchstart', e => { y0 = busy || document.documentElement.classList.contains('playing') || e.touches.length > 1 || scrollY > 0 || e.target.closest(SKIP) ? null : e.touches[0].clientY; x0 = e.touches[0].clientX; d = 0; }, { passive: true });
   addEventListener('touchmove', e => {
     if (y0 == null) return;
     const dy = e.touches[0].clientY - y0, dx = Math.abs(e.touches[0].clientX - x0);
