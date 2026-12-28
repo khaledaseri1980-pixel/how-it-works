@@ -1,5 +1,5 @@
 // مهمة أم ليلى «الغرفة المظلمة»: منطقها كله بلا رسم. العطل في الشبكة، والنتائج من حلها، والنجوم والأجر مما فعله اللاعب.
-import { house, tester, works } from './net.js';
+import { drop, house, tester, works } from './net.js';
 export const LAYLA = { circuits: [{ id: 'light', in: 10 }, { id: 'socket', in: 16 }], loads: [{ id: 'salon', on: 'light', sw: 'salon', w: 9 }, { id: 'hall', on: 'light', sw: 'hall', w: 9 }, { id: 'tv', on: 'socket', w: 90 }] };
 /** الأسباب الثلاثة. say: مقطع كلامها المسجل حين يُسأل «كيف انطفأت؟». */
 export const CAUSES = {
@@ -16,7 +16,7 @@ export class Mission {
     const c = CAUSES[cause]; this.cause = cause; this.faults = [...c.faults]; this.br = { main: true, rcd: true, light: !c.down, socket: true }; this.sw = { salon: true, hall: true };
     this.locked = false; this.asked = []; this.checks = new Set(); this.guess = []; this.waste = 0; this.used = 0; this.safe = true; this.shocks = 0; this.iso = 0; this.dead = new Set(); this.fixed = false; this.tested = false; this.done = false; this.solve();
   }
-  solve() { this.net = house(LAYLA, this, this.faults); this.tested = false; return this; }
+  solve() { this.net = house(LAYLA, this, this.faults); drop(this.net, this.br); this.tested = false; return this; }
   lit(id = 'salon') { return works(this.net, id); }
   ask(q) { if (!this.asked.includes(q)) this.asked.push(q); return q === 'how' ? CAUSES[this.cause].say : q === 'touched' ? 'layla_03' : null; }
   flip(id) { this.sw[id] = !this.sw[id]; return this.solve(); }

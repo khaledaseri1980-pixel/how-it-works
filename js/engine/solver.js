@@ -213,8 +213,8 @@ export class Circuit {
         case 'fuse': case 'breaker': {
           // خاصية زمن-تيار عكسية: كلما زاد التيار قلّ زمن الفصل
           const r = Math.abs(i) / p.in;
-          s.heat = Math.max(0, (s.heat || 0) + (r > 1.05 ? r * r - 1 : -1) * dt);
-          if (s.heat > 1 || (p.t === 'breaker' && r > 5)) {
+          s.heat = Math.max(0, (s.heat || 0) + (r > (p.hold || 1.05) ? (r * r - 1) * (p.pace || 1) : -1) * dt);   // hold: أكبر تيار لا يفصل، وpace: سرعة التسخين
+          if (s.heat > 1 || (p.t === 'breaker' && r > (p.snap || 5))) {
             s.heat = 0;
             if (p.t === 'fuse') s.blown = true; else { p.on = false; s.tripped = true; }
           }

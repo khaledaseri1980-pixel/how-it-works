@@ -2,12 +2,14 @@
 // العطل تغيير في الشبكة نفسها، وأجهزة القياس تقرأ منها. لا توجد نتيجة مكتوبة سلفًا لأي عطل. القيم فعّالة (RMS).
 import { Circuit } from '../engine/solver.js';
 export const VOLT = 230;
-const CABLE = 0.15, JOINT = 0.01, GHOST = 2e7, LEAK = 0.03;   // أوم، وأمبير لقاطع التسرب
+const CABLE = 0.15, JOINT = 0.01, GHOST = 2e7, LEAK = 0.03, CUT = 1e12;   // أوم، وأمبير لقاطع التسرب
+// IEC 60898-1: القاطع لا يفصل عند 1.13 من تياره خلال ساعة، ويفصل عند 1.45 خلالها. اخترنا 1.3 بينهما، والزمن هنا مسرّع. والفصل اللحظي للفئة C بين 5 و10 أضعاف.
+const C_TYPE = { hold: 1.3, pace: 0.1, snap: 7.5 }, MAIN = { ...C_TYPE, snap: 10 };
 
 /** شبكة من عناصر أطرافها أسماء نقاط. كل نقطة لها عزل كبير إلى الأرضي، فالسلك المفصول يُقرأ صفرًا كما في الواقع. */
 export class Net {
-  constructor(parts, rcds = []) {
-    this.names = [...new Set(['PE', ...parts.flatMap(p => [p.a, p.b])])]; this.at = new Map(this.names.map((n, i) => [n, [i, i * i]])); this.rcds = rcds; this.log = [];
+  constructor(parts, rcds = [], poles = []) {
+    this.names = [...new Set(['PE', ...parts.flatMap(p => [p.a, p.b])])]; this.at = new Map(this.names.map((n, i) => [n, [i, i * i]])); this.rcds = rcds; this.poles = poles; this.log = [];
     const P = p => ({ ...p, p: [...this.at.get(p.a), ...this.at.get(p.b)] });
     this.c = new Circuit({ dt: 0.02, parts: [...parts.map(P), ...this.names.slice(1).map(n => P({ id: 'z:' + n, t: 'resistor', r: GHOST, a: n, b: 'PE' }))] }); this.by = new Map(this.c.parts.map(p => [p.id, p])); this.settle();
   }
@@ -19,6 +21,7 @@ export class Net {
   settle() { for (let k = 0; k < 8; k++) { const was = this.log.length; this.tick(); if (this.log.length === was) return this; } return this; }
   tick() {
     const on = this.c.parts.filter(p => p.t === 'breaker' && p.on); this.c.step(); for (const p of on) if (!p.on) this.log.push(p.id);
+    for (const [a, b] of this.poles) if (!this.part(a).on) this.part(b).on = false;   // القاطع ذو القطبين يقطع السلكين معًا
     for (const r of this.rcds) { const l = this.part(r.l), n = this.part(r.n); if (l.on && n.on && Math.abs(l.i + n.i) > LEAK) { l.on = n.on = false; this.log.push(r.id); } }
   }
   /** يمرّ الوقت: الحمل الزائد يسخّن القاطع حتى يفصل. */
@@ -33,23 +36,28 @@ export class Net {
  *   { t: 'leak', at: نقطة, r }               تسرب إلى الأرضي
  *   { t: 'short', at: حمل }                 تلامس الفاز والنيوترال عند الحمل
  * أسماء الوصلات: ‎`<حمل>.in` قبل المفتاح، و`.out` بعده، و`.n` نيوترال الحمل. وأسماء النقاط: ‎`L:<حمل>` و`S:<حمل>` و`H:<حمل>` و`N:<حمل>`.
+ * ولكل دائرة نيوترال مشترك من نقطة تجمّعه `K:<دائرة>` إلى القضيب، ووصلته `n:<دائرة>`.
+ * اسم عطل أو مكان لا وجود له خطأ يوقف البناء، لا عطل يمر بصمت.
  */
 export function house(home, s, faults = []) {
-  const bad = (t, at) => faults.find(f => f.t === t && f.at === at), P = [], put = (id, t, a, b, o = {}) => P.push({ id, t, a, b, ...o });
-  const joint = (id, a, b) => { const o = bad('open', id), l = bad('loose', id); put(id, 'resistor', a, b, { r: o ? 1e9 : l ? l.r : JOINT }); };
+  const used = new Set(), bad = (t, at) => { const f = faults.find(f => f.t === t && f.at === at); if (f) used.add(f); return f; }, P = [], put = (id, t, a, b, o = {}) => P.push({ id, t, a, b, ...o });
+  const joint = (id, a, b) => { const o = bad('open', id), l = bad('loose', id); put(id, 'resistor', a, b, { r: o ? CUT : l ? l.r : JOINT }); };
   put('grid', 'battery', 'L0', 'N0', { v: VOLT, rint: 0.3 }); put('bond', 'resistor', 'N0', 'PE', { r: 0.05 });
-  put('main', 'breaker', 'L0', 'L1', { in: 63, on: s.br.main }); put('mainN', 'switch', 'N0', 'N1', { on: s.br.main });
+  put('main', 'breaker', 'L0', 'L1', { in: 63, on: s.br.main, ...MAIN }); put('mainN', 'switch', 'N0', 'N1', { on: s.br.main });
   put('rcd', 'switch', 'L1', 'L2', { on: s.br.rcd }); put('rcdN', 'switch', 'N1', 'N2', { on: s.br.rcd });
-  for (const c of home.circuits) put(c.id, 'breaker', 'L2', 'B:' + c.id, { in: c.in, on: !!s.br[c.id] });
+  for (const c of home.circuits) put(c.id, 'breaker', 'L2', 'B:' + c.id, { in: c.in, on: !!s.br[c.id], ...C_TYPE }), joint('n:' + c.id, 'K:' + c.id, 'N2');
   for (const d of home.loads) {
     const { id } = d; put(id + '.cable', 'resistor', 'B:' + d.on, 'L:' + id, { r: CABLE });
     joint(id + '.in', 'L:' + id, 'A:' + id); put(id + '.sw', 'switch', 'A:' + id, 'C:' + id, { on: d.sw == null || !!s.sw[d.sw] }); joint(id + '.out', 'C:' + id, 'S:' + id);
     put(id + '.up', 'resistor', 'S:' + id, 'H:' + id, { r: CABLE }); if (!bad('burnt', id)) put(id, 'lamp', 'H:' + id, 'N:' + id, { v: VOLT, pw: d.w });
-    if (bad('short', id)) put(id + '.short', 'resistor', 'H:' + id, 'N:' + id, { r: 0.05 }); joint(id + '.n', 'N:' + id, 'R:' + id); put(id + '.back', 'resistor', 'R:' + id, 'N2', { r: CABLE });
+    if (bad('short', id)) put(id + '.short', 'resistor', 'H:' + id, 'N:' + id, { r: 0.05 }); joint(id + '.n', 'N:' + id, 'R:' + id); put(id + '.back', 'resistor', 'R:' + id, 'K:' + d.on, { r: CABLE });
   }
-  for (const f of faults) if (f.t === 'leak') put('leak:' + f.at, 'resistor', f.at, 'PE', { r: f.r });
-  return new Net(P, [{ id: 'rcd', l: 'rcd', n: 'rcdN' }]);
+  for (const f of faults) if (f.t === 'leak' && P.some(p => p.a === f.at || p.b === f.at)) { used.add(f); put('leak:' + f.at, 'resistor', f.at, 'PE', { r: f.r }); }
+  for (const f of faults) if (!used.has(f)) throw new Error(`عطل بلا مكان: ${f.t} عند ${f.at}`);
+  return new Net(P, [{ id: 'rcd', l: 'rcd', n: 'rcdN' }], [['main', 'mainN']]);
 }
+/** ما فصل من نفسه في الشبكة ينزل ذراعه في اللوحة. */
+export const drop = (net, br) => { for (const id of net.log) br[id] = false; };
 /** هل يعمل الحمل؟ إن وصله أكثر من ثلثي جهده. */
 export const works = (net, id) => !!net.part(id) && net.volt('H:' + id, 'N:' + id) > VOLT * 0.67;
 

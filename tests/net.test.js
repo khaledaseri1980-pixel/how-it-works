@@ -1,7 +1,7 @@
 // شبكة البيوت: ما يعمل، والأعطال، والقواطع، وأجهزة القياس، كلها من حل الدائرة.
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { VOLT, clamp, house, meterR, meterV, tester, works } from '../js/day/net.js';
+import { VOLT, clamp, drop, house, meterR, meterV, tester, works } from '../js/day/net.js';
 const H = { circuits: [{ id: 'light', in: 10 }, { id: 'socket', in: 16 }], loads: [{ id: 'salon', on: 'light', sw: 'salon', w: 9 }, { id: 'hall', on: 'light', sw: 'hall', w: 9 }, { id: 'tv', on: 'socket', w: 90 }, { id: 'heat', on: 'socket', sw: 'heat', w: 2000 }, { id: 'oven', on: 'socket', sw: 'oven', w: 3500 }] };
 const S = (o = {}) => ({ br: { main: true, rcd: true, light: true, socket: true, ...o.br }, sw: { salon: true, hall: true, ...o.sw } }), all = n => ['salon', 'hall', 'tv'].map(k => works(n, k));
 test('الشبكة: بيت سليم، وكل قاطع يقطع ما بعده', () => {
@@ -29,3 +29,15 @@ test('الفصل والقياس: لا جهد بعد القاطع، والفاح�
   assert.equal(meterR(live, 'H:salon', 'N:salon'), null); const r = meterR(house(H, S({ br: { main: false, light: false }, sw: { hall: false } })), 'H:salon', 'N:salon'); assert.ok(Math.abs(r - 5878) < 20, String(r));
   assert.equal(meterR(house(H, S({ br: { main: false, light: false }, sw: { salon: false, hall: false } }), [{ t: 'burnt', at: 'salon' }]), 'H:salon', 'N:salon'), Infinity);
 });
+test('القاطع كما في المواصفة: يصبر على 1.13، ويفصل عند 1.45 و2.55، ولا يفصل الرئيسي مع القاطع الأقرب', () => {
+  const at = k => house({ ...H, loads: [{ id: 'x', on: 'socket', w: 16 * k * 230 }] }, S());
+  assert.deepEqual(at(1.13).run(60).log, []); assert.deepEqual(at(1.5).run(20).log, ['socket']); const q = at(2.7); assert.deepEqual(q.run(1).log, []); assert.deepEqual(q.run(4).log, ['socket']);
+  const e = house(H, S(), [{ t: 'leak', at: 'H:tv', r: 0.05 }]); assert.ok(e.log.includes('socket') && !e.log.includes('main'), String(e.log));
+});
+test('ما يفصل في الشبكة ينزل في اللوحة، والرئيسي يقطع السلكين، والاسم الخطأ يوقف البناء', () => {
+  const s = S(), n = house(H, s, [{ t: 'short', at: 'tv' }]); drop(n, s.br); assert.deepEqual([s.br.socket, s.br.light], [false, true]);
+  const m = house(H, S()); m.part('main').on = false; m.tick(); assert.equal(m.part('mainN').on, false);
+  for (const f of [{ t: 'leak', at: 'H:zzz', r: 9 }, { t: 'burnt', at: 'zzz' }, { t: 'open', at: 'salon.zzz' }]) assert.throws(() => house(H, S(), [f]));
+  const c = house(H, S({ sw: { salon: false } }), [{ t: 'open', at: 'salon.in' }]); assert.equal(meterV(c, 'A:salon', 'PE'), 0);
+});
+test('نيوترال الدائرة المقطوع: تقف الدائرة كلها وفيها فاز', () => { const n = house(H, S(), [{ t: 'open', at: 'n:light' }]); assert.deepEqual(all(n), [false, false, true]); assert.ok(tester(n, 'N:salon') && tester(n, 'H:hall')); });
