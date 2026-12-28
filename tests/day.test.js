@@ -2,33 +2,33 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readdirSync, readFileSync, statSync } from 'node:fs';
-import { BOARD, BREAKERS, DOOR, EYE, POINTS, SOLID, START, build } from '../js/day/flat.js';
+import { BOARD, BREAKERS, DOOR, DOORS, EYE, POINTS, SOLID, START, WINS, build, zoneAt } from '../js/day/flat.js';
 import { R, path, step, walls } from '../js/day/walk.js';
 import { TOUR, fed, fresh, on, pace } from '../js/day/state.js';
 const root = new URL('../', import.meta.url), inside = (x, z, W) => W.some(([a, b, c, d]) => Math.hypot(x - Math.max(a, Math.min(c, x)), z - Math.max(b, Math.min(d, z))) < R - 1e-3);
 
 test('المشي: لا يخترق اللاعب جدارًا ولا أثاثًا', () => {
   let q = 5; const rnd = () => (q = q * 16807 % 2147483647) / 2147483647;
-  for (const open of [true, false]) { const W = walls(open); let { x, z } = START, a = 0, far = -9; for (let i = 0; i < 40000; i++) { if (i % 25 === 0) a = rnd() * 7; [x, z] = step(x, z, Math.cos(a) * 0.06, Math.sin(a) * 0.06, W); assert.ok(x > -1.95 && x < 5.2 && z > 0 && z < 4.4); assert.ok(!inside(x, z, W), `${x},${z}`); far = Math.max(far, x); } assert.equal(far > 0.3, open, 'لا يُدخل الصالة إلا من باب مفتوح'); }
+  for (const open of [true, false]) { const W = walls(open); let { x, z } = START, a = 0; const been = new Set(); for (let i = 0; i < 120000; i++) { if (i % 25 === 0) a = rnd() * 7; [x, z] = step(x, z, Math.cos(a) * 0.06, Math.sin(a) * 0.06, W); assert.ok(x > -6.1 && x < 5.2 && z > -3 && z < 5.4); assert.ok(!inside(x, z, W), `${x},${z}`); been.add(zoneAt(x, z)); } assert.equal(been.size, open ? 5 : 1, 'لا تُدخل غرفة إلا من باب مفتوح'); }
   assert.ok(step(START.x, START.z, 9, 0, walls(false))[0] < -0.3, 'خطوة كبيرة لا تقفز الجدار');
 });
 test('المشي: طريق إلى كل شيء يُلمس، ولا طريق عبر باب مغلق', () => {
   for (const [id, [x, , z]] of Object.entries(POINTS)) { const p = path([START.x, START.z], [x, z], walls(true)); assert.ok(p, id); const e = p.at(-1); assert.ok(Math.hypot(e[0] - x, e[1] - z) < 1.2, id); let a = [START.x, START.z]; for (const b of p) { for (let i = 0; i <= 20; i++) assert.ok(!inside(a[0] + (b[0] - a[0]) * i / 20, a[1] + (b[1] - a[1]) * i / 20, walls(true)), id); a = b; } }
-  assert.equal(path([START.x, START.z], [2.4, 1], walls(false)), null);
+  for (const [d, to] of [['door', [2.4, 1]], ['kitchen', [-0.4, -1.4]], ['bed', [-3, 3.7]], ['bath', [-2.7, 0.6]]]) { assert.equal(path([START.x, START.z], to, walls(false)), null, d); const p = path([START.x, START.z], to, walls({ [d]: true })); assert.ok(p, d); assert.equal(zoneAt(...p.at(-1)), DOORS.find(q => q.id === d).z); }
 });
 test('الكهرباء: كل قاطع يقطع ما بعده وحده', () => {
-  const s = fresh(); s.sw.room = s.tv = true; assert.deepEqual(on(s), { room: true, hall: true, tv: true, ac: true });
+  const s = fresh(); for (const k in s.sw) s.sw[k] = true; s.tv = true; const all = v => ({ room: v, hall: v, kitchen: v, bed: v, bath: v }); assert.deepEqual(on(s), { ...all(true), tv: true, ac: true });
   const cut = id => { const q = structuredClone(s); q.br[id] = false; return on(q); };
-  assert.deepEqual(cut('light'), { room: false, hall: false, tv: true, ac: true }); assert.deepEqual(cut('socket'), { room: true, hall: true, tv: false, ac: true }); assert.deepEqual(cut('ac'), { room: true, hall: true, tv: true, ac: false }); assert.deepEqual(cut('stove'), on(s));
+  assert.deepEqual(cut('light'), { ...all(false), tv: true, ac: true }); assert.deepEqual(cut('socket'), { ...all(true), tv: false, ac: true }); assert.deepEqual(cut('ac'), { ...all(true), tv: true, ac: false }); assert.deepEqual(cut('stove'), on(s));
   for (const id of ['main', 'rcd']) assert.ok(Object.values(cut(id)).every(v => !v)); const q = structuredClone(s); q.br.rcd = false; assert.ok(fed(q, 'main') && !fed(q, 'light')); s.sw.room = false; assert.equal(on(s).room, false);
 });
 test('الجولة: كل خطوة تتم بعد التي قبلها، ولا تتم وحدها', () => {
-  const s = fresh(), act = [() => { s.door = true; }, () => { s.sw.room = true; }, () => { s.lid = true; }, () => { s.br.light = false; }, () => { s.br.light = true; }]; TOUR.forEach(([t, id, ok], i) => { assert.ok(t && (POINTS[id] || BREAKERS.some(b => b.id === id))); assert.ok(!ok(s), t); act[i](); assert.ok(ok(s), t); });
+  const s = fresh(), act = [() => { s.doors.door = true; }, () => { s.sw.room = true; }, () => { s.lid = true; }, () => { s.br.light = false; }, () => { s.br.light = true; }]; TOUR.forEach(([t, id, ok], i) => { assert.ok(t && (POINTS[id] || BREAKERS.some(b => b.id === id))); assert.ok(!ok(s), t); act[i](); assert.ok(ok(s), t); });
   assert.deepEqual(pace(Array(95).fill(1 / 60).concat(Array(5).fill(1 / 20))), { avg: 55, low: 20 }); assert.equal(pace([]).avg, 0);
 });
 test('المشهد: شكل سليم، وضوؤه مطابق له، وحجمه ضمن الهدف', () => {
   const parts = build(1); let n = 0; for (const p of parts) { n += p.p.length / 3; assert.equal(p.p.length, p.n.length); assert.equal(p.t.length / 2, p.p.length / 3); assert.ok(p.p.every(Number.isFinite) && p.n.every(Number.isFinite) && p.i.every(i => i < p.p.length / 3), p.mat); }
-  const b = readFileSync(new URL('img/day/flat.bin', root)); assert.equal(b.readUInt32LE(0), n, 'شغّل node tools/bake-day.js'); assert.equal(b.length, 20 + n * 8);
+  const b = readFileSync(new URL('img/day/flat.bin', root)); assert.equal(b.readUInt32LE(0), n, 'شغّل node tools/bake-day.js'); const n0 = parts.reduce((a, p) => a + (p.zs ? p.zs.filter(z => !z).length : p.z ? 0 : p.p.length / 3), 0); assert.equal(b.length, 32 + n * 8 + n0 * 6); assert.ok(DOORS.length === 4 && WINS.length === 5);
   const size = d => readdirSync(new URL(d, root)).reduce((a, f) => a + statSync(new URL(d + f, root)).size, 0); assert.ok(size('img/day/') + size('js/day/') < 12e6);
   assert.ok(EYE > 1.5 && EYE < 1.75 && SOLID.length > 8 && DOOR[1] - DOOR[0] >= 0.8); const w = BREAKERS.reduce((a, x) => a + x.w, 0); assert.ok(w < 0.36 && Math.abs(BOARD.y - 1.5) < 0.2); BREAKERS.slice(1).forEach((x, i) => assert.ok(Math.abs(BREAKERS[i].z - x.z - (BREAKERS[i].w + x.w) / 2) < 1e-9, 'القواطع متلاصقة'));
 });
