@@ -50,10 +50,10 @@ const PROPS = {
   school() {},
 };
 /** واجهة محل: مظلة مخططة وبضاعة ومجسم. */
-export function shopfront(add, { theme, W, H }) {
-  const t = THEMES[theme]; stripes(add, t.awn, -W + 0.35, W - 0.35, 2.78, 0.12, 1.15, 0.42, Math.round(W * 2.6)); for (const [a, b] of [[-W + 0.7, -0.85], [0.85, W - 0.7]]) GOODS[theme](add, a, b); PROPS[theme](add, W); add('ceramic', WHITE, g => box(g, -2.7, H + 0.16, -3.1, 2.7, H + 0.8, -0.35, 4)); const K = theme === 'grocery' ? 1.45 : 1.6, Y = H + 0.8; GIANT[theme]((m, c, fn) => add(m, c, g => { fn(g); for (let i = 0; i < g.p.length; i += 3) { g.p[i] *= K; g.p[i + 1] = Y + (g.p[i + 1] - Y) * K; g.p[i + 2] = (g.p[i + 2] + 1.3) * K - 1.75; } }), Y);
+export function shopfront(add, { theme, W, H, walk }) {
+  const t = THEMES[theme]; stripes(add, t.awn, -W + 0.35, W - 0.35, 2.78, 0.12, 1.15, 0.42, Math.round(W * 2.6)); for (const [a, b] of [[-W + 0.7, -0.85], [0.85, W - 0.7]]) !walk && GOODS[theme](add, a, b); !walk && PROPS[theme](add, W); add('ceramic', WHITE, g => box(g, -2.7, H + 0.16, -3.1, 2.7, H + 0.8, -0.35, 4)); const K = theme === 'grocery' ? 1.45 : 1.6, Y = H + 0.8; GIANT[theme]((m, c, fn) => add(m, c, g => { fn(g); for (let i = 0; i < g.p.length; i += 3) { g.p[i] *= K; g.p[i + 1] = Y + (g.p[i + 1] - Y) * K; g.p[i + 2] = (g.p[i + 2] + 1.3) * K - 1.75; } }), Y);
   /* مصابيح صغيرة تحت اللافتة، وحافة ملونة أعلى المبنى */
-  add(P, t.awn[0], g => box(g, -W - 0.16, H + 0.7, -0.2, W + 0.16, H + 0.88, 0.14, 4)); add('lampglass', '#ffe9a8', g => { for (let x = -W + 0.6; x < W - 0.4; x += 0.8) ball(g, x, 3.6, 0.24, 0.07, 7); });
+  add(P, t.awn[0], g => box(g, -W - 0.16, H + 0.7, -0.2, W + 0.16, H + 0.88, 0.14, 4)); !walk && add('lampglass', '#ffe9a8', g => { for (let x = -W + 0.6; x < W - 0.4; x += 0.8) ball(g, x, 3.6, 0.24, 0.07, 7); });
 }
 /** زينة بيت: أحزمة وأسنان تحت الإفريز وبلاط منقوش ومظلات ونباتات متسلقة، وعلى السطح ما يدل على أهله. n رقم البيت، free: مواضع نوافذ الطابق الأول. */
 export function homely(add, { k, W, H, d, f, n, door, FY, windows }) {

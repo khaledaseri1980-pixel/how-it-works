@@ -5,6 +5,7 @@ export const GAIT = {
   layla: { speed: 0.92, leg: 0.27, knee: 0.4, arm: [0.05, 0.05], sway: 0.075, twist: 0.05, lean: 0.02, talk: 'LR', open: 0.24, rest: 0.7 },
   yusuf: { speed: 1.22, leg: 0.33, knee: 0.5, arm: [0.3, 0.05], sway: 0.035, twist: 0.05, lean: -0.01, talk: 'L', open: 0.6, rest: 0.8 },
   salem: { speed: 0.72, leg: 0.22, knee: 0.35, arm: [0.08, 0.08], sway: 0.05, twist: 0.05, lean: 0.03, talk: 'LR', open: 0.5, rest: 0.6 },
+  clerk: { speed: 0.82, leg: 0.24, knee: 0.35, arm: [0.2, 0.2], sway: 0.04, twist: 0.08, lean: 0.03, talk: 'R', open: 0.6, rest: 0.55 },
   nasser: { speed: 0.82, leg: 0.24, knee: 0.35, arm: [0.2, 0.2], sway: 0.055, twist: 0.10, lean: 0.05, talk: 'R', open: 0.75, rest: 0.55 },
 };
 /** زوايا المفاصل في لحظة من المشي: ph موضع الخطوة، وamp قوتها من 0 إلى 1. */

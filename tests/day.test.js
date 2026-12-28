@@ -66,3 +66,9 @@ test('المباني: كل مثلث يشير إلى نقاط موجودة، وك
   for (const h of S.HOUSES) if (h.k === 'shop') assert.ok(THEMES[h.theme], h.sign);
   assert.ok(parts.reduce((a, q) => a + q.i.length / 3, 0) < 620000);
 });
+
+test('محل الأدوات: يُدخل من بابه، ويُوصل فيه إلى كل أداة وإلى المحاسب', async () => {
+  const S = await import('../js/day/street.js'), T = await import('../js/day/store.js'), { walker } = await import('../js/day/walk.js'), K = walker(S), W = K.walls({});
+  for (const k of ['meter', 'crimp', 'till']) { const [x, z] = T.world(T.SPOT[k]), near = [x, z - 1.3]; const q = K.path([-24, 4.5], near, W); assert.ok(q && Math.hypot(q.at(-1)[0] - near[0], q.at(-1)[1] - near[1]) < 0.6, k); }
+  S.build();
+});

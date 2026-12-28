@@ -19,6 +19,8 @@ export function rig(o) {
   return { names: NAMES, up: NAMES.map(n => { const s = /^(clav|up|lo|hand|thigh|shin|foot)([LR])$/.exec(n), u = s ? UP[s[1]] : UP[n]; return u && s && !['chest', 'hips'].includes(u) ? u + s[2] : u; }), at: NAMES.map(n => at[n]), pt: at };
 }
 /** يبني الجسم: skin نقاط معلقة بالعظام، وhead قطع ثابتة على الرأس. كل قطعة ‏{p, c, i} وللجسم j وw. */
+/** محاسب محل الأدوات: شاب بثوب المحل. */
+LOOKS.clerk = { ...LOOKS.saad, cloth: '#2fa36b' };
 export function model(who) {
   const o = LOOKS[who], G = rig(o), A = G.pt, id = n => NAMES.indexOf(n), B = { p: [], c: [], i: [], j: [], w: [] }, H = { p: [], c: [], i: [] }, st = o.stoop || 0, skin = C(o.skin), cloth = C(o.cloth), dark = (c, k) => c.map(v => v * k);
   const vert = (m, p, c, w) => { m.p.push(...p); m.c.push(...c); if (m.j) { const L = Object.entries(w).filter(e => e[1] > 0.001).sort((a, b) => b[1] - a[1]).slice(0, 4), s = L.reduce((a, e) => a + e[1], 0); for (let k = 0; k < 4; k++) { m.j.push(L[k] ? id(L[k][0]) : 0); m.w.push(L[k] ? L[k][1] / s : 0); } } return m.p.length / 3 - 1; };
