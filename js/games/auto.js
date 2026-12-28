@@ -67,7 +67,7 @@ const ceilGame = (g, w) => {
     why: { 'L>gL': 'البني في L: الطور القادم من القاطع يدخل المنظم.', 'K>gO': 'البرتقالي في OUT: يخرج منه الطور إلى المروحة بعد ضبط السرعة.', 'K>fL': 'البرتقالي في L: الطور القادم من المنظم يغذي ملفي المحرك.', 'N>fN': 'الأزرق في N: طريق رجوع التيار إلى المصدر.', 'E>fE': 'الأرضي على جسم المروحة: معدنها يهتز سنوات، وقد يُجرح سلك في داخلها.' },
     judge: ceilVerdict, fault: broke(plan, [FA[0], 14, FA[1] + 1.5], 'نرفع القاطع وندير المنظم…'),
     test({ g, w, R }) {
-      let k = 0, bad = false, up = 0; const V = [4.4, 3.4, 24, 30], old = w.tick; w.lights(1); w.dimTo(0); w.view(...V); g.notes();
+      let k = 0, bad = false, up = 0; const V = [4.4, 7, 24, 36], old = w.tick; w.lights(1); w.dimTo(0); w.view(...V); g.notes();
       if (!old.fan) { w.tick = t => { old(t); const dt = Math.min(0.05, Math.max(0, t - was)); was = t; speed += (want - speed) * Math.min(1, dt * 1.1); fan.hub.rotation.y -= dt * speed * (w.still ? 0.6 : 2.6); }; w.tick.fan = 1; }
       const set = n => { k = n; dial.turn(n); g.sound('dial'); want = bad ? 0 : n; R.live(n ? ['L', 'K', 'N'] : []); g.meter(n ? `سرعة ${n}` : 'مطفأة', bad && n ? 'تطن ولا تدور' : n === 5 ? 'وصل مباشر' : n ? 'عبر مكثف' : '', !bad); };
       const knob = f => g.targets([{ id: 'dial', label: 'قرص المنظم', big: true, at: () => v3(0, -0.1, 2.4), tap: f }]); set(0); dial.turn(0); w.xray(1);
@@ -126,7 +126,7 @@ const tankGame = (g, w) => {
       hook(); w.dimTo(0); R.view(); setLevel(70); w.wait(0.8, () => { g.say('الخزان شبه ممتلئ، والعوامة مرتفعة، والمضخة تعمل…'); setLevel(88); pump(true); w.anim(3, k => { setLevel(88 + 18 * Math.min(1, k * 1.2)); if (k > 0.7) spill.visible = true; }, () => { g.sound('warn'); w.wait(1.2, () => { pump(false); g.fail(v, back); w.wait(1.4, () => { spill.visible = false; }); }); }); });
     },
     test({ g, w, R }) {
-      hook(); spill.visible = false; w.lights(1); w.dimTo(0); w.xray(1); g.notes(); setLevel(60); pump(false); let open = false;
+      hook(); spill.visible = false; w.lights(1); w.dimTo(0); w.xray(1); w.view(9, 0.8, 26, 30); g.notes(); setLevel(60); pump(false); let open = false;
       const show = () => g.meter(`${Math.round(lvl)}%`, run ? 'المضخة تعمل' : 'المضخة واقفة', 1), go = (to, s, end) => { const a = lvl; w.anim(s, k => { setLevel(a + (to - a) * k); const n = floatStep(lvl, run); if (n !== run) pump(n); show(); }, end); };
       show(); g.say('الخزان في منتصفه، والمضخة واقفة. افتح حنفية البيت.'); g.targets([{ id: 'tap', label: 'حنفية البيت', big: true, at: () => v3(18.4, 1.4, 4), tap() { if (open) return; open = true; g.targets([]); g.say('الماء ينقص، والعوامة تنزل معه…'); go(29.5, 4, () => { g.sound('snap'); g.say('مالت العوامة إلى أسفل فأغلقت مفتاحها، فاشتغلت المضخة وحدها. الخزان يمتلئ…'); go(90.5, 6, () => g.say('ارتفعت العوامة ومالت إلى أعلى، ففتحت مفتاحها ووقفت المضخة. لم يلمس أحد شيئًا.', ['تابع', tie])); }); } }]);
       const tie = () => { g.meter(); g.notes(note('طول السلك الحر', 12, 13, 5.4, 'org')); quiz(g, 'تعمل المضخة عند 30% وتقف عند 90%. ماذا لو قصّرت السلك الحر بين الثقل والعوامة؟', [['تعمل وتقف مرات كثيرة', 1, 'صحيح. السلك القصير يتقلب مع تغير صغير في الماء، فتبدأ المضخة كل دقائق وتتلف. الطول الحر هو الذي يحدد المسافة بين البدء والوقوف.'], ['لا يتغير شيء', 0, 'العوامة تدور حول نقطة تثبيت السلك. فكّر: كم يتحرك الماء حتى تنقلب لو كان سلكها قصيرًا؟']], amps); };
