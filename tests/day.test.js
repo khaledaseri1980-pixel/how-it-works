@@ -72,3 +72,9 @@ test('محل الأدوات: يُدخل من بابه، ويُوصل فيه إل
   for (const k of ['meter', 'crimp', 'till']) { const [x, z] = T.world(T.SPOT[k]), near = [x, z - 1.3]; const q = K.path([-24, 4.5], near, W); assert.ok(q && Math.hypot(q.at(-1)[0] - near[0], q.at(-1)[1] - near[1]) < 0.6, k); }
   S.build();
 });
+
+test('مناطق الحي: يُمشى إلى الحديقة والمنطقة الصناعية من باب سعد', async () => {
+  const S = await import('../js/day/street.js'), { walker } = await import('../js/day/walk.js'), K = walker(S), W = K.walls({});
+  for (const to of [[-60, -18], [-96, 24], [190, 12], [225, 0], [65, -40]]) { let at = [0, -7]; for (let i = 0; i < 14 && Math.hypot(at[0] - to[0], at[1] - to[1]) > 1; i++) { const q = K.path(at, to, W); assert.ok(q?.length, String(to)); at = q.at(-1); } assert.ok(Math.hypot(at[0] - to[0], at[1] - to[1]) <= 1, String(to)); }
+  S.build();
+});

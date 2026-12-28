@@ -5,12 +5,14 @@ import { marks } from './marks.js';
 import { goods, solid as storeSolid, store } from './store.js';
 import { shaped, shapeOf } from './shapes.js';
 import { AT, SOLID as GARAGE, garage } from './garage.js';
+import { BENCHES as PARK_BENCHES, EAST, SOLID as ZONES, TREES as PARK_TREES, WEST, zones } from './zones.js';
+export { EAST, WEST, zoneName } from './zones.js';
 export const X0 = -48, X1 = 168, CROSS = 65, ROAD = 3.5, WALK = 6.1, SUN = [-0.5, 0.62, 0.6].map((k, _, a) => k / Math.hypot(...a));
-export const HOME = { x: 0, z: -8.2 }, LAYLA = { x: 122, z: -11.6 }, AREA = [X0, -52, 433, 209, 0.5, 40], DOORS = [], zoneAt = () => 0;
+export const HOME = { x: 0, z: -8.2 }, LAYLA = { x: 122, z: -11.6 }, AREA = [WEST, -52, (EAST - WEST) * 2 + 1, 209, 0.5, 40], DOORS = [], zoneAt = () => 0;
 export { GATE as SHUTTER } from './garage.js';
 export const START = { x: 0, z: -7, yaw: -1.85, pitch: 0.03 }, POINTS = { home: [0.36, 1.05, -8.1], layla: [122.36, 1.2, -11.5], yusuf: [40.46, 1.15, -7.5], nasser: [25.86, 1.15, -8.3], salem: [99.96, 1.15, -8.3], shop: [-24, 1.4, 6.6], grocery: [126, 1.4, 6.6], cafe: [-15.5, 1.4, -6.8], clinic: [79.5, 1.4, -7], bakery: [27, 1.4, 6.8], books: [80, 1.4, 6.8], sweets: [142.5, 1.4, 7], ...AT };
 /** مقاعد الشارع الخشبية: [x، z، جهة الظهر]. */
-export const BENCHES = [[-3.5, -4.6, 1], [30, 4.7, -1], [92, -4.6, 1], [113.6, 14, 0], [110, 20, 0]];
+export const BENCHES = [[-3.5, -4.6, 1], [30, 4.7, -1], [92, -4.6, 1], [113.6, 14, 0], [110, 20, 0], ...PARK_BENCHES];
 export const SEATS = Object.fromEntries(BENCHES.map(([x, z, d], i) => ['bench' + i, { z: 0, f: [0, d < 0 ? -1 : 1], at: [x, 0.62, z], to: [x, 1.2, z + (d < 0 ? 0.08 : -0.08)], yaw: d < 0 ? 0 : Math.PI, name: 'المقعد' }]));
 let q = 7; const rnd = () => (q = q * 16807 % 2147483647) / 2147483647, pick = a => a[Math.floor(rnd() * a.length)];
 /** كل مبنى مختلف: [x, z الواجهة, عرض, عمق, طوابق, لون, طراز, جهة الواجهة]. side: ‎s واجهته إلى الجنوب، n إلى الشمال، e وw إلى الشارع الجانبي. */
@@ -23,10 +25,10 @@ export const HOUSES = [
   { x: 80, z: 7.4, w: 15, d: 11, f: 2, c: '#7d63dd', k: 'shop', s: 'n', theme: 'books', sign: 'المكتبة', sc: '#4b36a8' }, { x: 97, z: 7.8, w: 13, d: 10, f: 3, c: '#45aef2', k: 'stone', s: 'n' }, { x: 126, z: 7.2, w: 13, d: 10, f: 1, c: '#8ed64e', k: 'shop', s: 'n', theme: 'grocery', sign: 'بقالة الحي', sc: '#23803a' }, { x: 142.5, z: 7.6, w: 14, d: 10, f: 2, c: '#ff9ccc', k: 'shop', s: 'n', theme: 'sweets', sign: 'المثلجات', sc: '#e0447f' }, { x: 159, z: 7.4, w: 14, d: 11, f: 2, c: '#ff9430', k: 'balcony', s: 'n' },
   { x: 57.4, z: -29, w: 15, d: 12, f: 3, c: '#24b39b', k: 'balcony', s: 'e' }, { x: 72.6, z: -30, w: 16, d: 12, f: 3, c: '#f8553d', k: 'shutter', s: 'w' }, { x: 57.4, z: -45, w: 13, d: 12, f: 1, c: '#ff9fb8', k: 'arch', s: 'e' }, { x: 72.6, z: -46, w: 13, d: 12, f: 2, c: '#8dd03f', k: 'stone', s: 'w' },
   { x: 57.4, z: 28, w: 15, d: 12, f: 2, c: '#ffc62e', k: 'arch', s: 'e' }, { x: 72.6, z: 27, w: 13, d: 12, f: 2, c: '#4a9ff0', k: 'shop', s: 'w', theme: 'school', sign: 'مركز التدريب', sc: '#8a4a1f' }, { x: 57.4, z: 44, w: 14, d: 12, f: 3, c: '#f57c2a', k: 'stone', s: 'e' }, { x: 72.6, z: 43, w: 15, d: 12, f: 1, c: '#b07ee8', k: 'shutter', s: 'w' },
-  { x: 65, z: -58, w: 30, d: 8, f: 2, c: '#f87f92', k: 'stone', s: 's' }, { x: 65, z: 58, w: 30, d: 8, f: 3, c: '#ffbe38', k: 'balcony', s: 'n' }, { x: X0 - 3, z: 0, w: 22, d: 8, f: 3, c: '#33bd9a', k: 'arch', s: 'e' }, { x: X1 + 3, z: 0, w: 22, d: 8, f: 2, c: '#f26c3a', k: 'stone', s: 'w' },
+  { x: 65, z: -58, w: 30, d: 8, f: 2, c: '#f87f92', k: 'stone', s: 's' }, { x: 65, z: 58, w: 30, d: 8, f: 3, c: '#ffbe38', k: 'balcony', s: 'n' }
 ];
 export const TREES = [[-9, -5.3, 1], [22.5, -5.3, 0.9], [37, -5.2, 1.1], [54, -5.3, 1], [87.5, -5.3, 1.05], [104, -5.2, 0.95], [134, -5.3, 1.1], [152, -5.2, 1], [-32, 5.3, 1], [2, 5.3, 1.1], [19, 5.2, 0.9], [36.5, 5.3, 1], [88.5, 5.3, 1], [105.5, 5.2, 1.15], [134.5, 5.3, 0.95], [150, 5.3, 1], [109.5, 14, 1.4], [114, 19, 1.2], [106.5, 21, 1.5], [116.4, -10.2, 0.75], [127.4, -10.4, 0.7], [105, -12.5, 1.1], [111, -14, 1.35], [131.5, -12, 1.2], [59.9, -20, 0.9], [70.1, -38, 1], [59.9, 36, 1], [70.1, 19, 0.9], [108, 27, 1.5], [115, 28, 1.3],
-  [-7.5, -24, 0.9], [7.4, -25, 1.05], [114, -28, 1], [131, -29, 1.1]];
+  [-7.5, -24, 0.9], [7.4, -25, 1.05], [114, -28, 1], [131, -29, 1.1], ...PARK_TREES];
 /** غابة حول الحارة، في أماكن لا يصلها اللاعب: [x، z، حجم]. */
 export const WOODS = (() => { let k = 77; const r = () => (k = k * 16807 % 2147483647) / 2147483647, o = [], clear = (x, z) => z < 0 ? z > -47 && z < -25 && (x < -13 || x > 14) && (x < 48 || x > 82) && (x < 107 || x > 139) : z > 23 && z < 62 && (x < 47 || x > 83) && (z > 37 || x < 98); for (let i = 0; i < 900 && o.length < 170; i++) { const x = X0 + r() * (X1 - X0), z = -48 + r() * 110; if (clear(x, z) && o.every(t => Math.hypot(t[0] - x, t[1] - z) > 3.2)) o.push([x, z, 1.1 + r() * 0.9]); } return o; })();
 export const POLES = [-41, -19, 7.5, 33, 58.8, 71.6, 91, 113, 138, 162].map(x => [x, 4.05]), CARS = [[-14, 2.3, 0, '#2fb3b0', 0], [24, -2.4, 0, '#d23a34', 1], [51, 2.35, 0, '#f4c531', 0], [101, -2.4, 0, '#2f78c4', 0], [140, 2.35, 0, '#f08a2c', 1], [63.1, -26, 1, '#4aa35a', 0]];
@@ -37,14 +39,14 @@ const HEDGE = YARDS.flatMap(([a, b, c], i) => [a + 0.5, b - 0.5].map(x => [x - 0
 /** سور حديقة أم ليلى، وفيه فتحة البوابة، وممر إلى الحديقة الخلفية. */
 const FENCE = [[115.6, -7.1, 121, -6.8], [123, -7.1, 128.4, -6.8], [115.6, -13, 115.9, -12.7], [115.6, -11.1, 115.9, -6.8], [128.1, -13, 128.4, -6.8]];
 /** حواجز نهايات الطرق: لا يخرج أحد من الحارة. */
-export const ENDS = [[X0 + 1.2, -7.4, X0 + 1.6, 7], [X1 - 1.6, -7.4, X1 - 1.2, 7], [CROSS - 8, -45.6, CROSS + 8, -45.2], [CROSS - 8, 45.2, CROSS + 8, 45.6]];
+export const ENDS = [[WEST + 1.2, -7.4, WEST + 1.6, 7], [EAST - 1.6, -7.4, EAST - 1.2, 7], [CROSS - 8, -45.6, CROSS + 8, -45.2], [CROSS - 8, 45.2, CROSS + 8, 45.6]];
 /** البضاعة والطاولات على رصيف كل محل: لا يُمشى عبرها. */
 const WARES = HOUSES.filter(h => h.theme && h.theme !== 'school' && h.theme !== 'tools').flatMap(h => [-1, 1].map(e => { const m = h.x + e * (h.w / 2 - 1.75), out = h.s === 's' ? 1 : -1; return [m - 1.35, Math.min(h.z, h.z + out * 0.95), m + 1.35, Math.max(h.z, h.z + out * 0.95)]; }));
-const FAR = [[X0 - 9, -60, X0 + 1.2, 60], [X1 - 1.2, -60, X1 + 9, 60], [X0 - 9, -60, X1 + 9, -45.6], [X0 - 9, 45.6, X1 + 9, 60]];
+const FAR = [[WEST - 9, -60, WEST + 1.2, 60], [EAST - 1.2, -60, EAST + 9, 60], [WEST - 9, -60, EAST + 9, -45.6], [WEST - 9, 45.6, EAST + 9, 60]];
 export const SOLID = [...ENDS, ...FAR, ...HOUSES.filter(h => h.theme !== 'tools').map(boxOf), ...storeSolid(), [-5.35, -8.05, -4.45, -7.15], ...WARES, ...WOODS.map(([x, z, k]) => [x - 0.18 * k, z - 0.18 * k, x + 0.18 * k, z + 0.18 * k]), ...[121.1, 122.9].map(x => [x - 0.2, -12.7, x + 0.2, -12.3]), ...FENCE, ...TREES.map(([x, z, k]) => [x - 0.2 * k, z - 0.2 * k, x + 0.2 * k, z + 0.2 * k]), ...POLES.map(([x, z]) => [x - 0.16, z - 0.16, x + 0.16, z + 0.16]), ...CARS.map(([x, z, t]) => t ? [x - 0.95, z - 2.2, x + 0.95, z + 2.2] : [x - 2.2, z - 0.95, x + 2.2, z + 0.95]),
-  ...GARAGE, ...YARD, ...HEDGE, [X0, -52, -9, -18], [9.5, -52, 51.4, -18], [-9, -52, 9.5, -31], [78.6, -52, 112, -22.2], [134, -52, X1, -22.2], [112, -52, 134, -36], [X0, 18.6, 51.4, 52], [78.6, 32, X1, 52], [-25.6, -19, -9, -17.4], [9.5, -19, 51.4, -17.4], [X0, 17, 51.4, 19], [102, -30, 112, -9.2], [112, -9.5, 115.6, -9.2], [128.4, -9.5, 135, -9.2], [134, -30, 135, -9.2], [102, 30, 120, 34], [133, 17.6, X1, 34], [104, 7, 104.3, 34], [119, 7, 119.4, 34]];
+  ...ZONES, ...GARAGE, ...YARD, ...HEDGE, [X0, -52, -9, -18], [9.5, -52, 51.4, -18], [-9, -52, 9.5, -31], [78.6, -52, 112, -22.2], [134, -52, X1, -22.2], [112, -52, 134, -36], [X0, 18.6, 51.4, 52], [78.6, 32, X1, 52], [-25.6, -19, -9, -17.4], [9.5, -19, 51.4, -17.4], [X0, 17, 51.4, 19], [102, -30, 112, -9.2], [112, -9.5, 115.6, -9.2], [128.4, -9.5, 135, -9.2], [134, -30, 135, -9.2], [102, 30, 120, 34], [133, 17.6, X1, 34], [104, 7, 104.3, 34], [119, 7, 119.4, 34]];
 /** أقرب مكان يُمشى إليه من نقطة على الخريطة: الأرصفة وما بين المباني. */
-export function near(x, z) { const ok = (a, b) => a > X0 + 2 && a < X1 - 2 && SOLID.every(([p, q, r, s]) => Math.hypot(a - Math.max(p, Math.min(r, a)), b - Math.max(q, Math.min(s, b))) > 0.5); for (let r = 0; r < 60; r += 0.7) for (let i = 0; i < (r ? 24 : 1); i++) { const a = x + Math.cos(i * Math.PI / 12) * r, b = z + Math.sin(i * Math.PI / 12) * r; if (ok(a, b)) return [a, b]; } return [START.x, START.z]; }
+export function near(x, z) { const ok = (a, b) => a > WEST + 2 && a < EAST - 2 && SOLID.every(([p, q, r, s]) => Math.hypot(a - Math.max(p, Math.min(r, a)), b - Math.max(q, Math.min(s, b))) > 0.5); for (let r = 0; r < 60; r += 0.7) for (let i = 0; i < (r ? 24 : 1); i++) { const a = x + Math.cos(i * Math.PI / 12) * r, b = z + Math.sin(i * Math.PI / 12) * r; if (ok(a, b)) return [a, b]; } return [START.x, START.z]; }
 const mix = (a, b, k) => a.map((v, i) => v + (b[i] - v) * k), hex = s => [1, 3, 5].map(i => (parseInt(s.slice(i, i + 2), 16) / 255) ** 2.2);
 
 /** القطع: ‏{mat, c لون لكل نقطة, ...شكل}. تُدمج حسب الخامة والقطاع. */
@@ -57,11 +59,11 @@ export function build() {
   q = 7; const parts = [], add = maker(parts);
   /* الأرض: طريقان وأرصفة وتراب */
   const flat = (mat, col, x0, z0, x1, z1, y = 0) => add(mat, col, g => sheet(g, 1, y, 1, x0, z0, x1, z1, 14), 0);
-  flat('dirt', '#86c440', X0 - 12, -66, X1 + 12, 66, -0.03); flat('asphalt', '#ffffff', X0 - 4, -ROAD, X1 + 4, ROAD); flat('asphalt', '#ffffff', CROSS - ROAD, -52, CROSS + ROAD, -ROAD); flat('asphalt', '#ffffff', CROSS - ROAD, ROAD, CROSS + ROAD, 52);
+  flat('dirt', '#86c440', WEST - 12, -66, EAST + 12, 66, -0.03); flat('asphalt', '#ffffff', WEST - 4, -ROAD, EAST + 4, ROAD); flat('asphalt', '#ffffff', CROSS - ROAD, -52, CROSS + ROAD, -ROAD); flat('asphalt', '#ffffff', CROSS - ROAD, ROAD, CROSS + ROAD, 52);
   const kerb = (x0, z0, x1, z1) => { add('paving', '#ffffff', g => sheet(g, 1, 0.13, 1, x0, z0, x1, z1, 10), 0); add('stone', '#f4f1ea', g => { for (const [a, b, c, d] of [[x0, z0, x1, z0 + 0.16], [x0, z1 - 0.16, x1, z1], [x0, z0, x0 + 0.16, z1], [x1 - 0.16, z0, x1, z1]]) box(g, a, -0.02, b, c, 0.137, d, 10, '-y'); }, 0); };
-  for (const [a, b] of [[X0 - 4, CROSS - ROAD], [CROSS + ROAD, X1 + 4]]) for (const d of [-1, 1]) kerb(a, d < 0 ? -9 : ROAD, b, d < 0 ? -ROAD : 9);
+  for (const [a, b] of [[WEST - 4, CROSS - ROAD], [CROSS + ROAD, EAST + 4]]) for (const d of [-1, 1]) kerb(a, d < 0 ? -9 : ROAD, b, d < 0 ? -ROAD : 9);
   for (const [a, b] of [[CROSS - 8, CROSS - ROAD], [CROSS + ROAD, CROSS + 8]]) for (const [c, d] of [[-52, -9], [9, 52]]) kerb(a, c, b, d);
-  add('paint', '#ffffff', g => { for (let x = X0; x < X1; x += 5) if (Math.abs(x + 1 - CROSS) > 9) sheet(g, 1, 0.006, 1, x, -0.07, x + 2.2, 0.07, 5); for (let z = -50; z < 50; z += 5) if (Math.abs(z + 1) > 9) sheet(g, 1, 0.006, 1, CROSS - 0.07, z, CROSS + 0.07, z + 2.2, 5); for (const d of [-1, 1]) { for (let i = 0; i < 7; i++) { sheet(g, 1, 0.006, 1, CROSS + d * 6 - 1.2, -3.15 + i * 0.96, CROSS + d * 6 + 1.2, -2.65 + i * 0.96, 5); sheet(g, 1, 0.006, 1, CROSS - 3.15 + i * 0.96, d * 6 - 1.2, CROSS - 2.65 + i * 0.96, d * 6 + 1.2, 5); } } }, 0);
+  add('paint', '#ffffff', g => { for (let x = WEST; x < EAST; x += 5) if (Math.abs(x + 1 - CROSS) > 9) sheet(g, 1, 0.006, 1, x, -0.07, x + 2.2, 0.07, 5); for (let z = -50; z < 50; z += 5) if (Math.abs(z + 1) > 9) sheet(g, 1, 0.006, 1, CROSS - 0.07, z, CROSS + 0.07, z + 2.2, 5); for (const d of [-1, 1]) { for (let i = 0; i < 7; i++) { sheet(g, 1, 0.006, 1, CROSS + d * 6 - 1.2, -3.15 + i * 0.96, CROSS + d * 6 + 1.2, -2.65 + i * 0.96, 5); sheet(g, 1, 0.006, 1, CROSS - 3.15 + i * 0.96, d * 6 - 1.2, CROSS - 2.65 + i * 0.96, d * 6 + 1.2, 5); } } }, 0);
   /* المباني: تُبنى واجهتها نحو +z ثم تُدار إلى جهتها */
   HOUSES.forEach((h, hi) => house(h, hi, parts, grime)); after = q;
   garden(add); YARDS.forEach(y => yard(add, y));
@@ -72,7 +74,7 @@ export function build() {
     const n = POLES[i + 1]; if (n) add('wire', '#1b1d20', g => { for (const d of [-0.65, 0, 0.65]) surf(g, (u, v) => { const a = v * Math.PI * 2, s = 4 * u * (1 - u) * 0.55; return [x + (n[0] - x) * u, PY + 0.2 - s + Math.cos(a) * 0.012, z + d + Math.sin(a) * 0.012]; }, 14, 4); }, seg(x)); });
   for (const [px, hz, hx, hy] of [[7.5, -7.9, 3, 4.1], [113, -12.7, 119, 6.4], [-19, 7.0, -22, 6.3], [138, 7, 129, 4]]) add('wire', '#1b1d20', g => surf(g, (u, v) => { const a = v * Math.PI * 2; return [px + (hx - px) * u, PY + (hy - PY) * u - 4 * u * (1 - u) * 0.4 + Math.cos(a) * 0.012, 4.05 + (hz - 4.05) * u + Math.sin(a) * 0.012]; }, 12, 4), seg(px));
   for (const [a, b, c, d] of ENDS) { const long = c - a > d - b, n = Math.floor((long ? c - a : d - b) / 1.75), at = i => (long ? a : b) + 0.45 + i * 1.75; for (const [col, f] of [['#e8e2d4', 0], ['#b8432f', 1]]) add('paintwork', col, g => { for (let i = 0; i < n; i++) for (const y of [0.42, 0.78]) for (let k = f; k < 5; k += 2) { const u = at(i) + k * 0.3, m = long ? (b + d) / 2 : (a + c) / 2; long ? box(g, u, y, m - 0.02, u + 0.3, y + 0.2, m + 0.02, 3) : box(g, m - 0.02, y, u, m + 0.02, y + 0.2, u + 0.3, 3); } }, seg((a + c) / 2)); add('metal', '#4b5257', g => { for (let i = 0; i < n; i++) for (const e of [0.12, 1.38]) { const u = at(i) + e, m = long ? (b + d) / 2 : (a + c) / 2; long ? box(g, u - 0.03, 0.02, m - 0.05, u + 0.03, 1.05, m - 0.02, 2) : box(g, m - 0.05, 0.02, u - 0.03, m - 0.02, 1.05, u + 0.03, 2); } }, seg((a + c) / 2)); }
-  CARS.forEach(c => car(c, add, seg(c[0]))); furniture(add, seg); garage(add, parts); marks(add);
+  CARS.forEach(c => car(c, add, seg(c[0]))); furniture(add, seg); garage(add, parts); marks(add); zones(add);
   goods((key, mat, col, fn) => { const g = add(mat, col, fn, 0); const [W0x, Wz] = [-24, 7.2]; for (let i = 0; i < g.p.length; i += 3) { g.p[i] = W0x - g.p[i]; g.p[i + 2] = Wz - g.p[i + 2]; g.n[i] = -g.n[i]; g.n[i + 2] = -g.n[i + 2]; } parts[parts.length - 1].door = key; });
   return parts;
 }

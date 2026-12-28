@@ -43,13 +43,13 @@ export function cards(R, env, base) {
 }
 const MAPV = 124;
 /** موضع لمسة على الخريطة بالأمتار. */
-export const unmap = ({ X0, X1 }, u, v) => [u * (X1 - X0 + 8) + X0 - 4, v * MAPV - MAPV / 2];
+export const unmap = ({ WEST, EAST }, u, v) => [u * (EAST - WEST + 8) + WEST - 4, v * MAPV - MAPV / 2];
 /** خريطة الحارة من بيانات المشهد نفسه: البيوت والطريقان، وأين أنت الآن. */
-export function map({ HOUSES, X0, X1, CROSS }, here, goal) {
-  const W = X1 - X0 + 8, V = MAPV, X = x => (x - X0 + 4).toFixed(1), Z = z => (z + V / 2).toFixed(1);
+export function map({ HOUSES, WEST, EAST, CROSS }, here, goal) {
+  const W = EAST - WEST + 8, V = MAPV, X = x => (x - WEST + 4).toFixed(1), Z = z => (z + V / 2).toFixed(1);
   /* المهم وحده يُلوَّن ويُرقَّم، والباقي مبانٍ صامتة */
   const KEY = { saad: ['بيتك', '#35c46a', '⌂'], tools: ['محل الأدوات', '#2f9be0', '⚒'], layla: ['أم ليلى', '#ff9b2f', '1'], yusuf: ['أم يوسف', '#ff9b2f', '2'], nasser: ['عمارة السلم', '#ff9b2f', '3'], salem: ['أم سالم', '#ff9b2f', '4'] };
   const pins = {}, rect = h => { const [a, b, c, d] = h.s === 's' ? [h.x - h.w / 2, h.z - h.d, h.w, h.d] : h.s === 'n' ? [h.x - h.w / 2, h.z, h.w, h.d] : h.s === 'e' ? [h.x - h.d, h.z - h.w / 2, h.d, h.w] : [h.x, h.z - h.w / 2, h.d, h.w], k = h.theme === 'tools' ? 'tools' : h.id || h.k; if (KEY[k]) pins[k] = [a + c / 2, b + d / 2]; return `<rect x="${X(a)}" y="${Z(b)}" width="${c}" height="${d}" rx="2.5" fill="${KEY[k]?.[1] || '#3d567a'}"/>`; };
   const blocks = HOUSES.map(rect).join(''), badges = Object.entries(pins).map(([k, [x, z]]) => `<circle cx="${X(x)}" cy="${Z(z)}" r="7" fill="#fff"/><text x="${X(x)}" y="${(+Z(z) + 3.4).toFixed(1)}">${KEY[k][2]}</text>`).join('');
-  return `<svg class="dymap" viewBox="0 0 ${W} ${V}" role="img" aria-label="خريطة الحارة"><rect width="${W}" height="${V}" fill="#1b3049"/><path d="M0 ${V / 2}h${W}M${X(CROSS)} 0v${V}" stroke="#6d819a" stroke-width="9"/>${blocks}${badges}${goal ? `<path transform="translate(${X(goal[0])} ${(+Z(goal[1]) - 7).toFixed(1)})" d="M0 0C-2-5-6-7-6-12a6 6 0 0 1 12 0C6-7 2-5 0 0z" fill="#ff5a3c" stroke="#fff" stroke-width="1.3"/>` : ''}${here ? `<circle cx="${X(here[0])}" cy="${Z(here[1])}" r="4.5" fill="#3fd0ff" stroke="#fff" stroke-width="2"/>` : ''}</svg><ul class="dykey">${Object.keys(KEY).filter(k => pins[k]).map(k => `<li><b style="background:${KEY[k][1]}">${KEY[k][2]}</b>${KEY[k][0]}</li>`).join('')}<li><b style="background:#3fd0ff"></b>أنت</li></ul>`;
+  return `<svg class="dymap" viewBox="0 0 ${W} ${V}" role="img" aria-label="خريطة الحارة"><rect width="${W}" height="${V}" fill="#1b3049"/><path d="M0 ${V / 2}h${W}M${X(CROSS)} 0v${V}" stroke="#6d819a" stroke-width="9"/>${[['الحديقة', WEST, -49, '#2f8a4e'], ['الصناعية', 172, EAST, '#8a6a4a']].map(([n, a, b, c]) => `<rect x="${X(a)}" y="${Z(-30)}" width="${b - a}" height="25" rx="4" fill="${c}"/><rect x="${X(a)}" y="${Z(5)}" width="${b - a}" height="25" rx="4" fill="${c}"/><text x="${X((a + b) / 2)}" y="${Z(-14)}" style="fill:#fff;font-size:11px">${n}</text>`).join('')}${blocks}${badges}${goal ? `<path transform="translate(${X(goal[0])} ${(+Z(goal[1]) - 7).toFixed(1)})" d="M0 0C-2-5-6-7-6-12a6 6 0 0 1 12 0C6-7 2-5 0 0z" fill="#ff5a3c" stroke="#fff" stroke-width="1.3"/>` : ''}${here ? `<circle cx="${X(here[0])}" cy="${Z(here[1])}" r="4.5" fill="#3fd0ff" stroke="#fff" stroke-width="2"/>` : ''}</svg><ul class="dykey">${Object.keys(KEY).filter(k => pins[k]).map(k => `<li><b style="background:${KEY[k][1]}">${KEY[k][2]}</b>${KEY[k][0]}</li>`).join('')}<li><b style="background:#3fd0ff"></b>أنت</li></ul>`;
 }

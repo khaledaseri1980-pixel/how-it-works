@@ -291,6 +291,7 @@ export default async function () {
     let last = performance.now(), fpsN = 0, fpsT = 0, raf = 0, dark = false;
     /* اللعب بالعرض وحده: والهاتف بالطول يتوقف كل شيء حتى تديره */
     const upright = matchMedia('(orientation:portrait) and (pointer:coarse)');
+    let zoneNow = '';
     const frame = now => {
       raf = requestAnimationFrame(frame); if (!el.isConnected) return; const real = Math.min(0.5, (now - last) / 1000); last = now; if (upright.matches) return; const dt = Math.min(0.05, real); size(); if (!w) return;
       for (const [k, a] of Object.entries(anim)) { a.t += dt; const q = Math.min(1, a.t / a.sec), e = q * q * (3 - 2 * q); a.now = a.from + (a.to - a.from) * e; a.f(a.now); if (q === 1) { delete anim[k]; a.end?.(); } }
@@ -304,6 +305,7 @@ export default async function () {
       /* الأزرار فوق المشهد */
       const t = seat || focus || busy || hop || !menu.hidden ? null : find(), alt = t && THINGS[t].alt?.(); target = t; altBtn.hidden = !alt; if (alt && altBtn.textContent !== alt.text()) altBtn.textContent = alt.text(); doBtn.hidden = !t && !(seat && !seat.up && menu.hidden); if (seat && doBtn.textContent !== 'انهض') doBtn.textContent = 'انهض'; if (t) { shown = t; shownT = performance.now(); const n = THINGS[t].text(); if (doBtn.textContent !== n) doBtn.textContent = n; } el.classList.toggle('near', !!focus); el.classList.toggle('ring', !!tale?.ringing()); if (here === 'home' && !card.who && FLAT.zoneAt(me.x, me.z) === 4) card.saad().catch(() => {}); if (here === 'home' && FLAT.zoneAt(me.x, me.z) === 4 && !on(s).bath && !dark) { dark = true; tell('الحمام مظلم. مفتاح لمبته خارج الباب.', 4); }
       for (const b of spots.children) { const [x, y] = screen(b.at); if (b.classList.contains('pt')) { b.style.cssText = `left:${x}px;top:${y}px`; b.classList.toggle('hot', !!b.hot?.()); continue; } const z = Math.abs(screen([b.at[0], b.at[1], b.at[2] - 0.018])[0] - x) * 2; b.style.cssText = `left:${x}px;top:${y}px;width:${Math.max(30, z * b.wide - 2)}px;height:${Math.max(56, z * 2.4)}px`; b.classList.toggle('hot', quest ? !!tale?.hot(b.id2) : TOUR[goal]?.[1] === b.id2); }
+      if (here === 'street' && worlds.street?.P.zoneName && say.hidden && menu.hidden) { const n = worlds.street.P.zoneName(me.x, me.z); if (n !== zoneNow) { if (zoneNow) tell(n, 2.5); zoneNow = n; } }
       if (pin && here === 'street' && Math.hypot(pin.x - me.x, pin.z - me.z) < 1.6) { const n = pin.name; setPin(null); sfx('lid'); tell(`وصلت: ${n}.`); }
       point(dt); el.classList.toggle('menued', !menu.hidden);
       if (sayT > 0 && (sayT -= dt) <= 0) say.hidden = true;
