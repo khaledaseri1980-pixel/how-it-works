@@ -1,4 +1,4 @@
-// أشكال «كهربائي ليوم» بوحدة المتر: كل شكل نقاط ووجوه جاهزة لخبز الضوء. يعمل في المتصفح وفي Node معًا (tools/bake-day.js).
+// أشكال «كهربائي الحي» بوحدة المتر: كل شكل نقاط ووجوه جاهزة لخبز الضوء. يعمل في المتصفح وفي Node معًا (tools/bake-day.js).
 /** شكل خام: مواضع p ونواظم n وإحداثيات خامة t (بالمتر) ووجوه i. */
 export const raw = () => ({ p: [], n: [], t: [], i: [] });
 const cuts = (a, b, step, extra = []) => { const n = Math.max(1, Math.ceil((b - a) / step - 1e-6)), s = new Set([a, b]); for (let i = 1; i < n; i++) s.add(a + (b - a) * i / n); let l = [...s].sort((x, y) => x - y); const E = extra.filter(e => e > a + 1e-4 && e < b - 1e-4); l = l.filter(x => x === a || x === b || E.every(e => Math.abs(x - e) > Math.min(0.03, step * 0.35))); return [...new Set([...l, ...E])].sort((x, y) => x - y); };

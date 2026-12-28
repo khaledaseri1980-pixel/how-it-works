@@ -1,4 +1,4 @@
-// «كهربائي ليوم»: لعبة بمنظور الشخص الأول. المرحلة الأولى: شقة تمشي فيها، ولوحة كهرباء تعمل. المشهد في js/day.
+// «كهربائي الحي»: لعبة بمنظور الشخص الأول. المرحلة الأولى: شقة تمشي فيها، ولوحة كهرباء تعمل. المشهد في js/day.
 import { $, esc, icon, make, onLeave, reduced } from '../ui.js';
 import { isOff, isOwner } from '../live.js';
 import { BOARD, BREAKERS, EYE, LAMPS, POINTS, START } from '../day/flat.js';
@@ -11,16 +11,16 @@ const TIER = [2, 1.5, 1.2, 0.9], CLOSE = 1.9, clamp = (x, a, b) => Math.max(a, M
 export default async function () {
   if (!isOwner() || isOff('day')) return { el: make('<div class="wrap wait"><h1>قسم قيد التطوير</h1><p>هذا القسم غير متاح حاليًا.</p><a class="btn" href="#home">العودة إلى الرئيسية</a></div>'), title: 'قيد التطوير' };
   const set = { sens: 1, vol: 0.8, left: false, big: false, still: reduced(), tier: -1, ...saved() }, keep = () => { try { localStorage.setItem(KEY, JSON.stringify(set)); } catch { /* التخزين ممنوع */ } };
-  const el = make(`<div class="day"><h1 class="sr">كهربائي ليوم</h1><canvas tabindex="0" aria-label="الشقة. الأسهم أو WASD للمشي، وQ وR للالتفات، وE للتنفيذ."></canvas>
+  const el = make(`<div class="day"><h1 class="sr">كهربائي الحي</h1><canvas tabindex="0" aria-label="الشقة. الأسهم أو WASD للمشي، وQ وR للالتفات، وE للتنفيذ."></canvas>
     <div class="dyspots"></div><i class="dyaim" aria-hidden="true"></i><button type="button" class="dyway" aria-hidden="true" tabindex="-1"><svg viewBox="0 0 24 24"><path d="M12 3l7 9h-4v9H9v-9H5z"/></svg></button><div class="dystick" aria-hidden="true"><i></i></div>
     <div class="dytop"><a class="gpb" href="#games" aria-label="رجوع">${icon('x')}</a><p class="dygoal" role="status"></p><button type="button" class="gpb dyset" aria-expanded="false" aria-label="الإعدادات"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h10M18 7h2M4 17h2M10 17h10M14 4v6M6 14v6"/></svg></button></div>
     <p class="dyfps" dir="ltr"></p><p class="dysay" role="status" hidden></p><div class="dykeys"><button type="button" class="dyback" hidden>رجوع</button><button type="button" class="dydo" hidden></button></div>
-    <div class="dymenu" hidden></div><div class="dyload"><b>كهربائي ليوم</b><span>نجهّز الشقة…</span><i><em></em></i></div></div>`);
+    <div class="dymenu" hidden></div><div class="dyload"><b>كهربائي الحي</b><span>نجهّز الشقة…</span><i><em></em></i></div></div>`);
   const cv = $('canvas', el), doBtn = $('.dydo', el), back = $('.dyback', el), menu = $('.dymenu', el), say = $('.dysay', el), way = $('.dyway', el), stick = $('.dystick', el), spots = $('.dyspots', el), bar = $('.dyload em', el);
   const load = k => { bar.style.width = k + '%'; }, bad = t => { $('.dyload', el).innerHTML = `<b>تعذّر فتح اللعبة</b><span>${esc(t)}</span><a class="btn" href="#games">رجوع</a>`; };
   let gone = false, kill = () => {}; onLeave(() => { gone = true; document.documentElement.classList.remove('playing'); kill(); }); document.documentElement.classList.add('playing');
   boot().catch(e => { if (!gone) { bad('تأكد من الاتصال بالإنترنت ثم أعد المحاولة.'); throw e; } });
-  return { el, title: 'كهربائي ليوم' };
+  return { el, title: 'كهربائي الحي' };
 
   async function boot() {
     load(8); const { T, flat } = await import('../day/look.js'); load(35); if (gone) return;

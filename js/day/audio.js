@@ -1,4 +1,4 @@
-// أصوات «كهربائي ليوم»: مولّدة في المتصفح، ولكل صوت مكان في الغرفة تسمعه من جهته.
+// أصوات «كهربائي الحي»: مولّدة في المتصفح، ولكل صوت مكان في الغرفة تسمعه من جهته.
 let ac, out, vol = 0.8;
 const ctx = () => { if (!ac) { const C = window.AudioContext || window.webkitAudioContext; if (!C) return null; ac = new C(); out = ac.createGain(); out.gain.value = vol; out.connect(ac.destination); } if (ac.state === 'suspended') ac.resume(); return ac; };
 export const volume = v => { vol = v; if (out) out.gain.value = v; };

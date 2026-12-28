@@ -1,4 +1,4 @@
-// يحسب ضوء شقة «كهربائي ليوم» بتتبع المسارات، ويكتبه في img/day/flat.bin. التشغيل بعد أي تعديل في js/day/flat.js أو geo.js: node tools/bake-day.js
+// يحسب ضوء شقة «كهربائي الحي» بتتبع المسارات، ويكتبه في img/day/flat.bin. التشغيل بعد أي تعديل في js/day/flat.js أو geo.js: node tools/bake-day.js
 // لكل نقطة أربع قيم مستقلة: ضوء النافذة، ولمبة الصالة، ولمبة المدخل، وهل تصلها الشمس. فيُطفأ كل ضوء وحده داخل اللعبة بلا حساب جديد.
 import { isMainThread, parentPort, Worker, workerData } from 'node:worker_threads';
 import { writeFileSync } from 'node:fs';

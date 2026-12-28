@@ -1,4 +1,4 @@
-# خامات «كهربائي ليوم»: كلها مولّدة هنا (لا صور من الخارج) وتتكرر بلا فواصل. التشغيل: python3 tools/day-textures.py
+# خامات «كهربائي الحي»: كلها مولّدة هنا (لا صور من الخارج) وتتكرر بلا فواصل. التشغيل: python3 tools/day-textures.py
 import numpy as np
 from PIL import Image
 from pathlib import Path

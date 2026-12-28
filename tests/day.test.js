@@ -1,4 +1,4 @@
-// لعبة «كهربائي ليوم»: المشي والتصادم، وكهرباء الشقة، ومطابقة الضوء المحسوب للمشهد، والحجم.
+// لعبة «كهربائي الحي»: المشي والتصادم، وكهرباء الشقة، ومطابقة الضوء المحسوب للمشهد، والحجم.
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readdirSync, readFileSync, statSync } from 'node:fs';
