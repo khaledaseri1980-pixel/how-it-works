@@ -625,3 +625,7 @@ html:not(.dev) a[href^="#games"],html:not(.dev) li:has(>a[href^="#games"]){displ
 .day :is(.gpb,.dybelt button,.dykeys button,.dymenu .btn):disabled{filter:grayscale(.6);opacity:.65}
 .day :is(.gpb,.dybelt button,.dykeys button,.dymenu .btn,.dyapps button,.dyjobs button,.dytalk button):focus-visible{outline:3px solid #fff;outline-offset:3px}
 @media(prefers-reduced-motion:reduce){.day button{transition:none}}
+/* شاشات الورشة على الجوال المستلقي: رسم أصغر وأزرار متجاورة فلا يُقصّ شيء. */
+@media(max-height:480px) and (orientation:landscape){.day .dymenu[data-kind=build]>div{width:min(760px,100%)}.day .dymenu[data-kind=build] .dyboard{max-height:84px;margin-bottom:6px}.day .dymenu[data-kind=build] h2{margin:0 0 4px}.day .dymenu[data-kind=build] :is(p,dl){margin-block:4px}.day .dymenu[data-kind=build] .dyacts{margin-top:8px;grid-auto-flow:row;grid-template-columns:repeat(auto-fit,minmax(130px,1fr))}}
+/* رسالة اللعبة على الجوال المستلقي أضيق، فلا تلمس اللوحة التي أمامك. */
+@media(max-height:480px){.day.near .dysay{max-width:min(44vw,calc(100% - 40px))}}

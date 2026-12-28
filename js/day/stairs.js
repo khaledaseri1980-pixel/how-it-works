@@ -47,7 +47,7 @@ export class Mission {
   /** يفك الغطاء ويخرج المفتاح من علبته. */
   pull(id) { if (this.out) return 'busy'; if (TERM.some(t => tester(this.net, this.wires[id][t]))) { this.safe = false; this.shocks++; return 'shock'; } if (this.br.light || !this.locked || !this.iso) this.safe = false; this.out = id; if (!this.opened.includes(id)) this.opened.push(id); return this.right(id) ? 'right' : 'found'; }
   /** ينقل سلكًا من برغي إلى آخر، ويتبادل السلكان مكانيهما. */
-  move(a, b) { const id = this.out; if (!id || a === b) return false; if (!this.proved(id)) this.safe = false; const w = this.wires[id]; [w[a], w[b]] = [w[b], w[a]]; this.turned.clear(); this.moved = true; this.solve(); return true; }
+  move(a, b) { const id = this.out; if (!id || a === b) return false; if (TERM.some(t => tester(this.net, this.wires[id][t]))) { this.safe = false; this.shocks++; return 'shock'; } if (!this.proved(id)) this.safe = false; const w = this.wires[id]; [w[a], w[b]] = [w[b], w[a]]; this.turned.clear(); this.moved = true; this.solve(); return true; }
   close() { if (!this.out) return false; this.out = null; return true; }
   finish({ clean = true, onTime = true } = {}) {
     if (!this.tested || this.done) return null; this.done = true; const first = this.opened[0] === this.at && !this.wrong, stars = { fix: true, safe: this.safe, craft: this.safe && first }, bonus = this.safe ? (clean ? 20 : 0) + (first ? 20 : 0) + (onTime ? 10 : 0) : 0;
@@ -56,7 +56,7 @@ export class Mission {
   /** الخطوة التالية: ‏[النص، ما يُلمس]. */
   next() {
     const RAISE = { main: 'ارفع القاطع الرئيسي.', rcd: 'ارفع قاطع حماية التسرب.', light: 'ارفع قاطع إنارة الدرج.', socket: 'ارفع قاطع المقابس، لتجرّب الفاحص على مقبس حي.' }, up = id => [RAISE[this.down(id)], 'board'], O = this.out, bad = this.right(this.at) ? OTHER[this.at] : this.at;
-    if (this.done) return ['ارجع إلى بيتك.', 'exit']; if (!this.asked.includes('how')) return ['اسأل أبا ناصر عن العطل.', 'host']; if (this.tested) return this.fed() ? ['أخبر أبا ناصر أن الدرج منوّر.', 'host'] : up();
+    if (this.done) return ['ارجع إلى بيتك.', 'exit']; if (!this.asked.includes('how')) return ['اسأل أبا ناصر عن العطل.', 'host']; if (this.tested) return this.fed() ? ['أخبر أبا ناصر أن الدرج مضيء.', 'host'] : up();
     if (this.fixed) { if (O) return ['أعد المفتاح إلى مكانه.', O]; if (this.locked) return ['أزل القفل عن قاطع إنارة الدرج.', 'board']; if (!this.fed()) return up(); const k = this.turned.has('down') ? 'up' : 'down'; return [`اضغط ${NAMES[k]}، وراقب اللمبة.`, k]; }
     if (!this.known) { if (O) return ['أعد المفتاح إلى مكانه، ثم جرّب المفتاحين.', O]; if (this.locked) return ['أزل القفل عن قاطع إنارة الدرج.', 'board']; if (!this.fed()) return up(); const k = this.last ? OTHER[this.last] : 'down'; return [`اضغط ${NAMES[k]}، وراقب اللمبة.`, k]; }
     if (!this.asked.includes('who')) return ['اسأل أبا ناصر: هل غيّر أحد شيئًا؟', 'host'];

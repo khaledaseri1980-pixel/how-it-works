@@ -57,7 +57,7 @@ export function story(G) {
     function screw(k) {
       const id = open; if (!m.proved(id) && !said.has('warn')) { said.add('warn'); G.tell('لم تكمل فحص الأمان. افحص البراغي أولًا، ثم جرّب الفاحص على المقبس.', 5); return; }
       G.hand(1); if (!held) { held = k; sfx('screw'); G.work(kit().spot(id, k), 0.6); G.tell(`أمسكتَ ${WIRE[m.wires[id][k]]}. المس البرغي الذي تنقله إليه.`, 6); spots(); return; } if (held === k) { held = null; G.tell('أعدتَ السلك إلى مكانه.'); spots(); return; }
-      const w = WIRE[m.wires[id][held]]; m.move(held, k); held = null; sfx('screw'); G.work(kit().spot(id, k), 0.8); G.tell(`${w} صار على ${k === 'C' ? 'البرغي المشترك' : SCREW[k]}، وانتقل السلك الآخر مكانه.`, 5); if (m.right(id)) think('saad_firm'); spots(); G.show(); G.tools();
+      const w = WIRE[m.wires[id][held]]; const moved = m.move(held, k); held = null; if (moved === 'shock') { v.shock(); spots(); G.tell('السلك فيه كهرباء! افصل قاطع إنارة الدرج، وضع القفل، ثم افحص قبل أن تلمس.', 6); return; } sfx('screw'); G.work(kit().spot(id, k), 0.8); G.tell(`${w} صار على ${k === 'C' ? 'البرغي المشترك' : SCREW[k]}، وانتقل السلك الآخر مكانه.`, 5); if (m.right(id)) think('saad_firm'); spots(); G.show(); G.tools();
     }
     const pull = busy(async id => {
       const r = m.pull(id); if (r === 'busy') { G.tell('أعد المفتاح الآخر إلى مكانه أولًا.'); return; } if (r === 'shock') { v.shock(); return; }
@@ -76,7 +76,7 @@ export function story(G) {
       hot(b) { const x = m.next(); return x[1] === 'board' && !m.locked && b === ({ 'الرئيسي': 'main', 'التسرب': 'rcd', 'المقابس': 'socket', 'إنارة': 'light' })[(x[0].match(/الرئيسي|التسرب|المقابس|إنارة/) || [])[0]]; },
       inside: Q => ({
         down: change('down'), up: change('up'), board: { f: [1, 0], at: () => Q.POINTS.board, text: () => 'افتح لوحة الكهرباء', go: board }, ...Object.fromEntries(Object.keys(SOCKETS).map(k => [k, { f: [0, 1], big: 0.16, at: () => Q.POINTS[k], text: () => 'المقبس', go: () => look(k) }])),
-        radio: { f: [0, 1], big: 0.2, at: () => Q.POINTS.radio, text: () => 'المذياع', go: () => G.tell('مذياع أبي ناصر القديم. رفيقه في الليل.') }, flatA: door('flatA', 'لا أحد يرد. في هذا الوقت الناس في أعمالهم.'), flatB: door('flatB', 'صوت من الداخل: «النور اشتغل؟» قل لهم: قريبًا.'),
+        radio: { f: [0, 1], big: 0.2, at: () => Q.POINTS.radio, text: () => 'المذياع', go: () => G.tell('مذياع أبي ناصر القديم. رفيقه في الليل.') }, flatA: door('flatA', 'لا أحد يرد. في هذا الوقت الناس في أعمالهم.'), flatB: door('flatB', 'صوت من الداخل: «النور عاد؟» قل لهم: قريبًا.'),
       }),
       lamps: () => ({ hall: +m.lit('lobby'), room: +m.lit(), tv: 0 }),
       tick(dt, w) { if (v.hold > 0 && (v.hold -= dt) <= 0) w.kit.touch(null); },
