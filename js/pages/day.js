@@ -1,0 +1,125 @@
+// «كهربائي ليوم»: لعبة بمنظور الشخص الأول. المرحلة الأولى: شقة تمشي فيها، ولوحة كهرباء تعمل. المشهد في js/day.
+import { $, esc, icon, make, onLeave, reduced } from '../ui.js';
+import { isOff, isOwner } from '../live.js';
+import { BOARD, BREAKERS, EYE, LAMPS, POINTS, START } from '../day/flat.js';
+import { TOUR, fresh, on, pace } from '../day/state.js';
+import { path, step, walls } from '../day/walk.js';
+import { ear, sfx, volume } from '../day/audio.js';
+
+const KEY = 'hiw.day', saved = () => { try { return JSON.parse(localStorage.getItem(KEY)) || {}; } catch { return {}; } };
+const TIER = [2, 1.5, 1.2, 0.9], CLOSE = 1.9, clamp = (x, a, b) => Math.max(a, Math.min(b, x)), turnTo = (a, b) => a + Math.atan2(Math.sin(b - a), Math.cos(b - a));
+export default async function () {
+  if (!isOwner() || isOff('day')) return { el: make('<div class="wrap wait"><h1>قسم قيد التطوير</h1><p>هذا القسم غير متاح حاليًا.</p><a class="btn" href="#home">العودة إلى الرئيسية</a></div>'), title: 'قيد التطوير' };
+  const set = { sens: 1, vol: 0.8, left: false, big: false, still: reduced(), tier: -1, ...saved() }, keep = () => { try { localStorage.setItem(KEY, JSON.stringify(set)); } catch { /* التخزين ممنوع */ } };
+  const el = make(`<div class="day"><h1 class="sr">كهربائي ليوم</h1><canvas tabindex="0" aria-label="الشقة. الأسهم أو WASD للمشي، وQ وR للالتفات، وE للتنفيذ."></canvas>
+    <div class="dyspots"></div><i class="dyaim" aria-hidden="true"></i><button type="button" class="dyway" aria-hidden="true" tabindex="-1"><svg viewBox="0 0 24 24"><path d="M12 3l7 9h-4v9H9v-9H5z"/></svg></button><div class="dystick" aria-hidden="true"><i></i></div>
+    <div class="dytop"><a class="gpb" href="#games" aria-label="رجوع">${icon('x')}</a><p class="dygoal" role="status"></p><button type="button" class="gpb dyset" aria-expanded="false" aria-label="الإعدادات"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h10M18 7h2M4 17h2M10 17h10M14 4v6M6 14v6"/></svg></button></div>
+    <p class="dyfps" dir="ltr"></p><p class="dysay" role="status" hidden></p><div class="dykeys"><button type="button" class="dyback" hidden>رجوع</button><button type="button" class="dydo" hidden></button></div>
+    <div class="dymenu" hidden></div><div class="dyload"><b>كهربائي ليوم</b><span>نجهّز الشقة…</span><i><em></em></i></div></div>`);
+  const cv = $('canvas', el), doBtn = $('.dydo', el), back = $('.dyback', el), menu = $('.dymenu', el), say = $('.dysay', el), way = $('.dyway', el), stick = $('.dystick', el), spots = $('.dyspots', el), bar = $('.dyload em', el);
+  const load = k => { bar.style.width = k + '%'; }, bad = t => { $('.dyload', el).innerHTML = `<b>تعذّر فتح اللعبة</b><span>${esc(t)}</span><a class="btn" href="#games">رجوع</a>`; };
+  let gone = false, kill = () => {}; onLeave(() => { gone = true; document.documentElement.classList.remove('playing'); kill(); }); document.documentElement.classList.add('playing');
+  boot().catch(e => { if (!gone) { bad('تأكد من الاتصال بالإنترنت ثم أعد المحاولة.'); throw e; } });
+  return { el, title: 'كهربائي ليوم' };
+
+  async function boot() {
+    load(8); const { T, flat } = await import('../day/look.js'); load(35); if (gone) return;
+    let R; try { R = new T.WebGLRenderer({ canvas: cv, antialias: true, powerPreference: 'high-performance' }); } catch { bad('متصفحك لا يعرض الرسوم ثلاثية الأبعاد.'); return; }
+    R.toneMapping = T.ACESFilmicToneMapping; R.toneMappingExposure = 0.86; kill = () => R.dispose();
+    const W = await flat(R); if (gone) { R.dispose(); return; } load(80); const env = W.mirror(); load(95);
+    kill = () => { env.dispose(); W.dispose(); R.dispose(); };
+    const cam = new T.PerspectiveCamera(62, 1, 0.04, 40); cam.rotation.order = 'YXZ';
+    const s = fresh(), me = { ...START, vx: 0, vz: 0, gone: 0 }, anim = {}, keys = new Set(), move = { x: 0, y: 0 }, times = []; let tier = set.tier < 0 ? 0 : set.tier, auto = set.tier < 0, w = 0, h = 0, focus = null, route = null, goal = 0, target = null, lampR = 0, lampH = 1, doorK = 0, tvK = 0, played = 0, checked = 0, busy = false, finished = false, sayT = 0;
+    const size = () => { const a = cv.clientWidth, b = cv.clientHeight; if (!a || (a === w && b === h)) return; w = a; h = b; R.setSize(a, b, false); cam.aspect = a / b; cam.fov = a < b ? 70 : 60; cam.updateProjectionMatrix(); }, quality = () => { R.setPixelRatio(Math.min(devicePixelRatio, TIER[tier])); w = 0; size(); };
+    const tell = (t, sec = 3.2) => { say.textContent = t; say.hidden = false; sayT = sec; };
+    const dynAt = { swRoom: ['z', 0.12], swHall: ['x', 0.12] };
+    const tween = (k, to, sec, f, end) => { anim[k] = { from: anim[k]?.now ?? (typeof to === 'number' ? 1 - to : 0), to, sec: set.still ? 0.01 : sec, t: 0, f, end }; };
+
+    /* ما يمكن لمسه: الاسم يتغير مع حالته */
+    const THINGS = {
+      door: { at: () => s.door ? [0.45, 1.02, 4.08] : POINTS.door, big: 0.45, text: () => s.door ? 'أغلق الباب' : 'افتح الباب', go() { if (busy) return; busy = true; s.door = !s.door; sfx(s.door ? 'handle' : 'swing', POINTS.door); if (s.door) sfx('swing', POINTS.door); tween('door', s.door ? 1 : 0, 0.75, k => { doorK = k; W.dyn.door.rotation.y = k * 1.5; }, () => { busy = false; if (!s.door) sfx('shut', POINTS.door); [me.x, me.z] = step(me.x, me.z, 0, 0, walls(s.door)); }); } },
+      swRoom: { at: () => POINTS.swRoom, text: () => s.sw.room ? 'أطفئ لمبة الصالة' : 'أشعل لمبة الصالة', go: () => flip('room', 'swRoom') },
+      swHall: { at: () => POINTS.swHall, text: () => s.sw.hall ? 'أطفئ لمبة المدخل' : 'أشعل لمبة المدخل', go: () => flip('hall', 'swHall') },
+      board: { at: () => POINTS.board, text: () => 'افتح لوحة الكهرباء', go: openBoard },
+      tv: { at: () => POINTS.tv, big: 0.5, text: () => s.tv ? 'أطفئ التلفزيون' : 'شغّل التلفزيون', go() { s.tv = !s.tv; sfx('lid', POINTS.tv); if (s.tv && !on(s).tv) tell('لا كهرباء في المقابس. انظر إلى لوحة الكهرباء.'); } },
+      kitchen: { at: () => POINTS.kitchen, big: 0.4, text: () => 'باب المطبخ', go() { sfx('locked', POINTS.kitchen); tell('المطبخ مغلق الآن. ستدخله في مهمة قادمة.'); } },
+      exit: { at: () => POINTS.exit, big: 0.4, text: () => 'باب الشقة', go() { sfx('locked', POINTS.exit); tell('لم تنتهِ جولتك بعد. ابقَ في الشقة.'); } },
+    };
+    function flip(k, d) { s.sw[k] = !s.sw[k]; sfx('rocker', POINTS[d]); rock(d, s.sw[k]); if (s.sw[k] && !on(s)[k]) tell('المفتاح يعمل، لكن الكهرباء لا تصل إليه. انظر إلى قاطع الإنارة.'); check(); }
+    const rock = (d, v) => { const [ax, a] = dynAt[d]; W.dyn[d].rotation[ax] = (v ? 1 : -1) * a * (d === 'swRoom' ? 1 : -1); };
+    function openBoard() { s.lid = true; sfx('lid', POINTS.board); route = null; tween('lid', 1, 0.5, k => { W.dyn.lid.rotation.y = -k * 2.1; }); const wide = cam.aspect < 1 ? 0.62 : 0.5; focus = { x: BOARD.x + 0.09 + wide, y: BOARD.y - 0.03, z: BOARD.z, yaw: Math.PI / 2, pitch: 0, was: { x: me.x, z: me.z, yaw: me.yaw, pitch: me.pitch }, k: 0 }; setSpots(true); check(); }
+    function closeBoard() { if (!focus) return; s.lid = false; sfx('lid', POINTS.board); tween('lid', 0, 0.4, k => { W.dyn.lid.rotation.y = -k * 2.1; }); focus.out = true; setSpots(false); cv.focus({ preventScroll: true }); }
+    function setSpots(v) { spots.replaceChildren(); back.hidden = !v; if (!v) return; for (const b of BREAKERS) { const q = make(`<button type="button" aria-pressed="${s.br[b.id]}" aria-label="${esc(b.name)}"></button>`); q.at = [BOARD.x + 0.08, BOARD.y, b.z]; q.id2 = b.id; q.addEventListener('click', () => { s.br[b.id] = !s.br[b.id]; q.setAttribute('aria-pressed', s.br[b.id]); sfx('breaker', POINTS.board); lever(b.id); tell(`${b.name}: ${s.br[b.id] ? 'موصول' : 'مفصول'}`, 1.8); check(); }); spots.append(q); } }
+    const lever = id => { const g = W.dyn['br-' + id], y = BOARD.y + (s.br[id] ? 0 : -0.013), a = g.position.y; tween('br' + id, 1, 0.07, k => { g.position.y = a + (y - a) * k; }); anim['br' + id].from = 0; };
+
+    /* المهمة الحالية، والسهم الذي يدل عليها */
+    const goalAt = () => { const id = TOUR[goal]?.[1]; if (!id) return null; if (id === 'light') { const b = BREAKERS.find(x => x.id === 'light'); return focus ? [BOARD.x + 0.09, BOARD.y, b.z] : POINTS.board; } return THINGS[id].at(); };
+    const show = () => { $('.dygoal', el).innerHTML = goal < TOUR.length ? `<small>${goal + 1} من ${TOUR.length}</small>${esc(TOUR[goal][0])}` : 'تجوّل كما تحب.'; };
+    function check() { while (goal < TOUR.length && TOUR[goal][2](s)) { goal++; show(); if (goal === TOUR.length) setTimeout(end, 1500); else if (goal > 0) sfx('lid'); break; } }
+    function end() { if (gone || finished) return; finished = true; closeBoard(); sfx('done'); const p = pace(times), good = p.avg >= 50, mid = p.avg >= 30;
+      open(`<h2>انتهت الجولة</h2><p>هكذا سارت اللعبة على جهازك:</p><dl><div><dt>متوسط الإطارات</dt><dd>${p.avg} في الثانية</dd></div><div><dt>أبطأ اللحظات</dt><dd>${p.low} في الثانية</dd></div><div><dt>جودة الصورة</dt><dd>${tier + 1} من ${TIER.length}${tier ? '' : ' (الأعلى)'}</dd></div><div><dt>الشاشة</dt><dd dir="ltr">${w}×${h} @${devicePixelRatio.toFixed(1)}</dd></div></dl><p>${good ? 'أداء ممتاز.' : mid ? 'أداء مقبول، ونقدر أن نحسّنه.' : 'أبطأ من هدفنا، وسنخفّف المشهد.'} صوّر هذه الشاشة وأرسلها لنا.</p>`, [['أكمل التجوّل', shut], ['العب من جديد', () => { shut(); restart(); }]]); }
+    function restart() { Object.assign(s, fresh()); Object.assign(me, START, { vx: 0, vz: 0 }); goal = 0; finished = false; route = null; focus = null; setSpots(false); times.length = 0; doorK = 0; for (const k in anim) delete anim[k]; W.dyn.door.rotation.y = W.dyn.lid.rotation.y = 0; BREAKERS.forEach(b => { W.dyn['br-' + b.id].position.y = BOARD.y; }); rock('swRoom', s.sw.room); rock('swHall', s.sw.hall); show(); }
+
+    /* النوافذ: النتيجة والإعدادات */
+    function open(html, acts) { menu.innerHTML = `<div role="dialog" aria-modal="true">${html}<div class="dyacts"></div></div>`; $('.dyacts', menu).append(...acts.map(([t, f], i) => { const b = make(`<button type="button" class="btn ${i ? 'quiet' : 'hot'}">${esc(t)}</button>`); b.addEventListener('click', f); return b; })); menu.hidden = false; keys.clear(); move.x = move.y = 0; $('.btn', menu).focus({ preventScroll: true }); $('.dyset', el).setAttribute('aria-expanded', 'true'); }
+    function shut() { menu.hidden = true; $('.dyset', el).setAttribute('aria-expanded', 'false'); cv.focus({ preventScroll: true }); }
+    $('.dyset', el).addEventListener('click', () => {
+      open(`<h2>الإعدادات</h2><label>سرعة النظر<input type="range" min="40" max="220" step="10" value="${set.sens * 100}" data-k="sens"></label><label>الصوت<input type="range" min="0" max="100" step="5" value="${set.vol * 100}" data-k="vol"></label><label>جودة الصورة<select data-k="tier">${[['-1', 'تلقائية'], ['0', 'الأعلى'], ['1', 'عالية'], ['2', 'متوسطة'], ['3', 'خفيفة']].map(([v, t]) => `<option value="${v}"${+v === set.tier ? ' selected' : ''}>${t}</option>`).join('')}</select></label>${[['left', 'عصا المشي على اليمين'], ['big', 'أزرار أكبر'], ['still', 'تقليل الحركة']].map(([k, t]) => `<label class="dyck"><input type="checkbox" data-k="${k}"${set[k] ? ' checked' : ''}>${t}</label>`).join('')}`, [['تم', shut], ['ابدأ من جديد', () => { shut(); restart(); }]]);
+      menu.querySelectorAll('[data-k]').forEach(i => i.addEventListener('input', () => { const k = i.dataset.k; set[k] = i.type === 'checkbox' ? i.checked : k === 'tier' ? +i.value : i.value / 100; keep(); apply(); }));
+    });
+    const apply = () => { volume(set.vol); el.classList.toggle('swap', !!set.left); el.classList.toggle('big', !!set.big); if (set.tier >= 0) { tier = set.tier; auto = false; } else auto = true; quality(); };
+
+    /* اللمس: نصف للمشي ونصف للنظر معًا، والضغطة القصيرة تلمس الشيء أو تمشي إليه */
+    const pts = new Map(), P = new T.Vector3(), screen = a => { P.set(...a).project(cam); return [(P.x + 1) / 2 * w, (1 - P.y) / 2 * h, P.z < 1]; };
+    const spin = (dx, dy) => { const k = (cam.aspect < 1 ? 0.0056 : 0.0042) * set.sens; me.yaw += dx * k; me.pitch = clamp(me.pitch + dy * k, -1.25, 1.2); };
+    cv.addEventListener('pointerdown', e => { if (!menu.hidden) return; cv.focus({ preventScroll: true }); cv.setPointerCapture(e.pointerId); const r = cv.getBoundingClientRect(), x = e.clientX - r.left, y = e.clientY - r.top, side = set.left ? x > w * 0.55 : x < w * 0.45, walk = e.pointerType !== 'mouse' && side && y > h * 0.35 && !focus && ![...pts.values()].some(q => q.walk); pts.set(e.pointerId, { x, y, x0: x, y0: y, t: performance.now(), walk, far: 0 }); });
+    cv.addEventListener('pointermove', e => { const q = pts.get(e.pointerId); if (!q) return; const r = cv.getBoundingClientRect(), x = e.clientX - r.left, y = e.clientY - r.top; q.far = Math.max(q.far, Math.hypot(x - q.x0, y - q.y0)); if (q.walk) { if (q.far > 8) { route = null; const L = 52, dx = x - q.x0, dy = y - q.y0, l = Math.hypot(dx, dy) || 1, m = Math.min(1, l / L); move.x = dx / l * m; move.y = dy / l * m; stick.style.cssText = `left:${q.x0}px;top:${q.y0}px;opacity:1`; stick.firstElementChild.style.transform = `translate(${dx / l * m * L}px,${dy / l * m * L}px)`; } } else if (!focus && q.far > 6) spin(x - q.x, y - q.y); q.x = x; q.y = y; });
+    const lift = e => { const q = pts.get(e.pointerId); if (!q) return; pts.delete(e.pointerId); if (q.walk) { move.x = move.y = 0; stick.style.cssText = ''; } if (e.type === 'pointerup' && q.far < 9 && performance.now() - q.t < 380) tap(q.x, q.y); };
+    cv.addEventListener('pointerup', lift); cv.addEventListener('pointercancel', lift);
+    function tap(x, y) {
+      if (focus) return; let best = null, bd = 46; for (const [id, o] of Object.entries(THINGS)) { const a = o.at(), [sx, sy, ok] = screen(a), d = Math.hypot(sx - x, sy - y), l = Math.hypot(a[0] - me.x, a[2] - me.z), reach = Math.max(34, (o.big || 0.1) / l * h * 0.8); if (ok && d < reach && d - reach < bd - 46 && seen(a)) { bd = d - reach + 46; best = id; } }
+      if (best) { const a = THINGS[best].at(); if (Math.hypot(a[0] - me.x, a[2] - me.z) < CLOSE) { THINGS[best].go(); check(); return; } walkTo(a[0], a[2], best); return; }
+      const v = new T.Vector3(x / w * 2 - 1, 1 - y / h * 2, 0.5).unproject(cam).sub(cam.position).normalize(); if (v.y > -0.05) return; const k = -cam.position.y / v.y; walkTo(cam.position.x + v.x * k, cam.position.z + v.z * k);
+    }
+    const seen = a => s.door || (a[0] > -0.06) === (me.x > -0.06) || Math.abs(a[0]) < 0.1;
+    function walkTo(x, z, then) { const p = path([me.x, me.z], [x, z], walls(s.door)); if (!p) { tell('الطريق مسدود. افتح الباب أولًا.', 2); return; } route = { p, then }; }
+    const act = () => { if (focus) return; if (target) { THINGS[target].go(); check(); } }; doBtn.addEventListener('click', act); back.addEventListener('click', closeBoard);
+    const CODE = { KeyW: 'f', ArrowUp: 'f', KeyS: 'b', ArrowDown: 'b', KeyA: 'l', KeyD: 'r', KeyQ: 'ql', ArrowLeft: 'ql', KeyR: 'qr', ArrowRight: 'qr' };
+    const down = e => { if (!menu.hidden) { if (e.key === 'Escape') shut(); return; } if (e.ctrlKey || e.metaKey || e.altKey) return; if (CODE[e.code]) { keys.add(CODE[e.code]); route = null; e.preventDefault(); } else if (e.code === 'KeyE' && !e.repeat) act(); else if (e.key === 'Escape') closeBoard(); }, up = e => keys.delete(CODE[e.code]), blur = () => { keys.clear(); move.x = move.y = 0; };
+    addEventListener('keydown', down); addEventListener('keyup', up); addEventListener('blur', blur); el.addEventListener('touchmove', e => e.cancelable && e.target.type !== 'range' && e.preventDefault(), { passive: false });
+    kill = () => { removeEventListener('keydown', down); removeEventListener('keyup', up); removeEventListener('blur', blur); env.dispose(); W.dispose(); R.dispose(); };
+
+    /** حركة اللاعب: من العصا أو المفاتيح أو الطريق، بتسارع ناعم وبلا اهتزاز. */
+    function walk(dt) {
+      if (keys.has('ql')) me.yaw += dt * 2.1 * set.sens; if (keys.has('qr')) me.yaw -= dt * 2.1 * set.sens;
+      let fx = move.x + (keys.has('r') ? 1 : 0) - (keys.has('l') ? 1 : 0), fz = move.y + (keys.has('b') ? 1 : 0) - (keys.has('f') ? 1 : 0), l = Math.hypot(fx, fz); if (l > 1) { fx /= l; fz /= l; } let wx = fx * Math.cos(me.yaw) + fz * Math.sin(me.yaw), wz = -fx * Math.sin(me.yaw) + fz * Math.cos(me.yaw);
+      if (route) { const [tx, tz] = route.p[0], dx = tx - me.x, dz = tz - me.z, d = Math.hypot(dx, dz); if (d < 0.09) { route.p.shift(); if (!route.p.length) { const t = route.then; route = null; if (t) { const a = THINGS[t].at(); aim(a); } } } else { wx = dx / d; wz = dz / d; const slow = route.p.length === 1 ? Math.min(1, d * 2 + 0.25) : 1; wx *= slow; wz *= slow; if (![...pts.values()].some(q => !q.walk)) { const y = turnTo(me.yaw, Math.atan2(-dx, -dz)); me.yaw += (y - me.yaw) * (1 - Math.exp(-dt * 4)); me.pitch += (-0.06 - me.pitch) * (1 - Math.exp(-dt * 2)); } route.t = (route.t || 0) + dt; if (route.t > 9) route = null; } }
+      const V = 1.75, a = 1 - Math.exp(-dt * 11); me.vx += (wx * V - me.vx) * a; me.vz += (wz * V - me.vz) * a; if (Math.hypot(me.vx, me.vz) < 0.01) { me.vx = me.vz = 0; return; }
+      const [x, z] = step(me.x, me.z, me.vx * dt, me.vz * dt, busy ? walls(true).slice(0, -1) : walls(s.door)); me.gone += Math.hypot(x - me.x, z - me.z); me.x = x; me.z = z; if (me.gone > 0.68) { me.gone = 0; sfx(x < -0.06 ? 'tile' : x > 1.45 && x < 3.85 && z > 1.35 && z < 3.05 ? 'rug' : 'wood'); }
+    }
+    const aim = a => { const d = Math.hypot(a[0] - me.x, a[2] - me.z), y = turnTo(me.yaw, Math.atan2(me.x - a[0], me.z - a[2])), p = Math.atan2(a[1] - EYE, d), y0 = me.yaw, p0 = me.pitch; tween('aim', 1, 0.35, k => { me.yaw = y0 + (y - y0) * k; me.pitch = p0 + (p - p0) * k; }); anim.aim.from = 0; };
+    /** أقرب شيء إلى وسط النظر في متناول اليد. */
+    function find() { let best = null, bd = 1e9; const cx = -Math.sin(me.yaw) * Math.cos(me.pitch), cy = Math.sin(me.pitch), cz = -Math.cos(me.yaw) * Math.cos(me.pitch); for (const [id, o] of Object.entries(THINGS)) { const a = o.at(), dx = a[0] - me.x, dy = a[1] - EYE, dz = a[2] - me.z, l = Math.hypot(dx, dy, dz); if (Math.hypot(dx, dz) > CLOSE || !seen(a)) continue; const ang = Math.acos(clamp((dx * cx + dy * cy + dz * cz) / l, -1, 1)) - Math.atan((o.big || 0.12) / l); if (ang < 0.3 && ang < bd) { bd = ang; best = id; } } return best; }
+
+    restart(); apply(); size(); R.compile(W.S, cam); load(100); $('.dyload', el).remove(); cv.focus({ preventScroll: true }); if (!saved().seen) { open('<h2>كيف تلعب؟</h2><ul><li>إبهامك الأيسر في أسفل الشاشة: تمشي.</li><li>إبهامك الأيمن: تنظر حولك.</li><li>أو المس الأرض، فتمشي إليها وحدك.</li><li>اقترب من شيء فيظهر زره.</li></ul><p>على الحاسوب: WASD للمشي، واسحب بالفأرة للنظر، وE للتنفيذ.</p><p>اللعبة للتعلّم فقط. لوحة الكهرباء الحقيقية لا يفتحها إلا فني مرخص.</p>', [['ابدأ', () => { set.seen = true; keep(); shut(); }]]); }
+    el.dataset.ready = '1'; if (isOwner()) el.game = { me, s, cam, R, door: () => THINGS.door.go(), board: openBoard, to: id => walkTo(THINGS[id].at()[0], THINGS[id].at()[2], id), get goal() { return goal; }, get tier() { return tier; }, times };
+    let last = performance.now(), fpsN = 0, fpsT = 0, raf = 0;
+    const frame = now => {
+      raf = requestAnimationFrame(frame); if (!el.isConnected) return; const real = Math.min(0.5, (now - last) / 1000); last = now; const dt = Math.min(0.05, real); size(); if (!w) return;
+      for (const [k, a] of Object.entries(anim)) { a.t += dt; const q = Math.min(1, a.t / a.sec), e = q * q * (3 - 2 * q); a.now = a.from + (a.to - a.from) * e; a.f(a.now); if (q === 1) { delete anim[k]; a.end?.(); } }
+      if (menu.hidden && !focus) walk(dt);
+      const o = on(s), f = 1 - Math.exp(-dt * 26); lampR += ((o.room ? 1 : 0) - lampR) * f; lampH += ((o.hall ? 1 : 0) - lampH) * f; tvK += ((o.tv ? 1 : 0) - tvK) * f * 0.6; W.lights(lampR, lampH, tvK, o.ac ? 1 : 0); W.U.uDoor.value = 0.015 + 0.985 * Math.sin(doorK * Math.PI / 2);
+      let c = { x: me.x, y: EYE, z: me.z, yaw: me.yaw, pitch: me.pitch }; if (focus) { focus.k = clamp(focus.k + dt * (focus.out ? -1 : 1) / (set.still ? 0.01 : 0.55), 0, 1); const e = focus.k * focus.k * (3 - 2 * focus.k), q = focus, y = turnTo(c.yaw, q.yaw); c = { x: c.x + (q.x - c.x) * e, y: c.y + (q.y - c.y) * e, z: c.z + (q.z - c.z) * e, yaw: c.yaw + (y - c.yaw) * e, pitch: c.pitch + (q.pitch - c.pitch) * e }; if (q.out && focus.k === 0) focus = null; }
+      cam.position.set(c.x, c.y, c.z); cam.rotation.set(c.pitch, c.yaw, 0); cam.updateMatrixWorld(); ear(c.x, c.y, c.z, c.yaw);
+      R.render(W.S, cam);
+      /* الأزرار فوق المشهد */
+      const t = focus || !menu.hidden ? null : find(); target = t; doBtn.hidden = !t; if (t) { const n = THINGS[t].text(); if (doBtn.textContent !== n) doBtn.textContent = n; } el.classList.toggle('near', !!focus);
+      for (const b of spots.children) { const [x, y] = screen(b.at), z = Math.abs(screen([b.at[0], b.at[1], b.at[2] - 0.018])[0] - x) * 2; b.style.cssText = `left:${x}px;top:${y}px;width:${Math.max(30, z * (b.id2 === 'main' || b.id2 === 'rcd' ? 2 : 1) - 2)}px;height:${Math.max(56, z * 2.4)}px`; b.classList.toggle('hot', TOUR[goal]?.[1] === b.id2); }
+      const g = focus || !menu.hidden || goal >= TOUR.length ? null : goalAt(); way.hidden = !g; if (g) { let [x, y, ok] = screen(g); const m = 46, top = 120, low = h - 150; if (!ok) { x = w - x; y = low; } const inn = ok && x > m && x < w - m && y > top && y < low, cx = clamp(x, m, w - m), cy = clamp(y - (inn ? 34 : 0), top, low), ang = inn ? 180 : Math.atan2(x - w / 2, -(y - h / 2)) * 180 / Math.PI; way.style.transform = `translate(${cx}px,${cy}px) rotate(${ang}deg)`; }
+      if (sayT > 0 && (sayT -= dt) <= 0) say.hidden = true;
+      /* قياس السلاسة، وخفض الجودة وحدها إن بطؤت */
+      if (menu.hidden) { played += real; if (played > 1.5 && real < 0.5) { times.push(real); if (times.length > 20000) times.shift(); } fpsN++; fpsT += real; if (fpsT > 0.5) { $('.dyfps', el).textContent = `${Math.round(fpsN / fpsT)} fps`; fpsN = fpsT = 0; } if (auto && played - checked > 2 && played > 3) { checked = played; const n = pace(times.slice(-70)).avg; if (n < 45 && tier < TIER.length - 1) { tier++; quality(); } } }
+    };
+    raf = requestAnimationFrame(frame); const stop = kill; kill = () => { cancelAnimationFrame(raf); stop(); };
+  }
+}
