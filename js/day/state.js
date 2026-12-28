@@ -1,8 +1,14 @@
-// كهرباء الشقة: القواطع والمفاتيح، وما يعمل بها. كل شيء يُستنتج من حالتها، ولا توجد نتيجة مكتوبة سلفًا.
+// كهرباء الشقة: القواطع والمفاتيح، وما يعمل بها. كل شيء يُحسب من الشبكة (net.js)، ولا توجد نتيجة مكتوبة سلفًا.
+import { house, tester, works } from './net.js';
 export const fresh = () => ({ br: { main: true, rcd: true, light: true, socket: true, ac: true, stove: true }, sw: { room: false, hall: true, kitchen: false, bed: false, bath: false }, doors: { door: false, kitchen: false, bed: false, bath: false }, tv: false, lid: false });
-/** هل تصل الكهرباء إلى دائرة؟ من الرئيسي، ثم حماية التسرب، ثم قاطعها. */
-export const fed = (s, id) => s.br.main && (id === 'main' || (s.br.rcd && (id === 'rcd' || s.br[id])));
-export const on = s => ({ ...Object.fromEntries(Object.entries(s.sw).map(([k, v]) => [k, fed(s, 'light') && v])), tv: fed(s, 'socket') && s.tv, ac: fed(s, 'ac') });
+/** كهرباء بيت سعد: دوائره وأحماله. الشبكة في net.js هي التي تقرر ما يعمل. */
+export const HOME = { circuits: [['light', 10], ['socket', 16], ['ac', 20], ['stove', 32]].map(([id, n]) => ({ id, in: n })), loads: [...['room', 'hall', 'kitchen', 'bed', 'bath'].map(id => ({ id, on: 'light', sw: id, w: 9 })), { id: 'tv', on: 'socket', sw: 'tv', w: 90 }, { id: 'ac', on: 'ac', w: 1200 }] };
+let last = '', net = null, seen = null;
+/** شبكة الشقة لهذه الحالة. لا تُحل من جديد إلا إن تغيّر شيء. */
+export const grid = (s, faults = s.faults || []) => { const k = JSON.stringify([s.br, s.sw, s.tv, faults]); if (k !== last) { last = k; net = house(HOME, { br: s.br, sw: { ...s.sw, tv: s.tv } }, faults); seen = Object.fromEntries(HOME.loads.map(d => [d.id, works(net, d.id)])); } return net; };
+/** هل تصل الكهرباء إلى ما بعد القاطع؟ */
+export const fed = (s, id) => tester(grid(s), id === 'main' ? 'L1' : id === 'rcd' ? 'L2' : 'B:' + id);
+export const on = s => { grid(s); return { ...seen }; };
 /** جولة المرحلة الأولى: ‏[النص، الهدف، متى تتم]. */
 export const TOUR = [
   ['امشِ إلى باب الصالة وافتحه.', 'door', s => s.doors.door],
