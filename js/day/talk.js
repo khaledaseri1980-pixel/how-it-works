@@ -32,7 +32,7 @@ export function talker(G, { house, who: host, calling, THINK }) {
 }
 /** نتيجة المهمة: النجوم والأجر، ثم ما كان سيحدث لو تُرك العطل. يُضاف الأجر إلى الرصيد هنا. */
 export function reward(G, { id, title, r, why, left, safe, craft, log, home, again }) {
-  const old = G.set[id] || { n: 0, stars: 0 }, k = [1, 0.5, 0][Math.min(2, old.n)], got = Math.max(0, Math.round(r.coins * k)); G.set[id] = { n: old.n + 1, stars: Math.max(old.stars, r.count) }; G.earn(got, log);
+  const old = G.set[id] || { n: 0, stars: 0 }, k = [1, 0.5, 0][Math.min(2, old.n)], got = Math.max(0, Math.round(r.coins * k)); G.set[id] = { n: old.n + 1, stars: Math.max(old.stars, r.count) }; G.earn(got, log); G.changed();
   const star = (ok, t, no) => `<div><dt>${t}</dt><dd>${ok ? '★' : `☆ <small>${no}</small>`}</dd></div>`;
   G.open(`<h2>${title}</h2><p>${why}</p><p><b>لو تُرك العطل:</b> ${left}</p><dl class="dystars">${star(true, 'الإصلاح')}${star(r.stars.safe, 'السلامة', safe)}${star(r.stars.craft, 'الإتقان', !r.stars.safe ? 'تُحسب مع نجمة السلامة' : craft)}<div><dt>الأجر${k < 1 ? (k ? ' (نصفه عند الإعادة)' : ' (الإعادة للنجوم فقط)') : ''}</dt><dd>${G.coins(Math.round(r.pay * k))}</dd></div><div><dt>المكافأة</dt><dd>${G.coins(Math.round(r.bonus * k))}</dd></div>${r.lost ? `<div><dt>قطع أتلفتها</dt><dd>-${Math.round(r.lost * k)}</dd></div>` : ''}<div><dt>رصيدك</dt><dd>${G.coins(G.set.coins)}</dd></div></dl>`, [['ارجع إلى بيتك', home], ['أعد المهمة بعطل آخر', again]]);
 }

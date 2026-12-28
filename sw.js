@@ -344,7 +344,7 @@ const FILES = {
  "content/tasks.json": "8ef274d894",
  "content/updates.json": "b01afc837f",
  "content/zero.json": "8a18acc775",
- "css/app.css": "bceb1f2bfa",
+ "css/app.css": "362f9887cf",
  "css/figures.css": "77fe9bab93",
  "css/fonts.css": "a8f01111c5",
  "fonts/alexandria-arabic-500.woff2": "376f66859e",
@@ -876,6 +876,7 @@ const FILES = {
  "js/day/jobs.js": "8026331dca",
  "js/day/kit.js": "56a0dd753c",
  "js/day/layla.js": "f1b15745cd",
+ "js/day/live.js": "7bf0a1f91d",
  "js/day/look.js": "6662b09102",
  "js/day/mutter.js": "089232b4e8",
  "js/day/nest.js": "89bd281803",
@@ -885,6 +886,7 @@ const FILES = {
  "js/day/person.js": "880378c328",
  "js/day/rooms.js": "5ddd80f29a",
  "js/day/salon.js": "30130aa0cf",
+ "js/day/shop.js": "9c1c117afd",
  "js/day/skit.js": "baa60b68e1",
  "js/day/stair.js": "d898e8fcfa",
  "js/day/stairs.js": "cf2b2200a7",
@@ -893,9 +895,9 @@ const FILES = {
  "js/day/street.js": "e3eb17ff5d",
  "js/day/tale-nasser.js": "3485f8d603",
  "js/day/tale-yusuf.js": "f68c8a9f43",
- "js/day/talk.js": "13aabe40e7",
+ "js/day/talk.js": "ac9132b3d8",
  "js/day/visit.js": "1a712effbe",
- "js/day/walk.js": "300d4aba2b",
+ "js/day/walk.js": "c5942075d1",
  "js/day/window.js": "2da865281f",
  "js/day/yusuf.js": "9bdee5fa29",
  "js/engine/grow.js": "eb9d41f8d3",
@@ -985,7 +987,7 @@ const FILES = {
  "js/pages/colors.js": "8ae1a1760f",
  "js/pages/compare.js": "fdf5bb3621",
  "js/pages/contact.js": "08c3a2fc38",
- "js/pages/day.js": "c3c975e143",
+ "js/pages/day.js": "4eca6c89ef",
  "js/pages/explore.js": "7cbf1cbb4f",
  "js/pages/faq.js": "43c77993c0",
  "js/pages/favorites.js": "f9eb303da5",
@@ -1287,7 +1289,7 @@ const FILES = {
  "vendor/three.module.min.js": "3e690ac7d1"
 };
 const CORE = ["index.html","manifest.json","css/fonts.css","css/app.css","css/figures.css","js/boot.js","js/app.js","js/ui.js","js/content.js","js/nav.js","js/firebase-config.js","js/spell.js","js/site.js","js/store.js","js/pwa.js","js/pull.js","js/pages/parts.js","js/count.js","js/visuals/index.js","js/ads.js","js/step.js","js/visuals/real-map.js","js/visuals/real.js","js/gloss.js","js/spell-words.js","js/cloud.js","js/merge.js","js/plans.js","js/live.js","js/pages/home.js","js/pages/glyph.js","js/engine/symbols.js","js/pages/path.js","js/pages/tour.js","js/pages/scene.js","content/index.json","content/path.json","content/ads.json","content/simple.json","content/gen/find.json","content/gen/words.json","fonts/alexandria-arabic-500.woff2","fonts/alexandria-arabic-700.woff2","fonts/alexandria-latin-500.woff2","fonts/alexandria-latin-700.woff2","fonts/ibm-plex-sans-arabic-arabic-400.woff2","fonts/ibm-plex-sans-arabic-arabic-500.woff2","fonts/ibm-plex-sans-arabic-arabic-600.woff2","fonts/ibm-plex-sans-arabic-latin-400.woff2","fonts/ibm-plex-sans-arabic-latin-500.woff2","fonts/ibm-plex-sans-arabic-latin-600.woff2","icons/icon.svg"];
-const VERSION = '0902761453';
+const VERSION = 'f5e2cc722c';
 const PREFIX = 'hiw-', CACHE = PREFIX + VERSION, META = '__files', MAP = '__map';   // MAP بصمات الإصدار، وMETA تعني أن الحفظ اكتمل
 const at = path => new URL(path, self.registration.scope).href;
 

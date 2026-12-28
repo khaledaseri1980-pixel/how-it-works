@@ -599,3 +599,4 @@ html:not(.dev) a[href^="#games"],html:not(.dev) li:has(>a[href^="#games"]){displ
 @media(max-height:480px){.day:not(.near):has(.dytask[aria-expanded=true]) .dysay{max-width:calc(100% - 580px)}}
 @media(orientation:portrait){.near .dykeys{left:16px;display:flex;flex-wrap:wrap;align-items:center;gap:8px}.near .dytools{display:contents}.near .dykeys button{min-height:52px;max-width:none;padding:8px 18px}.near.dyswap .dykeys{right:16px;flex-direction:row-reverse}}
 .dymiss{font-style:normal;color:#ff9d8f}
+.dyboard{display:block;width:100%;max-height:150px;margin:0 0 12px}.dyboard text{fill:#10233f;font-weight:700;text-anchor:middle}.dymenu[data-kind=build] .dyacts:has(.btn:nth-child(6)){grid-template-columns:repeat(3,1fr)}.dymenu[data-kind=build] .dyacts:has(.btn:nth-child(6)) .btn{background:#fff;color:#10233f;padding-inline:4px}

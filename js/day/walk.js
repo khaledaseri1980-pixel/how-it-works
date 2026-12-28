@@ -35,6 +35,6 @@ function path(a, b, rects, r = R + 0.01) {
   let t = near(b, dist); if (t < 0) return null; const end = xy(t); if (Math.hypot(end[0] - b[0], end[1] - b[1]) > 1.2 + G) return null; const L = []; while (t >= 0) { L.unshift(xy(t)); t = from[t]; } L[0] = [...a]; if (free(...b, rects, r)) L.push([...b]);
   const out = [L[0]]; let i = 0; while (i < L.length - 1) { let j = Math.min(L.length - 1, i + FAR); while (j > i + 1 && !clear(L[i], L[j], rects, r)) j--; out.push(L[j]); i = j; } return out.slice(1);
 }
-return { walls, through, aside, push, step, path };
+return { renew: () => seen.clear(), walls, through, aside, push, step, path };
 }
 export const { walls, through, aside, push, step, path } = walker(FLAT);
