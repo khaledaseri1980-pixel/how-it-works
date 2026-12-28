@@ -1,0 +1,19 @@
+// مهمة أم سالم: اللمبة ترفرف. السبب من المراقبة، والعزل بحسب السبب، والتخمين واللمس الحي لهما ثمن.
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { existsSync, readFileSync } from 'node:fs';
+import { CAUSES, Mission } from '../js/day/flicker.js';
+const step = m => { const [t, k] = m.next(); if (k === 'host') m.tested ? assert.equal(m.finish().count, 3) : m.ask('how'); else if (k === null) { assert.ok(m.known); assert.equal(m.diagnose(m.cause), true); } else if (/^لُفّ/.test(t)) m.turn(); else if (/^(راقب|اختبر) لمبة/.test(t)) m.watch(k === 'hall' ? 'hall' : 'table'); else if (/^أزل/.test(t)) m.lock(false); else if (/^ضع/.test(t)) assert.ok(m.lock(true)); else if (/^افصل/.test(t)) m.breaker(m.key, false); else if (/^ارفع/.test(t)) assert.ok(m.breaker(m.down(), true)); else if (k === 'unit') m.prove(); else if (/^افحص/.test(t)) assert.equal(m.probe(), false); else if (m.g === 'screw') { while (m.screw() === 'more'); assert.equal(m.work(), 'fixed'); } else assert.equal(m.work(), 'fixed'); };
+test('أم سالم: من يتبع التلميحات ينال ثلاث نجوم في كل سبب', () => { for (const c of Object.keys(CAUSES)) { const m = new Mission(c); let n = 0; while (!m.done && n++ < 40) step(m); assert.ok(m.done, c + m.next()[0]); assert.ok(m.safe && !m.over); } });
+test('أم سالم: لكل سبب نمط رفرفة لا يشبه غيره', () => { const P = Object.keys(CAUSES).map(c => { const m = new Mission(c), r = [m.flick('table'), m.flick('hall')]; m.turn(); r.push(m.flick('table')); return r.map(Number).join(''); }); assert.deepEqual(P, ['101', '001', '111']); });
+test('أم سالم: اللمس الحي والسبب الخاطئ والشد الزائد كلها لها ثمن', () => {
+  const a = new Mission('screw'); a.watch('table'); a.diagnose('screw'); a.breaker('light', false); assert.equal(a.lock(true), false, 'القفل على الرئيسي لا الإنارة'); assert.equal(a.screw(), null); assert.equal(a.shocks, 1);
+  a.breaker('light', true); a.breaker('main', false); a.breaker('rcd', false); assert.ok(a.lock(true)); assert.equal(a.breaker('main', true), false); for (let i = 0; i < 5; i++) a.screw(); assert.ok(a.over); assert.equal(a.work(), 'fixed');
+  const b = new Mission('lamp'); b.watch('table'); b.diagnose('dimmer'); b.breaker('light', false); b.lock(true); b.prove(); b.probe(); b.prove(); assert.equal(b.work(), 'same'); b.lock(false); b.breaker('light', true); assert.equal(b.watch('table'), true); assert.equal(b.stage, 'look'); b.diagnose('lamp'); b.breaker('light', false); b.lock(true); b.prove(); b.probe(); b.prove(); assert.equal(b.work(), 'fixed'); b.lock(false); b.breaker('light', true); b.watch('table'); b.turn(); b.watch('table'); b.watch('hall'); const r = b.finish(); assert.deepEqual([r.count, r.lost, r.stars.safe], [2, 25, true]);
+});
+test('أم سالم: الطريق إليها سالك، وكل ما في بيتها يُوصل إليه، وأصواتها وضوؤها موجودة', async () => {
+  const [S, Q, { walker }] = await Promise.all(['street', 'salem', 'walk'].map(f => import(`../js/day/${f}.js`))), K = walker(S), L = S.POINTS.salem; assert.ok(K.path([S.START.x, S.START.z], [L[0], L[2] + 0.9], K.walls({})));
+  const I = walker(Q), w = I.walls({}); for (const [id, f] of Object.entries({ board: [1, 0], dim: [1, 0], lamp: [0, 1], hall: [0, 1], unit: [0, 1], coffee: [0, 1], exit: [0, -1], host: [-1, 0] })) { const p = Q.POINTS[id]; assert.ok(I.path([Q.START.x, Q.START.z], [p[0] + f[0] * 0.9, p[2] + f[1] * 0.9], w), id); } for (const p of [Q.HOST, Q.GREET, Q.START]) assert.deepEqual(I.push(p.x, p.z, w), [p.x, p.z]);
+  const t = readFileSync(new URL('../js/day/tale-salem.js', import.meta.url), 'utf8'), n = new Set(t.match(/\b(saad|salem)_[a-z0-9_]+/g)); assert.ok(n.size > 30); for (const x of n) assert.ok(existsSync(new URL(`../audio/day/${x}.mp3`, import.meta.url)), x);
+  const b = readFileSync(new URL('../img/day/salem.bin', import.meta.url)); assert.equal(b.readUInt32LE(0), Q.build(1).reduce((a, p) => a + (p.bare ? 0 : p.p.length / 3), 0), 'شغّل PLACE=salem node tools/bake-day.js');
+});

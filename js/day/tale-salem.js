@@ -1,0 +1,73 @@
+// سير مهمة أم سالم: لمبة ترفرف. لا قياس يكشف السبب هنا، بل المراقبة: أي لمبة ترفرف، ومتى. ثم يُعزل المكان المناسب للسبب. المنطق في flicker.js.
+import { sfx } from './audio.js';
+import { any, wait } from './talk.js';
+import { visit } from './visit.js';
+import { CAUSES, LOOKS, Mission, TORQUE } from './flicker.js';
+import { DIM, LAMPS } from './salem.js';
+const LINES = {
+  ring: [[['سعد', 'مرحبًا، السلام عليكم. معك سعد الكهربائي.', 'saad_call_a'], ['سعد', 'أهلًا وسهلًا. معك سعد، كيف أخدمك؟', 'saad_call_c']], ['أم سالم', 'وعليكم السلام يا ولدي. أنا أم سالم، صاحبة البيت الأخضر.', 'salem_call_1'], ['أم سالم', 'لمبة المائدة ترفرف كأنها ترقص. لقد أتعبت عيني.', 'salem_call_2'], ['سعد', 'لا تقلقي، الأمر بسيط إن شاء الله.', 'saad_calm_f'], ['أم سالم', 'تعال على مهلك. سأضع الشاي على النار.', 'salem_call_3']],
+  door: [['سعد', 'صباح الخير. أنا سعد الكهربائي.', 'saad_01'], ['أم سالم', 'حيّاك الله يا ولدي! ادخل، البيت بيتك.', 'salem_door']],
+  follow: ['أم سالم', 'اللمبة فوق المائدة. اتبعني.', 'salem_follow'],
+  hello: [['سعد', 'ما المشكلة بالضبط؟', 'saad_what'], ['أم سالم', 'انظر إليها. تضيء، لكنها لا تهدأ.', 'salem_01']],
+  how: [['سعد', 'متى ترفرف؟ دائمًا، أم أحيانًا؟', 'saad_s_when'], ['أم سالم', 'لا أدري يا ولدي. عيني ضعيفة. راقبها أنت.', 'salem_02']],
+  tea: [['أم سالم', 'اشرب الشاي أولًا. زوجي كان بحّارًا، ولا يخرج قبل كوب شاي.', 'salem_tea_1'], ['سعد', 'بعد العمل إن شاء الله. لا أعمل ويدي مبللة.', 'saad_s_tea'], ['أم سالم', 'كلام عاقل. سيبقى الإبريق ساخنًا.', 'salem_tea_2']],
+  worry: [['أم سالم', 'هل تعبت يا ولدي؟ الشاي جاهز.', 'salem_worry_1'], ['أم سالم', 'كان الفانوس في بيتنا القديم يرفرف كذلك، من الريح.', 'salem_worry_2'], ['أم سالم', 'هل الأمر خطير يا سعد؟', 'salem_worry_3']],
+  calm: { look: ['سعد', 'لا تقلقي. ما زلت أفحص، وسأجد السبب.', 'saad_calm_look'], safe: ['سعد', 'اطمئني، فصلت الكهرباء والعمل آمن.', 'saad_calm_safe'], near: ['سعد', 'أبشري، لم يبق إلا القليل.', 'saad_calm_near'] },
+  relief: [['أم سالم', 'بارك الله فيك يا ولدي.', 'salem_relief_1'], ['أم سالم', 'على مهلك. لا شيء يستعجلنا.', 'salem_relief_2']],
+  shock: [['أم سالم', 'بسم الله عليك! ابتعد عنها يا ولدي!', 'salem_shock'], ['سعد', 'أنا بخير. سأنتبه أكثر من الآن.', 'saad_fine']],
+  bye: ['أم سالم', 'في حفظ الله يا سعد. لا تنسَ طريق بيتنا.', 'salem_bye'],
+  end: [['سعد', 'انظري الآن. الضوء ثابت، قويًا كان أو خافتًا.', 'saad_s_end'], ['أم سالم', 'ما شاء الله! هدأت أخيرًا. الآن تشرب الشاي.', 'salem_04'], ['سعد', 'العفو، هذا واجبنا. مع السلامة.', 'saad_15']],
+};
+const THINK = { saad_s_watch: 'لا أستعجل. أراقب أولًا، ثم أحكم.', saad_s_all: 'لمبة المدخل ترفرف أيضًا. فالسبب قبل اللمبات.', saad_s_low: 'ترفرف حين يخفت الضوء فقط.', saad_s_steady: 'الضوء ثابت. ممتاز!', saad_s_main: 'العمل داخل اللوحة خطر. سأفصل الرئيسي.', saad_12: 'لا، ليس هذا هو السبب. سأراجع ما قسته.', saad_dead: 'حسنًا، لا كهرباء هنا.', saad_safe: 'المكان آمن الآن.', saad_07: 'لا كهرباء هنا. أستطيع أن أعمل الآن.', saad_08: 'أوه! في السلك كهرباء. نسيت أن أنزل القاطع.', saad_firm: 'ثبّتناه جيدًا. لنجرّب.', saad_live: 'لا، ما زالت فيه كهرباء.', saad_05: 'السلامة أولًا. سأنزل قاطع الإنارة.' };
+const WHY = { lamp: 'كانت اللمبة ترفرف بضوء قوي وخافت، ولمبة المدخل ثابتة. فالكهرباء سليمة، والعيب داخل اللمبة نفسها: قطعة إلكترونية فيها بدأت تتلف.', dimmer: 'كانت اللمبة ثابتة بضوء قوي، وترفرف حين يخفت. فمفتاح خفض الإضاءة قديم صُنع للمبات القديمة ذات القدرة العالية، ولمبة LED تسحب تيارًا قليلًا لا يكفي ليعمل بانتظام.', screw: 'كانت كل اللمبات ترفرف معًا، فالسبب في ما تشترك فيه: برغي مرتخٍ في قاطع الإنارة، يتصل السلك به وينقطع.' };
+const LEFT = { lamp: 'ستنطفئ اللمبة تمامًا بعد مدة، والرفرفة تتعب العين والرأس.', dimmer: 'تستمر الرفرفة، وتتلف اللمبات أسرع من عمرها المعتاد.', screw: 'هذا أخطر الأسباب الثلاثة: السلك المرتخي يسخن، وقد يحترق القاطع ويشتعل ما حوله.' };
+const PICK = { lamp: 'اللمبة نفسها تالفة', dimmer: 'مفتاح خفض الإضاءة لا يناسبها', screw: 'برغي مرتخٍ في قاطع الإنارة' };
+export function story(G) {
+  const last = G.set.last?.salem, m = new Mission(any(Object.keys(CAUSES).filter(c => c !== last).map(c => [c]))[0]);
+  return visit(G, { id: 'salem', who: 'أم سالم', title: 'اللمبة ترفرف', m, LINES, THINK, packed: 'في الحقيبة: فاحص كهرباء وجهاز إثباته، ومفك عزم، وأقفال للقواطع، وقطع غيار.', order: { step: 520 } }, v => {
+    const { V } = v, { said, think } = V, kit = () => v.world().kit, busy = f => async (...a) => { if (G.busy) return; G.busy = true; await f(...a); if (!V.dead) G.busy = false; }, renew = () => { G.show(); G.tools(); }; let t = 0, told = false, bulb = null;
+    const asked = () => m.asked.includes('how') || (G.tell('اسأل أم سالم أولًا: متى ترفرف اللمبة؟'), false);
+    const notes = () => `<ul>${Object.entries(LOOKS).map(([k, n]) => `<li>${n}: <b>${m.seen[k] === undefined ? 'لم تراقبها بعد' : m.seen[k] ? 'ترفرف' : 'ثابتة'}</b></li>`).join('')}</ul>`;
+    const guide = () => { if (said.has('guide')) return; said.add('guide'); G.open('<h2>كيف تعرف سبب الرفرفة؟</h2><p>الفاحص لا ينفع هنا، فالكهرباء موجودة. راقب ثلاثة أشياء:</p><ul><li>لمبة الطاولة وضوؤها قوي.</li><li>اللمبة نفسها بعد أن تخفض ضوءها من المفتاح.</li><li>لمبة المدخل: هل ترفرف هي أيضًا؟</li></ul><p>اسأل نفسك: هل العيب في لمبة واحدة، أم في شيء تشترك فيه اللمبات؟</p>', [['فهمت', () => { G.shut(); think('saad_s_watch'); }]]); };
+    async function chat() {
+      if (m.stage === 'done') { await v.finish({ title: 'ثبّتَّ ضوء أم سالم', why: WHY[m.cause], left: LEFT[m.cause], safe: m.shocks ? 'لمستَ مكانًا فيه كهرباء' : 'عملتَ قبل إكمال خطوات الأمان', craft: m.over ? 'شددتَ البرغي أكثر من العزم المطلوب' : 'اخترتَ سببًا آخر أولًا', log: 'إصلاح إنارة أم سالم' }); return; }
+      for (;;) { const L = [!m.asked.includes('how') && ['اسألها: متى ترفرف؟', 'how'], !m.asked.includes('tea') && ['اسألها عن الشاي', 'tea'], [m.asked.includes('how') ? 'ابدأ العمل' : 'انظر بنفسك أولًا', '']].filter(Boolean); if (L.length === 1) { if (told) G.tell('أم سالم تنتظر. أكمل عملك.'); told = true; break; } const q = await V.pick(L); if (V.dead || !q) break; m.ask(q); if (!await V.scene(LINES[q])) return; }
+      renew(); if (m.asked.includes('how') && !m.fixed) guide();
+    }
+    /** مراقبة لمبة: لحظات من النظر، ثم سطر في الدفتر. */
+    const watch = busy(async id => {
+      if (!m.lit()) { G.tell('اللمبة مطفأة الآن. أعد الكهرباء من اللوحة أولًا.'); return; } kit().touch(null); G.hand(-1); G.tell('راقب اللمبة…', 3); await wait(1900); if (V.dead) return;
+      const was = m.stage, name = LOOKS[id === 'hall' ? 'hall' : m.level], f = m.watch(id); G.tell(`${name}: ${f ? 'ترفرف' : 'ثابتة'}. كتبتها في الدفتر.`, 3.6);
+      if (m.stage === 'done') { sfx('done'); think('saad_s_steady'); } else if (was === 'restore' && m.stage === 'look') { said.delete('saad_12'); think('saad_12'); } else if (f && id === 'hall') think('saad_s_all'); else if (f && m.level === 'low' && m.seen.full === false) think('saad_s_low'); renew();
+    });
+    const choose = () => G.open(`<h2>ما سبب الرفرفة؟</h2><p>دفترك:</p>${notes()}<p>اختر السبب الذي يفسّر كل ما رأيته.</p>`, [...Object.entries(PICK).map(([c, n]) => [n, () => {
+      m.diagnose(c); G.shut(); const box = CAUSES[c].key === 'main'; G.open(`<h2>قبل أن تلمس</h2><ul>${box ? '<li>البرغي داخل اللوحة، وبجانبه أطراف أخرى. لذلك افصل القاطع الرئيسي، لا قاطع الإنارة وحده.</li><li>انتبه: السلك الداخل إلى القاطع الرئيسي من جهة العداد تبقى فيه كهرباء. لا تقترب منه.</li>' : '<li>افصل قاطع الإنارة.</li>'}<li>ضع القفل، حتى لا يرفعه أحد وأنت تعمل.</li><li>جرّب الفاحص على جهاز الإثبات: يجب أن يضيء.</li><li>افحص مكان العمل: يجب ألا يضيء.</li><li>أعد تجربته على جهاز الإثبات، لتتأكد أنه لم يتعطل.</li></ul>`, [['فهمت', () => { G.shut(); think(box ? 'saad_s_main' : 'saad_05'); }]]); renew();
+    }]), ['أراقب أكثر', () => G.shut()]]);
+    const probe = id => { G.hand(0); const was = m.iso, on = m.probe(); kit().touch(id, on); v.hold = 2.6; sfx(on ? 'beep' : 'dull'); G.tell(on ? 'أضاء الفاحص: هنا كهرباء. لا تلمس.' : m.iso === 2 ? 'لا كهرباء هنا. أعد الآن تجربة الفاحص على جهاز الإثبات.' : 'لم يضئ الفاحص. جرّبه على جهاز الإثبات أولًا، لتثق بقراءته.', 4); if (m.iso === 2 && was < 2) think('saad_dead'); else if (on) think('saad_live'); renew(); };
+    const prove = () => { G.hand(0); const was = m.iso; m.prove(); kit().touch('unit', true); v.hold = 2.4; sfx('beep'); G.tell(m.iso === 3 ? 'أضاء من جديد: الفاحص ما زال سليمًا، والعمل آمن.' : m.iso === 1 ? 'أضاء: الفاحص سليم. افحص الآن مكان العمل.' : 'أضاء: الفاحص سليم.', 4); if (m.iso === 3 && was < 3) think('saad_safe', 'saad_07'); renew(); };
+    const ended = r => { if (r === 'shock') { v.shock(); renew(); return false; } return !!r; };
+    const swapLamp = busy(async () => { const r = m.work(); if (!ended(r)) return; kit().touch(null); const g = v.world().W.dyn.bulb, y = g.position.y; bulb = [g, y]; G.hand(3); sfx('screw'); G.tween('bulb', 1, 0.7, k => { g.position.y = y - 0.12 * k; g.visible = k < 0.96; }); await wait(900); if (V.dead) return; G.work([LAMPS.room[0], LAMPS.room[1] - 0.02, LAMPS.room[2]], 1); g.visible = true; sfx('screw'); G.tween('bulb', 0, 0.8, k => { g.position.y = y - 0.12 * k; g.visible = true; }); await wait(1000); if (V.dead) return; bulb = null; G.hand(-1); G.tell('ركّبت لمبة جديدة. أزل القفل، وأعد الكهرباء، ثم اختبر.', 5); renew(); });
+    const swapDim = busy(async () => { const r = m.work(); if (!ended(r)) return; kit().touch(null); G.hand(1); sfx('screw'); G.work(kit().spots.dim, 0.7); await wait(600); if (V.dead) return; G.tween('slide', 1, 0.8, k => kit().slide(k)); await wait(1500); if (V.dead) return; sfx('screw'); G.tween('slide', 0, 0.8, k => kit().slide(k)); await wait(900); if (V.dead) return; think('saad_firm'); G.tell('ركّبت مفتاحًا يناسب لمبات LED. أزل القفل، وأعد الكهرباء، ثم اختبر.', 5); renew(); });
+    const tighten = busy(async () => { const r = m.screw(); if (r === null) { v.shock(); renew(); return; } kit().touch(null); G.hand(1); G.work(kit().spots.screw, 0.6); sfx('screw'); const a = kit().angle; G.tween('twist', 1, 0.4, k => kit().twist(a - 0.7 * k)); await wait(500); if (V.dead) return; G.tell(r === 'more' ? `العزم ${m.force} من ${TORQUE} نيوتن متر. أكمل الشد.` : r === 'ok' ? `بلغتَ ${TORQUE} نيوتن متر، وهو المكتوب على القاطع. توقف هنا.` : 'زدتَ على العزم المطلوب، وقد يتلف البرغي. توقف.', 4); renew(); });
+    const seal = () => { if (!m.work()) return; sfx('lid'); G.hand(-1); think('saad_firm'); G.tell('انتهيت من البرغي. أزل القفل، وأعد الكهرباء، ثم اختبر اللمبات.', 5); renew(); };
+    const mine = id => m.stage === 'work' && CAUSES[m.g].at === id, job = (id, name, text, go) => mine(id) ? [[`افحص ${name} بالفاحص`, () => probe(id === 'board' ? 'screw' : id), m.iso === 1], [text, go, m.iso === 3]] : [];
+    const lookLamp = () => { if (!asked()) return; const [x, y, z] = LAMPS.room, d = Math.max(0.55, G.half(0.52)); G.closeUp({ x, y: y - 0.16, z: z + d, yaw: 0, pitch: 0.22, zone: 1 }, { end: () => kit().touch(null), acts: () => [['راقب اللمبة', () => watch('table'), /^(راقب|اختبر) لمبة الطاولة/.test(m.next()[0])], ...job('lamp', 'حامل اللمبة', 'ركّب لمبة جديدة', swapLamp)] }); };
+    const lookDim = () => { if (!asked()) return; const d = Math.min(0.62, Math.max(0.34, G.half(0.26))); G.closeUp({ x: DIM[0] + d, y: DIM[1] - (innerWidth < innerHeight ? d * 0.09 : 0.005), z: DIM[2], yaw: Math.PI / 2, pitch: 0, zone: 1 }, { end: () => kit().touch(null), acts: () => [[m.level === 'full' ? 'اخفض الضوء' : 'ارفع الضوء', () => { m.turn(); sfx('rocker', DIM); G.tell(m.lit() ? m.level === 'low' ? 'صار الضوء خافتًا.' : 'صار الضوء قويًا.' : 'اللمبة مطفأة الآن.', 2.2); renew(); }, /^لُفّ/.test(m.next()[0])], ...job('dim', 'المفتاح', 'ركّب مفتاحًا جديدًا', swapDim)] }); };
+    const board = () => { if (!asked()) return; const n = k => k === 'main' ? 'القاطع الرئيسي' : 'قاطع الإنارة'; v.board({ check: (b, up) => up && m.blocks(b) ? 'القفل يمنع رفع القاطع. أزله أولًا.' : '', acts: () => [...(m.locked ? [['أزل القفل', () => { m.lock(false); sfx('lid'); renew(); }, /^أزل/.test(m.next()[0])]] : m.stage === 'work' && !m.br[m.key] ? [[`ضع القفل على ${n(m.key)}`, () => { m.lock(true); G.hand(2); sfx('lid'); G.tell('وضعت القفل. لن يرفع أحد القاطع وأنت تعمل.'); renew(); }, true]] : []), ...(mine('board') ? m.force < TORQUE ? job('board', 'البرغي', `شدّ البرغي (${m.force} من ${TORQUE})`, tighten) : [['زد الشد', tighten], ['انتهيت من الشد', seal, true]] : [])] }); };
+    return {
+      chat, calm: () => m.fixed ? 'near' : m.iso === 3 ? 'safe' : 'look',
+      next() { const n = m.next(); return mine('board') && m.force >= TORQUE ? ['توقف عن الشد، واضغط «انتهيت من الشد».', 'board'] : n; },
+      acts: () => m.stage === 'look' && !m.locked && m.asked.includes('how') && Object.values(m.seen).some(Boolean) ? [['اختر السبب', choose, m.next()[1] === null]] : [],
+      steps(off) { const e = off || m.stage === 'restore' || m.stage === 'done'; return [['اسألها متى ترفرف', off || m.asked.includes('how')], ['راقب اللمبات حتى تعرف متى ترفرف', e || m.stage === 'work' || m.known], ['اختر السبب', e || m.stage === 'work'], ['افصل القاطع المناسب وتأكد من انعدام الكهرباء', e || m.iso === 3], ['أصلح السبب', e], ['اختبر الضوء قويًا وخافتًا، ولمبة المدخل', off || m.stage === 'done']]; },
+      hot(b) { const x = m.next(); return x[1] === 'board' && !m.locked && b === ({ 'الرئيسي': 'main', 'التسرب': 'rcd', 'الإنارة': 'light' })[(x[0].match(/الرئيسي|التسرب|الإنارة/) || [])[0]]; },
+      inside: Q => ({
+        lamp: { f: [0, 1], big: 0.35, at: () => Q.POINTS.lamp, text: () => mine('lamp') ? 'اعمل على اللمبة' : 'انظر إلى اللمبة', go: lookLamp }, dim: { f: [1, 0], big: 0.16, at: () => Q.POINTS.dim, text: () => 'مفتاح خفض الإضاءة', go: lookDim }, hall: { f: [0, 1], big: 0.3, at: () => Q.POINTS.hall, text: () => 'راقب لمبة المدخل', go: () => { if (asked()) watch('hall'); } },
+        unit: { f: [0, 1], big: 0.2, at: () => Q.POINTS.unit, text: () => 'جرّب الفاحص على جهاز الإثبات', go: prove }, board: { f: [1, 0], at: () => Q.POINTS.board, text: () => 'افتح لوحة الكهرباء', go: board }, coffee: { f: [0, 1], big: 0.3, at: () => Q.POINTS.coffee, text: () => 'ركن القهوة', go: () => G.tell('دلّة نحاسية قديمة، وفناجين مرتبة للضيوف.') },
+      }),
+      /** رفرفة هادئة: أقل من ثلاث مرات في الثانية ولا ينطفئ الضوء تمامًا، حتى لا تؤذي من يتحسس من الوميض. وأبطأ لمن اختار تقليل الحركة. */
+      lamps() { const w = Math.sin(t * (G.set.still ? 4 : 13)) * 0.6 + Math.sin(t * (G.set.still ? 2.3 : 7.1)) * 0.4, k = id => !m.lit() ? 0 : (id === 'table' && m.level === 'low' ? 0.4 : 1) * (m.flick(id) ? 0.76 + 0.24 * w : 1); return { hall: k('hall'), room: k('table'), tv: 0 }; },
+      tick(dt, w) { t += dt; if (v.hold > 0 && (v.hold -= dt) <= 0) w.kit.touch(null); },
+      tidy(w) { w.kit.touch(null); w.kit.slide(0); if (bulb) { bulb[0].position.y = bulb[1]; bulb[0].visible = true; } },
+    };
+  });
+}

@@ -59,3 +59,10 @@ test('كلام سعد: لا تتكرر جملة قبل أن تنتهي البق�
   for (const [kind, L] of Object.entries(SAY)) { const ids = Object.keys(L), heard = {}; for (const k of ids) assert.ok(fs.existsSync(new URL(`../audio/day/${k}.mp3`, import.meta.url)), k); const a = ids.map(() => fresh(heard, kind)); assert.equal(new Set(a).size, ids.length); assert.ok(!a.slice(-3).includes(fresh(heard, kind))); }
   assert.ok(Object.keys(SAY.walk).length >= 30);
 });
+
+test('المباني: كل مثلث يشير إلى نقاط موجودة، وكل محل له مجسم ومكان يُوصل إليه', async () => {
+  const S = await import('../js/day/street.js'), { THEMES } = await import('../js/day/deco.js'), parts = S.build();
+  for (const q of parts) { const n = q.p.length / 3; assert.ok(q.i.every(i => i >= 0 && i < n) && q.p.every(Number.isFinite) && q.c.length === q.p.length, q.mat); }
+  for (const h of S.HOUSES) if (h.k === 'shop') assert.ok(THEMES[h.theme], h.sign);
+  assert.ok(parts.reduce((a, q) => a + q.i.length / 3, 0) < 620000);
+});

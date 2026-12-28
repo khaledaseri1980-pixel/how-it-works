@@ -4,7 +4,7 @@ import * as FLAT from './home.js';
 /** إطارا الباب متوازيان، فالعبور نقلٌ بلا دوران. a: وسط الباب ووجهه من الداخل، b: من الشارع، w وh: مقاس الفتحة. */
 export const UP = 0.35, STREET = 0.13, PASS = 0.12;
 const link = (ex, z1, x, z) => ({ a: [(ex[0] + ex[1]) / 2, z1 + 0.065], b: [x, z + 0.08], ex, z1, w: ex[1] - ex[0], h: 2.08 });
-export const GATES = { home: link(FLAT.EXIT, FLAT.HALL[3], 0, -8.2), layla: link([-1.7, -0.8], 5, 122, -13), yusuf: link([-1.5, -0.6], 5.6, 40.1, -7.6), nasser: link([-1.0, -0.1], 6.8, 25.5, -8.4) };
+export const GATES = { home: link(FLAT.EXIT, FLAT.HALL[3], 0, -8.2), layla: link([-1.7, -0.8], 5, 122, -13), yusuf: link([-1.5, -0.6], 5.6, 40.1, -7.6), nasser: link([-1.0, -0.1], 6.8, 25.5, -8.4), salem: link([-1.7, -0.8], 5, 99.6, -8.4) };
 /** موضع من داخل البيت كما هو في الشارع (dir=1)، أو العكس (-1). */
 export const across = (g, [x, y, z], dir) => [x + dir * (g.b[0] - g.a[0]), y + dir * UP, z + dir * (g.b[1] - g.a[1])];
 /** يفتح ممرًا في الجدار بعرض الباب، ويضيف ورقته المفتوحة من الداخل. */

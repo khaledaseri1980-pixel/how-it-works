@@ -50,7 +50,7 @@ export function soft(o, x, y, z, w, h, d, r = 0.03, { n = 6, puff = 0, turn = 0,
 }
 /** مخروط: نقاط [نصف قطر، ارتفاع] من أسفل إلى أعلى حول محور رأسي. */
 export const lathe = (o, x, y, z, pts, n = 20, both = false) => { const m = pts.length - 1; return surf(o, (u, v) => { const k = Math.min(m - 1e-6, v * m), i = Math.floor(k), f = k - i, r = pts[i][0] + (pts[i + 1][0] - pts[i][0]) * f, h = pts[i][1] + (pts[i + 1][1] - pts[i][1]) * f, a = -u * Math.PI * 2; return [x + Math.cos(a) * r, y + h, z + Math.sin(a) * r]; }, n, m, { su: 1, sv: 1, both }); };
-export const ball = (o, x, y, z, r, n = 20) => surf(o, (u, v) => { const a = -u * Math.PI * 2, b = (v - 0.5) * Math.PI; return [x + Math.cos(a) * Math.cos(b) * r, y + Math.sin(b) * r, z + Math.sin(a) * Math.cos(b) * r]; }, n, n / 2);
+export const ball = (o, x, y, z, r, n = 20) => surf(o, (u, v) => { const a = -u * Math.PI * 2, b = (v - 0.5) * Math.PI; return [x + Math.cos(a) * Math.cos(b) * r, y + Math.sin(b) * r, z + Math.sin(a) * Math.cos(b) * r]; }, n, Math.round(n / 2));
 /** أسطوانة بين نقطتين (بلا غطاءين). */
 export const tube = (o, a, b, r, n = 12, m = 1) => { const d = b.map((k, i) => k - a[i]), l = Math.hypot(...d), t = d.map(k => k / l), h = Math.abs(t[1]) > 0.9 ? [1, 0, 0] : [0, 1, 0], u = [t[1] * h[2] - t[2] * h[1], t[2] * h[0] - t[0] * h[2], t[0] * h[1] - t[1] * h[0]], ul = Math.hypot(...u), U = u.map(k => k / ul), V = [t[1] * U[2] - t[2] * U[1], t[2] * U[0] - t[0] * U[2], t[0] * U[1] - t[1] * U[0]]; return surf(o, (p, q) => { const g = p * Math.PI * 2, c = Math.cos(g) * r, s = Math.sin(g) * r; return a.map((k, i) => k + d[i] * q + U[i] * c + V[i] * s); }, n, m, { su: 1, sv: l }); };
 /** قرص يواجه المحور ax. */
