@@ -22,6 +22,10 @@ export const SUN = [-0.30, 0.62, -0.72].map((k, _, a) => k / Math.hypot(...a));
 export const LAMPS = { hall: [-1.03, 2.58, 2.0, 0.13], room: [2.6, 2.32, 2.2, 0.17], kitchen: [-0.4, 2.67, -1.45, 0.13], bed: [-3.9, 2.66, 3.6, 0.15], bath: [-3.0, 2.68, 0.75, 0.12] }, LAMP = Object.keys(LAMPS);
 export const EYE = 1.62, START = { x: -1.05, z: 3.75, yaw: 0, pitch: -0.04 };
 /** لوحة الكهرباء على جدار المدخل الغربي: مركزها وترتيب قواطعها. */
+/** المنظر من النوافذ: at موضع الالتقاط داخل البيت، وr نصف قطر الأسطوانة، وup وlow ظل الزاوية فوق النظر وتحته، وk شدة الالتقاط. */
+export const VIEW = { img: 'view-home', at: [-0.5, 1.62, -3.4], r: 22, half: 1.5, up: 0.8, low: 0.9, k: 0.5 };
+/** أماكن الجلوس: at ما تراه، وto موضع العين، وyaw جهة النظر. */
+export const SEATS = { seatA: { z: 1, f: [-1, 0], at: [4.5, 0.55, 1.79], to: [4.62, 1.17, 1.79], yaw: Math.PI / 2, name: 'الكنبة' }, seatB: { z: 1, f: [-1, 0], at: [4.5, 0.55, 2.71], to: [4.62, 1.17, 2.71], yaw: Math.PI / 2, name: 'الكنبة' }, seatBed: { z: 3, f: [1, 0], at: [-4.3, 0.5, 3.75], to: [-4.4, 1.22, 3.75], yaw: -Math.PI / 2, name: 'السرير' } };
 export const BOARD = { x: -1.95, y: 1.5, z: 1.55 };
 const W1 = 0.036, SLOT = [2, 2, 1, 1, 1, 1];   // عرض القاطع الواحد 18 مم في الحقيقة، وهنا ضعفه ليُقرأ على الجوال
 export const BREAKERS = [['main', 'الرئيسي', '63A'], ['rcd', 'حماية التسرب', '30mA'], ['light', 'الإنارة', 'C10'], ['socket', 'المقابس', 'C16'], ['ac', 'المكيف', 'C20'], ['stove', 'الموقد', 'C32']].map(([id, name, tag], i) => { const from = SLOT.slice(0, i).reduce((a, b) => a + b, 0), all = SLOT.reduce((a, b) => a + b, 0); return { id, name, tag, w: SLOT[i] * W1, z: BOARD.z - (from + SLOT[i] / 2 - all / 2) * W1 }; });
@@ -60,8 +64,8 @@ export function build(k = 1) {
   for (const [z, d, [a, b], mat] of [[hz1, -1, EXIT, 'exit']]) {
     const zz = (p, q) => d > 0 ? [z + p, z + q] : [z - q, z - p], B = (g, x0, y0, x1, y1, p, q, l) => { const [u, v] = zz(p, q); box(g, x0, y0, u, x1, y1, v, s(0.1), '', fine ? l : []); };
     add('paint', g => { B(g, a - 0.07, 0, a, DH + 0.07, -0.02, 0.018); B(g, b, 0, b + 0.07, DH + 0.07, -0.02, 0.018); B(g, a, DH, b, DH + 0.07, -0.02, 0.018); }, hall);
-    add(mat, g => { B(g, a, 0, b, DH, -0.06, -0.02, [edge([a + 0.13, b - 0.13]), edge([0.18, 0.92], [1.1, 1.92])]); for (const [y0, y1] of [[0.18, 0.92], [1.1, 1.92]]) { B(g, a + 0.13, y0, b - 0.13, y1, -0.02, -0.012, [edge([a + 0.17, b - 0.17]), edge([y0 + 0.04, y1 - 0.04])]); B(g, a + 0.17, y0 + 0.04, b - 0.17, y1 - 0.04, -0.012, -0.004); } }, hall);
-    add('steel', g => { const hx = b - 0.075; soft(g, hx, 1.02, z - d * 0.016, 0.045, 0.2, 0.014, 0.006, { n: 1 }); tube(g, [hx, 1.05, z - d * 0.02], [hx, 1.05, z + d * 0.035], 0.009, 10); soft(g, hx - 0.055, 1.05, z + d * 0.038, 0.14, 0.02, 0.016, 0.008, { n: 2 }); }, hall);
+    add(mat, g => { B(g, a, 0, b, DH, -0.06, -0.02, [edge([a + 0.13, b - 0.13]), edge([0.18, 0.92], [1.1, 1.92])]); for (const [y0, y1] of [[0.18, 0.92], [1.1, 1.92]]) { B(g, a + 0.13, y0, b - 0.13, y1, -0.02, -0.012, [edge([a + 0.17, b - 0.17]), edge([y0 + 0.04, y1 - 0.04])]); B(g, a + 0.17, y0 + 0.04, b - 0.17, y1 - 0.04, -0.012, -0.004); } }, { ...hall, dyn: 'out', at: [EXIT[0], 0, hz1 + 0.04] });
+    add('steel', g => { const hx = b - 0.075; soft(g, hx, 1.02, z - d * 0.016, 0.045, 0.2, 0.014, 0.006, { n: 1 }); tube(g, [hx, 1.05, z - d * 0.02], [hx, 1.05, z + d * 0.035], 0.009, 10); soft(g, hx - 0.055, 1.05, z + d * 0.038, 0.14, 0.02, 0.016, 0.008, { n: 2 }); }, { ...hall, dyn: 'out', at: [EXIT[0], 0, hz1 + 0.04] });
   }
 
   /* النافذة والمنظر والستائر */
@@ -134,6 +138,8 @@ export function build(k = 1) {
   BREAKERS.forEach(b => { add(b.id === 'main' ? 'red' : 'navy', g => soft(g, X(0.07), by + 0.006, b.z, 0.022, 0.016, Math.min(0.05, b.w * 0.6), 0.004, { n: 2 }), { dyn: 'br-' + b.id, at: [X(0.058), by, b.z], z: 0 }); add('txt:' + b.tag, g => { sheet(g, 0, X(0.0628), 1, b.z - Math.min(b.w, 0.05) / 2, by - 0.036, b.z + Math.min(b.w, 0.05) / 2, by - 0.036 + Math.min(b.w, 0.05) / 2, 1); lab(g); }, panel); add('txt:' + b.name, g => { const w = b.w * 0.96, h = w * 0.5; sheet(g, 0, X(0.0456), 1, b.z - w / 2, by - 0.066 - h / 2, b.z + w / 2, by - 0.066 + h / 2, 1); lab(g); }, panel); });
   add('lid', g => { box(g, X(D), by - bh / 2, bz - bw / 2, X(D + 0.012), by + bh / 2, bz + bw / 2, s(0.05)); }, { dyn: 'lid', at: [X(D), by, bz + bw / 2], z: 0 }); add('txt:⚡', g => { sheet(g, 0, X(D + 0.0126), 1, bz - 0.06, by - 0.03, bz + 0.06, by + 0.03, 1); lab(g); }, { dyn: 'lid', at: [X(D), by, bz + bw / 2], z: 0 }); add('black', g => soft(g, X(D + 0.014), by, bz - bw / 2 + 0.03, 0.008, 0.05, 0.018, 0.003, { n: 1 }), { dyn: 'lid', at: [X(D), by, bz + bw / 2], z: 0 });
   add('pvc', g => box(g, bx, by + bh / 2, bz - 0.03, bx + 0.025, H, bz + 0.03, s(0.08)), panel);
+  /* لمبة فوق مرآة الحمام. أُضيفت بعد حساب الضوء، فتبقى آخر القطع */
+  add('white', g => soft(g, -2.95, 2.06, -0.285, 0.5, 0.07, 0.03, 0.01, { n: 2 }), { z: 4, bare: true, shade: false }); add('globe4', g => { for (const x of [-3.11, -2.95, -2.79]) ball(g, x, 2.06, -0.215, 0.05, 20); }, { z: 4, bare: true, shade: false, glow: true });
   return parts;
 }
 /** إحداثيات ملصق على مستوى يواجه +x: النص يُقرأ من اليسار إلى اليمين عند z المتناقصة. */

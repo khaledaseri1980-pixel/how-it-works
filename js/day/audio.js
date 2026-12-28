@@ -30,7 +30,7 @@ const FX = {
   done: o => [523, 659, 784].forEach((f, i) => tone(o, f, i * 0.1, 0.32, 0.16)),
 };
 export const sfx = (n, at) => { if (ctx()) FX[n](place(at)); };
-/** كلام مسجل من audio/day. at مكان المتكلم. يرجع {level(), stop(), end} أو null إن تعذّر الصوت. */
+/** كلام إنجليزي من audio/day، والنص على الشاشة عربي. at مكان المتكلم. يرجع {level(), stop(), end} أو null إن تعذّر الصوت. */
 const clips = new Map(), clip = n => { if (!clips.has(n)) clips.set(n, fetch(new URL(`../../audio/day/${n}.mp3`, import.meta.url)).then(r => r.ok ? r.arrayBuffer() : Promise.reject(new Error(n))).then(b => ac.decodeAudioData(b)).catch(() => { clips.delete(n); return null; })); return clips.get(n); };
 export const warm = list => { if (ctx()) list.forEach(clip); };
 export async function speak(n, at) { if (!ctx()) return null; const b = await clip(n); if (!b) return null; const s = ac.createBufferSource(), a = ac.createAnalyser(), g = ac.createGain(), d = new Float32Array(512); s.buffer = b; a.fftSize = 512; g.gain.value = at ? 2.1 : 1.15; s.connect(a); a.connect(g); g.connect(place(at)); s.start(); return { end: new Promise(ok => { s.onended = ok; }), stop: () => { try { s.stop(); } catch { /* انتهى */ } }, level() { a.getFloatTimeDomainData(d); let e = 0; for (const x of d) e += x * x; return Math.min(1, Math.sqrt(e / d.length) * 6.5); } }; }

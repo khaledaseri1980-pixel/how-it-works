@@ -45,7 +45,7 @@ function light(p, n, out, no, zone) {
   for (let c = 0; c < C; c++) d[c] = (d[c] - D[c]) / M; let v = 0; if (zone && Q.win && pz - WINS[zone].z > .1) { const t = (pz - WINS[zone].z - .17) / -SUN[2]; for (let i = 0; i < 8; i++) { const a = i / 8 * Math.PI * 2, e = .012; v += t <= 0 || !trace(px, py, pz, SUN[0] + Math.cos(a) * e, SUN[1] + Math.sin(a) * e, SUN[2], t, true) ? .125 : 0; } }
   out.push(...D, ...d, v, M / Math.max(near, 1e-6));
 }
-const verts = () => { const V = []; for (const p of build(1)) { const n = p.p.length / 3, c = new Float64Array(n * 4); for (let i = 0; i < p.i.length; i += 3) for (let j = 0; j < 3; j++) { const v = p.i[i + j]; for (let q = 0; q < 3; q++) for (let k = 0; k < 3; k++) c[v * 4 + k] += p.p[p.i[i + q] * 3 + k] / 3; c[v * 4 + 3]++; }
+const verts = () => { const V = []; for (const p of build(1).filter(p => !p.bare)) { const n = p.p.length / 3, c = new Float64Array(n * 4); for (let i = 0; i < p.i.length; i += 3) for (let j = 0; j < 3; j++) { const v = p.i[i + j]; for (let q = 0; q < 3; q++) for (let k = 0; k < 3; k++) c[v * 4 + k] += p.p[p.i[i + q] * 3 + k] / 3; c[v * 4 + 3]++; }
   for (let i = 0; i < n; i++) { const P = p.p.slice(i * 3, i * 3 + 3), N = p.n.slice(i * 3, i * 3 + 3), m = c[i * 4 + 3]; if (m) { let d = P.map((v, k) => c[i * 4 + k] / m - v); const l = Math.hypot(...d); if (l > 1e-6) d = d.map(v => v * Math.min(.5, .012 / l)); const q = d[0] * N[0] + d[1] * N[1] + d[2] * N[2]; for (let k = 0; k < 3; k++) P[k] += d[k] - q * N[k]; } V.push([P.map((v, k) => v + N[k] * .0025), N, p.glow, p.zs ? p.zs[i] : p.z]); } } return V; };
 /** ينعّم الضوء المرتدّ وحده بين نقاط متجاورة لها الاتجاه نفسه، بمدى يصغر قرب الأجسام حتى يبقى ظل التماس. */
 function smooth(F, E, X) {

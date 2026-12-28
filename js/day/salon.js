@@ -2,6 +2,8 @@
 import { ball, box, disc, edge, lathe, raw, sheet, soft, surf, tube } from './geo.js';
 export const H = 3, ROOM = [0, 0, 6, 5], HALL = [-2.3, 1.4, -0.2, 5], WIN = [1.7, 0.85, 4.5, 2.4], ARCH = [2.15, 3.65], SPRING = 1.75, RISE = 0.65, EXIT = [-1.7, -0.8], DH = 2.08, MID = [-3, -1.4, -2.6], BIN = 'salon';
 export const zoneAt = x => x > -0.1 ? 1 : 0;
+export const VIEW = { img: 'view-layla', at: [3.1, 1.62, -0.4], r: 22, half: 1.5, up: 0.8, low: 0.9, k: 0.5 };
+export const SEATS = { seatA: { z: 1, f: [-1, 0], at: [5.4, 0.42, 2.5], to: [5.45, 1.08, 2.5], yaw: Math.PI / 2, name: 'المجلس' }, seatB: { z: 1, f: [-1, 0], at: [5.4, 0.42, 1.34], to: [5.45, 1.08, 1.34], yaw: Math.PI / 2, name: 'المجلس' }, seatC: { z: 1, f: [0, -1], at: [4.24, 0.42, 4.45], to: [4.24, 1.08, 4.5], yaw: 0, name: 'المجلس' } };
 export const WINS = [null, { w: WIN, z: 0 }, null, null, null], DOORS = [], SUN = [-0.30, 0.62, -0.72].map((k, _, a) => k / Math.hypot(...a));
 export const LAMPS = { hall: [-1.25, 2.72, 3.2, 0.13], salon: [1.95, 2.24, 2.55, 0.05] }, LAMP = Object.keys(LAMPS);
 export const START = { x: -1.25, z: 4.5, yaw: 0, pitch: -0.03 }, BOARD = { x: -2.3, y: 1.5, z: 3.1 }, HOST = { x: 3.0, z: 3.35, yaw: -1.95 };
@@ -37,8 +39,8 @@ export function build(k = 1) {
   /* باب البيت من الداخل */
   const [ea, eb] = EXIT, D = (g, a, y0, b, y1, p, q) => box(g, a, y0, z1 - q, b, y1, z1 - p, s(0.1));
   add('paint', g => { D(g, ea - 0.07, 0, ea, DH + 0.07, -0.02, 0.018); D(g, eb, 0, eb + 0.07, DH + 0.07, -0.02, 0.018); D(g, ea, DH, eb, DH + 0.07, -0.02, 0.018); }, hall);
-  add('teal', g => { D(g, ea, 0, eb, DH, -0.06, -0.02); for (const [y0, y1] of [[0.16, 0.7], [0.82, 1.3], [1.42, 1.94]]) for (const [a, b] of [[ea + 0.1, -1.28], [-1.22, eb - 0.1]]) D(g, a, y0, b, y1, -0.02, -0.006); }, hall);
-  add('brass', g => { soft(g, eb - 0.07, 1.02, z1 + 0.016, 0.045, 0.2, 0.014, 0.006, { n: 1 }); ball(g, eb - 0.07, 1.05, z1 - 0.045, 0.03, 16); tube(g, [eb - 0.07, 1.05, z1 + 0.02], [eb - 0.07, 1.05, z1 - 0.03], 0.012, 10); }, hall);
+  add('teal', g => { D(g, ea, 0, eb, DH, -0.06, -0.02); for (const [y0, y1] of [[0.16, 0.7], [0.82, 1.3], [1.42, 1.94]]) for (const [a, b] of [[ea + 0.1, -1.28], [-1.22, eb - 0.1]]) D(g, a, y0, b, y1, -0.02, -0.006); }, { ...hall, dyn: 'out', at: [EXIT[0], 0, z1 + 0.04] });
+  add('brass', g => { soft(g, eb - 0.07, 1.02, z1 + 0.016, 0.045, 0.2, 0.014, 0.006, { n: 1 }); ball(g, eb - 0.07, 1.05, z1 - 0.045, 0.03, 16); tube(g, [eb - 0.07, 1.05, z1 + 0.02], [eb - 0.07, 1.05, z1 - 0.03], 0.012, 10); }, { ...hall, dyn: 'out', at: [EXIT[0], 0, z1 + 0.04] });
   /* النافذة: إطار خشب وستائر عنابية */
   const [wx0, wy0, wx1, wy1] = WIN, w3 = (wx1 - wx0) / 3;
   add('paint', g => { box(g, wx0 - 0.06, wy0 - 0.045, -0.14, wx1 + 0.06, wy0, 0.07, s(0.06)); box(g, wx0, wy0, -0.14, wx0 + 0.02, wy1, 0, s(0.06)); box(g, wx1 - 0.02, wy0, -0.14, wx1, wy1, 0, s(0.06)); box(g, wx0, wy1 - 0.02, -0.14, wx1, wy1, 0, s(0.06)); });

@@ -27,7 +27,7 @@ test('الجولة: كل خطوة تتم بعد التي قبلها، ولا ت�
   assert.deepEqual(pace(Array(95).fill(1 / 60).concat(Array(5).fill(1 / 20))), { avg: 55, low: 20 }); assert.equal(pace([]).avg, 0);
 });
 test('المشهد: شكل سليم، وضوؤه مطابق له، وحجمه ضمن الهدف', () => {
-  const parts = build(1); let n = 0; for (const p of parts) { n += p.p.length / 3; assert.equal(p.p.length, p.n.length); assert.equal(p.t.length / 2, p.p.length / 3); assert.ok(p.p.every(Number.isFinite) && p.n.every(Number.isFinite) && p.i.every(i => i < p.p.length / 3), p.mat); }
+  const parts = build(1); let n = 0; for (const p of parts) { if (!p.bare) n += p.p.length / 3; assert.equal(p.p.length, p.n.length); assert.equal(p.t.length / 2, p.p.length / 3); assert.ok(p.p.every(Number.isFinite) && p.n.every(Number.isFinite) && p.i.every(i => i < p.p.length / 3), p.mat); }
   const b = readFileSync(new URL('img/day/flat.bin', root)); assert.equal(b.readUInt32LE(0), n, 'شغّل node tools/bake-day.js'); const n0 = parts.reduce((a, p) => a + (p.zs ? p.zs.filter(z => !z).length : p.z ? 0 : p.p.length / 3), 0); assert.equal(b.length, 32 + n * 8 + n0 * 6); assert.ok(DOORS.length === 4 && WINS.length === 5);
   const size = d => readdirSync(new URL(d, root)).reduce((a, f) => a + statSync(new URL(d + f, root)).size, 0); assert.ok(size('img/day/') + size('js/day/') < 12e6);
   assert.ok(EYE > 1.5 && EYE < 1.75 && SOLID.length > 8 && DOOR[1] - DOOR[0] >= 0.8); const w = BREAKERS.reduce((a, x) => a + x.w, 0); assert.ok(w < 0.36 && Math.abs(BOARD.y - 1.5) < 0.2); BREAKERS.slice(1).forEach((x, i) => assert.ok(Math.abs(BREAKERS[i].z - x.z - (BREAKERS[i].w + x.w) / 2) < 1e-9, 'القواطع متلاصقة'));
