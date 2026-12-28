@@ -30,7 +30,7 @@ export class Mission {
   look() { this.checks.add('board'); return this.br.light; }
   /** الفاحص. بعد الفصل والقفل: جرّبه على نقطة حية (1)، ثم افحص مكان العمل (2)، ثم أعد تجربته (3). */
   probe(spot) {
-    const v = tester(this.net, SPOTS[spot]); this.checks.add(spot);
+    const v = tester(this.net, SPOTS[spot]) || (spot === 'holder' && tester(this.net, 'N:salon')); this.checks.add(spot);   // الحامل يُفحص طوره ومحايده
     if (!this.br.light && this.locked) { if (v) { if (this.iso === 0) this.iso = 1; else if (this.iso === 2) this.iso = 3; } else if (this.iso) { this.dead.add(spot); this.iso = 2; } }
     return v;
   }
@@ -66,6 +66,7 @@ export class Mission {
     if (this.stage === 'look') return !this.checks.size ? ['افحص المفتاح أو اللمبة أو لوحة الكهرباء.', 'swSalon'] : this.failed ? ['لم تعمل. افحص مكانًا آخر، ثم اختر سببًا غيره.', null] : ['افحص أكثر، أو اضغط «اختر السبب».', null];
     if (this.stage === 'restore') return this.locked ? ['أزل القفل عن قاطع الإنارة.', 'board'] : !this.fed() ? [RAISE[this.down('light')], 'board'] : ['اضغط مفتاح الصالون وجرّب اللمبة.', 'swSalon'];
     if (g === 'breaker') return [RAISE[this.down('light')], 'board'];
+    if (this.br.light && !this.br.main) return ['ارفع الرئيسي وافصل قاطع الإنارة وحده، لتبقى المقابس حية فتجرّب الفاحص.', 'board'];
     if (this.br.light) return ['افصل قاطع الإنارة أولًا.', 'board'];
     if (!this.locked) return ['ضع القفل على القاطع، حتى لا يرفعه أحد وأنت تعمل.', 'board'];
     if ((this.iso === 0 || this.iso === 2) && !this.fed('socket')) return [RAISE[this.down('socket')], 'board'];

@@ -26,7 +26,7 @@ export class Mission {
   lock(on) { if (on && this.br.socket) return false; this.locked = on; if (!on) { this.iso = 0; this.dead.clear(); } return true; }
   /** الفاحص على فتحة الكهرباء. بعد الفصل والقفل: مقبس المكيف حي (1)، ثم المقبس الذي ستفتحه (2)، ثم المكيف (3). */
   probe(id) {
-    const v = tester(this.net, 'L:' + id); if (this.fed()) (this.seen[id] ||= {}).l = v;
+    const l = tester(this.net, 'L:' + id), v = l || (!this.br.socket && tester(this.net, 'N:' + id)); if (this.fed()) (this.seen[id] ||= {}).l = l;
     if (!this.br.socket && this.locked) { if (v) { if (this.iso === 0) this.iso = 1; else if (this.iso === 2) this.iso = 3; } else if (this.iso && id !== 'ac') { this.dead.add(id); this.iso = 2; } } return v;
   }
   /** لمبة التجربة: تضيء إن وصل السلكان معًا. */

@@ -83,3 +83,7 @@ test('أم سالم: لا يُرفع القاطع والمفتاح مفكوك', 
   const { Mission } = await import('../js/day/flicker.js'), m = new Mission('dimmer'); m.open = true;
   assert.equal(m.breaker('light', true), false); m.open = false; assert.notEqual(m.breaker('light', true), false);
 });
+test('المقاعد وسلال المهملات وشجيرات أم ليلى لا يُمشى عبرها', async () => {
+  const S = await import('../js/day/street.js'), hit = (x, z) => S.SOLID.some(([a, b, c, d]) => x > a && x < c && z > b && z < d);
+  for (const [x, z] of [[-3.5, -4.6], [30, 4.7], [8.8, -4.4], [131, 4.5], [116.8, -7.9]]) assert.ok(hit(x, z), `${x},${z}`);
+});
