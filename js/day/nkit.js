@@ -15,6 +15,7 @@ export function kit() {
     put('dark', g2 => { box(g2, 0.0004, -0.036, -0.036, 0.001, 0.036, 0.036, 1); }, g); put('back', g2 => { for (const e of [-1, 1]) { box(g2, 0, e * 0.036 - 0.002, -0.038, 0.004, e * 0.036 + 0.002, 0.038, 1); box(g2, 0, -0.038, e * 0.036 - 0.002, 0.004, 0.038, e * 0.036 + 0.002, 1); } }, g);
     /* وجه المقبس، وظهره بأطرافه الثلاثة */
     const face = group(0, 0, 0, g); put('white', g2 => soft(g2, 0.007, 0, 0, 0.012, 0.09, 0.09, 0.005, { n: 2 }), face); put('dark', g2 => { for (const [h, w, k, l] of [[0.018, 0, 0.013, 0.007], [-0.011, 0.012, 0.006, 0.012], [-0.011, -0.012, 0.006, 0.012]]) box(g2, 0.013, h - k / 2, w - l / 2, 0.0136, h + k / 2, w + l / 2, 1); }, face);
+    put('steel', g2 => { for (const w of [-0.036, 0.036]) disc(g2, 0.0134, 0, w, 0.0036, 0, 1, 18); }, face); put('dark', g2 => { for (const w of [-0.036, 0.036]) box(g2, 0.0135, -0.0005, w - 0.0028, 0.0138, 0.0005, w + 0.0028, 1); }, face);
     put('back', g2 => soft(g2, -0.009, 0, 0, 0.022, 0.058, 0.058, 0.003, { n: 2 }), face); put('brass', g2 => { for (const w of [-0.02, 0, 0.02]) soft(g2, -0.021, -0.012, w, 0.006, 0.014, 0.011, 0.0015, { n: 1 }); }, face); put('steel', g2 => { for (const w of [-0.02, 0, 0.02]) disc(g2, -0.0245, -0.012, w, 0.0034, 0, -1, 16); }, face);
     /* الأسلاك بعد إخراجه: القادمة من أعلى، والذاهبة إلى المقبس التالي من أسفل */
     const wires = group(0, 0, 0, g), last = id === 'fridge' || id === 'ac', X = 0.047, W = w => SIDE - w, run = (m, w, y0, y1, dz) => wire(m, [[0.002, y0, dz], [0.03, y0 * 0.9, dz - 0.03], [0.056, y1 + (y1 > -0.012 ? 0.022 : -0.022), W(w) + 0.012], [X + 0.004, y1, W(w)]], wires);
@@ -29,7 +30,7 @@ export function kit() {
   const trial = group(0, -9, 0); put('grip', g => { soft(g, 0.03, 0, 0, 0.032, 0.048, 0.048, 0.008, { n: 2 }); }, trial); put('steel', g => tube(g, [0.036, 0.022, 0], [0.036, 0.036, 0], 0.013, 20), trial); { const b = group(0.036, 0.034, 0, trial); put('bulb', g => lathe(g, 0, 0, 0, [[0.012, 0], [0.013, 0.012], [0.024, 0.032], [0.027, 0.046], [0.02, 0.064], [0.0001, 0.071]], 28), b); }
   const te = pen(put, group, M), padlock = lock(put, group, BREAKERS, BOARD, 'socket'), where = (id, [x, y, z]) => all[id].g.localToWorld(new T.Vector3(x, y, z)).toArray(); G.updateMatrixWorld(true);
   const LAMP = { on: 0, want: 0 };
-  return { G, /** موضع نقطة على مقبس: فتحة الكهرباء، أو الأسلاك القادمة، أو الذاهبة. */ spot: (id, k) => where(id, { live: LIVE, in: [0.06, 0.018, SIDE], out: [0.06, -0.045, SIDE] }[k]), turnOf: id => all[id].g.rotation.y,
+  return { G, pen: te, /** موضع نقطة على مقبس: فتحة الكهرباء، أو برغي الغطاء، أو الأسلاك القادمة، أو الذاهبة. */ spot: (id, k) => where(id, { live: LIVE, screw: [0.0136, 0, -0.036], in: [0.06, 0.018, SIDE], out: [0.06, -0.045, SIDE] }[k]), turnOf: id => all[id].g.rotation.y,
     /** k: كم خرج المقبس من علبته (0–1). */
     slide(id, k) { const o = all[id], a = Math.min(1, k * 1.6), b = Math.max(0, (k - 0.25) / 0.75); o.face.position.set(0.05 * a - 0.0 * b, 0, SIDE * b); o.face.rotation.y = -Math.PI * b; o.wires.visible = k > 0.85; },
     /** ما يظهر من الأسلاك كما هي في الشبكة. */

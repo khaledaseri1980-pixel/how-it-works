@@ -1,5 +1,6 @@
 // كراج سعد: يدخله اللاعب من بابه، وحكم القطعة يتبع القياس.
 import test from 'node:test';
+import { readFileSync } from 'node:fs';
 import assert from 'node:assert/strict';
 import * as Q from '../js/day/street.js';
 import { walker } from '../js/day/walk.js';
@@ -12,4 +13,8 @@ test('الكراج: تصل إلى كل ما فيه، وبابه المغلق ي�
 test('الخردة: السليم والتالف مختلفا القراءة، والحكم من القياس', () => {
   for (const [n, how, good, bad, why] of Object.values(PIECES)) { assert.ok(n && how && why); assert.notEqual(good, bad); }
   let last; for (let i = 0; i < 60; i++) { const q = draw(last); assert.notEqual(q.id, last); last = q.id; assert.equal(q.read, PIECES[q.id][q.good ? 2 : 3]); assert.ok(judge(q, q.good)); assert.ok(!judge(q, !q.good)); }
+});
+test('يد سعد: ملفها سليم وصغير، والأدوات بعدد خانات الحزام', () => {
+  const b = readFileSync(new URL('../img/day/cast/hand.bin', import.meta.url)), l = b.readUInt32LE(0), H = JSON.parse(b.subarray(4, 4 + l).toString()); assert.equal(b.length, 4 + l + Math.ceil(H.n * 6 / 4) * 4 + H.n * 8 + H.i * 2); assert.ok(b.length < 2e5); let max = 0; for (let i = 0; i < H.i; i++) max = Math.max(max, b.readUInt16LE(b.length - H.i * 2 + i * 2)); assert.ok(max < H.n);
+  const n = s => readFileSync(new URL(`../js/day/${s}.js`, import.meta.url), 'utf8'), tips = n('hands').match(/TIP = \[([^\]]+)\]/)[1].split(',').length; assert.equal(tips, (n('cards').match(/export const KIT = .*\n/)[0].match(/\['/g) || []).length);
 });
