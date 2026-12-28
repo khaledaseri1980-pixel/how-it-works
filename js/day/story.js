@@ -27,10 +27,10 @@ const any = l => Array.isArray(l[0]) ? l[Math.floor(Math.random() * l.length)] :
 const wait = ms => new Promise(f => setTimeout(f, ms));
 
 export function story(G) {
-  const m = new Mission(any([Object.keys(CAUSES).filter(k => k !== G.set.cause).map(k => [k])].flat())[0]), box = G.el.querySelector('.dytalk'); let at = 'ring', dead = false, turn = 0, talk = null, voice = null, clock = 0, ringT = 0, bird = 2, hold = 0, bag = null, plate = 0, tv = true, clean = false, met = false, told = false, knocking = false, worry = 0, rest = 70; const said = new Set();
+  const m = new Mission(any([Object.keys(CAUSES).filter(k => k !== G.set.cause).map(k => [k])].flat())[0]), box = G.el.querySelector('.dytalk'); let at = 'ring', dead = false, turn = 0, talk = null, voice = null, clock = 0, ringT = 0, hold = 0, bag = null, plate = 0, tv = true, clean = false, met = false, told = false, knocking = false, worry = 0, rest = 70; const said = new Set();
   /** يعرض سطرًا وينتظر نهايته أو ضغطة. bg: يسمعه اللاعب وهو يعمل. */
   async function line([who, text, clip], bg) {
-    const me = ++turn; voice?.stop(); voice = null; box.innerHTML = `<b>${esc(who)}</b><p>${esc(text)}</p>${bg ? '' : '<small>المس للمتابعة</small>'}`; box.classList.toggle('bg', !!bg); G.el.classList.toggle('sub', !!bg); box.hidden = false; let next; const pressed = new Promise(f => { next = f; }); if (!bg) talk = next;
+    const me = ++turn; voice?.stop(); voice = null; box.innerHTML = `<b>${esc(who)}</b><p>${esc(text)}</p>${bg ? '' : '<small>المس للمتابعة</small>'}`; box.classList.toggle('bg', !!bg); G.el.classList.toggle('dysub', !!bg); box.hidden = false; let next; const pressed = new Promise(f => { next = f; }); if (!bg) talk = next;
     const w = G.world('layla'), spot = who === 'أم ليلى' && w && at !== 'call' ? G.here === 'layla' ? w.mover.at() : G.gate === 'layla' ? across(GATES.layla, w.mover.at(), 1) : null : null, v = clip ? await speak(clip, spot).catch(() => null) : null; if (dead || me !== turn) { v?.stop(); return; }
     voice = v && Object.assign(v, { who }); await Promise.race([v ? v.end.then(() => wait(350)) : wait((bg ? 1400 : 2200) + text.length * 65), pressed]); if (me !== turn) return; voice?.stop(); voice = null; talk = null; box.hidden = true;
   }
@@ -42,7 +42,7 @@ export function story(G) {
 
   async function answer() { sfx('lid'); at = 'call'; G.set.calls = [{ who: 'أم ليلى', at: Date.now() }, ...G.set.calls || []].slice(0, 8); G.keep(); if (!await scene(LINES.ring)) return; at = 'bag'; G.show(); }
   async function chat() {
-    const her = G.world('layla').mover; if (her.moving) { G.tell('الحق بأم ليلى إلى الصالون.'); return; } G.aim(her.at()); her.turn(Math.atan2(G.me.x - her.x, G.me.z - her.z)); worry = 0; rest = 90;
+    const her = G.world('layla').mover; const spot = G.world('layla').P.HOST; if (her.moving || (!met && at === 'in' && Math.hypot(her.x - spot.x, her.z - spot.z) > 1)) { G.tell('الحق بأم ليلى إلى الصالون.'); return; } G.aim(her.at()); her.turn(Math.atan2(G.me.x - her.x, G.me.z - her.z)); worry = 0; rest = 90;
     if (!met) { if (!await scene(LINES.hello)) return; met = true; }
     if (m.stage === 'done') { if (!m.lit()) m.flip('salon'); if (!m.lit()) { m.flip('salon'); m.test(); G.tell('اللمبة مطفأة الآن. أعد الكهرباء من اللوحة أولًا.', 4); return; } finish(); return; }
     for (;;) { const L = [!m.asked.includes('how') && ['اسألها: كيف انطفأت؟', 'how'], !m.asked.includes('touched') && ['اسألها: هل حاولت إصلاحها؟', 'touched'], [m.asked.length ? 'ابدأ الفحص' : 'انظر بنفسك أولًا', '']].filter(Boolean); if (L.length === 1) { if (told) G.tell('أم ليلى تنتظر. أكمل عملك.'); told = true; break; } const q = await pick(L); if (dead || !q) break; const c = m.ask(q); if (!await scene(q === 'how' ? [LINES.ask, ['أم ليلى', LINES.how[c], c]] : LINES.touched)) return; }
@@ -91,7 +91,7 @@ export function story(G) {
   return {
     m, get at() { return at; }, get talking() { return !box.hidden; },
     async start() { G.warmWorld('street').then(() => dead || G.warmWorld('layla')); bag = (await import('./kit.js')).toolbag(-2.58, 4.0); if (dead) return; G.homeScene.add(bag); G.homeThings.bag = { z: 0, f: [1, 0], big: 0.35, at: () => [-2.58, 0.22, 4.0], text: () => 'خذ حقيبة العدة', go() { if (at !== 'bag') { G.tell('ردّ على الجوال أولًا.'); return; } sfx('lid'); bag.visible = false; delete G.homeThings.bag; at = 'go'; G.tell('في الحقيبة: فاحص كهرباء، ومفكات، وقفل للقاطع، ولمبة جديدة.', 5); G.show(); } }; warm(clipsOf([...LINES.ring])); },
-    stop() { dead = true; turn++; voice?.stop(); talk?.(); box.removeEventListener('click', onBox); box.hidden = true; if (bag) G.homeScene.remove(bag); delete G.homeThings.bag; const w = G.world('layla'); if (w) { w.kit.plate.position.set(0, 0, 0); w.kit.plate.rotation.x = 0; w.kit.bulb.position.y = 0; w.kit.touch(null); w.mover.put(w.P.HOST.x, w.P.HOST.z, w.P.HOST.yaw); } G.el.classList.remove('sub'); },
+    stop() { dead = true; turn++; voice?.stop(); talk?.(); box.removeEventListener('click', onBox); box.hidden = true; if (bag) G.homeScene.remove(bag); delete G.homeThings.bag; const w = G.world('layla'); if (w) { w.kit.plate.position.set(0, 0, 0); w.kit.plate.rotation.x = 0; w.kit.bulb.position.y = 0; w.kit.touch(null); w.mover.put(w.P.HOST.x, w.P.HOST.z, w.P.HOST.yaw); } G.el.classList.remove('dysub'); },
     skip() { talk?.(); },
     ringing: () => at === 'ring', answer: () => answer(), lampsLeft: () => m.used ? 0 : 1,
     /** ‏[نص الهدف، الشيء، المكان]. */
@@ -120,7 +120,7 @@ export function story(G) {
     }),
     lamps: () => ({ hall: +m.lit('hall'), salon: +m.lit('salon'), tv: +(tv && m.lit('tv')) }),
     tick(dt) {
-      if (at === 'ring' && (ringT -= dt) < 0) { ringT = 2.6; sfx('ring'); } if (at === 'go') { clock += dt; if (G.here === 'street' && Math.hypot(G.me.x, G.me.z + 7) > 14) think('saad_walk'); } if (G.here === 'street' && (bird -= dt) < 0) { bird = 2 + Math.random() * 6; sfx('bird', [G.me.x + Math.random() * 16 - 8, 5, G.me.z + Math.random() * 16 - 8]); }
+      if (at === 'ring' && (ringT -= dt) < 0) { ringT = 2.6; sfx('ring'); } if (at === 'go') { clock += dt; if (G.here === 'street' && Math.hypot(G.me.x, G.me.z + 7) > 14) think('saad_walk'); }
       const w = G.world('layla'); if (!w || (G.here !== 'layla' && G.gate !== 'layla')) return; const { host, kit, mover } = w, me = G.here === 'layla' ? [G.me.x, 0, G.me.z] : across(GATES.layla, [G.me.x, 0, G.me.z], -1), near = Math.hypot(me[0] - mover.x, me[2] - mover.z) < 3.4;
       mover.tick(dt, G.here === 'layla' ? [me[0], me[2]] : null);
       if (at === 'in' && met && !m.done && G.here === 'layla' && !G.busy && !G.hop) { if (worry > 0) { if ((worry -= dt) <= 0) { G.tools(); back(); } } else if (box.hidden && !mover.moving && (rest -= dt) <= 0) ask(); } host.tick(dt, voice?.who === 'أم ليلى' ? voice.level() : 0, near && (!G.focus || worry > 0) ? [me[0], 1.5, me[2]] : null); if (hold > 0 && (hold -= dt) <= 0) kit.touch(null);

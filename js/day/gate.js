@@ -34,7 +34,16 @@ export function portal(R) {
     },
     hide() { inner.visible = outer.visible = false; },
     /** يجهّز خامات المكان على الشاشة وعلى صورة الباب، حتى لا يتوقف المشهد لحظة العبور. */
-    async prime(S, from, far) { cam.copy(from, false); cam.far = far; cam.updateProjectionMatrix(); R.setRenderTarget(rt); const a = R.compileAsync(S, cam); R.setRenderTarget(null); const b = R.compileAsync(S, cam); await Promise.all([a, b]); },
+    async prime(S, from, far, inside) { const m = inside ? inner : outer; if (!m.parent || m.parent === S) S.add(m); R.getDrawingBufferSize(size); if (rt.width !== size.x || rt.height !== size.y) rt.setSize(size.x, size.y); cam.copy(from, false); cam.far = far; cam.updateProjectionMatrix(); R.setRenderTarget(rt); const a = R.compileAsync(S, cam); R.setRenderTarget(null); const b = R.compileAsync(S, cam); await Promise.all([a, b]); },
+    /** يرسل أشكال المكان وصوره إلى بطاقة الرسم على دفعات صغيرة، كل دفعة في إطار، فلا تتوقف اللعبة حين يُفتح الباب. */
+    async warm(S, stop) {
+      const list = []; S.updateMatrixWorld(true); S.traverse(o => { if (o.isLight) o.layers.enable(5); else if (o.isMesh && o.visible) list.push(o); });
+      for (let i = 0; i < list.length; i += 6) {
+        if (stop()) return; const part = list.slice(i, i + 6).map(o => [o, o.frustumCulled]), need = R.shadowMap.needsUpdate, old = R.getRenderTarget(); for (const [o] of part) { o.layers.enable(5); o.frustumCulled = false; }
+        cam.layers.set(5); rt.scissorTest = true; rt.scissor.set(0, 0, 4, 4); R.shadowMap.needsUpdate = false; R.setRenderTarget(rt); R.render(S, cam); R.setRenderTarget(old); R.shadowMap.needsUpdate = need; cam.layers.set(0); for (const [o, f] of part) { o.layers.disable(5); o.frustumCulled = f; }
+        await new Promise(ok => { setTimeout(ok, 20); });
+      }
+    },
     first(S, name, inside) { const g = GATES[name], at = inside ? g.a : g.b; cam.position.set(at[0], 1.6, at[1] + (inside ? -0.2 : 0.3)); cam.rotation.set(0, inside ? 0 : Math.PI, 0); cam.updateMatrixWorld(true); rt.scissorTest = true; rt.scissor.set(0, 0, 4, 4); R.setRenderTarget(rt); R.render(S, cam); R.setRenderTarget(null); },
     dispose() { rt.dispose(); for (const m of [inner, outer]) { m.removeFromParent(); m.geometry.dispose(); m.material.dispose(); } },
   };
