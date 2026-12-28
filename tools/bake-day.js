@@ -5,7 +5,7 @@ import { writeFileSync } from 'node:fs';
 import { cpus } from 'node:os';
 const NAME = process.env.PLACE || 'flat', { LAMP, LAMPS, SUN, WINS, build } = await import(`../js/day/${NAME === 'flat' ? 'home' : NAME}.js`);
 
-const ALB = { floor: .36, tile: .62, ceil: .85, wall: .74, accent: .42, entry: .72, paint: .8, pvc: .8, wood: .4, darkwood: .15, front: .6, sofa: .4, rug: .4, drape: .6, black: .05, door: .7, exit: .3, leaf: .22, kwall: .7, bwall: .5, btile: .75, white: .8, linen: .75, blanket: .3, stone: .6, basin: .85, kfront: .45, mirror: .6, mosaic: .45, plaster: .72, dado: .3, stone2: .62, velvet: .14, majlis: .16, persian: .22, gold: .45, stripe: .4, teal: .2, brass: .5 };
+const ALB = { floor: .36, tile: .62, ceil: .85, wall: .74, accent: .42, entry: .72, paint: .8, pvc: .8, wood: .4, darkwood: .15, front: .6, sofa: .4, rug: .4, drape: .6, black: .05, door: .7, exit: .3, leaf: .22, kwall: .7, bwall: .5, btile: .75, white: .8, linen: .75, blanket: .3, stone: .6, basin: .85, kfront: .45, mirror: .6, mosaic: .45, plaster: .72, dado: .3, stone2: .62, velvet: .14, majlis: .16, persian: .22, gold: .45, stripe: .4, teal: .2, brass: .5, cream: .76, clay: .42, sage: .58, mint: .4, ochre: .45, sofaY: .5, stripeB: .5, rugB: .45, toyR: .3, toyB: .25, toyY: .55, art7: .7, art8: .7, art9: .7 };
 const FAST = +process.env.FAST || 1, DIRECT = 64 / FAST, PATHS = 96 / FAST, BOUNCE = 4;
 
 function scene() {

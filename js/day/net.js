@@ -29,13 +29,14 @@ export class Net {
 }
 
 /**
- * شبكة بيت. home: { circuits: [{ id, in }], loads: [{ id, on: دائرة, sw: مفتاح أو null, w: واط, lamp }] }
+ * شبكة بيت. home: { circuits: [{ id, in }], loads: [{ id, on: دائرة, sw: مفتاح أو null, w: واط، وصفر لمقبس فارغ, from: المقبس الذي يتغذى منه }] }
  * s: { br, sw } حالة القواطع والمفاتيح. faults: قائمة تغييرات:
  *   { t: 'burnt', at: حمل }                 لمبة محترقة أو جهاز مقطوع
  *   { t: 'open' | 'loose', at: وصلة, r }      سلك مفصول، أو مرتخٍ بمقاومة r
  *   { t: 'leak', at: نقطة, r }               تسرب إلى الأرضي
  *   { t: 'short', at: حمل }                 تلامس الفاز والنيوترال عند الحمل
  * أسماء الوصلات: ‎`<حمل>.in` قبل المفتاح، و`.out` بعده، و`.n` نيوترال الحمل. وأسماء النقاط: ‎`L:<حمل>` و`S:<حمل>` و`H:<حمل>` و`N:<حمل>`.
+ * والمقبس الذي يغذي غيره له وصلتان: ‎`<حمل>.thru` للكهرباء و`<حمل>.thruN` للنيوترال، تخرجان من طرفيه إلى المقبس التالي.
  * ولكل دائرة نيوترال مشترك من نقطة تجمّعه `K:<دائرة>` إلى القضيب، ووصلته `n:<دائرة>`.
  * اسم عطل أو مكان لا وجود له خطأ يوقف البناء، لا عطل يمر بصمت.
  */
@@ -47,10 +48,10 @@ export function house(home, s, faults = []) {
   put('rcd', 'switch', 'L1', 'L2', { on: s.br.rcd }); put('rcdN', 'switch', 'N1', 'N2', { on: s.br.rcd });
   for (const c of home.circuits) put(c.id, 'breaker', 'L2', 'B:' + c.id, { in: c.in, on: !!s.br[c.id], ...C_TYPE }), joint('n:' + c.id, 'K:' + c.id, 'N2');
   for (const d of home.loads) {
-    const { id } = d; put(id + '.cable', 'resistor', 'B:' + d.on, 'L:' + id, { r: CABLE });
+    const { id } = d; if (d.from) joint(d.from + '.thru', 'L:' + d.from, 'T:' + d.from); put(id + '.cable', 'resistor', d.from ? 'T:' + d.from : 'B:' + d.on, 'L:' + id, { r: CABLE });
     joint(id + '.in', 'L:' + id, 'A:' + id); put(id + '.sw', 'switch', 'A:' + id, 'C:' + id, { on: d.sw == null || !!s.sw[d.sw] }); joint(id + '.out', 'C:' + id, 'S:' + id);
-    put(id + '.up', 'resistor', 'S:' + id, 'H:' + id, { r: CABLE }); if (!bad('burnt', id)) put(id, 'lamp', 'H:' + id, 'N:' + id, { v: VOLT, pw: d.w });
-    if (bad('short', id)) put(id + '.short', 'resistor', 'H:' + id, 'N:' + id, { r: 0.05 }); joint(id + '.n', 'N:' + id, 'R:' + id); put(id + '.back', 'resistor', 'R:' + id, 'K:' + d.on, { r: CABLE });
+    put(id + '.up', 'resistor', 'S:' + id, 'H:' + id, { r: CABLE }); if (d.w && !bad('burnt', id)) put(id, 'lamp', 'H:' + id, 'N:' + id, { v: VOLT, pw: d.w });
+    if (bad('short', id)) put(id + '.short', 'resistor', 'H:' + id, 'N:' + id, { r: 0.05 }); joint(id + '.n', 'N:' + id, 'R:' + id); if (d.from) joint(d.from + '.thruN', 'Q:' + d.from, 'N:' + d.from); put(id + '.back', 'resistor', 'R:' + id, d.from ? 'Q:' + d.from : 'K:' + d.on, { r: CABLE });
   }
   for (const f of faults) if (f.t === 'leak' && P.some(p => p.a === f.at || p.b === f.at)) { used.add(f); put('leak:' + f.at, 'resistor', f.at, 'PE', { r: f.r }); }
   for (const f of faults) if (!used.has(f)) throw new Error(`عطل بلا مكان: ${f.t} عند ${f.at}`);

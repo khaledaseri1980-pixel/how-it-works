@@ -51,6 +51,6 @@ test('مهمة أم ليلى: كل مقطع مذكور في الحوار موج�
   const t = readFileSync(new URL('../js/day/story.js', import.meta.url), 'utf8') + readFileSync(new URL('../js/day/layla.js', import.meta.url), 'utf8'); const n = new Set(t.match(/\b(saad|layla)_\w+/g)); assert.ok(n.size > 25); for (const x of n) assert.ok(existsSync(new URL(`../audio/day/${x}.mp3`, import.meta.url)), x);
 });
 test('الواجهة: لا تأخذ شاشة اللعبة صنفًا عامًا من أصناف الموقع', () => {
-  const t = ['js/day/story.js', 'js/pages/day.js'].map(f => readFileSync(new URL(f, root), 'utf8')).join('\n'), n = [...t.matchAll(/(?:G\.el|\bel)\.classList\.(?:toggle|add)\('([\w-]+)'/g)].map(m => m[1]), css = readFileSync(new URL('css/app.css', root), 'utf8');
+  const t = ['js/day/story.js', 'js/day/talk.js', 'js/day/visit.js', 'js/pages/day.js'].map(f => readFileSync(new URL(f, root), 'utf8')).join('\n'), n = [...t.matchAll(/(?:G\.el|\bel)\.classList\.(?:toggle|add)\('([\w-]+)'/g)].map(m => m[1]), css = readFileSync(new URL('css/app.css', root), 'utf8');
   assert.ok(n.includes('dysub')); for (const c of n) assert.ok(!new RegExp(`(^|[},])\\s*\\.${c}\\s*[,{]`, 'm').test(css), c);
 });

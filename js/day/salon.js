@@ -1,6 +1,7 @@
 // بيت أم ليلى: صالون شامي بقوس ومجلس وأرضية مزخرفة، ومدخل فيه لوحة الكهرباء. بُنية هذا الملف كبنية flat.js، وضوؤه في img/day/salon.bin.
 import { ball, box, disc, edge, lathe, raw, sashes, sheet, soft, surf, tube } from './geo.js';
 export const H = 3, ROOM = [0, 0, 6, 5], HALL = [-2.3, 1.4, -0.2, 5], WIN = [1.7, 0.85, 4.5, 2.4], ARCH = [2.15, 3.65], SPRING = 1.75, RISE = 0.65, EXIT = [-1.7, -0.8], DH = 2.08, MID = [-3, -1.4, -2.6], BIN = 'salon';
+export const TREAD = (x, z) => x > 2.75 && x < 4.95 && z > 1.35 && z < 3.65 ? 'rug' : 'tile', AREA = [-2.4, -0.1, 86, 53, 0.1];
 export const zoneAt = x => x > -0.1 ? 1 : 0;
 export const SASH = { winSalon: { x: [2.665, 3.535], leaves: [[3.102, 3.535, 1], [2.665, 3.098, -1]], y: [0.91, 1.95], wz: 0, mat: 'darkwood', z: 1, jump: true, name: 'النافذة' } }, BACK = -22;
 export const VIEW = { img: 'view-layla', at: [3.1, 1.62, -0.4], r: 22, half: 1.5, up: 0.8, low: 0.9, k: 0.5 };

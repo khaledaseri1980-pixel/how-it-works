@@ -4,7 +4,7 @@ import { AT, SOLID as GARAGE, garage } from './garage.js';
 export const X0 = -48, X1 = 168, CROSS = 65, ROAD = 3.5, WALK = 6.1, SUN = [-0.5, 0.62, 0.6].map((k, _, a) => k / Math.hypot(...a));
 export const HOME = { x: 0, z: -8.2 }, LAYLA = { x: 122, z: -11.6 }, AREA = [X0, -52, 433, 209, 0.5, 40], DOORS = [], zoneAt = () => 0;
 export { GATE as SHUTTER } from './garage.js';
-export const START = { x: 0, z: -7, yaw: -1.85, pitch: 0.03 }, POINTS = { home: [0.36, 1.05, -8.1], layla: [122.36, 1.2, -11.5], shop: [-24, 1.4, 6.6], grocery: [126, 1.4, 6.6], ...AT };
+export const START = { x: 0, z: -7, yaw: -1.85, pitch: 0.03 }, POINTS = { home: [0.36, 1.05, -8.1], layla: [122.36, 1.2, -11.5], yusuf: [40.46, 1.15, -7.5], shop: [-24, 1.4, 6.6], grocery: [126, 1.4, 6.6], ...AT };
 /** مقاعد الشارع الخشبية: [x، z، جهة الظهر]. */
 export const BENCHES = [[-3.5, -4.6, 1], [30, 4.7, -1], [92, -4.6, 1], [113.6, 14, 0], [110, 20, 0]];
 export const SEATS = Object.fromEntries(BENCHES.map(([x, z, d], i) => ['bench' + i, { z: 0, f: [0, d < 0 ? -1 : 1], at: [x, 0.62, z], to: [x, 1.2, z + (d < 0 ? 0.08 : -0.08)], yaw: d < 0 ? 0 : Math.PI, name: 'المقعد' }]));
@@ -12,7 +12,7 @@ let q = 7; const rnd = () => (q = q * 16807 % 2147483647) / 2147483647, pick = a
 /** كل مبنى مختلف: [x, z الواجهة, عرض, عمق, طوابق, لون, طراز, جهة الواجهة]. side: ‎s واجهته إلى الجنوب، n إلى الشمال، e وw إلى الشارع الجانبي. */
 export const HOUSES = [
   { x: 0, z: -8.2, w: 11, d: 10, f: 1, c: '#e8d9bd', k: 'saad', s: 's' }, { x: -15.5, z: -7.4, w: 15, d: 11, f: 3, c: '#d9b48c', k: 'balcony', s: 's' }, { x: -34, z: -8, w: 17, d: 11, f: 2, c: '#c9cfc6', k: 'arch', s: 's' },
-  { x: 15, z: -7.6, w: 13, d: 12, f: 2, c: '#efe6d4', k: 'shutter', s: 's' }, { x: 29.5, z: -8.4, w: 12, d: 10, f: 4, c: '#cf9f7a', k: 'balcony', s: 's' }, { x: 45.5, z: -7.6, w: 16, d: 12, f: 2, c: '#dfe3dc', k: 'stone', s: 's' },
+  { x: 15, z: -7.6, w: 13, d: 12, f: 2, c: '#efe6d4', k: 'shutter', s: 's' }, { x: 29.5, z: -8.4, w: 12, d: 10, f: 4, c: '#cf9f7a', k: 'balcony', s: 's' }, { x: 45.5, z: -7.6, w: 16, d: 12, f: 2, c: '#dfe3dc', k: 'stone', s: 's', id: 'yusuf' },
   { x: 79.5, z: -7.6, w: 14, d: 12, f: 3, c: '#ead7b0', k: 'arch', s: 's' }, { x: 95.5, z: -8.4, w: 13, d: 10, f: 2, c: '#b9c4b4', k: 'shutter', s: 's' }, { x: 143, z: -7.6, w: 16, d: 12, f: 3, c: '#d8c0a2', k: 'stone', s: 's' }, { x: 160, z: -8, w: 14, d: 12, f: 2, c: '#e9dcc3', k: 'balcony', s: 's' },
   { x: 122, z: -13, w: 12, d: 9, f: 2, c: '#ecdcbf', k: 'layla', s: 's' },
   { x: -24, z: 7.2, w: 14, d: 10, f: 2, c: '#d6cdbd', k: 'shop', s: 'n', sign: 'أدوات كهربائية', sc: '#1d4f73' }, { x: -40, z: 7.6, w: 14, d: 10, f: 3, c: '#c8a883', k: 'balcony', s: 'n' }, { x: -7, z: 7.4, w: 15, d: 11, f: 3, c: '#e9dfca', k: 'arch', s: 'n' }, { x: 11, z: 8, w: 13, d: 9, f: 1, c: '#d9a98a', k: 'shutter', s: 'n' }, { x: 27, z: 7.4, w: 14, d: 11, f: 2, c: '#d3d9d2', k: 'stone', s: 'n' }, { x: 46, z: 7.6, w: 17, d: 10, f: 4, c: '#ddc49c', k: 'balcony', s: 'n' },
@@ -68,7 +68,7 @@ export function build() {
   return parts;
 }
 /** أدوات البناء في إطار الواجهة: x على امتدادها، وz خارج منها، ثم تُنقل إلى مكانها. */
-function house({ x, z, w, d, f, c, k, s, sign, sc }, hi, parts, grime) {
+function house({ x, z, w, d, f, c, k, s, sign, sc, id }, hi, parts, grime) {
   const FH = 3.15, H = (k === 'shop' ? 3.7 : 0.35) + f * FH - (k === 'shop' ? FH : 0), a = { s: 0, n: Math.PI, e: Math.PI / 2, w: -Math.PI / 2 }[s], C = Math.cos(a), S = Math.sin(a), seg = Math.floor((x - X0) / 44);
   const add = (mat, col, fn) => { const g = raw(); fn(g); const cc = typeof col === 'string' ? hex(col) : col; g.c = []; for (let i = 0; i < g.p.length; i += 3) { const [p, r, n, m] = [g.p[i], g.p[i + 2], g.n[i], g.n[i + 2]]; g.p[i] = x + p * C + r * S; g.p[i + 2] = z - p * S + r * C; g.n[i] = n * C + m * S; g.n[i + 2] = -n * S + m * C; g.c.push(...cc); } parts.push({ mat, seg, house: hi, ...g }); return g; };
   const base = hex(c), W = w / 2, trim = mix(base, [1, 1, 1], 0.45), dark = mix(base, [0.05, 0.03, 0.02], 0.45), wood = pick(['#5a3d2a', '#3f5a52', '#2f4f63', '#6d3f2e', '#4d4a3a']), wallM = k === 'stone' || k === 'layla' ? 'brick' : 'plaster';
@@ -102,7 +102,7 @@ function house({ x, z, w, d, f, c, k, s, sign, sc }, hi, parts, grime) {
     for (let i = 1; i < f; i++) for (const cx of row(4)) win(cx, FY(i) + 0.9, 1.1, 1.35, { shut: true });
   } else if (k === 'saad') { gate(0, 0.35, 1.05, dh, { c: '#7b4a31', lamp: true, id: 'home' }); win(-3.3, 1.2, 1.7, 1.35, { bars: true }); win(3.4, 1.2, 1.5, 1.35, { bars: true, pots: true }); }
   else if (k === 'layla') { gate(0, 0.35, 1.05, dh, { c: '#2f6a70', arch: true, lamp: true, id: 'layla' }); win(-3.4, 1.2, 2.2, 1.45, { shut: false, pots: true, frame: '#5a3d2a' }); win(3.6, 1.2, 1.4, 1.45, { pots: true, frame: '#5a3d2a' }); for (const cx of [-3.6, 0, 3.6]) win(cx, FY(1) + 0.85, 1.1, 1.25, { arch: true, frame: '#5a3d2a' }); }
-  else { gate(door, 0.35, doorW, dh, { arch: k === 'arch', lamp: hi % 2 === 0 }); const n = Math.max(2, Math.round((w - 2) / 3.1)); for (let i = 0; i < f; i++) for (const cx of row(n, 1.7)) { if (i === 0 && Math.abs(cx - door) < 1.7) continue; const o = { shut: k === 'shutter', arch: k === 'arch' && i === f - 1, bars: i === 0, pots: i > 0 && rnd() < 0.25, ac: i > 0 && rnd() < 0.22 }; win(cx, FY(i) + (i ? 0.85 : 1), k === 'stone' ? 1.0 : 1.2, k === 'stone' ? 1.6 : 1.35, o); }
+  else { gate(door, 0.35, doorW, dh, { arch: k === 'arch', lamp: !!id || hi % 2 === 0, ...(id && { id, c: '#d3993f' }) }); const n = Math.max(2, Math.round((w - 2) / 3.1)); for (let i = 0; i < f; i++) for (const cx of row(n, 1.7)) { if (i === 0 && Math.abs(cx - door) < 1.7) continue; const o = { shut: k === 'shutter', arch: k === 'arch' && i === f - 1, bars: i === 0, pots: i > 0 && rnd() < 0.25, ac: i > 0 && rnd() < 0.22 }; win(cx, FY(i) + (i ? 0.85 : 1), k === 'stone' ? 1.0 : 1.2, k === 'stone' ? 1.6 : 1.35, o); }
     if (k === 'balcony') for (let i = 1; i < f; i++) for (const cx of i % 2 ? [-W * 0.45, W * 0.45] : [0]) { const y = FY(i); add('plaster', trim, g => box(g, cx - 1.6, y - 0.1, 0, cx + 1.6, y + 0.06, 1.15, 3, '-z')); add('metal', '#23282c', g => { for (let e = -1.55; e <= 1.56; e += 0.155) tube(g, [cx + e, y + 0.06, 1.1], [cx + e, y + 0.98, 1.1], 0.011, 5); for (const e of [-1.55, 1.55]) for (let r = 0.15; r < 1.1; r += 0.16) tube(g, [cx + e, y + 0.06, r], [cx + e, y + 0.98, r], 0.011, 5); box(g, cx - 1.58, y + 0.96, 1.07, cx + 1.58, y + 1.01, 1.13, 4); for (const e of [-1.58, 1.53]) box(g, cx + e, y + 0.96, 0, cx + e + 0.05, y + 1.01, 1.1, 4); }); if (rnd() < 0.5) add('cloth', pick(['#b9c7d4', '#d8b9a0', '#c9d3b4', '#efe9dd']), g => surf(g, (u, v) => [cx - 0.9 + u * 0.9, y + 1.02 - v * 0.75, 1.15 + 0.02 * Math.sin(u * 12) * v], 10, 3, { both: true })); } }
 }
 function yard(add, [x0, x1, z0, z1]) {
