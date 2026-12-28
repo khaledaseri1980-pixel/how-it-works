@@ -1,6 +1,7 @@
 // الكلام في «كهربائي الحي»: سطر يُسمع ويُقرأ، وفكرة لسعد مرة واحدة، ومشهد من أسطر، وأسئلة يختار منها اللاعب. مشترك بين كل المهمات.
 import { GATES, across } from './gate.js';
 import { speak } from './audio.js';
+import { mutter } from './mutter.js';
 import { esc } from '../ui.js';
 /** يختار صيغة من صيغ المعنى نفسه. */
 export const any = l => Array.isArray(l[0]) ? l[Math.floor(Math.random() * l.length)] : l;
@@ -17,7 +18,10 @@ export function talker(G, { house, who: host, calling, THINK }) {
     voice = v && Object.assign(v, { who }); await Promise.race([v ? v.end.then(() => wait(350)) : wait((bg ? 1400 : 2200) + text.length * 65), pressed]); if (me !== turn) return; voice?.stop(); voice = null; skip = null; box.hidden = true;
   }
   const onBox = () => { if (skip) skip(); }; box.addEventListener('click', onBox);
+  const murmur = mutter(G, (text, clip) => { if (box.hidden && !dead) idea = line(['سعد', text, clip], true); });
   return {
+    /** كلام سعد مع نفسه وهو يمشي. لا يقاطع حوارًا ولا عملًا. */
+    murmur(dt, kind) { murmur(dt, dead || !box.hidden || G.busy || (G.focus && !G.focus.out) ? '' : kind); },
     box, said, line, get dead() { return dead; }, get idea() { return idea; }, set idea(p) { idea = p; }, get level() { return voice?.who === host ? voice.level() : 0; }, skip: () => skip?.(),
     /** فكرة بصوت سعد، مرة واحدة لكل معنى. البقية صيغ أخرى له. */
     think(key, ...more) { if (said.has(key) || dead) return; said.add(key); const clip = any([[key], ...more.map(k => [k])])[0]; idea = line(['سعد', THINK[clip], clip], true); },

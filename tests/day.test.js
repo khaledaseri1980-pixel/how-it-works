@@ -54,3 +54,8 @@ test('الواجهة: لا تأخذ شاشة اللعبة صنفًا عامًا 
   const t = ['js/day/story.js', 'js/day/talk.js', 'js/day/visit.js', 'js/pages/day.js'].map(f => readFileSync(new URL(f, root), 'utf8')).join('\n'), n = [...t.matchAll(/(?:G\.el|\bel)\.classList\.(?:toggle|add)\('([\w-]+)'/g)].map(m => m[1]), css = readFileSync(new URL('css/app.css', root), 'utf8');
   assert.ok(n.includes('dysub')); for (const c of n) assert.ok(!new RegExp(`(^|[},])\\s*\\.${c}\\s*[,{]`, 'm').test(css), c);
 });
+test('كلام سعد: لا تتكرر جملة قبل أن تنتهي البقية، ولكل جملة صوت', async () => {
+  const { SAY, fresh } = await import('../js/day/mutter.js'), fs = await import('node:fs');
+  for (const [kind, L] of Object.entries(SAY)) { const ids = Object.keys(L), heard = {}; for (const k of ids) assert.ok(fs.existsSync(new URL(`../audio/day/${k}.mp3`, import.meta.url)), k); const a = ids.map(() => fresh(heard, kind)); assert.equal(new Set(a).size, ids.length); assert.ok(!a.slice(-3).includes(fresh(heard, kind))); }
+  assert.ok(Object.keys(SAY.walk).length >= 30);
+});

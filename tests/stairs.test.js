@@ -29,3 +29,18 @@ test('أبو ناصر: كل مقطع مذكور في الحوار موجود، �
   const t = readFileSync(new URL('../js/day/tale-nasser.js', import.meta.url), 'utf8'), n = new Set(t.match(/\b(saad|nasser)_[a-z0-9_]+/g)); assert.ok(n.size > 35); for (const x of n) assert.ok(existsSync(new URL(`../audio/day/${x}.mp3`, import.meta.url)), x);
   const { build } = await import('../js/day/stair.js'), b = readFileSync(new URL('../img/day/stair.bin', import.meta.url)); assert.equal(b.readUInt32LE(0), build(1).reduce((a, p) => a + (p.bare ? 0 : p.p.length / 3), 0), 'شغّل PLACE=stair node tools/bake-day.js');
 });
+
+for (const [file, key, id, dead] of [['stairs', 'light', 'down', 'down'], ['yusuf', 'socket', 'shoe', 'shoe']]) test(`${file}: لا تعود الكهرباء والقطعة خارج الجدار، من أي قاطع`, async () => {
+  const { Mission } = await import(`../js/day/${file}.js`);
+  for (const first of ['main', 'rcd']) { const m = new Mission(); m.breaker(first, false); assert.notEqual(m.pull(id), 'shock'); assert.equal(m.out, id); assert.equal(m.breaker(first, true), false); assert.equal(m.fed(), false); assert.ok(m.breaker(key, false)); assert.ok(m.breaker(first, true)); assert.equal(m.breaker(key, true), false); assert.equal(m.fed(), false); m.close(); assert.ok(m.breaker(key, true)); assert.ok(m.fed(), dead); }
+});
+test('التلميح ينفَّذ دائمًا، ويوصل إلى النهاية من أي حالة عشوائية', async () => {
+  const A = await import('../js/day/stairs.js'), B = await import('../js/day/yusuf.js'), R = a => a[Math.floor(Math.random() * a.length)];
+  const board = (m, t, key) => { if (/^أزل/.test(t)) return !m.out && m.locked && m.lock(false); if (/^ضع/.test(t)) return !m.locked && m.lock(true); if (/^افصل/.test(t)) return m.br[key] && m.breaker(key, false); const id = /الرئيسي/.test(t) ? 'main' : /التسرب/.test(t) ? 'rcd' : /المكيف/.test(t) ? 'ac' : /المقابس/.test(t) ? 'socket' : 'light'; return !m.br[id] && m.breaker(id, true); };
+  for (let n = 0; n < 3000; n++) {
+    const s = new A.Mission(), y = new B.Mission(), ks = ['down', 'up'], ys = ['shoe', 'tv', 'counter', 'fridge'];
+    for (let i = Math.random() * 14; i > 0; i--) { R([() => s.press(R(ks)), () => s.breaker(R(['main', 'rcd', 'light', 'socket']), Math.random() < 0.4), () => s.lock(true), () => s.pull(R(ks)), () => s.close(), () => s.move('C', R(['1', '2'])), () => s.prove()])(); R([() => y.plug(R(ys)), () => y.probe(R([...ys, 'ac'])), () => y.breaker(R(['main', 'rcd', 'socket', 'ac']), Math.random() < 0.4), () => y.lock(true), () => y.pull(R(ys)), () => y.close()])(); }
+    let i = 0; for (; i < 60 && s.stage !== 'done'; i++) { const [t, k] = s.next(); let ok; if (k === 'host') { ok = true; s.ask(/غيّر/.test(t) ? 'who' : 'how'); } else if (k === 'board') ok = board(s, t, 'light'); else if (k === 'sock') ok = s.prove(); else if (/^اضغط/.test(t)) ok = s.out !== k && s.fed() && s.press(k) !== null; else if (/^أخرج/.test(t)) ok = !['busy', 'shock'].includes(s.pull(k)); else if (/أعد/.test(t)) ok = s.close(); else if (/^افحص/.test(t)) ok = s.probe(k) && s.dead.has(k); else ok = s.move('C', A.TERM.find(q => s.wires[k][q] === A.OWN[k])); assert.ok(ok, 'الدرج: ' + t); } assert.equal(s.stage, 'done', s.next()[0]);
+    for (i = 0; i < 60 && y.stage !== 'done'; i++) { const [t, k] = y.next(); let ok; if (k === 'host') { ok = true; y.ask('how'); } else if (k === 'board') ok = board(y, t, 'socket'); else if (/لمبة التجربة/.test(t)) { ok = y.out !== k && y.fed(); y.plug(k); } else if (/أخرج/.test(t)) ok = !['busy', 'shock'].includes(y.pull(k)); else if (/^ثبّت/.test(t)) ok = y.fix(); else if (/^أعد (هذا )?المقبس/.test(t)) ok = y.close(); else { const v = y.probe(k); ok = k === 'ac' ? v : !v; } assert.ok(ok, 'أم يوسف: ' + t); } assert.equal(y.stage, 'done', y.next()[0]);
+  }
+});

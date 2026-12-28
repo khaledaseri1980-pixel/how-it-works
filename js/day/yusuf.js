@@ -20,7 +20,9 @@ export class Mission {
   get stage() { return this.done || this.tested ? 'done' : this.fixed ? 'restore' : 'look'; }
   ask(q) { if (!this.asked.includes(q)) this.asked.push(q); return q; }
   flip(id) { this.sw[id] = !this.sw[id]; return this.solve(); }
-  breaker(id, on) { if (on && id === 'socket' && (this.locked || this.out)) return false; this.br[id] = on; this.iso = 0; this.dead.clear(); this.solve(); return true; }
+  /** ما يمنع رفع قاطع: القفل، أو قطعة خارج الجدار ستصلها الكهرباء برفعه، ولو كان الرئيسي أو حماية التسرب. */
+  blocks(id) { if (id === 'socket' && this.locked) return 'lock'; const br = { ...this.br, [id]: true }; return this.out && ['main', 'rcd', 'socket'].includes(id) && br.main && br.rcd && br.socket ? 'out' : ''; }
+  breaker(id, on) { if (on && this.blocks(id)) return false; this.br[id] = on; this.iso = 0; this.dead.clear(); this.solve(); return true; }
   lock(on) { if (on && this.br.socket) return false; this.locked = on; if (!on) { this.iso = 0; this.dead.clear(); } return true; }
   /** الفاحص على فتحة الكهرباء. بعد الفصل والقفل: مقبس المكيف حي (1)، ثم المقبس الذي ستفتحه (2)، ثم المكيف (3). */
   probe(id) {
@@ -51,10 +53,10 @@ export class Mission {
     if (this.done) return ['ارجع إلى بيتك.', 'exit']; if (!this.asked.includes('how')) return ['اسأل أم يوسف عن العطل.', 'host'];
     if (this.tested) return this.fed() ? ['أخبر أم يوسف أن الثلاجة تعمل.', 'host'] : up();
     if (this.fixed) return this.out ? ['أعد المقبس إلى مكانه.', this.out] : this.locked ? ['أزل القفل عن قاطع المقابس.', 'board'] : !this.fed() ? up() : ['جرّب مقبس الثلاجة بلمبة التجربة.', 'fridge'];
-    const E = this.edge; if (!E) { if (!this.fed()) return up(); const k = [...CHAIN].reverse().find(q => this.seen[q]?.on === undefined); return [`جرّب ${NAMES[k]} بلمبة التجربة.`, k]; }
-    if (this.out) return [this.out === this.at ? 'ثبّت السلك المنفلت.' : 'أعد هذا المقبس، وافتح الآخر.', this.out];
+    const E = this.edge; if (this.out) return [this.out === this.at ? 'ثبّت السلك المنفلت.' : E ? 'أعد هذا المقبس، وافتح الآخر.' : 'أعد هذا المقبس إلى مكانه.', this.out];
+    if (!E) { if (this.locked) return ['أزل القفل عن قاطع المقابس.', 'board']; if (!this.fed()) return up(); const k = [...CHAIN].reverse().find(q => this.seen[q]?.on === undefined); return [`جرّب ${NAMES[k]} بلمبة التجربة.`, k]; }
     if (this.br.socket) return ['افصل قاطع المقابس قبل أن تفتح أي مقبس.', 'board']; if (!this.locked) return ['ضع القفل على القاطع، حتى لا يرفعه أحد وأنت تعمل.', 'board'];
-    const t = this.opened.includes(E[0]) ? E[1] : E[0]; if (this.dead.size && !this.dead.has(t) && this.iso === 3) return [`افحص ${NAMES[t]}: يجب ألا يضيء الفاحص.`, t];
+    const t = this.opened.includes(this.at) ? this.at : this.opened.includes(E[0]) ? E[1] : E[0]; if (this.dead.size && !this.dead.has(t) && this.iso === 3) return [`افحص ${NAMES[t]}: يجب ألا يضيء الفاحص.`, t];
     if ((this.iso === 0 || this.iso === 2) && !this.fed('ac')) return up('ac'); if (this.iso === 0) return ['جرّب الفاحص على مقبس المكيف، لتتأكد أنه سليم.', 'ac']; if (!this.dead.has(t)) return [`افحص ${NAMES[t]}: يجب ألا يضيء الفاحص.`, t];
     if (this.iso === 2) return ['أعد تجربة الفاحص على مقبس المكيف، لتتأكد أنه ما زال سليمًا.', 'ac']; return [`الآن أخرج ${NAMES[t]} من الجدار بأمان.`, t];
   }
