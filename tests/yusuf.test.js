@@ -28,5 +28,5 @@ test('أم يوسف: كل مقطع مذكور في الحوار موجود، و�
   const { build } = await import('../js/day/nest.js'), b = readFileSync(new URL('../img/day/nest.bin', import.meta.url)); assert.equal(b.readUInt32LE(0), build(1).reduce((a, p) => a + (p.bare ? 0 : p.p.length / 3), 0), 'شغّل PLACE=nest node tools/bake-day.js');
 });
 test('المهمات: تُفتح بالترتيب، والسمعة مجموع نجومها', async () => {
-  const { JOBS, nextJob, open, total } = await import('../js/day/jobs.js'); assert.equal(nextJob({}).id, 'layla'); assert.ok(!open({}, 1)); const set = { layla: { n: 1, stars: 2 } }; assert.ok(open(set, 1)); assert.equal(nextJob(set).id, 'yusuf'); set.yusuf = { n: 1, stars: 3 }; assert.equal(total(set), 5); assert.equal(nextJob(set).id, 'layla'); assert.equal(JOBS.length, 2);
+  const { JOBS, nextJob, open, total } = await import('../js/day/jobs.js'); assert.equal(nextJob({}).id, 'layla'); assert.ok(!open({}, 1)); const set = { layla: { n: 1, stars: 2 } }; assert.ok(open(set, 1)); assert.equal(nextJob(set).id, 'yusuf'); set.yusuf = { n: 1, stars: 3 }; assert.equal(total(set), 5); assert.equal(nextJob(set).id, 'nasser'); set.nasser = { n: 1, stars: 3 }; assert.equal(nextJob(set).id, 'layla'); assert.equal(JOBS.length, 3);
 });

@@ -46,7 +46,7 @@ const MAPV = 124;
 export const unmap = ({ X0, X1 }, u, v) => [u * (X1 - X0 + 8) + X0 - 4, v * MAPV - MAPV / 2];
 /** خريطة الحارة من بيانات المشهد نفسه: البيوت والطريقان، وأين أنت الآن. */
 export function map({ HOUSES, X0, X1, CROSS }, here, goal) {
-  const W = X1 - X0 + 8, V = MAPV, X = x => (x - X0 + 4).toFixed(1), Z = z => (z + V / 2).toFixed(1), name = { saad: 'بيتك', layla: 'أم ليلى', yusuf: 'أم يوسف' };
+  const W = X1 - X0 + 8, V = MAPV, X = x => (x - X0 + 4).toFixed(1), Z = z => (z + V / 2).toFixed(1), name = { saad: 'بيتك', layla: 'أم ليلى', yusuf: 'أم يوسف', nasser: 'عمارة السلم' };
   const texts = [], rect = h => { const [a, b, c, d] = h.s === 's' ? [h.x - h.w / 2, h.z - h.d, h.w, h.d] : h.s === 'n' ? [h.x - h.w / 2, h.z, h.w, h.d] : h.s === 'e' ? [h.x - h.d, h.z - h.w / 2, h.d, h.w] : [h.x, h.z - h.w / 2, h.d, h.w]; const n = name[h.id || h.k] || h.sign; return `<rect x="${X(a)}" y="${Z(b)}" width="${c}" height="${d}" rx="1.5" fill="${n ? '#ffb35c' : '#5b7390'}"/>${n && texts.push(`<text x="${X(h.s === 'w' ? a + c + 24 : a + c / 2)}" y="${Z(h.s === 's' ? b - 3 : h.s === 'n' ? b + d + 9 : b + d / 2 + 13)}">${n}</text>`) ? '' : ''}`; };
   return `<svg class="dymap" viewBox="0 0 ${W} ${V}" role="img" aria-label="خريطة الحارة"><rect width="${W}" height="${V}" fill="#1b3049"/><path d="M0 ${V / 2}h${W}M${X(CROSS)} 0v${V}" stroke="#8fa3b8" stroke-width="7"/>${HOUSES.map(rect).join('')}${texts.join('')}${goal ? `<path transform="translate(${X(goal[0])} ${Z(goal[1])})" d="M0 0C-2-5-6-7-6-12a6 6 0 0 1 12 0C6-7 2-5 0 0z" fill="#ff5a3c" stroke="#fff" stroke-width="1.3"/>` : ''}${here ? `<circle cx="${X(here[0])}" cy="${Z(here[1])}" r="4.5" fill="#3fd0ff" stroke="#fff" stroke-width="1.5"/>` : ''}</svg>`;
 }

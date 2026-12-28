@@ -4,12 +4,14 @@ import { sfx, warm } from './audio.js';
 import { any, clipsOf, reward, talker, wait } from './talk.js';
 const WAY = ['ring', 'call', 'bag', 'go', 'in', 'back', 'end'];
 /** o: ‏{ id, who, title, m, LINES, THINK, packed نص الحقيبة, voices مقاطع تُحمّل عند الدخول }. make(v): ما يخص المهمة: ‏{ chat, calm, steps, acts, hot, inside, lamps, tick, tidy }. */
-export function visit(G, { id, who, title, m, LINES, THINK, packed, order, lampsLeft = () => 1 }, make) {
+export function visit(G, { id, who, names, title, m, LINES, THINK, packed, order, lampsLeft = () => 1 }, make) {
+  /* اسمه كما يقع في الجملة: «أخبر أبا ناصر»، «سلّم على أبي ناصر» */
+  const { acc, gen, home } = { acc: who, gen: who, home: `بيت ${who}`, ...names };
   const v = { at: 'ring', clock: 0, clean: false, met: false, hold: 0, worry: 0, rest: 70, world: () => G.world(id) }, V = v.V = talker(G, { house: id, who, calling: () => v.at === 'call', THINK }), { said, line, scene } = V;
   let ringT = 0, bag = null, knocking = false, mine = null; const past = k => WAY.indexOf(v.at) > WAY.indexOf(k);
   const face = () => { const her = v.world().mover; her.turn(Math.atan2(G.me.x - her.x, G.me.z - her.z)); return her; };
   async function answer() { sfx('lid'); v.at = 'call'; G.set.calls = [{ who, at: Date.now() }, ...G.set.calls || []].slice(0, 8); G.keep(); if (!await scene(LINES.ring)) return; v.at = 'bag'; G.show(); }
-  async function chat() { const h = v.world().P.HOST, her = v.world().mover; if (her.moving || (!v.met && Math.hypot(her.x - h.x, her.z - h.z) > 1)) { G.tell(`الحق بـ${who}.`); return; } G.aim(her.at()); face(); v.worry = 0; v.rest = 90; if (!v.met) { if (!await scene(LINES.hello)) return; v.met = true; } await mine.chat(); }
+  async function chat() { const h = v.world().P.HOST, her = v.world().mover; if (her.moving || (!v.met && Math.hypot(her.x - h.x, her.z - h.z) > 1)) { G.tell(`الحق بـ${gen}.`); return; } G.aim(her.at()); face(); v.worry = 0; v.rest = 90; if (!v.met) { if (!await scene(LINES.hello)) return; v.met = true; } await mine.chat(); }
   /** إن طال العمل يأتيك صاحب البيت ويسأل، ويظهر زر لتطمئنه. */
   function ask() {
     v.worry = 40; v.rest = 110; const w = v.world(), her = w.mover, dx = her.x - G.me.x, dz = her.z - G.me.z, d = Math.hypot(dx, dz) || 1;
@@ -25,15 +27,15 @@ export function visit(G, { id, who, title, m, LINES, THINK, packed, order, lamps
   v.board = ({ check, acts, opened }) => G.boardView({ br: () => m.br, set(b, on) { const no = check(b, on); if (no) { sfx('locked'); G.tell(no); return false; } if (m.breaker(b, on) === false) return false; G.show(); G.tools(); return true; }, acts, opened });
   mine = make(v); const start = { x: G.me.x, z: G.me.z };
   return {
-    m, house: id, who, title, get at() { return v.at; }, get talking() { return !V.box.hidden; }, skip: V.skip, lampsLeft, ringing: () => v.at === 'ring', answer, get packed() { return !['ring', 'call', 'bag', 'end'].includes(v.at); },
+    m, house: id, who, he: !!names, title, get at() { return v.at; }, get talking() { return !V.box.hidden; }, skip: V.skip, lampsLeft, ringing: () => v.at === 'ring', answer, get packed() { return !['ring', 'call', 'bag', 'end'].includes(v.at); },
     async start() { G.warmWorld('street').then(() => V.dead || G.warmWorld(id)); bag = (await import('./kit.js')).toolbag(-2.58, 4.0); if (V.dead) return; G.homeScene.add(bag); G.homeThings.bag = { z: 0, f: [1, 0], big: 0.35, at: () => [-2.58, 0.22, 4.0], text: () => 'خذ حقيبة العدة', go() { if (v.at !== 'bag') { G.tell('ردّ على الجوال أولًا.'); return; } sfx('lid'); bag.visible = false; delete G.homeThings.bag; v.at = 'go'; G.tell(packed, 5); G.show(); } }; warm(clipsOf(LINES.ring)); },
     stop() { V.stop(); if (bag) G.homeScene.remove(bag); delete G.homeThings.bag; const w = v.world(); if (w) { mine.tidy(w); const h = w.P.HOST; w.mover.put(h.x, h.z, h.yaw); } },
-    steps: () => [['رد على الجوال', past('call')], ['خذ حقيبة العدة', past('bag')], [`اذهب إلى ${who}`, past('go')], ...mine.steps(past('in')), ['نظّف المكان وسلّم العمل', past('in')], ['ارجع إلى بيتك', v.at === 'end']],
+    steps: () => [['رد على الجوال', past('call')], ['خذ حقيبة العدة', past('bag')], [`اذهب إلى ${gen}`, past('go')], ...mine.steps(past('in')), ['نظّف المكان وسلّم العمل', past('in')], ['ارجع إلى بيتك', v.at === 'end']],
     quest() {
-      const { at } = v, here = G.here; if (at === 'ring') return ['جوالك يرن. اضغط «رد على الجوال».']; if (at === 'call') return null; if (at === 'bag') return ['خذ حقيبة العدة.', 'bag', 'home']; if (at === 'go') return [`اذهب إلى بيت ${who}.`, ...(here === 'home' ? ['exit', 'home'] : [id, 'street'])]; if (at === 'back') return ['ارجع إلى بيتك.', ...(here === id ? ['exit', id] : ['home', 'street'])]; if (at === 'end') return ['انتهى يومك. تجوّل في بيتك كما تحب.'];
-      if (!v.met) return [`سلّم على ${who}.`, 'host', id]; if (m.stage === 'done' && !v.clean) return [`نظّف مكان العمل، ثم أخبر ${who}.`, 'host', id]; const n = mine.next?.() || m.next(); return [n[0], n[1], id];
+      const { at } = v, here = G.here; if (at === 'ring') return ['جوالك يرن. اضغط «رد على الجوال».']; if (at === 'call') return null; if (at === 'bag') return ['خذ حقيبة العدة.', 'bag', 'home']; if (at === 'go') return [`اذهب إلى ${home}.`, ...(here === 'home' ? ['exit', 'home'] : [id, 'street'])]; if (at === 'back') return ['ارجع إلى بيتك.', ...(here === id ? ['exit', id] : ['home', 'street'])]; if (at === 'end') return ['انتهى يومك. تجوّل في بيتك كما تحب.'];
+      if (!v.met) return [`سلّم على ${gen}.`, 'host', id]; if (m.stage === 'done' && !v.clean) return [`نظّف مكان العمل، ثم أخبر ${acc}.`, 'host', id]; const n = mine.next?.() || m.next(); return [n[0], n[1], id];
     },
-    acts() { if (v.at === 'ring') return [['رد على الجوال', answer, true]]; if (v.at !== 'in' || (G.focus && !G.focus.out)) return []; if (v.worry > 0) return [[`طمّن ${who}`, calm, true]]; if (m.stage === 'done' && !v.clean) return [['نظّف مكان العمل', () => { v.clean = true; sfx('swing'); G.tell('جمعت عدتك ونظّفت المكان.'); G.show(); }, true]]; return mine.acts?.() || []; },
+    acts() { if (v.at === 'ring') return [['رد على الجوال', answer, true]]; if (v.at !== 'in' || (G.focus && !G.focus.out)) return []; if (v.worry > 0) return [[`طمّن ${acc}`, calm, true]]; if (m.stage === 'done' && !v.clean) return [['نظّف مكان العمل', () => { v.clean = true; sfx('swing'); G.tell('جمعت عدتك ونظّفت المكان.'); G.show(); }, true]]; return mine.acts?.() || []; },
     hot: b => mine.hot(b),
     leave() { const { at } = v; if (at === 'in' && G.here === id) { G.tell('لم تنتهِ المهمة بعد.'); return false; } if (at === 'ring' || at === 'call') { G.tell('جوالك يرن. ردّ عليه أولًا.'); return false; } if (at === 'bag') { G.tell('خذ حقيبة العدة أولًا.'); return false; } return true; },
     /** تطرق الباب، فتسمع الخطوات، ثم يُفتح لك وتدخل بنفسك. */
@@ -45,7 +47,7 @@ export function visit(G, { id, who, title, m, LINES, THINK, packed, order, lamps
       if (here === 'home' && v.at === 'back') { v.at = 'end'; setTimeout(() => { if (!V.dead) G.open(`<h2>انتهى يومك</h2><p>رصيدك ${G.coins(+G.set.coins || 0)}.</p>`, [G.nextUp(), ['أعد المهمة بعطل آخر', () => { G.shut(); G.again(); }], ['تجوّل في البيت', () => G.shut()]]); }, 2200); } G.show();
     },
     inside: Q => ({
-      host: { get mute() { return m.done; }, f: [-1, 0], big: 0.6, at: () => v.world()?.mover.at() || Q.POINTS.host, text: () => m.stage === 'done' ? `أخبر ${who}` : v.met ? `تحدّث مع ${who}` : `سلّم على ${who}`, go: () => { if (!m.done) chat(); } },
+      host: { get mute() { return m.done; }, f: [-1, 0], big: 0.6, at: () => v.world()?.mover.at() || Q.POINTS.host, text: () => m.stage === 'done' ? `أخبر ${acc}` : v.met ? `تحدّث مع ${gen}` : `سلّم على ${gen}`, go: () => { if (!m.done) chat(); } },
       exit: { f: [0, -1], big: 0.4, gate: id, at: () => Q.POINTS.exit, text: () => 'افتح الباب', go() { if (v.at === 'in') { G.tell('لم تنتهِ المهمة بعد.'); return; } if (v.at === 'back' && !said.has('bye')) { said.add('bye'); V.idea = line(LINES.bye, true); } G.openGate(id); } },
       ...mine.inside(Q),
     }),
