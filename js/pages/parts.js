@@ -1,6 +1,7 @@
 // أجزاء مشتركة بين الصفحات: بطاقة الموضوع، البحث، زر المفضلة.
 import { $, $$, esc, icon, make } from '../ui.js';
 import { forgiving, path, search, topicMeta } from '../content.js';
+import { alarm } from '../tools/urgent.js';
 import { store } from '../store.js';
 import { countSearch } from '../count.js';
 import { visual } from '../visuals/index.js';
@@ -116,12 +117,18 @@ function voice(el, input) {
 export function searchBox() {
   const el = make(`<form class="search" role="search"><label><span class="vh">ابحث عن جهاز أو قانون أو مصطلح</span>${icon('search')}<input type="search" placeholder="ابحث عن جهاز أو قانون أو مصطلح" autocomplete="off"></label><p class="vsay" role="status" hidden></p><ul class="results" hidden></ul></form>`);
   const input = $('input', el), list = $('ul', el);
+  const row = t => `<li><a href="${t.href}"${t.soon ? ' class="soon"' : ''}><b>${esc(t.title)}</b><small>${esc(t.where)}</small></a></li>`;
+  const show = (q, all, fx) => {
+    const found = [...fx, ...all].slice(0, 8), note = found.length && all.fixed && !fx.length ? `<li class="fixed">هل تقصد «${esc(all.fixed)}»؟</li>` : '', warn = alarm(q);
+    list.hidden = !q;
+    list.innerHTML = (warn ? `<li class="fixed"><p class="stopnow">${icon('warn')}<b>${esc(warn)}</b></p></li>` : '') + note + (found.map(row).join('')
+      || `<li class="none">لا نتائج لـ«${esc(q)}». جرّب كلمة أعمّ، أو افتح:</li>` + [['#explore', 'كل الشروح'], ['#fix', 'فيه مشكلة؟'], ['#library-terms', 'قاموس المصطلحات'], ['#faq', 'أسئلة شائعة']].map(([h, t]) => `<li><a href="${h}"><b>${t}</b></a></li>`).join(''));
+  };
   input.addEventListener('input', () => {
     const q = input.value.trim(), all = search(q); clearTimeout(input.t); if (q) input.t = setTimeout(() => countSearch(q, all.length), 2500);
-    const found = all.slice(0, 8), note = found.length && all.fixed ? `<li class="fixed">هل تقصد «${esc(all.fixed)}»؟</li>` : '';
-    list.hidden = !q;
-    list.innerHTML = note + found.map(t => `<li><a href="${t.href}"${t.soon ? ' class="soon"' : ''}><b>${esc(t.title)}</b><small>${esc(t.where)}</small></a></li>`).join('')
-      || `<li class="none">لا نتائج لـ«${esc(q)}». جرّب كلمة أعمّ، أو افتح:</li>` + [['#explore', 'كل الشروح'], ['#fix', 'فيه مشكلة؟'], ['#library-terms', 'قاموس المصطلحات'], ['#faq', 'أسئلة شائعة']].map(([h, t]) => `<li><a href="${h}"><b>${t}</b></a></li>`).join('');
+    show(q, all, []);
+    // من يصف عطلًا تتقدم له الأعراض على المواضيع
+    if (q) import('../tools/ask.js').then(m => m.faults(q)).then(fx => { if (fx.length && input.value.trim() === q) show(q, all, fx); }).catch(() => {});
   });
   voice(el, input);
   el.addEventListener('submit', e => { e.preventDefault(); const a = $('a', list); if (a) location.hash = a.getAttribute('href'); });
