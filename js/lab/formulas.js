@@ -125,6 +125,19 @@ export const FORMULAS = [
   F('كسب القدرة بالديسيبل', null, ['g|dB||10|dB|G_{dB}', 'b|P|الخرج|10|W|P_2', 'a|P|الدخل|1|W|P_1'], { g: '10*log(b/a)', b: 'a*10^(g/10)', a: 'b/10^(g/10)' }),
 ];
 
+/** سبب استحالة قيمة (بالوحدة الأساسية)، أو null إن كانت ممكنة. */
+export function impossible(x, v) {
+  if (v === undefined) return null;
+  if (x.q === 'temp') return v < -273.15 ? 'لا تقل الحرارة عن الصفر المطلق 273.15- °C.' : null;
+  if (x.q === 'pf') return v < 0 || v > 1 ? 'معامل القدرة بين 0 و1.' : null;
+  if (x.q === 'eta') return v <= 0 || v > 1 ? 'الكفاءة أكبر من صفر ولا تزيد على 100%.' : null;
+  if (x.q === 'D') return v < 0 || v > 1 ? 'نسبة التشغيل بين 0 و100%.' : null;
+  if (x.q === 's') return v < 0 || v > 1 ? 'الانزلاق بين 0 و100%.' : null;
+  if (x.q === 'p') return v < 2 || Math.abs(v / 2 - Math.round(v / 2)) > 1e-6 ? 'عدد الأقطاب زوجي: 2 أو 4 أو 6…' : null;
+  if (x.type === 'h') return v < 0 || v > 24 ? 'اليوم 24 ساعة.' : null;
+  if (['I', 'V', 'x', 'dB'].includes(x.q) || x.name.includes('المدى')) return null;
+  return v < 0 ? `«${x.name}» لا يكون سالبًا.` : null;
+}
 export const factor = (type, unit) => U[type].find(u => u[0] === unit)?.[1] ?? 1;
 export const solve = (f, k, v) => calc(parse(f.eq[k]), v);
 /** القيم الافتراضية بالوحدات الأساسية. */

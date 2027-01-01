@@ -3,7 +3,7 @@ import { $, $$, choice, eq, esc, make, rich } from '../ui.js';
 import { pageHead } from '../pages/parts.js';
 import { html, parse } from '../lab/expr.js';
 import { n } from '../lab/examples.js';
-import { FORMULAS, Q, U, best, defaults, factor, solve } from '../lab/formulas.js';
+import { FORMULAS, Q, U, best, defaults, factor, impossible, solve } from '../lab/formulas.js';
 import { OPS, UNITS, combine, others } from '../lab/units.js';
 import { converter, number } from './convert.js';
 import { awg, pressure } from './gauges.js';
@@ -40,9 +40,13 @@ function lawTab(start) {
       $$('input', box).forEach(i => { const c = i.dataset.k; text[c] = i.value; const s = $(`[data-u="${c}"]`, box); if (s) unit[c] = s.value; const x = number(i.value); if (!i.value.trim() && f.vars[c].opt) v[c] = undefined; else if (!isFinite(x)) bad ||= f.vars[c].name; else v[c] = x * factor(f.vars[c].type, unit[c]); });
       const out = $('.cres', box);
       if (bad) { out.innerHTML = `<p>اكتب رقمًا في «${esc(bad)}».</p>`; if (k) v[k] = NaN; return; }
+      const no = Object.keys(f.vars).filter(i => i !== k).map(i => impossible(f.vars[i], v[i])).find(Boolean);
+      if (no) { out.innerHTML = `<p class="bad"><b>قيمة مستحيلة.</b> ${esc(no)}</p>`; if (k) v[k] = NaN; return; }
       if (f.test) { const [ok, t] = f.test(v); out.innerHTML = `<p class="${ok ? 'good' : 'bad'}"><b>${ok ? 'مناسب' : 'غير مناسب'}</b> ${esc(t)}</p>`; return; }
       const r = v[k] = solve(f, k, { ...v, [k]: undefined }), x = f.vars[k];
       if (!isFinite(r) || (r <= 0 && !['I', 'V', 'temp', 'x', 'dB'].includes(x.q))) { v[k] = NaN; out.innerHTML = '<p>لا نتيجة ممكنة بهذه القيم. راجعها: قد يكون الجزء أكبر من الكل، أو قيمة صفرًا.</p>'; return; }
+      const why = impossible(x, r);
+      if (why) { v[k] = NaN; out.innerHTML = `<p class="bad"><b>لا يمكن بهذه القيم.</b> ${esc(why)} راجع المدخلات.</p>`; return; }
       const u = best(x.type, r), alt = U[x.type].filter(a => a !== u && a[1] !== u[1] && r / a[1] >= 0.1 && r / a[1] < 1e5).slice(-3);
       const conv = Object.keys(f.vars).filter(i => i !== k && v[i] !== undefined && factor(f.vars[i].type, unit[i]) !== 1);
       const baseOf = t => U[t].find(a => a[1] === 1)[0], show = i => num(v[i]);

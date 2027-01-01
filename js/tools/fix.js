@@ -1,6 +1,7 @@
 // «فيه مشكلة»: الجهاز، ثم العَرَض، ثم الأسباب من الأسهل فحصًا إلى ما يحتاج فنيًا.
 import { $, $$, esc, icon, make, rich } from '../ui.js';
 import { forgiving, loadFaults, loadLibrary } from '../content.js';
+import { alarm, rank } from './urgent.js';
 import { walk } from './walk.js';
 import { chips, glyph } from '../pages/glyph.js';
 import { pageHead } from '../pages/parts.js';
@@ -20,18 +21,23 @@ export default async function (d, at) {
   if (d == null) {
     const cats = [...new Set(items.map(i => i.cat))].map(c => [c, items.flatMap((i, k) => i.cat === c ? [[i, k]] : [])]);
     const el = make(`<div>${pageHead({ path, title, desc: 'اختر الجهاز ثم ما يحدث له، وافحص الأسباب بالترتيب.' })}<section><div class="wrap fix"><ul class="rows"><li><a href="#fix-h"><b>المشكلة في كهرباء البيت نفسها</b><small>انقطاع، قاطع يفصل، مقبس ساخن</small></a></li></ul>
-      <label class="fq">أو اكتب ما يحدث<input type="search" placeholder="مثل: لا تصرف، ماء داخل الغرفة" autocomplete="off"></label><div class="signs" role="group" aria-label="العَرَض">${SIGNS.map(([t], i) => `<button type="button" data-i="${i}" aria-pressed="false">${t}</button>`).join('')}</div><ul class="rows found" hidden></ul><div class="pickd"><h2>اختر الجهاز</h2></div></div></section></div>`);
+      <label class="fq">أو اكتب ما يحدث<input type="search" placeholder="مثل: لا تصرف، ماء داخل الغرفة" autocomplete="off"></label><div class="signs" role="group" aria-label="العَرَض">${SIGNS.map(([t], i) => `<button type="button" data-i="${i}" aria-pressed="false">${t}</button>`).join('')}</div><div class="alarm" role="alert"></div><ul class="rows found" hidden></ul><div class="pickd"><h2>اختر الجهاز</h2></div></div></section></div>`);
     $('.pickd', el).append(chips('فئات الأجهزة', cats, 'ggrid', ([i, k]) => `<a href="#fix-${k}"><span class="gic">${glyph('devices', k)}</span><b>${esc(i.name)}</b></a>`, 'fix'));
     const all = ['h', ...items.keys()].flatMap(k => symptoms(F, k).map((s, i) => ({ s, href: `#fix-${k}-${i}`, n: k === 'h' ? 'كهرباء البيت' : items[k].name })));
     const signs = $$('.signs button', el);
     signs.forEach(b => b.addEventListener('click', () => {
       const on = b.getAttribute('aria-pressed') !== 'true', re = SIGNS[b.dataset.i][1], out = $('.found', el);
-      signs.forEach(x => x.setAttribute('aria-pressed', x === b && on)); $('input', el).value = ''; out.hidden = !on; $('.pickd', el).hidden = on;
+      signs.forEach(x => x.setAttribute('aria-pressed', x === b && on)); $('input', el).value = ''; $('.alarm', el).innerHTML = ''; out.hidden = !on; $('.pickd', el).hidden = on;
       if (on) out.innerHTML = all.filter(a => !a.s.k && re.test(a.s.t)).map(a => `<li><a href="${a.href}"><b>${esc(a.n)}</b><small>${esc(a.s.t)}</small></a></li>`).join('') + '<li class="none">جهازك ليس هنا؟ أغلق العَرَض بالضغط عليه مرة أخرى، واختر الجهاز.</li>';
     }));
     $('input', el).addEventListener('input', e => {
       signs.forEach(x => x.setAttribute('aria-pressed', false));
-      const text = a => `${a.n} ${a.s.t} ${a.s.c.map(c => c[0]).join(' ')}`, hit = forgiving(e.target.value, all.map(text)), out = $('.found', el), r = hit.empty ? [] : all.filter(a => hit(text(a))).slice(0, 12);
+      const q = e.target.value, warn = alarm(q), head = a => `${a.n} ${a.s.t}`, text = a => `${head(a)} ${a.s.c.map(c => c[0]).join(' ')}`;
+      const hit = forgiving(q, all.map(text)), out = $('.found', el);
+      let r = hit.empty ? [] : all.filter(a => hit(text(a)));
+      if (!r.length) r = rank(q, all, head, text);
+      r = r.slice(0, 12);
+      $('.alarm', el).innerHTML = warn ? `<p class="stopnow">${icon('warn')}<b>${esc(warn)}</b></p>` : '';
       out.hidden = hit.empty; $('.pickd', el).hidden = !hit.empty;
       out.innerHTML = r.map(a => `<li><a href="${a.href}"><b>${esc(a.s.t)}</b><small>${esc(a.n)}</small></a></li>`).join('') || '<li class="none">لا نتيجة. اكتب كلمة واحدة، أو امسحها واختر الجهاز.</li>';
     });

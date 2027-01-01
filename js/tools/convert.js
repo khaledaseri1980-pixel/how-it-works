@@ -12,6 +12,8 @@ export function converter() {
   const run = () => {
     const v = number(inp.value), u = KINDS[q.value][1], A = u[a.value], B = u[b.value];
     if (!isFinite(v)) { out.textContent = 'اكتب رقمًا'; return; }
+    const u0 = KINDS[q.value][1][a.value][0];
+    if (u0 === '°C' && v < -273.15 || u0 === '°F' && v < -459.67 || u0 === 'K' && v < 0) { out.textContent = 'قيمة مستحيلة: أقل من الصفر المطلق.'; return; }
     const name = x => x[0] === 'بلا بادئة' ? '' : x[0], k = A[1] / B[1];
     const how = A[2] != null ? { '°C°F': `${v} × 1.8 + 32`, '°F°C': `(${v} − 32) ÷ 1.8`, '°CK': `${v} + 273.15`, 'K°C': `${v} − 273.15` }[A[0] + B[0]] : k >= 1 || Math.abs(1 / k - Math.round(1 / k)) > 1e-6 ? `${v} × ${num(k)}` : `${v} ÷ ${num(1 / k)}`;
     out.innerHTML = `<b>= ${esc(num(convert(v, A, B)))} <bdi>${esc(name(B))}</bdi></b>${how ? `<div class="calc" dir="rtl">الحساب: <bdi dir="ltr">${esc(how)}</bdi></div>` : ''}`;

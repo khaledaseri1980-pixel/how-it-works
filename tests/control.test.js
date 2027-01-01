@@ -69,6 +69,12 @@ test('المشاريع تفعل ما يقوله شرحها', () => {
   s = sim('drill'); s.press('S1'); on(s, 'Y1'); off(s, 'K1'); s.run(1); on(s, 'K1', 'K3'); s.run(3); off(s, 'K1'); s.run(0.8); on(s, 'K2', 'K3'); s.run(3); off(s, 'K2', 'K3', 'K4', 'Y1'); assert.ok(s.w.p > 0.99);
 });
 
+test('مشاريع التزييت والاحتياطي ومهلة الراحة', () => {
+  let s = sim('prelube'); s.press('S1'); on(s, 'K1'); off(s, 'K2'); s.run(4); on(s, 'K2'); s.press('S0'); off(s, 'K1', 'K2');
+  s = sim('standby'); s.press('S1'); on(s, 'K1'); off(s, 'K2'); s.dev.F3 = true; s.run(0.1); on(s, 'K2', 'H4'); off(s, 'K1');
+  s = sim('rest'); s.press('S1'); on(s, 'K1'); s.press('S0'); s.press('S1'); off(s, 'K1'); on(s, 'H2'); s.run(5.2); on(s, 'K1');
+});
+
 test('المشاريع الواقعية تفعل ما يقوله شرحها', () => {
   for (const x of REAL) assert.ok(x.real?.length > 60, x.id);
   let s = sim('gasfan'); on(s, 'Y1'); s.w.leak = 1; s.run(3); on(s, 'K1', 'K2', 'K3'); off(s, 'Y1'); s.press('S1'); off(s, 'K2'); on(s, 'H3'); s.w.leak = 0; s.run(4); on(s, 'K3'); s.press('S2'); on(s, 'Y1'); s.run(6); off(s, 'K1');
