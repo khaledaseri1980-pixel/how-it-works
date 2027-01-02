@@ -136,8 +136,8 @@ const FILES = {
  "content/gen/t-breakers-fuses.json": "92f70865ae",
  "content/gen/t-bridges-dividers.json": "af223f847c",
  "content/gen/t-broken-wire.json": "be3be83a6d",
- "content/gen/t-building-automation.json": "6ea0277c47",
- "content/gen/t-cable-size.json": "7d684ab3c1",
+ "content/gen/t-building-automation.json": "025d9f6ac2",
+ "content/gen/t-cable-size.json": "81a846ef38",
  "content/gen/t-capacitors.json": "14a4f90603",
  "content/gen/t-car-electrics.json": "520b389cab",
  "content/gen/t-cathodic-protection.json": "ccf612a3f2",
@@ -186,9 +186,9 @@ const FILES = {
  "content/gen/t-emf-health.json": "0f7a797dd7",
  "content/gen/t-encoders.json": "704f7fa187",
  "content/gen/t-energy-management.json": "880617474c",
- "content/gen/t-energy-storage.json": "635a5563ff",
+ "content/gen/t-energy-storage.json": "df0401f7ee",
  "content/gen/t-farm-power.json": "aa8c1d6241",
- "content/gen/t-fast-charging.json": "12f021ff3c",
+ "content/gen/t-fast-charging.json": "c513682695",
  "content/gen/t-fault-current.json": "d52337f24e",
  "content/gen/t-fault-finding.json": "fa3dc64f2d",
  "content/gen/t-fire-alarm.json": "731d3b3b6a",
@@ -213,7 +213,7 @@ const FILES = {
  "content/gen/t-inductors.json": "8badb0c6d4",
  "content/gen/t-industrial-networks.json": "e0dce1dd16",
  "content/gen/t-industrial-robot.json": "8d0f26c104",
- "content/gen/t-insulation-tester.json": "60322b963e",
+ "content/gen/t-insulation-tester.json": "79b7f2bc0d",
  "content/gen/t-iot.json": "cf8e58ddec",
  "content/gen/t-kirchhoff.json": "954904921d",
  "content/gen/t-laser-fiber.json": "f2b0a1fcfd",
@@ -228,7 +228,7 @@ const FILES = {
  "content/gen/t-loop-impedance.json": "87aa0273dd",
  "content/gen/t-magnetic-circuits.json": "5edcc18b74",
  "content/gen/t-magnetic-materials.json": "d432cf7dae",
- "content/gen/t-maintenance.json": "d6fb7d2340",
+ "content/gen/t-maintenance.json": "c90df330b5",
  "content/gen/t-medical-devices.json": "2bfb6c4428",
  "content/gen/t-metrology.json": "0a11f4b480",
  "content/gen/t-microcontroller.json": "c2c3467650",
@@ -254,7 +254,7 @@ const FILES = {
  "content/gen/t-port-power.json": "28d7ca732b",
  "content/gen/t-power-converters.json": "95757e828b",
  "content/gen/t-power-energy.json": "00f2a4d384",
- "content/gen/t-power-factor.json": "21bd97f6b4",
+ "content/gen/t-power-factor.json": "7d1b68e85b",
  "content/gen/t-power-grid.json": "b1e0cef981",
  "content/gen/t-power-sources.json": "0c388f24cb",
  "content/gen/t-project-life.json": "d16d7955eb",
@@ -280,7 +280,7 @@ const FILES = {
  "content/gen/t-series-parallel.json": "923e7ffcd0",
  "content/gen/t-ships-aircraft.json": "835329247d",
  "content/gen/t-signals.json": "e09d074a84",
- "content/gen/t-single-line.json": "51933ee0ab",
+ "content/gen/t-single-line.json": "dcccc718f7",
  "content/gen/t-single-phase-motor.json": "3dcd38ee5d",
  "content/gen/t-skin-effect.json": "22932735e1",
  "content/gen/t-smart-grid.json": "5e52630c91",
@@ -1340,7 +1340,7 @@ const FILES = {
  "vendor/three.module.min.js": "3e690ac7d1"
 };
 const CORE = ["index.html","manifest.json","css/fonts.css","css/app.css","css/figures.css","js/boot.js","js/app.js","js/ui.js","js/content.js","js/nav.js","js/firebase-config.js","js/spell.js","js/site.js","js/store.js","js/pwa.js","js/pull.js","js/pages/parts.js","js/tools/urgent.js","js/count.js","js/visuals/index.js","js/ads.js","js/step.js","js/visuals/real-map.js","js/visuals/real.js","js/gloss.js","js/spell-words.js","js/cloud.js","js/merge.js","js/plans.js","js/live.js","js/pages/home.js","js/pages/glyph.js","js/engine/symbols.js","js/pages/path.js","js/pages/tour.js","js/pages/scene.js","content/index.json","content/path.json","content/ads.json","content/simple.json","content/gen/find.json","content/gen/words.json","fonts/alexandria-arabic-500.woff2","fonts/alexandria-arabic-700.woff2","fonts/alexandria-latin-500.woff2","fonts/alexandria-latin-700.woff2","fonts/ibm-plex-sans-arabic-arabic-400.woff2","fonts/ibm-plex-sans-arabic-arabic-500.woff2","fonts/ibm-plex-sans-arabic-arabic-600.woff2","fonts/ibm-plex-sans-arabic-latin-400.woff2","fonts/ibm-plex-sans-arabic-latin-500.woff2","fonts/ibm-plex-sans-arabic-latin-600.woff2","icons/icon.svg"];
-const VERSION = '65f5485713';
+const VERSION = 'bc57131624';
 const PREFIX = 'hiw-', CACHE = PREFIX + VERSION, META = '__files', MAP = '__map';   // MAP بصمات الإصدار، وMETA تعني أن الحفظ اكتمل
 const at = path => new URL(path, self.registration.scope).href;
 
