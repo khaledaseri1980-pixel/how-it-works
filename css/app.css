@@ -639,3 +639,4 @@ html:not(.dev) a[href^="#games"],html:not(.dev) li:has(>a[href^="#games"]){displ
 .day .dyjump{position:absolute;right:18px;bottom:calc(92px + env(safe-area-inset-bottom));min-width:64px;min-height:64px;border-radius:50%;border:3px solid var(--ink2);background:linear-gradient(#fff,#dbeeff);color:#2b1a4a;font:800 .9375rem/1.2 inherit;font-family:inherit;box-shadow:0 5px 0 var(--ink2);touch-action:none;cursor:pointer}.day .dyjump[hidden]{display:none}
 @media(max-height:480px) and (orientation:landscape){.day .dymap{height:auto;width:100%!important}.day .dymenu[data-kind=phone] .dyacts{position:sticky;bottom:0;z-index:1}.day.day .dymenu[data-kind=phone]>div{padding-block:10px}}
 @media(max-width:760px) and (max-height:480px){.day.day:not(.near) .dysay{top:calc(max(8px,env(safe-area-inset-top)) + 150px);max-width:min(330px,calc(100% - 300px))}}
+.guess{display:grid;gap:8px;margin-bottom:24px}.guess [aria-pressed="true"]{outline:2px solid var(--ortext)}

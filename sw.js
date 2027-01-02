@@ -6,7 +6,7 @@ const FILES = {
  "content/circuits.json": "8ba3163bd5",
  "content/codes.json": "472d9d7c27",
  "content/compare.json": "d3dd4898ae",
- "content/experiments.json": "85e9feeff1",
+ "content/experiments.json": "26ca5e5763",
  "content/explain.json": "0718267ab0",
  "content/faq.json": "99f73544d4",
  "content/faults.json": "4bb08b625a",
@@ -344,7 +344,7 @@ const FILES = {
  "content/tasks.json": "8ef274d894",
  "content/updates.json": "b01afc837f",
  "content/zero.json": "8a18acc775",
- "css/app.css": "6b2993e40a",
+ "css/app.css": "351320a8b8",
  "css/figures.css": "77fe9bab93",
  "css/fonts.css": "a8f01111c5",
  "fonts/alexandria-arabic-500.woff2": "376f66859e",
@@ -994,7 +994,7 @@ const FILES = {
  "js/lab/control-real.js": "fa10346143",
  "js/lab/control.js": "0c13e7ce75",
  "js/lab/examples.js": "d12b3f582c",
- "js/lab/experiments.js": "74193257e6",
+ "js/lab/experiments.js": "bb9107839e",
  "js/lab/expr.js": "fde881fffa",
  "js/lab/faults.js": "ca6439eed7",
  "js/lab/formulas.js": "cfe0c7a7ab",
@@ -1340,7 +1340,7 @@ const FILES = {
  "vendor/three.module.min.js": "3e690ac7d1"
 };
 const CORE = ["index.html","manifest.json","css/fonts.css","css/app.css","css/figures.css","js/boot.js","js/app.js","js/ui.js","js/content.js","js/nav.js","js/firebase-config.js","js/spell.js","js/site.js","js/store.js","js/pwa.js","js/pull.js","js/pages/parts.js","js/tools/urgent.js","js/count.js","js/visuals/index.js","js/ads.js","js/step.js","js/visuals/real-map.js","js/visuals/real.js","js/gloss.js","js/spell-words.js","js/cloud.js","js/merge.js","js/plans.js","js/live.js","js/pages/home.js","js/pages/glyph.js","js/engine/symbols.js","js/pages/path.js","js/pages/tour.js","js/pages/scene.js","content/index.json","content/path.json","content/ads.json","content/simple.json","content/gen/find.json","content/gen/words.json","fonts/alexandria-arabic-500.woff2","fonts/alexandria-arabic-700.woff2","fonts/alexandria-latin-500.woff2","fonts/alexandria-latin-700.woff2","fonts/ibm-plex-sans-arabic-arabic-400.woff2","fonts/ibm-plex-sans-arabic-arabic-500.woff2","fonts/ibm-plex-sans-arabic-arabic-600.woff2","fonts/ibm-plex-sans-arabic-latin-400.woff2","fonts/ibm-plex-sans-arabic-latin-500.woff2","fonts/ibm-plex-sans-arabic-latin-600.woff2","icons/icon.svg"];
-const VERSION = 'bc57131624';
+const VERSION = 'f5a464ecea';
 const PREFIX = 'hiw-', CACHE = PREFIX + VERSION, META = '__files', MAP = '__map';   // MAP بصمات الإصدار، وMETA تعني أن الحفظ اكتمل
 const at = path => new URL(path, self.registration.scope).href;
 
