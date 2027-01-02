@@ -150,7 +150,8 @@ main.addEventListener('click', async e => {
   }
   if (e.target.closest('.printb')) return (await import('./print.js')).printPage(main);
   const b = e.target.closest('.share'); if (!b) return;
-  const url = location.href, say = t => { b.lastElementChild.textContent = t; setTimeout(() => { b.lastElementChild.textContent = 'مشاركة'; }, 2200); };
+  // للمواضيع رابط ثابت تعرض منصات التواصل عنوانه ووصفه، وفيه زر يفتح النسخة التفاعلية
+  const topic = location.hash.match(/^#topic-([\w-]+)$/), url = topic ? new URL(`r/${topic[1]}/`, location.href.split('#')[0]).href : location.href, say = t => { b.lastElementChild.textContent = t; setTimeout(() => { b.lastElementChild.textContent = 'مشاركة'; }, 2200); };
   if (navigator.share) { try { await navigator.share({ title: document.title, url }); return; } catch (x) { if (x.name === 'AbortError') return; } }
   try { await navigator.clipboard.writeText(url); say('نُسخ الرابط'); } catch { prompt('انسخ الرابط:', url); }
 });

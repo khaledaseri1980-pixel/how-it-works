@@ -2,6 +2,7 @@
 // كلها مولّدة من content/ عبر npm run build:sw، فلا تعدّلها يدويًا.
 import { existsSync, mkdirSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
 import { EN, MARK, NAME, TAG } from '../js/brand.js';
+import { TOOLS } from '../js/nav.js';
 import { eq, esc, rich } from '../js/ui.js';
 const root = new URL('../', import.meta.url), text = p => readFileSync(new URL(p, root), 'utf8'), read = p => JSON.parse(text('content/' + p));
 export const BASE = text('index.html').match(/rel="canonical" href="([^"]+)"/)[1];
@@ -115,6 +116,9 @@ ${refs.length ? `<h2 id="refs">المراجع</h2>${list(refs.map(r => `<a href=
 <h2>ماذا يحدث إن أخطأت؟</h2><p>ترى العطل الذي يسببه التوصيل: صعقة، أو هيكلًا مكهربًا، أو قصرًا يفصل القاطع، أو مفتاحًا لا يطفئ اللمبة. ثم تعرف السبب وتعيد المحاولة.</p>` });
     map.push([url, null]);
   }
+  out['r/tools/index.html'] = page({ url: 'r/tools/', up: '../../', title: 'أدوات الكهرباء', desc: `أدوات ${NAME}: الأعطال ورموزها، والصيانة الوقائية، والحاسبة، وقراءة المخططات.`, open: '#tools', type: 'website', trail: [['الرئيسية', ''], ['الأدوات', 'r/tools/']], data: { '@type': 'CollectionPage', name: 'أدوات الكهرباء', url: BASE + 'r/tools/', inLanguage: 'ar' },
+    body: `<h1>أدوات الكهرباء</h1><ul>${TOOLS.map(t => `<li><a href="../../#${t.id}">${esc(t.title)}</a>: ${esc(t.desc)}</li>`).join('')}</ul>` });
+  map.push(['r/tools/', null]);
   out['r/index.html'] = page({ url: 'r/', up: '../', title: 'فهرس الصفحات', desc: `كل مواضيع ${NAME} في صفحة واحدة، بنسخة خفيفة تُقرأ على أي جهاز وتُطبع.`, open: 'explore', type: 'website', trail: [home, idx], data: { '@type': 'CollectionPage', name: 'فهرس الصفحات', inLanguage: 'ar', url: BASE + 'r/', publisher: org },
     body: `<h1>فهرس الصفحات</h1><p class="lead">نسخة خفيفة من كل موضوع: نص كامل بلا رسوم متحركة، تصلح للشبكة البطيئة وللطباعة.</p><h2>العب وتعلّم</h2>${list(['<a href="games/">ألعاب توصيل الكهرباء</a>'])}<h2>المكتبة</h2>${list(Object.entries(KINDS).map(([k, [t]]) => `<a href="${k}/">${t}</a>`))}${sections.map(s => `<h2>${esc(s.title)}</h2>${list(s.topics.filter(t => t.added).map(t => `<a href="${t.id}/">${esc(t.title)}</a>`))}`).join('')}` });
   map.push(['r/', null]);

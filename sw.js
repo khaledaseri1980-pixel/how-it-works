@@ -123,7 +123,7 @@ const FILES = {
  "content/gen/t-antennas-radar.json": "a56efee803",
  "content/gen/t-appliance-testing.json": "d9d1d43930",
  "content/gen/t-arc-fault.json": "dae8c35181",
- "content/gen/t-arc-flash.json": "1777017afb",
+ "content/gen/t-arc-flash.json": "bdd8f4dcb0",
  "content/gen/t-arc-welding.json": "c9558e2767",
  "content/gen/t-autotransformer.json": "8d934a2610",
  "content/gen/t-batteries.json": "a3807d2ffd",
@@ -185,7 +185,7 @@ const FILES = {
  "content/gen/t-emc.json": "4ec7e07a37",
  "content/gen/t-emf-health.json": "0f7a797dd7",
  "content/gen/t-encoders.json": "704f7fa187",
- "content/gen/t-energy-management.json": "880617474c",
+ "content/gen/t-energy-management.json": "03cce5d9fa",
  "content/gen/t-energy-storage.json": "df0401f7ee",
  "content/gen/t-farm-power.json": "aa8c1d6241",
  "content/gen/t-fast-charging.json": "199fe53ac6",
@@ -885,7 +885,7 @@ const FILES = {
  "img/real/wire.webp": "a4994a2bf2",
  "index.html": "3a1da6efdd",
  "js/ads.js": "83077f3b04",
- "js/app.js": "48e414132c",
+ "js/app.js": "6b4831c58c",
  "js/boot.js": "7f83e3deb5",
  "js/brand.js": "bbeeb9943b",
  "js/card.js": "1c0275f96e",
@@ -1342,7 +1342,7 @@ const FILES = {
  "vendor/three.module.min.js": "3e690ac7d1"
 };
 const CORE = ["index.html","manifest.json","css/fonts.css","css/app.css","css/figures.css","js/boot.js","js/app.js","js/ui.js","js/content.js","js/nav.js","js/firebase-config.js","js/spell.js","js/site.js","js/store.js","js/pwa.js","js/pull.js","js/pages/parts.js","js/tools/urgent.js","js/count.js","js/visuals/index.js","js/ads.js","js/step.js","js/visuals/real-map.js","js/visuals/real.js","js/gloss.js","js/spell-words.js","js/cloud.js","js/merge.js","js/plans.js","js/live.js","js/pages/home.js","js/pages/glyph.js","js/engine/symbols.js","js/pages/path.js","js/pages/tour.js","js/pages/scene.js","content/index.json","content/path.json","content/ads.json","content/simple.json","content/gen/find.json","content/gen/words.json","fonts/alexandria-arabic-500.woff2","fonts/alexandria-arabic-700.woff2","fonts/alexandria-latin-500.woff2","fonts/alexandria-latin-700.woff2","fonts/ibm-plex-sans-arabic-arabic-400.woff2","fonts/ibm-plex-sans-arabic-arabic-500.woff2","fonts/ibm-plex-sans-arabic-arabic-600.woff2","fonts/ibm-plex-sans-arabic-latin-400.woff2","fonts/ibm-plex-sans-arabic-latin-500.woff2","fonts/ibm-plex-sans-arabic-latin-600.woff2","icons/icon.svg"];
-const VERSION = '1a51d45d2d';
+const VERSION = '922eb766c9';
 const PREFIX = 'hiw-', CACHE = PREFIX + VERSION, META = '__files', MAP = '__map';   // MAP بصمات الإصدار، وMETA تعني أن الحفظ اكتمل
 const at = path => new URL(path, self.registration.scope).href;
 
