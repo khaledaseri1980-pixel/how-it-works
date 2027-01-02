@@ -23,6 +23,7 @@ export const LIBRARY = link('#library-', [
 ]);
 export const TOOLS = link('#', [
   { id: 'fix', title: 'فيه مشكلة؟', desc: 'اختر الجهاز وما يحدث له، وافحص الأسباب بالترتيب.', kw: 'عطل أعطال إصلاح صيانة لا يعمل يفصل خراب مشكلة' },
+  { id: 'preventive', title: 'الصيانة الوقائية', desc: 'جدول ما تفحصه ومتى، وبطاقة فحص تطبعها، لصاحب البيت وللفني.', kw: 'صيانة دورية وقائية فحص بطاقة جدول قاطع تسرب كاشف دخان تصوير حراري' },
   { id: 'codes', title: 'رموز الأعطال', desc: 'اكتب الرمز الظاهر على المكيف أو الغسالة واعرف معناه.', kw: 'كود خطأ رمز عطل E1 CH05 OE مكيف غسالة شاشة error code إل جي سامسونج جري ميديا بوش هاير دايكن' },
   { id: 'buy', title: 'قبل أن تشتري', desc: 'ثلاثة أرقام تنظر إليها في كل جهاز، وخطأ واحد تتجنبه.', kw: 'شراء دليل اختيار أفضل مكيف سخان ثلاجة أفوميتر باور بانك مشترك متجر' },
   { id: 'calc', title: 'الحاسبة', desc: 'احسب أي متغير في أي قانون، أو اضرب الوحدات واقسمها.', kw: 'حساب جهد أمبير واط تكلفة فاتورة وحدات تحويل محول AWG مم² bar psi بار ضغط مقاس سلك أمريكي calculator' },
@@ -132,6 +133,6 @@ export const DOCK = [
   { id: 'home', title: 'الرئيسية', match: /^(home)?$/ },
   { id: 'explore', title: 'استكشف', match: /^(explore|sections|section-|topic-)/ },
   { id: 'lab', title: 'المختبر', match: /^(lab|start|projects|control)/ },
-  { id: 'fix', title: 'الصيانة', match: /^(fix|codes)/ },
+  { id: 'fix', title: 'الصيانة', match: /^(fix|codes|preventive)/ },
   { id: 'more', title: 'المزيد', match: /^(more|about|updates|faq|compare|timeline|favorites|history|preferences|privacy|account|contact|admin|stats)/ },
 ];

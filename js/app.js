@@ -40,6 +40,7 @@ const ROUTES = [
   [/^read(?:-(\d+))?$/, () => import('./tools/read.js')],
   [/^plate(?:-(\d+))?$/, () => import('./tools/plate.js')],
   [/^safety(?:-(\w+))?$/, () => import('./tools/safety.js')],
+  [/^preventive$/, () => import('./tools/preventive.js')],
   [/^buy(?:-(\d+))?$/, () => import('./tools/buy.js')],
   [/^codes(?:-(\d+))?$/, () => import('./tools/codes.js')],
   [/^(?:voltage|saudi)(?:-(\w+))?$/, () => import('./tools/voltage.js')],

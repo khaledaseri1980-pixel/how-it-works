@@ -188,7 +188,7 @@ const FILES = {
  "content/gen/t-energy-management.json": "880617474c",
  "content/gen/t-energy-storage.json": "df0401f7ee",
  "content/gen/t-farm-power.json": "aa8c1d6241",
- "content/gen/t-fast-charging.json": "c513682695",
+ "content/gen/t-fast-charging.json": "199fe53ac6",
  "content/gen/t-fault-current.json": "d52337f24e",
  "content/gen/t-fault-finding.json": "fa3dc64f2d",
  "content/gen/t-fire-alarm.json": "731d3b3b6a",
@@ -213,7 +213,7 @@ const FILES = {
  "content/gen/t-inductors.json": "8badb0c6d4",
  "content/gen/t-industrial-networks.json": "e0dce1dd16",
  "content/gen/t-industrial-robot.json": "8d0f26c104",
- "content/gen/t-insulation-tester.json": "79b7f2bc0d",
+ "content/gen/t-insulation-tester.json": "b82f08813c",
  "content/gen/t-iot.json": "cf8e58ddec",
  "content/gen/t-kirchhoff.json": "954904921d",
  "content/gen/t-laser-fiber.json": "f2b0a1fcfd",
@@ -336,7 +336,7 @@ const FILES = {
  "content/library/terms.json": "02e6f50e5c",
  "content/library/units.json": "bda30185b1",
  "content/models3d.json": "372803506b",
- "content/path.json": "0d6c4bae78",
+ "content/path.json": "dbf876190a",
  "content/quiz.json": "7602bc1e59",
  "content/relations.json": "cf66fb366e",
  "content/simple.json": "f8cf7f008a",
@@ -344,7 +344,7 @@ const FILES = {
  "content/tasks.json": "8ef274d894",
  "content/updates.json": "b01afc837f",
  "content/zero.json": "8a18acc775",
- "css/app.css": "351320a8b8",
+ "css/app.css": "0863f3f214",
  "css/figures.css": "77fe9bab93",
  "css/fonts.css": "a8f01111c5",
  "fonts/alexandria-arabic-500.woff2": "376f66859e",
@@ -885,7 +885,7 @@ const FILES = {
  "img/real/wire.webp": "a4994a2bf2",
  "index.html": "3a1da6efdd",
  "js/ads.js": "83077f3b04",
- "js/app.js": "d7a26d560e",
+ "js/app.js": "48e414132c",
  "js/boot.js": "7f83e3deb5",
  "js/brand.js": "bbeeb9943b",
  "js/card.js": "1c0275f96e",
@@ -1023,7 +1023,7 @@ const FILES = {
  "js/lab/values.js": "196f83a4c3",
  "js/live.js": "bbe03d9c52",
  "js/merge.js": "d550d5765f",
- "js/nav.js": "ff2629eaf6",
+ "js/nav.js": "6354843d82",
  "js/pages/about.js": "ec83a68b09",
  "js/pages/account.js": "2f9e86edb0",
  "js/pages/admin-tools.js": "fc02451524",
@@ -1062,7 +1062,7 @@ const FILES = {
  "js/pages/start.js": "381b19a945",
  "js/pages/stats.js": "59a4348f29",
  "js/pages/timeline.js": "a6827a73a7",
- "js/pages/tools.js": "a3163e807f",
+ "js/pages/tools.js": "c2c714a35d",
  "js/pages/topic-tabs.js": "f86c1f6730",
  "js/pages/topic.js": "dbeacfa420",
  "js/pages/tour.js": "3b64722ea5",
@@ -1095,6 +1095,8 @@ const FILES = {
  "js/tools/meter.js": "5b7d459347",
  "js/tools/plate.js": "1ef55d5ecd",
  "js/tools/plates.js": "6196e68bf2",
+ "js/tools/preventive-data.js": "487f7542ea",
+ "js/tools/preventive.js": "c5ea1dda38",
  "js/tools/read.js": "01b5124730",
  "js/tools/relations.js": "066815c41c",
  "js/tools/safety.js": "89078b29ce",
@@ -1340,7 +1342,7 @@ const FILES = {
  "vendor/three.module.min.js": "3e690ac7d1"
 };
 const CORE = ["index.html","manifest.json","css/fonts.css","css/app.css","css/figures.css","js/boot.js","js/app.js","js/ui.js","js/content.js","js/nav.js","js/firebase-config.js","js/spell.js","js/site.js","js/store.js","js/pwa.js","js/pull.js","js/pages/parts.js","js/tools/urgent.js","js/count.js","js/visuals/index.js","js/ads.js","js/step.js","js/visuals/real-map.js","js/visuals/real.js","js/gloss.js","js/spell-words.js","js/cloud.js","js/merge.js","js/plans.js","js/live.js","js/pages/home.js","js/pages/glyph.js","js/engine/symbols.js","js/pages/path.js","js/pages/tour.js","js/pages/scene.js","content/index.json","content/path.json","content/ads.json","content/simple.json","content/gen/find.json","content/gen/words.json","fonts/alexandria-arabic-500.woff2","fonts/alexandria-arabic-700.woff2","fonts/alexandria-latin-500.woff2","fonts/alexandria-latin-700.woff2","fonts/ibm-plex-sans-arabic-arabic-400.woff2","fonts/ibm-plex-sans-arabic-arabic-500.woff2","fonts/ibm-plex-sans-arabic-arabic-600.woff2","fonts/ibm-plex-sans-arabic-latin-400.woff2","fonts/ibm-plex-sans-arabic-latin-500.woff2","fonts/ibm-plex-sans-arabic-latin-600.woff2","icons/icon.svg"];
-const VERSION = 'f5a464ecea';
+const VERSION = '1a51d45d2d';
 const PREFIX = 'hiw-', CACHE = PREFIX + VERSION, META = '__files', MAP = '__map';   // MAP بصمات الإصدار، وMETA تعني أن الحفظ اكتمل
 const at = path => new URL(path, self.registration.scope).href;
 
